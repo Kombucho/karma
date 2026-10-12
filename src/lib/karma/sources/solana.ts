@@ -122,6 +122,15 @@ export class SolanaRpc {
   /** A secondary node fails fast (one retry, 8s timeout) so the primary picks the call up quickly. */
   maxRetries = 6;
   private readonly enhancedLimiter = new RateLimiter(1000 / HELIUS_ENHANCED_RPS);
+  /**
+   * Tighter budgets for single methods. Measured 11 Oct 2026 on Alchemy free: getTransaction holds 10/s
+   * with zero 429s, but getSignaturesForAddress 429s above ~1/s, whatever its documented 40 CU says.
+   */
+  readonly methodLimiters = new Map<string, RateLimiter>();
+
+  private limiterFor(method: string): RateLimiter {
+    return this.methodLimiters.get(method) ?? this.limiter;
+  }
 
   constructor(
     private readonly url: string,
@@ -145,10 +154,15 @@ export class SolanaRpc {
         fb.maxRetries = 1;
         return fb;
       });
-      // "url|rps,url|rps" — each extra free-tier provider adds its own budget to the pool.
+      // "url|rps|method=rps,url|rps" — each extra free-tier provider adds its own budget to the pool;
+      // method=rps caps a method the provider throttles harder than the rest.
       for (const entry of (SOLANA_RPC_EXTRA_URLS ?? "").split(",").map((e) => e.trim()).filter(Boolean)) {
-        const [url, rps] = entry.split("|");
+        const [url, rps, ...caps] = entry.split("|");
         const peer = new SolanaRpc(url, "peer RPC", Number(rps ?? 5), cache);
+        for (const cap of caps) {
+          const [method, methodRps] = cap.split("=");
+          peer.methodLimiters.set(method, new RateLimiter(1000 / Number(methodRps)));
+        }
         peer.maxRetries = 2; // a flaky peer hands the call on quickly instead of backing off for a minute
         rpc.peers.push(peer);
       }
@@ -183,8 +197,11 @@ export class SolanaRpc {
     // Route a standard call to whichever provider in the pool has the shortest queue right now.
     if (this.peers.length && POOLABLE.has(method)) {
       // A provider out of quota has an empty queue (it never takes a slot), so it would always look idlest.
-      const live = [this, ...this.peers].filter((p) => !p.isDead());
-      const best = live.length ? live.reduce((a, b) => (b.limiter.backlogMs() < a.limiter.backlogMs() ? b : a)) : this;
+      // With the primary dead, the archival fallbacks join the pool for history, so a peer's capped method
+      // (Alchemy's getSignaturesForAddress) gets mainnet-beta's ~1/s on top instead of queueing alone.
+      const extra = HISTORY_METHODS.has(method) && this.isDead() ? this.fallbacks.filter((f) => f.archival) : [];
+      const live = [this, ...this.peers, ...extra].filter((p) => !p.isDead());
+      const best = live.length ? live.reduce((a, b) => (b.limiterFor(method).backlogMs() < a.limiterFor(method).backlogMs() ? b : a)) : this;
       if (best !== this) return best.callDirect<T>(method, params).catch(() => this.withFallbacks<T>(method, params));
     }
     return this.withFallbacks<T>(method, params);
@@ -247,13 +264,13 @@ export class SolanaRpc {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ jsonrpc: "2.0", id: this.nextId++, method, params }),
         },
-        { limiter: this.limiter, retries: this.maxRetries, timeoutMs: this.maxRetries < 6 ? 8_000 : undefined },
+        { limiter: this.limiterFor(method), retries: this.maxRetries, timeoutMs: this.maxRetries < 6 ? 8_000 : undefined },
       );
       if (!res.error) return res.result as T;
       const retryable = res.error.code === -32429 || /rate|too many/i.test(res.error.message);
       if (!retryable || attempt >= this.maxRetries) throw new Error(`${method}: ${res.error.message}`);
       const wait = Math.min(30_000, 1000 * 2 ** attempt);
-      this.limiter.penalize(Math.min(wait, 750)); // see fetchJson: never freeze the whole queue
+      this.limiterFor(method).penalize(Math.min(wait, 750)); // see fetchJson: never freeze the whole queue
       await budgetSleep(wait);
     }
   }

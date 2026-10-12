@@ -20,11 +20,12 @@
  *   npm run score-callouts                    # all wallets in seed/kols.json
  *   npm run score-callouts -- @Chairman_DN   # single handle
  *   npm run score-callouts -- Be24G...       # single wallet address
+ *   npm run score-callouts -- --full         # re-fetch every wallet (picks up new callouts)
  *
  * Output: validation/<wallet>.json
  */
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { FileCache, type KV } from "../src/lib/karma/cache";
 import { RateLimiter, HttpError, fetchJson } from "../src/lib/karma/http";
@@ -68,6 +69,8 @@ async function pumpFetch(url: string): Promise<Response | null> {
 }
 
 const LOOKBACK_DAYS = SCORING.lookbackDays;
+/** A --full sweep skips wallets re-scored this recently, so a restarted sweep picks up where it stopped. */
+const FULL_FRESH_HOURS = 36;
 const MAX_CALLOUTS = SCORING.lookbackMaxTokens;
 const DAY = 86400;
 
@@ -458,7 +461,9 @@ function printSummary(rows: Array<{ handle: string | null; wallet: string; score
 // ── main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
-  const arg = process.argv.slice(2)[0];
+  // --full re-fetches every wallet's callouts: incremental runs never see calls made since the last pass.
+  const full = process.argv.includes("--full");
+  const arg = process.argv.slice(2).find((a) => !a.startsWith("--"));
   const kols = JSON.parse(await readFile(KOLS_PATH, "utf8")) as Kol[];
 
   let targets: Array<{ wallet: string; handle: string | null; source_url: string }>;
@@ -482,7 +487,7 @@ async function main() {
 
   // Bump this whenever the scoring model changes so prior-model files get re-scored.
   const MODEL_VERSION = SCORING.version + "-callout-24h";
-  const incremental = !arg; // single-wallet runs always re-score; full runs converge
+  const incremental = !arg && !full; // single-wallet and --full runs always re-score; plain full runs converge
 
   const summary: Array<{ handle: string | null; wallet: string; score: ReturnType<typeof aggregate> }> = [];
 
@@ -550,7 +555,14 @@ async function main() {
 
     const tokens: Scored[] = [];
     for (const [i, c] of callouts.entries()) {
-      const res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, cache, now);
+      let res: Scored;
+      try {
+        res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, cache, now);
+      } catch (e) {
+        // Network drop or indexer outage mid-wallet: retry the whole wallet in a later pass, never half-write it.
+        console.log(`  [${String(i + 1).padStart(2)}/${callouts.length}] failed: ${(e as Error).message}`);
+        return "failed";
+      }
       const sym = (res.symbol ?? res.mint.slice(0, 6)).padEnd(10);
       const tag = res.label === "DUMP" ? "DUMP←exited" : res.held_through_rug ? "RUG(victim)" : res.label;
       const detail = res.status === "scored"
@@ -587,6 +599,12 @@ async function main() {
   // existing score into the summary), so re-runs only touch missing/stale/failed wallets.
   let queue: Target[] = [];
   for (const t of targets) {
+    // --full resumes: a wallet re-scored in the last FULL_FRESH_HOURS already holds this sweep's callouts.
+    if (full) {
+      const fresh = await stat(path.join(VALIDATION_DIR, `${t.wallet}.json`)).then((st) => Date.now() - st.mtimeMs < FULL_FRESH_HOURS * 3600_000, () => false);
+      const existing = fresh ? await doneOnCurrentModel(t.wallet) : null;
+      if (existing) { summary.push({ handle: t.handle, wallet: t.wallet, score: existing }); continue; }
+    }
     if (incremental) {
       const existing = await doneOnCurrentModel(t.wallet);
       if (existing) { summary.push({ handle: t.handle, wallet: t.wallet, score: existing }); continue; }
