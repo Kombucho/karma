@@ -1,6 +1,6 @@
 import type { KV } from "./cache";
-import { DeadlineError, RateLimiter, HttpError, fetchJson } from "./http";
-import { MINUTE_15, getCandles } from "./sources/geckoterminal";
+import { DeadlineError, RateLimiter, HttpError } from "./http";
+import { MINUTE_15, getCandles, gtJson } from "./sources/geckoterminal";
 import { getTokenMeta } from "./sources/dexscreener";
 import { PriceSeries } from "./engine/prices";
 import { aggregate, labelFor, trustBreakdown, isRuggedForTrust, isDumped, hadTwoXShot } from "./engine/rules";
@@ -198,7 +198,6 @@ export async function fetchCallouts(wallet: string, since: number): Promise<Pump
 
 // ── EVM (Robinhood Chain) candles via GeckoTerminal ─────────────────────────────
 
-const evmLimiter = new RateLimiter(60_000 / 28);
 type Row = [number, number, number, number, number, number];
 
 async function evmCandles(mint: string, from: number, to: number, cache: KV): Promise<Candle[]> {
@@ -206,10 +205,7 @@ async function evmCandles(mint: string, from: number, to: number, cache: KV): Pr
   let pool = await cache.get<string | null>(key);
   if (pool === undefined || pool === null) {
     try {
-      const j = await fetchJson<{ data?: Array<{ attributes?: { address?: string } }> }>(
-        `https://api.geckoterminal.com/api/v2/networks/${EVM_NETWORK}/tokens/${mint}/pools`,
-        {}, { limiter: evmLimiter },
-      );
+      const j = await gtJson<{ data?: Array<{ attributes?: { address?: string } }> }>(`/networks/${EVM_NETWORK}/tokens/${mint}/pools`);
       pool = j.data?.[0]?.attributes?.address ?? null;
     } catch (e) {
       if (e instanceof HttpError && [400, 401, 404].includes(e.status)) pool = null;
@@ -224,9 +220,9 @@ async function evmCandles(mint: string, from: number, to: number, cache: KV): Pr
   let rows = await cache.get<Row[]>(rkey);
   if (!rows) {
     try {
-      const url = `https://api.geckoterminal.com/api/v2/networks/${EVM_NETWORK}/pools/${pool}/ohlcv/minute` +
+      const path = `/networks/${EVM_NETWORK}/pools/${pool}/ohlcv/minute` +
         `?aggregate=15&before_timestamp=${before}&limit=1000&currency=token&token=${mint}`;
-      const j = await fetchJson<{ data?: { attributes?: { ohlcv_list?: Row[] } } }>(url, {}, { limiter: evmLimiter });
+      const j = await gtJson<{ data?: { attributes?: { ohlcv_list?: Row[] } } }>(path);
       rows = j.data?.attributes?.ohlcv_list ?? [];
     } catch (e) {
       if (e instanceof HttpError && [400, 401, 404].includes(e.status)) rows = [];

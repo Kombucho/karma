@@ -7,6 +7,7 @@ import { withBudget } from "@/lib/karma/http";
 import { recordScanRun, trimWalletHistory } from "@/lib/karma/history";
 import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
+import { gtFetch } from "@/lib/karma/sources/geckoterminal";
 
 /**
  * Precompute warmer: scans trending pump.fun coins on both chains on a schedule, so the first human
@@ -24,7 +25,6 @@ import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/k
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-const GT = "https://api.geckoterminal.com/api/v2/networks";
 const SCAN_TTL = 300;
 const MAX_SOLANA = 12;
 const MAX_BSC = 12;
@@ -46,7 +46,7 @@ async function poolMints(network: string, feeds: string[], keep: (mint: string) 
   const mints = new Set<string>();
   for (const feed of feeds) {
     try {
-      const r = await fetch(`${GT}/${network}/${feed}`, { headers: { accept: "application/json" } });
+      const r = await gtFetch(`/networks/${network}/${feed}`);
       const j = (await r.json()) as { data?: Array<{ relationships?: { base_token?: { data?: { id?: string } } } }> };
       for (const p of j.data ?? []) {
         const id = p.relationships?.base_token?.data?.id ?? "";
