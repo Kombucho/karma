@@ -70,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <Link href="/methodology" className="underline underline-offset-[3px]">how it grades</Link>
                 <Link href="/leaderboard" className="underline underline-offset-[3px]">the board</Link>
                 <Link href="/audit" className="underline underline-offset-[3px]">the audit</Link>
+                <Link href="/roadmap" className="underline underline-offset-[3px]">the roadmap</Link>
                 <Link href="/claim" className="underline underline-offset-[3px]">claim your card</Link>
                 <Link href="/#token" className="underline underline-offset-[3px]">$karma</Link>
               </nav>
