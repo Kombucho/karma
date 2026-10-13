@@ -63,7 +63,9 @@ export default async function CardPage({
   const scored = report.tokens.filter((t) => t.status === "scored");
   // No public callouts: the wallet's own buys were graded as its calls (social-trading apps push every buy).
   const apes = report.kind === "apes";
-  const unit = apes ? "apes" : "calls";
+  const fomo = apes && report.venue === "fomo";
+  const onFomo = Number(report.scan?.on_fomo ?? 0);
+  const unit = fomo ? "Fomo calls" : apes ? "apes" : "calls";
 
   // ── No score. v3 has no UNPROVEN cliff — shrinkage lets a thin record be scored honestly
   // with a wide band — so the only wallets without a grade are ones with essentially no
@@ -107,14 +109,16 @@ export default async function CardPage({
   const gs = GRADE_STYLE[grade];
   const shareText =
     `${handle ? `@${handle}` : shortWallet(wallet)} is a Karma ${grade} — ${gs.title}, ${t.karma}/100.\n\n` +
-    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} ${apes ? "apes (buys graded as calls)" : "calls"}.\n\n` +
+    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} ${fomo ? "Fomo calls" : apes ? "apes (buys graded as calls)" : "calls"}.\n\n` +
     `receipts, not vibes:`;
 
   return (
     <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
       {apes ? (
         <p className="silk border-b-2 bg-white/[0.04] px-6 py-2 text-[10px] tracking-[0.1em] text-zinc-400" style={{ borderColor: "#2a2823" }}>
-          GRADED ON THEIR APES · NO PUBLIC CALLOUTS, SO EVERY COIN THEY BOUGHT COUNTS AS A CALL TO WHOEVER COPIES THEM
+          {fomo
+            ? `GRADED ON THEIR FOMO CALLS · ${onFomo} OF ${report.tokens.length} BUYS PLACED ON FOMO, WHERE EVERY BUY GOES OUT TO FOLLOWERS WHO COPY IT`
+            : "GRADED ON THEIR APES · NO PUBLIC CALLOUTS, SO EVERY COIN THEY BOUGHT COUNTS AS A CALL TO WHOEVER COPIES THEM"}
         </p>
       ) : null}
       {/* headline grade */}
@@ -127,7 +131,7 @@ export default async function CardPage({
         </div>
         <div className="min-w-0 px-5 py-5">
           <p className={`silk text-2xl font-bold tracking-tight ${gs.text}`}>{gs.title.toUpperCase()}</p>
-          <p className="mt-2 text-[15px] leading-snug text-zinc-300">{t.verdict}</p>
+          <p className="mt-2 text-[15px] leading-snug text-zinc-300">{apes ? t.verdict.replace(/\bcalls\b/g, unit) : t.verdict}</p>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
             <span className={`kscore text-3xl tnum ${karmaColor(t.karma)}`}>
               {t.karma}

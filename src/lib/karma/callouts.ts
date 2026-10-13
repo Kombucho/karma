@@ -6,6 +6,8 @@ import { PriceSeries } from "./engine/prices";
 import { aggregate, labelFor, trustBreakdown, isRuggedForTrust, isDumped, hadTwoXShot } from "./engine/rules";
 import { SCORING, TRUST_PRIORS } from "./scoring.config";
 import type { Candle, TokenResult } from "./types";
+import { SolanaRpc } from "./sources/solana";
+import { txBalances } from "./sources/wallet-history";
 
 /**
  * Callout-first scoring core, shared by the offline sweep (scripts/score-from-callouts.ts) and the live
@@ -69,6 +71,7 @@ export type Scored = TokenResult & {
   caller_pnl_usd?: number | null;
   caller_likely_lost?: boolean;
   held_through_rug?: boolean; // rugged AND the caller ate it too (victim, not perpetrator)
+  venue?: "fomo" | "other";   // apes only: the app that placed the buy (by fee payer)
 };
 
 // One position (caller book) from pump.fun's own portfolio API — no Helius needed.
@@ -318,7 +321,28 @@ const APE_PAGES = 8;
 const APE_MAX_SETTLED = 30;
 const APE_MAX_OPEN = 8;
 
-interface PumpTrade { isBuy: boolean; timestamp: string; mint: string; baseAmount?: number; amountUsd?: number }
+interface PumpTrade { isBuy: boolean; timestamp: string; mint: string; tx?: string; baseAmount?: number; amountUsd?: number }
+
+/**
+ * Fomo sponsors its users' gas: every trade placed in the app is paid for by this relayer, so it is the fee payer
+ * (first account) of the transaction. Measured 2026-10-13: ~8 trades/s, 14 distinct traders in a 15-tx sample,
+ * routed through Jupiter, DFlow and Fomo's own program. A buy it paid for is a buy pushed to Fomo followers.
+ */
+export const FOMO_RELAYER = "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51";
+
+/** Which app placed each buy (by fee payer). One cached getTransaction per call; a failed read leaves it unknown. */
+async function venuesOf(sigs: Map<string, string>, cache: KV): Promise<Map<string, "fomo" | "other">> {
+  const out = new Map<string, "fomo" | "other">();
+  if (!sigs.size) return out;
+  const rpc = SolanaRpc.fromEnv(cache);
+  await Promise.all(
+    [...sigs].map(async ([mint, sig]) => {
+      const tx = await txBalances(rpc, sig, cache).catch(() => null);
+      if (tx) out.set(mint, tx.keys[0] === FOMO_RELAYER ? "fomo" : "other");
+    }),
+  );
+  return out;
+}
 
 /**
  * The wallet's own book per coin, rebuilt from its trades: pump.fun's position API only knows pump.fun accounts,
@@ -354,7 +378,7 @@ function positionsFromTrades(trades: PumpTrade[]): Map<string, PumpPosition> {
   return out;
 }
 
-export async function fetchApeCalls(wallet: string, since: number, now: number): Promise<{ calls: PumpCallout[]; positions: Map<string, PumpPosition> }> {
+export async function fetchApeCalls(wallet: string, since: number, now: number, cache: KV): Promise<{ calls: PumpCallout[]; positions: Map<string, PumpPosition>; venues: Map<string, "fomo" | "other"> }> {
   const trades: PumpTrade[] = [];
   let cursor: string | null = null;
   for (let page = 0; page < APE_PAGES; page++) {
@@ -378,7 +402,7 @@ export async function fetchApeCalls(wallet: string, since: number, now: number):
   }
   const entries = [...first.values()]
     .filter((t) => t.isBuy)
-    .map((t) => ({ mint: t.mint, at: Math.floor(new Date(t.timestamp).getTime() / 1000) }))
+    .map((t) => ({ mint: t.mint, at: Math.floor(new Date(t.timestamp).getTime() / 1000), tx: t.tx }))
     .filter((e) => e.at >= since)
     .sort((a, b) => b.at - a.at);
   const settled = entries.filter((e) => e.at + DAY <= now).slice(0, APE_MAX_SETTLED);
@@ -395,7 +419,8 @@ export async function fetchApeCalls(wallet: string, since: number, now: number):
     multiple: 0,
     thesis: null,
   }));
-  return { calls, positions: positionsFromTrades(trades) };
+  const sigs = new Map([...open, ...settled].filter((e) => e.tx).map((e) => [e.mint, e.tx!]));
+  return { calls, positions: positionsFromTrades(trades), venues: await venuesOf(sigs, cache) };
 }
 
 // ── evaluate one callout ────────────────────────────────────────────────────────
@@ -559,7 +584,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   // No public callouts: grade the wallet's own buys instead (see fetchApeCalls). A wallet that ever posts a
   // callout is graded on those alone, so the two kinds never mix in one report.
   const kind: "callouts" | "apes" = pumpCallouts.length || opts.callsOnly ? "callouts" : "apes";
-  const apes = kind === "apes" ? await fetchApeCalls(wallet, since, now) : null;
+  const apes = kind === "apes" ? await fetchApeCalls(wallet, since, now, opts.cache) : null;
   const callouts = apes ? apes.calls : pumpCallouts;
   if (kind === "apes") log(`  no callouts: ${callouts.length} apes graded as calls`);
 
@@ -610,14 +635,18 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
     carried++;
   }
   if (carried) log(`  + ${carried} earlier calls carried forward`);
+  if (apes) for (const t of tokens) t.venue = apes.venues.get(t.mint) ?? t.venue;
+  const onFomo = tokens.filter((t) => t.venue === "fomo").length;
 
   const score = aggregate(wallet, tokens, 0, SCORING, now);
   const report: CallerReport = {
     handle, wallet, computed_at: now, config_version: CALLOUT_MODEL,
     kind,
+    ...(apes && onFomo ? { venue: "fomo" } : {}),
     scan: {
       source: kind === "apes" ? "pump.fun trades (first buy of each coin as a call) + GeckoTerminal enrichment" : "pump.fun callouts + GeckoTerminal enrichment",
       kind,
+      ...(apes ? { on_fomo: onFomo } : {}),
       callouts: callouts.length,
       scored: tokens.filter((t) => t.status === "scored").length,
       from_pumpfun: tokens.filter((t) => t.price_source === "pumpfun" && t.status === "scored").length,
@@ -701,6 +730,8 @@ export function needsRescore(r: { computed_at: number; config_version?: string; 
   if (typeof r.config_version !== "string" || !r.config_version.includes("callout-24h")) return true;
   // Stored as "not a caller" before apes were graded: worth one more look at their buys.
   if (!r.kind && !(r.tokens?.length)) return true;
+  // Apes graded before buys were tagged by app (Fomo): tag them.
+  if (r.kind === "apes" && r.scan?.on_fomo === undefined) return true;
   const isCaller = Number(r.scan?.callouts ?? 0) > 0 || (r.tokens?.length ?? 0) > 0;
   if (now - r.computed_at > (isCaller ? FRESH_CALLER_S : FRESH_NON_CALLER_S)) return true;
   return (r.tokens ?? []).some(
