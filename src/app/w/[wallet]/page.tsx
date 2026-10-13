@@ -4,17 +4,19 @@ import { notFound } from "next/navigation";
 import Receipts from "./Receipts";
 import ShareButtons from "./ShareButtons";
 import BehaviorCard from "./BehaviorCard";
+import LiveCallouts from "./LiveCallouts";
 import SeenInCoins from "./SeenInCoins";
 import Avatar from "../../Avatar";
 import {
   BASE58_ADDRESS,
-  getWalletReport,
+  getLatestWalletReport,
   identityFor,
   sybilFor,
   type SybilMembership,
   type TokenReceipt,
 } from "@/lib/karma/data";
 import { provisionalRead } from "@/lib/karma/engine/rules";
+import { needsRescore } from "@/lib/karma/callouts";
 import { GRADE_STYLE, avatarUrlFor, karmaColor, mult, pct, rate, shortWallet, tokenOutcome, vsMarket, vsMarketColor } from "@/lib/karma/grade-ui";
 
 export async function generateMetadata({
@@ -23,7 +25,7 @@ export async function generateMetadata({
   params: Promise<{ wallet: string }>;
 }): Promise<Metadata> {
   const { wallet } = await params;
-  const report = getWalletReport(wallet);
+  const report = await getLatestWalletReport(wallet);
   const who = report?.handle ? `@${report.handle}` : shortWallet(wallet);
   const t = report?.trust;
   const title = t ? `${who} — Karma ${t.karma}/100, grade ${t.grade} (${GRADE_STYLE[t.grade].title})` : `${who} — Karma`;
@@ -38,7 +40,7 @@ export default async function CardPage({
   const { wallet } = await params;
   if (!BASE58_ADDRESS.test(wallet)) notFound();
 
-  const report = getWalletReport(wallet);
+  const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
   const handle = report?.handle ?? identity?.handle ?? null;
   const sybil = sybilFor(wallet);
@@ -46,17 +48,11 @@ export default async function CardPage({
   // caller; kols.json is the fallback for seed-listed ones. Never touches the grade.
   const reach = report?.identity?.followers ?? identity?.followers ?? null;
 
-  // Uncovered wallet: in the universe but not yet scored.
+  // Not scored yet: score its callouts live (and keep the result), showing its trading meanwhile.
   if (!report) {
     return (
       <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach}>
-        <div className="px-6 pt-8 pb-2 text-center">
-          <p className="text-2xl font-bold text-zinc-400">NO RECEIPTS</p>
-          <p className="mt-2 text-sm text-zinc-500">
-            No public calls on record, so there is nobody to dump on and no karma to grade.
-            Here is what their own trading says instead:
-          </p>
-        </div>
+        <LiveCallouts wallet={wallet} mode="first" />
         <BehaviorCard wallet={wallet} />
         <SeenInCoins wallet={wallet} />
       </Shell>
@@ -64,6 +60,7 @@ export default async function CardPage({
   }
 
   const s = report.score;
+  const stale = needsRescore(report);
   const scored = report.tokens.filter((t) => t.status === "scored");
 
   // ── No score. v3 has no UNPROVEN cliff — shrinkage lets a thin record be scored honestly
@@ -76,6 +73,7 @@ export default async function CardPage({
         : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
     return (
       <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach}>
+        {stale ? <LiveCallouts wallet={wallet} mode="refresh" /> : null}
         <div className="px-6 py-8">
           <div className="flex items-center gap-4">
             <span className="grid h-16 w-16 place-items-center rounded-xl bg-white/5 text-3xl font-bold text-zinc-500 ring-1 ring-white/10">
@@ -96,7 +94,6 @@ export default async function CardPage({
           <BehaviorCard wallet={wallet} />
         </div>
         <Receipts tokens={report.tokens} />
-      <SeenInCoins wallet={wallet} />
         <SeenInCoins wallet={wallet} />
       </Shell>
     );
@@ -112,6 +109,7 @@ export default async function CardPage({
 
   return (
     <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach}>
+      {stale ? <LiveCallouts wallet={wallet} mode="refresh" /> : null}
       {/* headline grade */}
       <div className={`flex items-stretch gap-0 border-b-2 ${gs.bg}`} style={{ borderColor: "#2a2823" }}>
         <div

@@ -1,4 +1,4 @@
-import { BASE58_ADDRESS, getWalletReport, identityFor, resolveHandle } from "@/lib/karma/data";
+import { BASE58_ADDRESS, getLatestWalletReport, identityFor, resolveHandle } from "@/lib/karma/data";
 import { GRADE_TITLES, TRUST_PRIORS } from "@/lib/karma/scoring.config";
 
 /**
@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ wallet:
     );
   }
 
-  const report = getWalletReport(wallet);
+  const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
   const market = { dump: TRUST_PRIORS.dump.p, rug: TRUST_PRIORS.rug.p, two_x: TRUST_PRIORS.win.p };
 

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { getWalletReport, identityFor, shortWalletOG } from "@/lib/karma/data";
+import { getLatestWalletReport, identityFor, shortWalletOG } from "@/lib/karma/data";
 import { GRADE_TITLES } from "@/lib/karma/scoring.config";
 
 /**
@@ -61,7 +61,7 @@ const multColor = (x: number) => (x <= 0.6 ? "#34d399" : x <= 0.9 ? "#a3e635" : 
 
 export default async function Image({ params }: { params: Promise<{ wallet: string }> }) {
   const { wallet } = await params;
-  const report = getWalletReport(wallet);
+  const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
   const handle = report?.handle ?? identity?.handle ?? null;
   const who = handle ? `@${handle}` : shortWalletOG(wallet);
