@@ -2,6 +2,7 @@ import { GRADE_STYLE, shortWallet, tokenOutcome } from "../grade-ui";
 import { DEV_PRIORS, GRADE_TITLES, SCORING, TRUST_PRIORS } from "../scoring.config";
 import type { Grade } from "../types";
 import type { TokenReceipt, Trust } from "../data";
+import { tickCaption } from "./layout";
 
 /**
  * The v2 card, as data. The page, the SVG share route and the OG image all render this same object,
@@ -61,7 +62,17 @@ export interface CardView {
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const pct0 = (x: number) => `${Math.round(x * 100)}%`;
 
-/** Neutral tier for a caller grade. Never "CURSED". */
+/** A rate that rounds to 0% but is not zero reads as "<1%", so "1 of 350" is not "0% of launches". */
+function rateLabel(rate: number): string {
+  const pct = rate * 100;
+  if (pct > 0 && pct < 0.5) return "<1%";
+  return pct0(rate);
+}
+
+/**
+ * Neutral tier for a caller grade. Never "CURSED".
+ * These words belong to caller cards only. Coin verdicts and dev states have their own labels.
+ */
 export const CALLER_TIER: Record<Grade, string> = {
   S: "TOP TIER",
   A: "STRONG",
@@ -70,6 +81,17 @@ export const CALLER_TIER: Record<Grade, string> = {
   D: "HEAVY",
   F: "HEAVY",
 };
+
+/** Dev-card corner labels. None of these are caller grades or coin verdicts. */
+export const DEV_TIERS = {
+  platform: "PLATFORM",
+  repeat: "REPEAT LAUNCHES",
+  first: "FIRST LAUNCH",
+  ships: "SHIPS",
+  mixed: "MIXED SHIPPER",
+  /** Pump returned no launch list. Not a shipping grade. */
+  noList: "NO LAUNCH LIST",
+} as const;
 
 export type CallerTone = "dump" | "rug" | "win" | "flat";
 
@@ -164,14 +186,14 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
         countLabel: `${dumps} of ${n}`,
         fill: n ? dumps / n : 0,
         tick: TRUST_PRIORS.dump.p,
-        tickLabel: `trench norm ${pct0(TRUST_PRIORS.dump.p)} (white tick)`,
+        tickLabel: tickCaption(pct0(TRUST_PRIORS.dump.p), "trench"),
       },
       {
         label: "CALLS THAT RUGGED",
         countLabel: `${rugs} of ${n}`,
         fill: n ? rugs / n : 0,
         tick: TRUST_PRIORS.rug.p,
-        tickLabel: `trench norm ${pct0(TRUST_PRIORS.rug.p)} (white tick)`,
+        tickLabel: tickCaption(pct0(TRUST_PRIORS.rug.p), "trench"),
       },
       {
         label: "HIT 2× IN 24H",
@@ -260,7 +282,8 @@ export function devCard(input: DevCardInput): CardView {
       countLabel: migratedLead(migrated, launches, input.capped),
       fill: clamp01(rate),
       tick: DEV_PRIORS.graduation.p,
-      tickLabel: `dev norm ${pct0(DEV_PRIORS.graduation.p)} migrate (white tick) · shown, not scored`,
+      tickLabel: tickCaption(pct0(DEV_PRIORS.graduation.p), "dev norm"),
+      note: "shown, not scored",
     });
   }
   if (input.alive != null && launches) {
@@ -279,7 +302,7 @@ export function devCard(input: DevCardInput): CardView {
       countLabel: `${input.dumps} of ${input.bought}`,
       fill: clamp01(input.dumps / input.bought),
       tick: DEV_PRIORS.dump.p,
-      tickLabel: `dev norm ${pct0(DEV_PRIORS.dump.p)} (white tick)`,
+      tickLabel: tickCaption(pct0(DEV_PRIORS.dump.p), "dev norm"),
     });
   }
   if (input.holdsPct != null) {
@@ -288,7 +311,7 @@ export function devCard(input: DevCardInput): CardView {
       countLabel: `${input.holdsPct.toFixed(1)} of 100`,
       fill: clamp01(input.holdsPct / 100),
       tick: 0.05,
-      tickLabel: "tick = 5% dev-bag flag",
+      tickLabel: tickCaption("5%", "dev-bag flag"),
     });
   }
 
@@ -301,9 +324,26 @@ export function devCard(input: DevCardInput): CardView {
   }
   if (input.ageLabel) lines.push(input.ageLabel);
 
-  const tier = platform ? "PLATFORM" : serial ? "REPEAT LAUNCHES" : launches != null && launches <= 1 ? "FIRST LAUNCH" : rate >= 0.5 ? "SHIPS" : "MIXED SHIPPER";
-  const phrase = launches == null ? "NO LAUNCH LIST" : "MIGRATED";
-  const hero = launches == null ? (input.holdsPct != null ? `${input.holdsPct.toFixed(1)}%` : "—") : migratedLead(migrated, launches, input.capped);
+  const tier =
+    launches == null
+      ? DEV_TIERS.noList
+      : platform
+        ? DEV_TIERS.platform
+        : serial
+          ? DEV_TIERS.repeat
+          : launches <= 1
+            ? DEV_TIERS.first
+            : rate >= 0.5
+              ? DEV_TIERS.ships
+              : DEV_TIERS.mixed;
+  const phrase = launches == null ? (input.holdsPct != null ? "OF THIS COIN" : "NOTHING TO GRADE") : "MIGRATED";
+  // The phrase already says MIGRATED, so the hero is the count. "23 of 23 migrated" / "MIGRATED" stuttered.
+  const hero =
+    launches == null
+      ? input.holdsPct != null
+        ? `${input.holdsPct.toFixed(1)}%`
+        : "—"
+      : `${migrated} of ${launches}${input.capped ? "+" : ""}`;
   const accent: CardAccent = !platform && !serial && rate >= 0.5 ? "good" : "warn";
 
   return {
@@ -313,7 +353,7 @@ export function devCard(input: DevCardInput): CardView {
     kicker: "DEV KARMA",
     hero,
     phrase,
-    score: launches != null && launches > 0 ? `${pct0(rate)} of launches` : input.holdsPct != null ? "holds this coin" : "",
+    score: launches != null && launches > 0 ? `${rateLabel(rate)} of launches` : input.holdsPct != null ? "holds this coin" : "",
     name: shortWallet(input.wallet),
     sub: [input.ageLabel, platform ? "launchpad-like deployer" : null].filter(Boolean).join(" · ") || "dev record",
     cardLabel: "DEV CARD",
@@ -324,7 +364,7 @@ export function devCard(input: DevCardInput): CardView {
     emptyTape: cells.length ? undefined : input.historyNote,
     legend: [
       { tone: "bundle", label: "≥5% bundled" },
-      { tone: "insider", label: "under 5%" },
+      { tone: "insider", label: "bundled, under 5%" },
       { tone: "flat", label: "none in the scan" },
       { tone: "unknown", label: "not scanned" },
     ],
@@ -333,6 +373,8 @@ export function devCard(input: DevCardInput): CardView {
     quote: platform
       ? `${migratedLead(migrated, launches ?? 0, input.capped)}. Read as a platform pattern, not a personal grade.`
       : input.trust?.verdict ??
-        (launches != null ? `Launched ${launches}${input.capped ? "+" : ""} coins, ${migratedLead(migrated, launches, input.capped)}.` : input.historyNote),
+        (launches != null
+          ? `Launched ${launches}${input.capped ? "+" : ""} ${launches === 1 && !input.capped ? "coin" : "coins"}, ${migratedLead(migrated, launches, input.capped)}.`
+          : input.historyNote),
   };
 }

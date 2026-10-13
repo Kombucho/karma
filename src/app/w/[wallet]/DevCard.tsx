@@ -135,8 +135,8 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
   return (
     <div>
       <V2Card card={devCard(input)} />
-      <p className="mt-2 text-center text-[11px] text-zinc-600">
-        <a href={`/api/card/dev/${wallet}`} className="underline hover:text-zinc-400">
+      <p className="mt-2 text-center text-[11px] text-zinc-400">
+        <a href={`/api/card/dev/${wallet}`} className="underline hover:text-foreground">
           dev card image
         </a>
       </p>

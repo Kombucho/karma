@@ -2,6 +2,7 @@ import { shortWallet } from "../grade-ui";
 import { SCORING } from "../scoring.config";
 import type { CoinHolder, CoinScan } from "../engine/coin";
 import { evmVerdict, solanaChips, solanaVerdict, type Verdict } from "../engine/verdict";
+import { tickCaption } from "./layout";
 import type { CardAccent, CardCell, CardView } from "./model";
 
 /**
@@ -16,11 +17,15 @@ const VERDICT_WORD: Record<Verdict, string> = {
   danger: "DANGER",
 };
 
-const VERDICT_TIER: Record<Verdict, string> = {
+/**
+ * Corner badge for a coin. The verdict word, nothing else.
+ * MIXED and HEAVY are caller grades — they must not appear on a coin card.
+ */
+export const COIN_TIER: Record<Verdict, string> = {
   clean: "CLEAN",
-  caution: "MIXED",
-  coordinated: "HEAVY",
-  danger: "HEAVY",
+  caution: "CAUTION",
+  coordinated: "COORDINATED",
+  danger: "DANGER",
 };
 
 function ageLabel(seconds: number | null): string | null {
@@ -28,6 +33,13 @@ function ageLabel(seconds: number | null): string | null {
   if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))}m old`;
   if (seconds < 86400) return `${Math.round(seconds / 3600)}h old`;
   return `${Math.round(seconds / 86400)}d old`;
+}
+
+/** "9 of 100" or "7.8 of 100". Keeps a tenth so the words match the fill. */
+function of100(n: number): string {
+  const shown = Math.round(n * 10) / 10;
+  const text = Number.isInteger(shown) ? String(shown) : shown.toFixed(1);
+  return `${text} of 100`;
 }
 
 function usd(n: number | null): string | null {
@@ -85,7 +97,7 @@ export function coinCard(scan: CoinScan): CardView | null {
   return {
     kind: "coin",
     accent,
-    tier: VERDICT_TIER[verdict],
+    tier: COIN_TIER[verdict],
     kicker: "COIN CHECK",
     hero: VERDICT_WORD[verdict],
     phrase: verdict === "clean" ? "NOTHING FLAGGED" : "EXISTING FLAGS",
@@ -114,10 +126,10 @@ export function coinCard(scan: CoinScan): CardView | null {
     bars: [
       {
         label: "TOP 10 HOLD",
-        countLabel: `${s.top10_pct.toFixed(0)} of 100`,
+        countLabel: of100(s.top10_pct),
         fill: Math.max(0, Math.min(1, s.top10_pct / 100)),
         tick: 0.6,
-        tickLabel: "tick = 60% caution line",
+        tickLabel: tickCaption("60%", "caution"),
       },
       insiderPct == null
         ? {
@@ -125,14 +137,15 @@ export function coinCard(scan: CoinScan): CardView | null {
             countLabel: "not read",
             fill: 0,
             tick: flagLine / 100,
-            tickLabel: `tick = ${flagLine}% flag line · entry lens did not run`,
+            tickLabel: tickCaption(`${flagLine}%`, "flag"),
+            note: "entry lens did not run",
           }
         : {
             label: "INSIDER-SHAPED",
-            countLabel: `${insiderPct.toFixed(1)} of 100`,
+            countLabel: of100(insiderPct),
             fill: Math.max(0, Math.min(1, insiderPct / 100)),
             tick: flagLine / 100,
-            tickLabel: `tick = ${flagLine}% flag line`,
+            tickLabel: tickCaption(`${flagLine}%`, "flag"),
           },
     ],
     lines: chips.slice(0, 6),
