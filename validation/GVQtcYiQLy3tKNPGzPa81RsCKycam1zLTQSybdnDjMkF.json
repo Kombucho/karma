@@ -1,8 +1,8 @@
 {
   "handle": "GVQ_xx",
   "wallet": "GVQtcYiQLy3tKNPGzPa81RsCKycam1zLTQSybdnDjMkF",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,34 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "GVQtcYiQLy3tKNPGzPa81RsCKycam1zLTQSybdnDjMkF",
-    "klass": "bot/scalper",
-    "n_trades": 200,
-    "trades_per_day": 18.465148634829244,
-    "distinct_mints": 136,
-    "sell_ratio": 0.775,
-    "median_hold_min": 1.1333333333333333,
-    "round_trips": 4,
-    "sniped": 0,
-    "sniper_sampled": 7,
-    "window_hours": 259.9,
-    "verdict": "18 trades a day, 1min median hold. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  }
+  "tokens": []
 }

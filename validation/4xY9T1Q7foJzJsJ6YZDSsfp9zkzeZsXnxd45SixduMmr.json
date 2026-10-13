@@ -1,8 +1,8 @@
 {
   "handle": "im0pnl",
   "wallet": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "4xY9T1Q7foJzJsJ6YZDSsfp9zkzeZsXnxd45SixduMmr",
-    "klass": "sniper",
-    "n_trades": 200,
-    "trades_per_day": 245.85965511353933,
-    "distinct_mints": 48,
-    "sell_ratio": 0.515,
-    "median_hold_min": 0.21666666666666667,
-    "round_trips": 48,
-    "sniped": 8,
-    "sniper_sampled": 8,
-    "window_hours": 19.5,
-    "verdict": "Aped 8 of 8 sampled coins inside the first minute. Entries that early, that often, aren't luck — that's a cabal seat.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "zeropnl",
-    "x_username": null,
-    "followers": 812,
-    "bio": "dev",
-    "avatar_url": "https://pump.mypinata.cloud/ipfs/QmNrQUif6hTfMV6XotZERZgqT4pQUvQNYbMTXh7D8tKmpR",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108048
-  }
+  "tokens": []
 }

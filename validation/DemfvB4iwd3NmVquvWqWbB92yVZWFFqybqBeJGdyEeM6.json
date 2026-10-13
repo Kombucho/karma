@@ -1,8 +1,8 @@
 {
   "handle": "bigjapbitch",
   "wallet": "DemfvB4iwd3NmVquvWqWbB92yVZWFFqybqBeJGdyEeM6",
-  "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791794170,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -38,40 +38,13 @@
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "DemfvB4iwd3NmVquvWqWbB92yVZWFFqybqBeJGdyEeM6",
-    "klass": "bot/scalper",
-    "n_trades": 200,
-    "trades_per_day": 141.37744833341515,
-    "distinct_mints": 40,
-    "sell_ratio": 0.515,
-    "median_hold_min": 5.641666666666667,
-    "round_trips": 30,
-    "sniped": 0,
-    "sniper_sampled": 8,
-    "window_hours": 34,
-    "verdict": "141 trades a day, 6min median hold. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "demfvb",
-    "x_username": null,
-    "followers": 208,
-    "bio": null,
-    "avatar_url": "https://pump.mypinata.cloud/ipfs/QmTeHsjdHYd9qQFUXec2pALn5ar6hsVBJPcBoQiAeQw2VH",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108483
-  }
+  "tokens": []
 }

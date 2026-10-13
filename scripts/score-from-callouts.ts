@@ -572,6 +572,18 @@ async function main() {
       tokens.push(res);
     }
 
+    // pump.fun serves only a wallet's latest 30 callouts (offset is ignored), so the stored file is the
+    // only memory of older ones: carry forward every prior call still inside the lookback window.
+    const prior = await readFile(path.join(VALIDATION_DIR, `${wallet}.json`), "utf8")
+      .then((s) => (JSON.parse(s).tokens ?? []) as Scored[], () => [] as Scored[]);
+    const seen = new Set(tokens.map((t) => t.mint));
+    for (const t of prior) {
+      if (seen.has(t.mint) || (t.entry_time ?? 0) < since) continue;
+      tokens.push(t);
+      seen.add(t.mint);
+    }
+    if (tokens.length > callouts.length) console.log(`  + ${tokens.length - callouts.length} earlier calls carried forward`);
+
     const score = aggregate(wallet, tokens, 0, SCORING, now);
     const report = {
       handle: handle ?? null, wallet, computed_at: now, config_version: MODEL_VERSION,

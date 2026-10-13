@@ -1,8 +1,8 @@
 {
   "handle": "xWugi_wara",
   "wallet": "862TYSvRYoiHAK3F3WwTRYAfuGiQaGdxedN9AGvRGWo2",
-  "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791797668,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 2,
@@ -21,13 +21,13 @@
     "wins": 0,
     "losses": 0,
     "dumps": 1,
-    "rugs": 1,
-    "neutrals": 1,
+    "rugs": 0,
+    "neutrals": 0,
     "follower_hit_rate": 0,
     "median_copy_return": -0.7262890427428476,
     "dump_rate": 1,
-    "rug_rate": 1,
-    "wallet_realized_pnl_sol": 12.221247766118475,
+    "rug_rate": 0,
+    "wallet_realized_pnl_sol": 11.641550686970007,
     "longest_win_streak": 0,
     "open_positions": 0,
     "active_now": [],
@@ -38,15 +38,13 @@
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "Dumped on holders in 1 of 1 calls.",
+    "verdict": "Dumped on holders in 1 of 1 tokens.",
     "coverage": {
       "scored": 1,
       "incomplete": 0,
       "no_price_data": 1,
       "pending": 0
-    },
-    "median_peak_multiple": 1.7276404137196402,
-    "model": "opportunity-v2"
+    }
   },
   "tokens": [
     {
@@ -75,24 +73,24 @@
       "fully_exited": true,
       "tokens_held": 0,
       "position_open": false,
-      "last_trade_time": 1788526057,
+      "last_trade_time": 1788526056,
       "last_trade_side": null,
-      "entry_price": 7.799655841682415e-8,
+      "entry_price": 7.412066905810859e-8,
       "exit_vwap": null,
       "wallet_roi": 0.9462373251128908,
-      "wallet_realized_pnl_sol": 13.51378567409342,
+      "wallet_realized_pnl_sol": 12.87277894274896,
       "entry_mcap_sol": null,
       "pools": [],
-      "market_price_at_entry": 7.799655841682415e-8,
+      "market_price_at_entry": 7.412066905810859e-8,
       "price_1h": null,
       "price_6h": null,
       "price_24h": null,
       "price_7d": null,
-      "peak_price_after_entry": 7.89526824778766e-8,
+      "peak_price_after_entry": 7.502928036796963e-8,
       "drawdown_after_exit": null,
       "drawdown_window_partial": false,
       "max_drop_from_peak_24h": null,
-      "copy_entry_price": 7.799655841682415e-8,
+      "copy_entry_price": 7.412066905810859e-8,
       "copy_return_24h": null,
       "copy_peak_multiple": 1.0122585416646566,
       "copy_return_follow_out": null,
@@ -104,7 +102,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -124,12 +122,12 @@
       "fully_exited": true,
       "tokens_held": 0,
       "position_open": false,
-      "last_trade_time": 1788344156,
+      "last_trade_time": 1788344155,
       "last_trade_side": null,
-      "entry_price": 1.4566937092295762e-7,
+      "entry_price": 1.3843061095570637e-7,
       "exit_vwap": null,
       "wallet_roi": 0.8760154362408439,
-      "wallet_realized_pnl_sol": 12.221247766118475,
+      "wallet_realized_pnl_sol": 11.641550686970007,
       "entry_mcap_sol": null,
       "pools": [
         "7Met8FTQ5SstuHm7MTrm2wxR6ft45uSQo7vMzPMuCKTe"
@@ -143,7 +141,7 @@
       "drawdown_after_exit": null,
       "drawdown_window_partial": false,
       "max_drop_from_peak_24h": -0.8510818026332758,
-      "copy_entry_price": 1.4566937092295762e-7,
+      "copy_entry_price": 1.3843061095570637e-7,
       "copy_return_24h": -0.7262890427428476,
       "copy_peak_multiple": 1.7276404137196402,
       "copy_return_follow_out": null,
@@ -151,34 +149,7 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 1297.4861820250262,
-      "caller_likely_lost": false,
-      "dumped": true,
-      "rugged": true
+      "caller_likely_lost": false
     }
-  ],
-  "behavior": {
-    "wallet": "862TYSvRYoiHAK3F3WwTRYAfuGiQaGdxedN9AGvRGWo2",
-    "klass": "sniper",
-    "n_trades": 200,
-    "trades_per_day": 17.76587902546751,
-    "distinct_mints": 34,
-    "sell_ratio": 0.775,
-    "median_hold_min": 0.03333333333333333,
-    "round_trips": 29,
-    "sniped": 8,
-    "sniper_sampled": 8,
-    "window_hours": 270.2,
-    "verdict": "Aped 8 of 8 sampled coins inside the first minute. Entries that early, that often, aren't luck — that's a cabal seat.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "wugi",
-    "x_username": "xWugi_wara",
-    "followers": 1088,
-    "bio": null,
-    "avatar_url": "https://pump.mypinata.cloud/ipfs/QmVF5aGoEr4XzyaQJso8rn7j5TmGn6dFUdKPPVXTL41UQQ",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108198
-  }
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "handle": "scriwy",
   "wallet": "Bi8gjp6g7hYmLJ2gsHbtdMwHyin4js1efTzDdJSQ6m4T",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "Bi8gjp6g7hYmLJ2gsHbtdMwHyin4js1efTzDdJSQ6m4T",
-    "klass": "sniper",
-    "n_trades": 139,
-    "trades_per_day": 20.72714846379273,
-    "distinct_mints": 37,
-    "sell_ratio": 0.5179856115107914,
-    "median_hold_min": 1.3833333333333333,
-    "round_trips": 35,
-    "sniped": 4,
-    "sniper_sampled": 8,
-    "window_hours": 160.9,
-    "verdict": "Aped 4 of 8 sampled coins inside the first minute. Entries that early, that often, aren't luck — that's a cabal seat.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "durablecrab2115",
-    "x_username": null,
-    "followers": 63,
-    "bio": null,
-    "avatar_url": null,
-    "banned": false,
-    "is_pump_user": false,
-    "checked_at": 1790108401
-  }
+  "tokens": []
 }

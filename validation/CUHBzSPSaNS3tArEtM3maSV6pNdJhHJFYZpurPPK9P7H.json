@@ -1,8 +1,8 @@
 {
   "handle": "samsrepx",
   "wallet": "CUHBzSPSaNS3tArEtM3maSV6pNdJhHJFYZpurPPK9P7H",
-  "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791797668,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -38,40 +38,13 @@
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "CUHBzSPSaNS3tArEtM3maSV6pNdJhHJFYZpurPPK9P7H",
-    "klass": "bot/scalper",
-    "n_trades": 200,
-    "trades_per_day": 858.0792531532427,
-    "distinct_mints": 31,
-    "sell_ratio": 0.485,
-    "median_hold_min": 1.2833333333333334,
-    "round_trips": 19,
-    "sniped": 2,
-    "sniper_sampled": 7,
-    "window_hours": 5.6,
-    "verdict": "858 trades a day, 1min median hold. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "samsrep",
-    "x_username": null,
-    "followers": 2858,
-    "bio": "asd",
-    "avatar_url": "https://socialimages.pump.fun/profile-images/pumpatar/2/Amber~Body-2-Yellow~Face-1~Glasses-black~Cap-Green~Bracelet-orange~Scarf-Red.webp",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108435
-  }
+  "tokens": []
 }

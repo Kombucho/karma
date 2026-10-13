@@ -1,17 +1,17 @@
 {
   "handle": "clukzSOL",
   "wallet": "G6fUXjMKPJzCY1rveAE6Qm7wy5U3vZgKDJmN1VPAdiZC",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791797668,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
-    "callouts": 5,
-    "scored": 5,
+    "callouts": 1,
+    "scored": 1,
     "from_pumpfun": 0,
-    "from_geckoterminal": 5,
+    "from_geckoterminal": 1,
     "incomplete": 0,
     "no_price_data": 0,
-    "caller_book": 5,
+    "caller_book": 1,
     "dumped_before_rug": 0,
     "held_through_rug": 0
   },
@@ -27,26 +27,24 @@
     "median_copy_return": 0.3213295550808055,
     "dump_rate": 0,
     "rug_rate": 0,
-    "wallet_realized_pnl_sol": -32.65117538411439,
+    "wallet_realized_pnl_sol": -5.737123633631992,
     "longest_win_streak": 0,
     "open_positions": 0,
     "active_now": [],
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "0 of 1 calls gave a 2x+ shot.",
+    "verdict": "Copying their buys won 0 of 1 times.",
     "coverage": {
-      "scored": 5,
+      "scored": 1,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 1.3985616523703348,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
   "tokens": [
     {
@@ -75,12 +73,12 @@
       "fully_exited": true,
       "tokens_held": 0,
       "position_open": false,
-      "last_trade_time": 1787011202,
+      "last_trade_time": 1787011200,
       "last_trade_side": null,
-      "entry_price": 0.0000017861878424450844,
+      "entry_price": 0.0000015695281712312692,
       "exit_vwap": null,
       "wallet_roi": -0.3436853426815814,
-      "wallet_realized_pnl_sol": -6.530235076822877,
+      "wallet_realized_pnl_sol": -5.737123633631992,
       "entry_mcap_sol": null,
       "pools": [
         "9rPogiERgqQPCYJ5hbXu7LsUjXA5G9DcA3d9pX1bvUox"
@@ -94,7 +92,7 @@
       "drawdown_after_exit": null,
       "drawdown_window_partial": false,
       "max_drop_from_peak_24h": -0.228120642897521,
-      "copy_entry_price": 0.0000017861878424450844,
+      "copy_entry_price": 0.0000015695281712312692,
       "copy_return_24h": 0.3213295550808055,
       "copy_peak_multiple": 1.3985616523703348,
       "copy_return_follow_out": null,
@@ -102,34 +100,7 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -639.4198538806652,
-      "caller_likely_lost": false,
-      "dumped": false,
-      "rugged": false
+      "caller_likely_lost": false
     }
-  ],
-  "behavior": {
-    "wallet": "G6fUXjMKPJzCY1rveAE6Qm7wy5U3vZgKDJmN1VPAdiZC",
-    "klass": "bot/scalper",
-    "n_trades": 200,
-    "trades_per_day": 33.26595437481952,
-    "distinct_mints": 42,
-    "sell_ratio": 0.55,
-    "median_hold_min": 0.21666666666666667,
-    "round_trips": 40,
-    "sniped": 2,
-    "sniper_sampled": 6,
-    "window_hours": 144.3,
-    "verdict": "33 trades a day, 0min median hold. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "clukz",
-    "x_username": null,
-    "followers": 2813,
-    "bio": null,
-    "avatar_url": "https://pump.mypinata.cloud/ipfs/Qmf8hdLCHhyMCNgWsyp4B4ecpEz4htrpJEMrE2Z7NYJLui",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108635
-  }
+  ]
 }

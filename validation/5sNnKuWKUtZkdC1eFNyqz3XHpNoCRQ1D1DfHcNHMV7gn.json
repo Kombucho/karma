@@ -1,8 +1,8 @@
 {
   "handle": "cryptovillain26",
   "wallet": "5sNnKuWKUtZkdC1eFNyqz3XHpNoCRQ1D1DfHcNHMV7gn",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "5sNnKuWKUtZkdC1eFNyqz3XHpNoCRQ1D1DfHcNHMV7gn",
-    "klass": "bot/scalper",
-    "n_trades": 133,
-    "trades_per_day": 26.43946592794215,
-    "distinct_mints": 26,
-    "sell_ratio": 0.3458646616541353,
-    "median_hold_min": 0.3,
-    "round_trips": 16,
-    "sniped": 1,
-    "sniper_sampled": 5,
-    "window_hours": 120.7,
-    "verdict": "26 trades a day, 0min median hold. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "laxseal45716",
-    "x_username": null,
-    "followers": 937,
-    "bio": null,
-    "avatar_url": "https://socialimages.pump.fun/profile-images/pumpatar/2/Blue~Body-Red~Face-3~Glasses~Hairstyle-2---Brown~Bracelet-green~Winter-Scarf-Green.webp",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108092
-  }
+  "tokens": []
 }

@@ -1,8 +1,8 @@
 {
   "handle": "astaso1",
   "wallet": "AstaWuJuQiAS3AfqmM3xZxrJhkkZNXtW4VyaGQfqV6JL",
-  "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791797668,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -38,40 +38,13 @@
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "AstaWuJuQiAS3AfqmM3xZxrJhkkZNXtW4VyaGQfqV6JL",
-    "klass": "sniper",
-    "n_trades": 11,
-    "trades_per_day": 1.79268327187332,
-    "distinct_mints": 5,
-    "sell_ratio": 0.45454545454545453,
-    "median_hold_min": 0.325,
-    "round_trips": 4,
-    "sniped": 3,
-    "sniper_sampled": 5,
-    "window_hours": 147.3,
-    "verdict": "Aped 3 of 5 sampled coins inside the first minute. Entries that early, that often, aren't luck — that's a cabal seat.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "needyshark31647",
-    "x_username": null,
-    "followers": 139,
-    "bio": null,
-    "avatar_url": null,
-    "banned": false,
-    "is_pump_user": false,
-    "checked_at": 1790108344
-  }
+  "tokens": []
 }

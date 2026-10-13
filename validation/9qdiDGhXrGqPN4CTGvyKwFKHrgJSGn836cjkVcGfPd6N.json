@@ -1,8 +1,8 @@
 {
   "handle": "Aymoryfun",
   "wallet": "9qdiDGhXrGqPN4CTGvyKwFKHrgJSGn836cjkVcGfPd6N",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "9qdiDGhXrGqPN4CTGvyKwFKHrgJSGn836cjkVcGfPd6N",
-    "klass": "bag-whale",
-    "n_trades": 2,
-    "trades_per_day": 0.47540442390227794,
-    "distinct_mints": 2,
-    "sell_ratio": 0,
-    "median_hold_min": null,
-    "round_trips": 0,
-    "sniped": 0,
-    "sniper_sampled": 2,
-    "window_hours": 101,
-    "verdict": "Buys and basically never sells (0% of trades). Either conviction or a bagholder who hasn't capitulated. No exit to read yet.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "aymoryfun9",
-    "x_username": "Aymoryfun",
-    "followers": 73,
-    "bio": null,
-    "avatar_url": "https://socialimages.pump.fun/profile-images/6490f2f9-3122-4b3d-b312-ef87bfc37142/46ac1cee839bcdcbf94147a31a80568e",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108288
-  }
+  "tokens": []
 }
