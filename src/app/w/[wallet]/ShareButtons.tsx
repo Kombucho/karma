@@ -36,7 +36,15 @@ export default function ShareButtons({ text, wallet, target }: { text: string; w
     const PAD = 20;
     const RATIO = 2;
     const top = root.getBoundingClientRect().top;
-    const cut = end ? end.getBoundingClientRect().bottom - top : root.offsetHeight;
+    let cut = end ? end.getBoundingClientRect().bottom - top : root.offsetHeight;
+    // Skipped blocks above the cut (the live "checking…" line) vanish from the picture: take their height out.
+    const endTop = end?.getBoundingClientRect().top ?? Infinity;
+    for (const el of root.querySelectorAll("[data-share-skip]")) {
+      const r = el.getBoundingClientRect();
+      // Only blocks stacked in normal flow shift what's below them; a skipped item inside a flex row doesn't.
+      const parent = el.parentElement ? getComputedStyle(el.parentElement).display : "";
+      if (r.bottom <= endTop && !/flex|grid/.test(parent)) cut -= r.height;
+    }
     const bg = getComputedStyle(document.body).backgroundColor;
     return document.fonts.ready
       .then(() =>
