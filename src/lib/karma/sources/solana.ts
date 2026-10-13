@@ -312,7 +312,7 @@ export class SolanaRpc {
     const hit = await this.cache.get<{ d: TxDelta | null }>(key);
     if (hit) return hit.d;
 
-    const params = [signature, { encoding: "json", maxSupportedTransactionVersion: 0, commitment: "finalized" }];
+    const params = [signature, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }];
     const isRecent = blockTime !== null && Date.now() / 1000 - blockTime < PUBLICNODE_WINDOW_SECONDS;
     let tx: RpcTransaction | null = null;
     if (this.recent && isRecent)

@@ -66,7 +66,7 @@ async function entryTx(rpc: SolanaRpc, sig: string, mint: string, cache: KV): Pr
   const hit = await cache.get<{ v: TokenEntryTx }>(key);
   if (hit) return hit.v;
   const tx = await rpc
-    .call<RpcTransaction | null>("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 0, commitment: "finalized" }])
+    .call<RpcTransaction | null>("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }])
     .catch(() => null);
   if (!tx?.meta) return null;
   const deltas: Record<string, number> = {};
