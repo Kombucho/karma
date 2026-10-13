@@ -38,6 +38,19 @@ interface Launch {
   lines?: string[];
 }
 
+interface DevSummary {
+  wallet?: string;
+  is_dev: boolean | null;
+  launches?: number;
+  capped?: boolean;
+  settled?: number;
+  dumps?: number;
+  bought?: number;
+  bundles?: number;
+  checked?: number;
+  trust?: { grade: string; title: string; karma: number; graduation_rate: number; verdict: string } | null;
+}
+
 const BACKGROUND_SCORES = 3;
 const GRADE_TONE: Record<string, string> = {
   S: "text-emerald-300", A: "text-emerald-300", B: "text-lime-300", C: "text-amber-300", D: "text-orange-400", F: "text-red-400",
@@ -64,6 +77,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
   const [callers, setCallers] = useState<{ total: number; callers: Caller[] } | null | "error">(null);
   const [launch, setLaunch] = useState<Launch | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [dev, setDev] = useState<DevSummary | null>(null);
   const scoring = useRef(false);
   const [inFlight, setInFlight] = useState<Set<string>>(new Set());
 
@@ -84,14 +98,25 @@ export default function CoinIntel({ mint }: { mint: string }) {
       .catch(() => setLaunch({ available: false, reason: "launch check unavailable" }));
   }, [mint, loadCallers]);
 
+  // The dev's own record, once the launch check has named them.
+  const devWallet = launch?.creation?.fee_payer ?? null;
+  useEffect(() => {
+    if (!devWallet) return;
+    fetch(`/api/dev/${devWallet}`, { method: "POST" })
+      .then((r) => r.json())
+      .then((j: DevSummary) => setDev({ ...j, wallet: devWallet }))
+      .catch(() => null);
+  }, [devWallet]);
+
   // Score the earliest unscored callers in the background, then refresh: the panel fills in as people use it.
   useEffect(() => {
     if (scoring.current || !callers || callers === "error") return;
     const todo = callers.callers.filter((c) => !c.scored).slice(0, BACKGROUND_SCORES);
     if (!todo.length) return;
     scoring.current = true;
-    setInFlight(new Set(todo.map((c) => c.wallet)));
     (async () => {
+      await Promise.resolve(); // state updates belong in the async callback, not the effect body
+      setInFlight(new Set(todo.map((c) => c.wallet)));
       for (const c of todo) {
         await fetch(`/api/callouts/${c.wallet}`, { method: "POST" }).catch(() => null);
       }
@@ -231,6 +256,28 @@ export default function CoinIntel({ mint }: { mint: string }) {
           </>
         )}
       </Box>
+
+      {dev?.is_dev && dev.wallet ? (
+        <Box
+          title="THE DEV'S RECORD"
+          tone={dev.trust && (dev.trust.grade === "D" || dev.trust.grade === "F") ? "bad" : undefined}
+          aside={`${dev.launches}${dev.capped ? "+" : ""} LAUNCHES`}
+        >
+          <div className="flex items-baseline gap-3 text-sm">
+            <span className={`silk text-xl font-bold ${dev.trust ? GRADE_TONE[dev.trust.grade] ?? "" : "text-zinc-600"}`}>{dev.trust?.grade ?? "–"}</span>
+            <span className="min-w-0 flex-1 text-zinc-300">
+              {dev.trust ? dev.trust.verdict : "Launches too fresh to grade yet."}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-zinc-500">
+            {dev.trust ? `${dev.trust.karma}/100 · ` : ""}dumped {dev.dumps} of {dev.bought} held · bundled {dev.bundles} of {dev.checked} checked
+            {dev.trust ? ` · ${Math.round(dev.trust.graduation_rate * 100)}% graduated` : ""} ·{" "}
+            <Link href={`/w/${dev.wallet}`} className="underline">
+              full dev card
+            </Link>
+          </p>
+        </Box>
+      ) : null}
     </div>
   );
 }

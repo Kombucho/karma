@@ -26,7 +26,7 @@ const BROWSER_HEADERS = {
 // limiter across the whole run so we don't trip Cloudflare — ~50 req/min, backing off hard on 429/530.
 const pumpLimiter = new RateLimiter(1200);
 
-async function pumpFetch(url: string): Promise<Response | null> {
+export async function pumpFetch(url: string): Promise<Response | null> {
   for (let attempt = 0; attempt < 6; attempt++) {
     await pumpLimiter.take();
     const res = await fetch(url, { headers: BROWSER_HEADERS, signal: AbortSignal.timeout(15_000) });

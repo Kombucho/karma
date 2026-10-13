@@ -46,7 +46,7 @@ const KNOWN_PROGRAMS: Record<string, string> = {
 const FAST_EXIT_S = 120;
 /** Block-0 buyers whose exit we trace (biggest first); the rest are reported as not traced. */
 const TRACE_WALLETS = 8;
-const VERSION = "launch-v1";
+const VERSION = "launch-v2"; // v2: curve vault found by balance, not by pump.fun's bonding_curve field
 
 export interface SlotBuyer {
   wallet: string;
@@ -157,6 +157,7 @@ function thirdPartySol(tx: { meta: unknown; transaction: { message: { instructio
 /** End-of-slot balances of this mint per owner, in raw units, from every successful tx in the slot that touches it. */
 function slotBalances(txs: BlockTx[], mint: string) {
   const balance = new Map<string, bigint>();
+  const peak = new Map<string, bigint>();
   const tips = new Set<string>();
   const cosigned: { signers: string[]; signature: string }[] = [];
   for (const t of txs) {
@@ -166,14 +167,16 @@ function slotBalances(txs: BlockTx[], mint: string) {
     const signers = keys.filter((k) => k.signer).map((k) => k.pubkey);
     for (const b of t.meta.postTokenBalances ?? []) {
       if (b.mint !== mint || !b.owner) continue;
-      balance.set(b.owner, BigInt(b.uiTokenAmount.amount || "0"));
+      const raw = BigInt(b.uiTokenAmount.amount || "0");
+      balance.set(b.owner, raw);
+      if (raw > (peak.get(b.owner) ?? 0n)) peak.set(b.owner, raw);
     }
     keys.forEach((k, i) => {
       if (JITO_TIP_ACCOUNTS.has(k.pubkey) && (t.meta!.postBalances[i] ?? 0) > (t.meta!.preBalances[i] ?? 0)) signers.forEach((s) => tips.add(s));
     });
     if (signers.length >= 2) cosigned.push({ signers, signature: t.transaction.signatures[0] });
   }
-  return { balance, tips, cosigned };
+  return { balance, peak, tips, cosigned };
 }
 
 async function getBlockTxs(rpc: SolanaRpc, slot: number): Promise<BlockTx[] | null> {
@@ -260,6 +263,9 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   }
 
   const s0 = slotBalances(slotTxs, mint);
+  // The curve's vault: the whole supply is minted into it, so any owner that held ≥ half the supply at some point
+  // in the slot is the vault (pump.fun's reported bonding_curve isn't always the token account's owner).
+  for (const [w, peak] of s0.peak) if (peak * 2n >= supply) infra.add(w);
   const holders = [...s0.balance.entries()].filter(([w, raw]) => raw > 0n && !infra.has(w));
   const dev = holders.find(([w]) => w === feePayer || w === creator);
   base.dev_pct = dev ? pctOf(dev[1]) : 0;
@@ -293,7 +299,11 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
 
   if (next1 && next2) {
     const later = new Map<string, bigint>();
-    for (const blk of [next1, next2]) for (const [w, raw] of slotBalances(blk, mint).balance) later.set(w, raw);
+    for (const blk of [next1, next2]) {
+      const sb = slotBalances(blk, mint);
+      for (const [w, p] of sb.peak) if (p * 2n >= supply) infra.add(w);
+      for (const [w, raw] of sb.balance) later.set(w, raw);
+    }
     const snipers = [...later.entries()].filter(([w, raw]) => raw > 0n && !infra.has(w) && !buyerSet.has(w) && w !== feePayer && w !== creator);
     base.next_slots = { wallets: snipers.length, pct: pctOf(snipers.reduce((a, [, r]) => a + r, 0n)) };
   } else {
