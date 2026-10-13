@@ -1,4 +1,5 @@
 import type { KV } from "../cache";
+import { bundleCount, getSightings, recordSightings } from "../wallet-memory";
 import { db } from "../db";
 import type { SolanaRpc } from "./solana";
 import { PUMP_HEADERS } from "./pumpfun";
@@ -57,6 +58,10 @@ export interface SlotBuyer {
   exited_in_s: number | null;
   traced: boolean;
   paid_jito_tip: boolean;
+  /** The creation-block transaction that left them holding (Solscan proof). Absent on checks stored before memory. */
+  buy_sig?: string;
+  /** Other launches wallet memory has seen this wallet bundle (filled at read time, never stored). */
+  seen_launches?: number;
 }
 
 export interface ScoreRow {
@@ -159,6 +164,7 @@ function slotBalances(txs: BlockTx[], mint: string) {
   const balance = new Map<string, bigint>();
   const peak = new Map<string, bigint>();
   const tips = new Set<string>();
+  const firstSig = new Map<string, string>();
   const cosigned: { signers: string[]; signature: string }[] = [];
   for (const t of txs) {
     if (!t.meta || t.meta.err) continue;
@@ -170,13 +176,14 @@ function slotBalances(txs: BlockTx[], mint: string) {
       const raw = BigInt(b.uiTokenAmount.amount || "0");
       balance.set(b.owner, raw);
       if (raw > (peak.get(b.owner) ?? 0n)) peak.set(b.owner, raw);
+      if (raw > 0n && !firstSig.has(b.owner)) firstSig.set(b.owner, t.transaction.signatures[0]);
     }
     keys.forEach((k, i) => {
       if (JITO_TIP_ACCOUNTS.has(k.pubkey) && (t.meta!.postBalances[i] ?? 0) > (t.meta!.preBalances[i] ?? 0)) signers.forEach((s) => tips.add(s));
     });
     if (signers.length >= 2) cosigned.push({ signers, signature: t.transaction.signatures[0] });
   }
-  return { balance, peak, tips, cosigned };
+  return { balance, peak, tips, cosigned, firstSig };
 }
 
 async function getBlockTxs(rpc: SolanaRpc, slot: number): Promise<BlockTx[] | null> {
@@ -290,10 +297,10 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   if (others.length > TRACE_WALLETS) notEvaluated.push(`exit timing for ${others.length - TRACE_WALLETS} smaller block-0 buyers`);
 
   base.slot_buyers = [
-    ...(dev ? [{ wallet: dev[0], pct: base.dev_pct, is_dev: true, exited_in_s: null, traced: false, paid_jito_tip: s0.tips.has(dev[0]) }] : []),
+    ...(dev ? [{ wallet: dev[0], pct: base.dev_pct, is_dev: true, exited_in_s: null, traced: false, paid_jito_tip: s0.tips.has(dev[0]), buy_sig: s0.firstSig.get(dev[0]) }] : []),
     ...others.map(([w, raw], i) => ({
       wallet: w, pct: pctOf(raw), is_dev: false,
-      exited_in_s: i < TRACE_WALLETS ? exits[i] : null, traced: i < TRACE_WALLETS, paid_jito_tip: s0.tips.has(w),
+      exited_in_s: i < TRACE_WALLETS ? exits[i] : null, traced: i < TRACE_WALLETS, paid_jito_tip: s0.tips.has(w), buy_sig: s0.firstSig.get(w),
     })),
   ];
 
@@ -390,6 +397,68 @@ export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): P
   // Settled once the fast-exit window has closed and the block was read: keep it for good. Younger, cache briefly.
   const settled = check.creation !== null && now - check.creation.block_time > FAST_EXIT_S + 60 && !check.not_evaluated.includes("the creation block could not be read");
   await cache.set(memKey, check, settled ? 3600 : 60);
-  if (settled && c) await c.from("wallet_facts").upsert({ key: KEY(mint), v: check, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  if (settled && c) {
+    await c.from("wallet_facts").upsert({ key: KEY(mint), v: check, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    await rememberLaunch(check);
+  }
   return check;
+}
+
+/** Write a settled launch's creation-block buyers into wallet memory (the dev's own buy excluded). */
+export async function rememberLaunch(check: LaunchCheck): Promise<number> {
+  if (!check.creation) return 0;
+  const dev = check.creation.fee_payer;
+  return recordSightings(
+    check.slot_buyers
+      .filter((b) => !b.is_dev)
+      .map((b) => ({
+        wallet: b.wallet,
+        s: {
+          kind: b.exited_in_s !== null ? ("fast_exit" as const) : ("bundle" as const),
+          mint: check.mint,
+          at: check.creation!.block_time,
+          with: dev,
+          pct: b.pct,
+          exited_s: b.exited_in_s,
+          sig: b.buy_sig ?? null,
+          slot: check.creation!.slot,
+        },
+      })),
+  );
+}
+
+/**
+ * Attach what memory knows about each creation-block buyer. One wallet turning up in many creation blocks may be
+ * a public sniper bot; several of THIS launch's buyers turning up TOGETHER in another launch's creation block is
+ * a crew that travels: the same bundle wallets recycled. `crew` lists those other launches.
+ */
+export async function withMemory(check: LaunchCheck): Promise<LaunchCheck & { crew: Array<{ mint: string; shared: string[]; at: number; sig: string | null }> }> {
+  const buyers = check.slot_buyers.filter((b) => !b.is_dev);
+  if (!buyers.length) return { ...check, crew: [] };
+  const seen = await getSightings(buyers.map((b) => b.wallet));
+  const slot_buyers = check.slot_buyers.map((b) => (b.is_dev ? b : { ...b, seen_launches: bundleCount(seen.get(b.wallet), check.mint) }));
+  const together = new Map<string, { shared: Set<string>; at: number; sig: string | null }>();
+  for (const b of buyers) {
+    for (const x of seen.get(b.wallet) ?? []) {
+      if ((x.kind !== "bundle" && x.kind !== "fast_exit") || x.mint === check.mint) continue;
+      const t = together.get(x.mint) ?? { shared: new Set<string>(), at: x.at, sig: x.sig ?? null };
+      t.shared.add(b.wallet);
+      together.set(x.mint, t);
+    }
+  }
+  const crew = [...together]
+    .filter(([, t]) => t.shared.size >= 2)
+    .map(([mint, t]) => ({ mint, shared: [...t.shared], at: t.at, sig: t.sig }))
+    .sort((a, b) => b.shared.length - a.shared.length || b.at - a.at);
+  const repeat = slot_buyers.filter((b) => (b.seen_launches ?? 0) > 0);
+  const lines = [...check.lines];
+  if (crew.length) {
+    const top = crew[0];
+    lines.push(
+      `${top.shared.length} of these block-0 buyers also bundled ${top.mint.slice(0, 4)}… together${crew.length > 1 ? `, and ${crew.length - 1} other launch${crew.length === 2 ? "" : "es"}` : ""}: the same wallets, recycled.`,
+    );
+  } else if (repeat.length) {
+    lines.push(`${repeat.length} block-0 buyer${repeat.length === 1 ? " has" : "s have"} bought other launches' creation blocks too (snipers, or a crew we haven't seen together yet).`);
+  }
+  return { ...check, slot_buyers, lines, crew };
 }

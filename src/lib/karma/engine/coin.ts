@@ -376,7 +376,7 @@ async function walletAgeDays(rpc: SolanaRpc, wallet: string, now: number, cache:
  * Costs nothing beyond the origin page already fetched for age, plus one getTransaction, cached
  * forever (a first funder never changes). Only resolve this for fresh wallets — old ones aren't Sybils.
  */
-async function walletFunder(rpc: SolanaRpc, wallet: string, cache: KV): Promise<{ funder: string | null; funded_sol: number }> {
+export async function walletFunder(rpc: SolanaRpc, wallet: string, cache: KV): Promise<{ funder: string | null; funded_sol: number }> {
   const key = `funder:${wallet}`;
   const hit = await cache.get<{ funder: string | null; funded_sol: number }>(key);
   if (hit) return hit;

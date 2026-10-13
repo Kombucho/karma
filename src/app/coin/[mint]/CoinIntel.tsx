@@ -29,13 +29,15 @@ interface Launch {
   available: boolean;
   reason?: string;
   creation?: { block_time: number; fee_payer: string } | null;
-  slot_buyers?: { wallet: string; pct: number; is_dev: boolean; exited_in_s: number | null; traced: boolean; paid_jito_tip: boolean }[];
+  slot_buyers?: { wallet: string; pct: number; is_dev: boolean; exited_in_s: number | null; traced: boolean; paid_jito_tip: boolean; seen_launches?: number }[];
   others_pct?: number;
   dev_pct?: number;
   score?: { points: number; evaluated_max: number; defined_max: number; band: string; rows: { label: string; points: number; fired: boolean; evaluated: boolean }[] };
   metadata?: { uri_host: string | null; twitter: string | null; website: string | null; telegram: string | null; fingerprint: string | null };
   not_evaluated?: string[];
   lines?: string[];
+  /** Other launches where 2+ of these block-0 buyers bundled together (wallet memory). */
+  crew?: Array<{ mint: string; shared: string[]; at: number; sig: string | null }>;
 }
 
 interface DevSummary {
@@ -101,6 +103,10 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: "danger", text: `${insiders.toFixed(0)}% held by other wallets out of the creation block` });
   else if (sc && sc.points >= 25) flags.push({ level: "careful", text: `launch block scores ${sc.points}/${sc.evaluated_max} on bundle signals${insiders ? ` (${insiders.toFixed(0)}% to other wallets)` : ""}` });
   else if (sc) flags.push({ level: "ok", text: "clean launch block" });
+
+  // Wallet memory: block-0 buyers that bundled other launches before are a recycled crew, not a crowd.
+  const crew = launch?.crew ?? [];
+  if (crew.length) flags.push({ level: "danger", text: `${crew[0].shared.length} block-0 buyers bundled ${crew.length} other launch${crew.length === 1 ? "" : "es"} together before: a recycled crew` });
 
   const firstTen = list.slice(0, 10);
   const earlyBad = firstTen.filter((c) => c.grade === "D" || c.grade === "F").length;
@@ -277,11 +283,12 @@ export default function CoinIntel({ mint }: { mint: string }) {
                   <Link
                     key={b.wallet}
                     href={`/w/${b.wallet}`}
-                    className={`border px-1.5 py-0.5 font-mono text-[11px] ${b.exited_in_s !== null ? "border-red-500/50 text-red-300" : "border-white/15 text-zinc-400"}`}
+                    className={`border px-1.5 py-0.5 font-mono text-[11px] ${b.exited_in_s !== null || b.seen_launches ? "border-red-500/50 text-red-300" : "border-white/15 text-zinc-400"}`}
                   >
                     {b.is_dev ? "dev " : ""}
                     {short(b.wallet)} {b.pct.toFixed(1)}%{b.exited_in_s !== null ? ` · out ${b.exited_in_s}s` : ""}
                     {b.paid_jito_tip ? " · jito" : ""}
+                    {b.seen_launches ? ` · ↻ ${b.seen_launches} launch${b.seen_launches === 1 ? "" : "es"}` : ""}
                   </Link>
                 ))}
               </div>
