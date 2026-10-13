@@ -323,11 +323,11 @@ function Shell({
       <div id="karma-share">
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
-          <Avatar src={avatar ?? avatarUrlFor(handle)} alt={handle ? `@${handle}` : "unlinked wallet"} size={44} />
+          <Avatar src={avatar ?? avatarUrlFor(handle)} alt={handle ? `@${handle}` : fomo ? "Fomo wallet" : "unlinked wallet"} size={44} />
           <span className="silk text-base font-bold">
-            {handle ? `@${handle}` : "Unlinked wallet"}
+            {handle ? `@${handle}` : fomo ? "Fomo wallet" : "Unlinked wallet"}
           </span>
-          {fomo ? (
+          {fomo && handle ? (
             <span className="silk shrink-0 border border-current px-1.5 py-0.5 text-[9px] tracking-[0.1em] text-fuchsia-400" title="Their buys are placed on Fomo (paid by Fomo's gas relayer), where followers copy every trade">
               ON FOMO
             </span>
@@ -367,6 +367,14 @@ function Shell({
           >
             X, linked on pump.fun ↗
           </a>
+        ) : fomo ? (
+          <span
+            data-share-skip
+            className="text-xs text-fuchsia-400/80"
+            title="Fomo doesn't publish its traders' wallets, so no public handle is tied to this one. Its buys are placed on Fomo (paid by Fomo's gas relayer)."
+          >
+            undoxxed: Fomo hides who trades it
+          </span>
         ) : (
           <span data-share-skip className="text-xs text-amber-500/70">verify this is their trading wallet</span>
         )}
