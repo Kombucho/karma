@@ -225,7 +225,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
       {coinView ? (
         <div className="border-b-2 border-foreground">
           <V2Card card={coinView} />
-          <p className="bg-[#14120e] px-4 pb-3 text-center text-[11px] text-[#6b675d]">
+          <p className="bg-[#100f0c] px-4 pb-3 text-center text-[11px] text-[#a39e90]">
             <a href={`/api/card/coin/${mint}`} className="underline hover:text-[#efece1]">coin card image</a>
           </p>
         </div>

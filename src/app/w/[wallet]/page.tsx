@@ -133,12 +133,12 @@ export default async function CardPage({
       {/* v2 caller card: grade, grouped tape, trench bars. Same trust block as the rest of the page. */}
       <V2Card card={card} />
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
-      <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-600" style={{ borderColor: "#2a2823" }}>
+      <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-400" style={{ borderColor: "#2a2823" }}>
         1.00× is the trench average: {rate(TRUST_PRIORS.dump.p)} of calls sold into, {rate(TRUST_PRIORS.rug.p)} that rug.
         The 2× rate is shown and never scored.{" "}
-        <Link href="/methodology" className="underline hover:text-zinc-400">How the grade is built</Link>
+        <Link href="/methodology" className="underline hover:text-foreground">How the grade is built</Link>
         {" · "}
-        <a href={`/api/card/caller/${wallet}`} className="underline hover:text-zinc-400">card image</a>
+        <a href={`/api/card/caller/${wallet}`} className="underline hover:text-foreground">card image</a>
       </p>
 
       {/* Calls too fresh to score, read off the 1h price. Never counted in the grade. */}
