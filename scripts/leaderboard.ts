@@ -14,85 +14,20 @@
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SCORING, TRUST_PRIORS } from "../src/lib/karma/scoring.config";
+import { TRUST_PRIORS } from "../src/lib/karma/scoring.config";
+import { PASS_LINE, rowFromReport, splitBoard } from "../src/lib/karma/board";
+import type { BoardRow } from "../src/lib/karma/data";
 
 const ROOT = process.cwd();
 const VALIDATION_DIR = path.join(ROOT, "validation");
 const OUT_JSON = path.join(ROOT, "seed", "leaderboard.json");
 
-/** Grade ≥C. Below it, Karma is not willing to say "worth following". */
-const PASS_LINE = SCORING.trustGrades.C;
-
-interface Row {
-  handle: string | null;
-  wallet: string;
-  karma: number | null;
-  karma_low: number | null;
-  karma_high: number | null;
-  grade: string | null;
-  title: string | null;
-  n: number;
-  dumps: number;
-  rugs: number;
-  wins: number;
-  /** Shrunk rates as a multiple of the market's own — 1.0 is exactly average. */
-  dumpVsMarket: number | null;
-  rugVsMarket: number | null;
-  dumpRate: number | null;
-  rugRate: number | null;
-  twoXRate: number | null;
-  confidence: string;
-  floored: boolean;
-  unproven: boolean;
-  verdict: string;
-  computed_at: number | null;
-  /** For wallets with no callout record: the behavioural bucket, so nothing is "unproven". */
-  behavior: string | null;
-  behaviorVerdict: string | null;
-  medianHoldMin: number | null;
-  tradesPerDay: number | null;
-  sniped: number | null;
-  sniperSampled: number | null;
-}
+type Row = BoardRow;
 
 async function load(): Promise<Row[]> {
   const files = (await readdir(VALIDATION_DIR)).filter((f) => f.endsWith(".json"));
   const rows: Row[] = [];
-  for (const f of files) {
-    const d = JSON.parse(await readFile(path.join(VALIDATION_DIR, f), "utf8"));
-    const t = d.trust;
-    const s = d.score ?? {};
-    rows.push({
-      handle: d.handle ?? null,
-      wallet: d.wallet,
-      karma: t?.karma ?? null,
-      karma_low: t?.karma_low ?? null,
-      karma_high: t?.karma_high ?? null,
-      grade: t?.grade ?? null,
-      title: t?.title ?? null,
-      n: t?.n ?? 0,
-      dumps: s.dumps ?? 0,
-      rugs: s.rugs ?? 0,
-      wins: s.wins ?? 0,
-      dumpVsMarket: t?.dump_vs_market ?? null,
-      rugVsMarket: t?.rug_vs_market ?? null,
-      dumpRate: t?.dump_rate ?? null,
-      rugRate: t?.rug_rate ?? null,
-      twoXRate: t?.opportunity?.two_x_rate ?? null,
-      confidence: t?.confidence ?? "low",
-      floored: t?.grade_floored ?? false,
-      // v3 has no UNPROVEN cliff: a wallet is either scored, or it has no public record at all.
-      unproven: !t,
-      verdict: t?.verdict ?? s.verdict ?? "",
-      computed_at: d.computed_at ?? null,
-      behavior: d.behavior?.klass ?? null,
-      behaviorVerdict: d.behavior?.verdict ?? null,
-      medianHoldMin: d.behavior?.median_hold_min ?? null,
-      tradesPerDay: d.behavior?.trades_per_day ?? null,
-      sniped: d.behavior?.sniped ?? null,
-      sniperSampled: d.behavior?.sniper_sampled ?? null,
-    });
-  }
+  for (const f of files) rows.push(rowFromReport(JSON.parse(await readFile(path.join(VALIDATION_DIR, f), "utf8"))));
   return rows;
 }
 
@@ -121,11 +56,8 @@ function table(rows: Row[]): string {
 
 async function main() {
   const rows = await load();
-  const scored = rows.filter((r) => r.karma !== null);
-  const norecord = rows.filter((r) => r.karma === null);
-
-  const highest = scored.filter((r) => r.karma! >= PASS_LINE).sort((a, b) => b.karma! - a.karma!);
-  const shame = scored.filter((r) => r.karma! < PASS_LINE).sort((a, b) => a.karma! - b.karma!);
+  const { highest, shame, unproven: norecord } = splitBoard(rows);
+  const scored = [...highest, ...shame];
 
   const bar = "═".repeat(78);
   console.log(`\n${bar}\n  HIGHEST KARMA  (${highest.length})  — grade ≥C (karma ≥${PASS_LINE}), best first\n${bar}`);

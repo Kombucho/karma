@@ -11,6 +11,7 @@
     "call-times": "tsx scripts/fetch-call-times.ts",
     "score-callouts": "tsx scripts/score-from-callouts.ts",
     "pull-live": "tsx scripts/pull-live-reports.ts",
+    "daily": "npm run harvest-pnl && npm run score-callouts -- --new && npm run pull-live -- --write && npm run leaderboard",
     "harvest-pnl": "tsx scripts/harvest-pnl-leaderboard.ts",
     "fingerprint": "tsx scripts/trade-fingerprint.ts",
     "scan-coins": "tsx scripts/scan-top-coins.ts",
@@ -33,6 +34,7 @@
     "@solana/kit": "^8.3.0",
     "@supabase/supabase-js": "^2.117.1",
     "@vercel/analytics": "^2.0.1",
+    "html-to-image": "^1.11.11",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8"

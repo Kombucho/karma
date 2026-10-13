@@ -5,7 +5,7 @@ import BuyKarma from "./BuyKarma";
 import FortuneCookie from "./FortuneCookie";
 import HeroGallery, { type GalleryPerson } from "./HeroGallery";
 import TryOne from "./TryOne";
-import { coverageStats, getLeaderboard, gradeIndex, getQuotes } from "@/lib/karma/data";
+import { coverageStats, getLiveLeaderboard, gradeIndex, getQuotes } from "@/lib/karma/data";
 import { avatarUrlFor } from "@/lib/karma/grade-ui";
 
 /**
@@ -36,7 +36,7 @@ export default async function Home({
   searchParams: Promise<{ notfound?: string }>;
 }) {
   const { notfound } = await searchParams;
-  const board = getLeaderboard();
+  const board = await getLiveLeaderboard();
   const grades = gradeIndex();
   const stats = coverageStats();
 

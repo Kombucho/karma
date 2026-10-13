@@ -21,6 +21,7 @@
  *   npm run score-callouts -- @Chairman_DN   # single handle
  *   npm run score-callouts -- Be24G...       # single wallet address
  *   npm run score-callouts -- --full         # re-fetch every wallet (picks up new callouts)
+ *   npm run score-callouts -- --new          # only wallets never scored (what `npm run daily` uses)
  *
  * Output: validation/<wallet>.json (trust-v3 applied). The scoring itself lives in src/lib/karma/callouts.ts,
  * shared with the live route that scores any wallet a visitor looks up.
@@ -122,7 +123,8 @@ async function main() {
     const prior = ((await readReport(wallet))?.tokens ?? []) as Scored[];
     let report;
     try {
-      report = await scoreCallouts(wallet, { handle, prior, cache, now, solPrice, log: (l) => console.log(l) });
+      // Settled calls never change, so only --full re-prices them; everything else prices new calls only.
+      report = await scoreCallouts(wallet, { handle, prior, cache, now, solPrice, reuseSettled: !full, log: (l) => console.log(l) });
     } catch (e) {
       // Network drop or indexer outage mid-wallet: retry the whole wallet in a later pass, never half-write it.
       console.log(`  failed: ${(e as Error).message}`);
@@ -152,6 +154,11 @@ async function main() {
     }
     queue.push(t);
   }
+  // Wallets never scored first (today's harvest), then the ones with calls waiting to settle.
+  const isNew = new Map(await Promise.all(queue.map(async (t) => [t.wallet, !(await readReport(t.wallet))] as const)));
+  queue.sort((a, b) => Number(isNew.get(b.wallet)) - Number(isNew.get(a.wallet)));
+  // --new: only wallets never scored. The daily run uses it; known wallets refresh when someone opens them.
+  if (process.argv.includes("--new")) queue = queue.filter((t) => isNew.get(t.wallet));
   console.log(`\n${queue.length} to score · ${targets.length - queue.length} already on corrected model`);
 
   // Retry transient (rate-limit) failures in cooldown passes until none remain.

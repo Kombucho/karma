@@ -51,15 +51,13 @@ export default async function CardPage({
   // Not scored yet: score its callouts live (and keep the result), showing its trading meanwhile.
   if (!report) {
     return (
-      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach}>
-        <LiveCallouts wallet={wallet} mode="first" />
+      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
         <BehaviorCard wallet={wallet} />
         <SeenInCoins wallet={wallet} />
       </Shell>
     );
   }
 
-  const s = report.score;
   const stale = needsRescore(report);
   const scored = report.tokens.filter((t) => t.status === "scored");
 
@@ -72,8 +70,7 @@ export default async function CardPage({
         ? "No public pump.fun calls found. This wallet doesn't shill, it just trades."
         : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
     return (
-      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach}>
-        {stale ? <LiveCallouts wallet={wallet} mode="refresh" /> : null}
+      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
         <div className="px-6 py-8">
           <div className="flex items-center gap-4">
             <span className="grid h-16 w-16 place-items-center rounded-xl bg-white/5 text-3xl font-bold text-zinc-500 ring-1 ring-white/10">
@@ -108,8 +105,7 @@ export default async function CardPage({
     `receipts, not vibes:`;
 
   return (
-    <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach}>
-      {stale ? <LiveCallouts wallet={wallet} mode="refresh" /> : null}
+    <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
       {/* headline grade */}
       <div className={`flex items-stretch gap-0 border-b-2 ${gs.bg}`} style={{ borderColor: "#2a2823" }}>
         <div
@@ -147,13 +143,13 @@ export default async function CardPage({
         <Stat
           label="Dumps on you"
           value={vsMarket(t.dump_vs_market)}
-          sub={`${s.dumps} of ${t.n} calls`}
+          sub={`${Math.round(t.dump_rate_observed * t.n)} of ${t.n} calls`}
           accent={vsMarketColor(t.dump_vs_market)}
         />
         <Stat
           label="Calls that rug"
           value={vsMarket(t.rug_vs_market)}
-          sub={`${s.rugs} of ${t.n} calls`}
+          sub={`${Math.round(t.rug_rate_observed * t.n)} of ${t.n} calls`}
           accent={vsMarketColor(t.rug_vs_market)}
         />
         <Stat
@@ -168,7 +164,8 @@ export default async function CardPage({
           accent="text-zinc-100"
         />
       </div>
-      <p className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-600" style={{ borderColor: "#2a2823" }}>
+      {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
+      <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-600" style={{ borderColor: "#2a2823" }}>
         1.00× is the trench average: {rate(0.199)} of calls dumped into, {rate(0.45)} that rug on
         their own. Evidence is how much of the score is their own record versus the trench baseline.
       </p>
@@ -240,7 +237,7 @@ export default async function CardPage({
       <Receipts tokens={report.tokens} />
 
       <div className="border-t-2 px-6 py-5" style={{ borderColor: "#2a2823" }}>
-        <ShareButtons text={shareText} wallet={wallet} />
+        <ShareButtons text={shareText} wallet={wallet} target="karma-share" />
         <p className="mt-3 text-center text-[11px] text-zinc-600">
           Scored {new Date(t.as_of * 1000).toISOString().slice(0, 10)} · from on-chain history
         </p>
@@ -278,6 +275,7 @@ function Shell({
   source,
   sybil,
   followers,
+  live,
   children,
 }: {
   handle: string | null;
@@ -285,10 +283,15 @@ function Shell({
   source?: string | null;
   sybil?: SybilMembership | null;
   followers?: number | null;
+  /** Score callouts live: "first" (no report yet) or "refresh" (stale). Same slot in every branch, so the
+   *  running loop survives the page re-rendering from one branch into another between rounds. */
+  live?: "first" | "refresh" | null;
   children: React.ReactNode;
 }) {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-5 py-10">
+      {/* #karma-share: identity row + the card's top half is what "Share on X" turns into an image. */}
+      <div id="karma-share">
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
           <Avatar src={avatarUrlFor(handle)} alt={handle ? `@${handle}` : "unlinked wallet"} size={44} />
@@ -314,12 +317,13 @@ function Shell({
             href={source}
             target="_blank"
             rel="noopener noreferrer"
+            data-share-skip
             className="text-xs text-zinc-500 hover:text-zinc-300"
           >
             source ↗
           </a>
         ) : (
-          <span className="text-xs text-amber-500/70">verify this is their trading wallet</span>
+          <span data-share-skip className="text-xs text-amber-500/70">verify this is their trading wallet</span>
         )}
       </div>
 
@@ -331,7 +335,9 @@ function Shell({
           <span className="text-background">KARMA CARD</span>
           <span>RECEIPTS, NOT VIBES</span>
         </div>
+        {live ? <LiveCallouts key={wallet} wallet={wallet} mode={live} /> : null}
         {children}
+      </div>
       </div>
 
       <p className="mt-4 text-center text-xs text-zinc-600">
