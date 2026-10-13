@@ -1,5 +1,5 @@
 import type { KV } from "./cache";
-import { RateLimiter, HttpError, fetchJson } from "./http";
+import { DeadlineError, RateLimiter, HttpError, fetchJson } from "./http";
 import { MINUTE_15, getCandles } from "./sources/geckoterminal";
 import { getTokenMeta } from "./sources/dexscreener";
 import { PriceSeries } from "./engine/prices";
@@ -349,7 +349,9 @@ export async function evaluateCallout(
         r.pools.push(pool.address);
       }
     }
-  } catch {
+  } catch (e) {
+    // Out of time is not "no price": let the live route keep it unsettled so the next look prices it.
+    if (e instanceof DeadlineError) throw e;
     // indexer hiccup — fall through to the pump.fun upside-only path
   }
 
