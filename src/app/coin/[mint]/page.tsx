@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
-import { Children } from "react";
+import { Children, Suspense } from "react";
 import { BASE58_ADDRESS, EVM_ADDRESS } from "@/lib/karma/data";
 import { scanCoin, type CoinScan, type CoinHolder, type DevProfile, type EvmMarket, type HolderSample } from "@/lib/karma/engine/coin";
 import type { TokenSafety } from "@/lib/karma/sources/token-safety";
@@ -20,6 +20,8 @@ import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
 import ChartReadPanel from "./ChartRead";
 import HoldToScan from "./HoldToScan";
+import CoinIntel from "./CoinIntel";
+import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
 import { SESSION_COOKIE, TIERS, canFreshScan, clientIp, recordFreshScan, resolveAccess, type Access } from "@/lib/karma/access";
 
 /** Chart health only makes sense once a coin has ~2 days of candles; below that it's sniper noise. */
@@ -91,18 +93,70 @@ export async function generateMetadata({ params }: { params: Promise<{ mint: str
 export default async function CoinPage({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
   if (!BASE58_ADDRESS.test(mint) && !EVM_ADDRESS.test(mint)) notFound();
+  // The fast reads (callers, the launch block) render at once; the holder scan streams in under them.
+  const pump = await pumpFunCoinRecord(mint, serverCache).catch(() => null);
+  return (
+    <main className="mx-auto w-full max-w-xl flex-1 px-5 py-10">
+      {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
+      {BASE58_ADDRESS.test(mint) ? <CoinIntel mint={mint} /> : null}
+      <Suspense fallback={<ScanLoading />}>
+        <ScanSection mint={mint} bare={!!pump} />
+      </Suspense>
+    </main>
+  );
+}
+
+/** The holder scan: holders, funders and fan-outs read live off the chain. Cold, it takes about a minute. */
+function ScanLoading() {
+  return (
+    <div className="border-2 border-foreground bg-white/[0.02] px-6 py-12 text-center">
+      <p className="silk animate-pulse text-sm tracking-[0.14em] text-zinc-300">READING THE HOLDERS…</p>
+      <p className="mt-4 text-sm leading-relaxed text-zinc-500">
+        pulling every holder, who funded them, and how far the money fans out. a cold scan takes about a minute;
+        the callers and the launch above are already in.
+      </p>
+      <p className="mt-3 text-xs leading-relaxed text-zinc-600">
+        free-tier chain reads. once anyone has scanned a coin, the next look is instant.
+      </p>
+    </div>
+  );
+}
+
+/** Coin name, logo and explorer link: from pump.fun's record, so it's up before any scan. */
+function CoinHeader({ mint, name, symbol, logo }: { mint: string; name: string | null; symbol: string | null; logo: string | null }) {
+  const isEvm = mint.startsWith("0x");
+  return (
+    <div className="mb-3 flex items-center justify-between text-sm">
+      <div className="flex items-center gap-3">
+        <Avatar src={logo} alt={symbol ? `$${symbol}` : "coin"} size={44} />
+        <span className="text-lg font-semibold">{symbol ? `$${symbol}` : "Coin scan"}</span>
+        {name ? <span className="text-xs text-zinc-500">{name}</span> : null}
+      </div>
+      <a
+        href={isEvm ? `https://bscscan.com/token/${mint}` : `https://solscan.io/token/${mint}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-mono text-xs text-zinc-500 hover:text-zinc-300"
+      >
+        {shortWallet(mint)}
+      </a>
+    </div>
+  );
+}
+
+async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
 
   let got: Awaited<ReturnType<typeof getScan>>;
   try {
     got = await getScan(mint);
   } catch (e) {
     return (
-      <Shell mint={mint} name={null} symbol={null} logo={null}>
+      <Shell bare={bare} mint={mint} name={null} symbol={null} logo={null}>
         <div className="px-6 py-10 text-center">
           <p className="silk text-sm tracking-[0.14em] text-zinc-300">THE CHAIN WAS SLOW</p>
           <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-            the scan timed out before it finished. just refresh and try again — a cold scan can take
-            up to 30 seconds.
+            the scan timed out before it finished. just refresh and try again — a cold scan takes about
+            a minute.
           </p>
           <p className="mt-2 text-xs leading-relaxed text-zinc-600">
             young project on the free tier, the dev is caffeinating to make this faster.
@@ -116,7 +170,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   if ("blocked" in got) {
     const a = got.blocked;
     return (
-      <Shell mint={mint} name={null} symbol={null} logo={null}>
+      <Shell bare={bare} mint={mint} name={null} symbol={null} logo={null}>
         <HoldToScan used={a.used} daily={a.daily} wallet={a.wallet} holdingUsd={a.holdingUsd} tiers={TIERS.map((t) => ({ ...t }))} />
       </Shell>
     );
@@ -126,7 +180,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   // Ineligible: say why, never render a hollow scan.
   if (!scan.eligible || !scan.summary) {
     return (
-      <Shell mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
+      <Shell bare={bare} mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
         <div className="px-6 py-8">
           <p className="text-xl font-bold text-zinc-300">NOTHING TO READ YET</p>
           <ul className="mt-3 space-y-1.5 text-sm text-zinc-400">
@@ -142,7 +196,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   // EVM coins get their own body: no free holder index off Solana, so it's the dev-and-market read.
   if (scan.chain === "evm" && scan.market) {
     return (
-      <Shell mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
+      <Shell bare={bare} mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
         <EvmScan scan={scan} market={scan.market} />
       </Shell>
     );
@@ -184,7 +238,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   const devLabel = !dev ? "dev" : dev.launches === null ? "dev holds" : "dev launched / grad";
 
   return (
-    <Shell mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
+    <Shell bare={bare} mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
       <VerdictStrip verdict={verdict} chips={[...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)].slice(0, 3)} provisional={scan.provisional} />
 
       {/* numbers before prose: the figures that answer "is this a trap". A figure we don't have is dropped, not dashed. */}
@@ -775,12 +829,13 @@ function MarketTide({ regime }: { regime: MarketRegime }) {
   );
 }
 
-async function Shell({ mint, name, symbol, logo, children }: { mint: string; name: string | null; symbol: string | null; logo?: string | null; children: React.ReactNode }) {
+async function Shell({ mint, name, symbol, logo, bare, children }: { mint: string; name: string | null; symbol: string | null; logo?: string | null; bare?: boolean; children: React.ReactNode }) {
   const isEvm = mint.startsWith("0x");
   // The market tide, fetched once and cached 10 min — cheap context on every scan, both chains.
   const regime = await fetchMarketRegime(serverCache, Math.floor(Date.now() / 1000)).catch(() => null);
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-5 py-10">
+    <div>
+      {bare ? null : (
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
           <Avatar src={logo ?? null} alt={symbol ? `$${symbol}` : "coin"} size={44} />
@@ -796,6 +851,7 @@ async function Shell({ mint, name, symbol, logo, children }: { mint: string; nam
           {shortWallet(mint)}
         </a>
       </div>
+      )}
       {regime ? <MarketTide regime={regime} /> : null}
       <div className="overflow-hidden border-2 border-foreground bg-white/[0.02]">{children}</div>
       <p className="mt-4 text-center text-xs text-zinc-600">
@@ -804,6 +860,6 @@ async function Shell({ mint, name, symbol, logo, children }: { mint: string; nam
           methodology
         </Link>
       </p>
-    </main>
+    </div>
   );
 }
