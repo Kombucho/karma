@@ -229,6 +229,23 @@ export function sybilIndex(): Map<string, SybilMembership> {
 }
 
 /** Is this wallet a known Sybil-farm deployer, funder, or puppet? Null if clean. */
+let _fomo: Set<string> | null = null;
+/**
+ * Wallets proven to trade on Fomo: their buys are paid for by Fomo's gas relayer (seed/fomo_traders.json,
+ * npm run harvest-fomo). Chain evidence, read from the wallet's own transactions, never from Fomo.
+ */
+export function tradesOnFomo(wallet: string): boolean {
+  if (!_fomo) {
+    try {
+      const j = JSON.parse(readFileSync(path.join(ROOT, "seed", "fomo_traders.json"), "utf8")) as { traders: Array<{ wallet: string; evidence: string | null }> };
+      _fomo = new Set(j.traders.filter((t) => t.evidence).map((t) => t.wallet));
+    } catch {
+      _fomo = new Set();
+    }
+  }
+  return _fomo.has(wallet);
+}
+
 export function sybilFor(wallet: string): SybilMembership | null {
   return sybilIndex().get(wallet) ?? null;
 }
