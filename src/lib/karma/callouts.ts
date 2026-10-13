@@ -379,6 +379,13 @@ function positionsFromTrades(trades: PumpTrade[]): Map<string, PumpPosition> {
   return out;
 }
 
+/** Coins this wallet launched on pump.fun (first page of 70: the recent ones, which are the ones in view). */
+export async function ownLaunches(wallet: string): Promise<Set<string>> {
+  const res = await pumpFetch(`https://frontend-api-v3.pump.fun/coins?creator=${wallet}&limit=100&offset=0`).catch(() => null);
+  const coins = res?.ok ? ((await res.json().catch(() => [])) as Array<{ mint: string }>) : [];
+  return new Set((Array.isArray(coins) ? coins : []).map((c) => c.mint));
+}
+
 export async function fetchApeCalls(wallet: string, since: number, now: number, cache: KV): Promise<{ calls: PumpCallout[]; positions: Map<string, PumpPosition>; venues: Map<string, "fomo" | "other"> }> {
   const trades: PumpTrade[] = [];
   let cursor: string | null = null;
@@ -397,12 +404,14 @@ export async function fetchApeCalls(wallet: string, since: number, now: number, 
     if (!cursor || !batch.length || oldest < since) break;
   }
 
+  // A dev buying its own launch isn't calling it to anyone: that's Dev Karma's to grade, not an ape.
+  const launched = await ownLaunches(wallet);
   const first = new Map<string, PumpTrade>();
   for (const t of trades.sort((a, b) => +new Date(a.timestamp) - +new Date(b.timestamp))) {
     if (!first.has(t.mint)) first.set(t.mint, t);
   }
   const entries = [...first.values()]
-    .filter((t) => t.isBuy)
+    .filter((t) => t.isBuy && !launched.has(t.mint))
     .map((t) => ({ mint: t.mint, at: Math.floor(new Date(t.timestamp).getTime() / 1000), tx: t.tx }))
     .filter((e) => e.at >= since)
     .sort((a, b) => b.at - a.at);
