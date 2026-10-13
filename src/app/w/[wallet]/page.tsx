@@ -43,7 +43,10 @@ export default async function CardPage({
 
   const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
-  const handle = report?.handle ?? identity?.handle ?? null;
+  // The X handle the wallet linked through pump.fun's own sign-in wins: it's declared, not guessed.
+  const xHandle = report?.identity?.x_username ?? null;
+  const handle = xHandle ?? report?.handle ?? identity?.handle ?? null;
+  const avatar = report?.identity?.avatar_url ?? null;
   const sybil = sybilFor(wallet);
   // Reach from the pump.fun profile (enrich-identities). Validation block covers every scored
   // caller; kols.json is the fallback for seed-listed ones. Never touches the grade.
@@ -52,7 +55,7 @@ export default async function CardPage({
   // Not scored yet: score its callouts live (and keep the result), showing its trading meanwhile.
   if (!report) {
     return (
-      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
+      <Shell handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
         <BehaviorCard wallet={wallet} />
         <SeenInCoins wallet={wallet} />
       </Shell>
@@ -78,7 +81,7 @@ export default async function CardPage({
           ? `No public calls, so we grade their buys: only ${scored.length} settled so far. Too thin to read, so we don't pretend.`
           : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
     return (
-      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+      <Shell handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
         <div className="px-6 py-8">
           <div className="flex items-center gap-4">
             <span className="grid h-16 w-16 place-items-center rounded-xl bg-white/5 text-3xl font-bold text-zinc-500 ring-1 ring-white/10">
@@ -113,7 +116,7 @@ export default async function CardPage({
     `receipts, not vibes:`;
 
   return (
-    <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+    <Shell handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
       {apes ? (
         <p className="silk border-b-2 bg-white/[0.04] px-6 py-2 text-[10px] tracking-[0.1em] text-zinc-400" style={{ borderColor: "#2a2823" }}>
           {fomo
@@ -286,6 +289,8 @@ function SybilBanner({ sybil }: { sybil: SybilMembership }) {
 
 function Shell({
   handle,
+  xLinked,
+  avatar,
   wallet,
   source,
   sybil,
@@ -294,6 +299,10 @@ function Shell({
   children,
 }: {
   handle: string | null;
+  /** The handle is the X account linked on the wallet's pump.fun profile. */
+  xLinked?: boolean;
+  /** pump.fun profile picture; the X avatar (unavatar) is the fallback, then the frog. */
+  avatar?: string | null;
   wallet: string;
   source?: string | null;
   sybil?: SybilMembership | null;
@@ -309,7 +318,7 @@ function Shell({
       <div id="karma-share">
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
-          <Avatar src={avatarUrlFor(handle)} alt={handle ? `@${handle}` : "unlinked wallet"} size={44} />
+          <Avatar src={avatar ?? avatarUrlFor(handle)} alt={handle ? `@${handle}` : "unlinked wallet"} size={44} />
           <span className="silk text-base font-bold">
             {handle ? `@${handle}` : "Unlinked wallet"}
           </span>
@@ -336,6 +345,17 @@ function Shell({
             className="text-xs text-zinc-500 hover:text-zinc-300"
           >
             source ↗
+          </a>
+        ) : xLinked && handle ? (
+          <a
+            href={`https://x.com/${handle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-share-skip
+            className="text-xs text-zinc-500 hover:text-zinc-300"
+            title="This X account is linked to the wallet on its pump.fun profile"
+          >
+            X, linked on pump.fun ↗
           </a>
         ) : (
           <span data-share-skip className="text-xs text-amber-500/70">verify this is their trading wallet</span>
