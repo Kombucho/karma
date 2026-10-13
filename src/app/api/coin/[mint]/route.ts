@@ -1,4 +1,6 @@
 import { scanCoin, type CoinScan } from "@/lib/karma/engine/coin";
+import { isPlatformDeployer, migratedLead } from "@/lib/karma/cards/model";
+import { devBundleHistory } from "@/lib/karma/dev-bundle-history";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
@@ -47,7 +49,26 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
     }
   }
 
-  return Response.json(scan, {
+  // The dev block leads with migrated count and the last-10 bundle history. History reads stored
+  // scans only here — a fresh scan of ten other mints does not belong on this request.
+  let body: CoinScan = scan;
+  if (scan.dev?.wallet) {
+    const history = await devBundleHistory(scan.dev.wallet, serverCache, { maxFresh: 0 }).catch(() => null);
+    const launches = scan.dev.launches;
+    const migrated = scan.dev.graduated ?? 0;
+    body = {
+      ...scan,
+      dev: {
+        ...scan.dev,
+        migrated: launches != null ? migratedLead(migrated, launches, scan.dev.launches_capped) : null,
+        platform_like: launches != null && isPlatformDeployer(launches, migrated),
+        bundle_history: history?.rows ?? [],
+        bundle_history_note: history?.note ?? "Bundle history unavailable.",
+      },
+    };
+  }
+
+  return Response.json(body, {
     status: scan.eligible ? 200 : 422,
     headers: { "cache-control": `public, s-maxage=${SCAN_TTL}, stale-while-revalidate=60` },
   });

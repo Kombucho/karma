@@ -6,6 +6,7 @@ import { PriceSeries } from "./engine/prices";
 import { aggregate, labelFor, trustBreakdown, isRuggedForTrust, isDumped, hadTwoXShot } from "./engine/rules";
 import { SCORING, TRUST_PRIORS } from "./scoring.config";
 import type { Candle, TokenResult } from "./types";
+import { pumpFrontFetch } from "./sources/pump-http";
 
 /**
  * Callout-first scoring core, shared by the offline sweep (scripts/score-from-callouts.ts) and the live
@@ -16,12 +17,6 @@ import type { Candle, TokenResult } from "./types";
  * own numbers only ever produce an upside-only WIN, never a manufactured rug.
  */
 
-const BROWSER_HEADERS = {
-  "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
-  "Origin": "https://pump.fun",
-  "Referer": "https://pump.fun/",
-};
-
 // Global pacer for ALL pump.fun frontend calls (callouts + positions + sol-price). One shared
 // limiter across the whole run so we don't trip Cloudflare — ~50 req/min, backing off hard on 429/530.
 const pumpLimiter = new RateLimiter(1200);
@@ -29,7 +24,8 @@ const pumpLimiter = new RateLimiter(1200);
 export async function pumpFetch(url: string): Promise<Response | null> {
   for (let attempt = 0; attempt < 6; attempt++) {
     await pumpLimiter.take();
-    const res = await fetch(url, { headers: BROWSER_HEADERS, signal: AbortSignal.timeout(15_000) });
+    const res = await pumpFrontFetch(url, 15_000);
+    if (!res) continue;
     if (res.ok) return res;
     if (res.status === 429 || res.status >= 500) {
       pumpLimiter.penalize(Math.min(30_000, 2000 * 2 ** attempt)); // 2s,4s,8s… whole-limiter cooldown

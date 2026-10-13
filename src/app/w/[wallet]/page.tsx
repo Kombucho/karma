@@ -18,7 +18,10 @@ import {
 } from "@/lib/karma/data";
 import { provisionalRead } from "@/lib/karma/engine/rules";
 import { needsRescore } from "@/lib/karma/callouts";
-import { GRADE_STYLE, avatarUrlFor, karmaColor, mult, pct, rate, shortWallet, tokenOutcome, vsMarket, vsMarketColor } from "@/lib/karma/grade-ui";
+import { GRADE_STYLE, avatarUrlFor, mult, pct, rate, shortWallet, tokenOutcome, vsMarket } from "@/lib/karma/grade-ui";
+import { callerCard } from "@/lib/karma/cards/model";
+import { TRUST_PRIORS } from "@/lib/karma/scoring.config";
+import V2Card from "@/components/V2Card";
 
 export async function generateMetadata({
   params,
@@ -105,100 +108,20 @@ export default async function CardPage({
     `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} calls.\n\n` +
     `receipts, not vibes:`;
 
+  const card = callerCard({ handle, wallet, trust: t, tokens: report.tokens });
+
   return (
     <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
-      {/* headline grade */}
-      <div className={`flex items-stretch gap-0 border-b-2 ${gs.bg}`} style={{ borderColor: "#2a2823" }}>
-        <div
-          className={`silk grid w-28 shrink-0 place-items-center border-r-2 text-6xl font-bold ${gs.text}`}
-          style={{ borderColor: "#2a2823" }}
-        >
-          {grade}
-        </div>
-        <div className="min-w-0 px-5 py-5">
-          <p className={`silk text-2xl font-bold tracking-tight ${gs.text}`}>{gs.title.toUpperCase()}</p>
-          <p className="mt-2 text-[15px] leading-snug text-zinc-300">{t.verdict}</p>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
-            <span className={`kscore text-3xl tnum ${karmaColor(t.karma)}`}>
-              {t.karma}
-              <span className="text-sm font-normal text-zinc-600">/100</span>
-            </span>
-            {/* The band, always shown. A 6-call read and a 40-call read are not the same claim,
-                and hiding that behind a single number is how every other tracker overclaims. */}
-            <span className="text-xs tnum text-zinc-500">
-              95% band {t.karma_low}–{t.karma_high} · {t.confidence} confidence · {t.n} calls
-            </span>
-          </div>
-          {t.grade_floored ? (
-            <p className="mt-2 border-2 border-red-500/40 bg-red-500/10 px-2 py-1 text-xs text-red-300">
-              Grade capped at {grade}: they dump into their own buyers well above the trench rate.
-              The formula alone would have graded them higher. It does not get to.
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      {/* What the score is actually made of. Rates against the market, because 45% of every
-          KOL-called coin collapses anyway — an absolute rug rate grades the asset class. */}
-      <div className="grid grid-cols-1 border-b-2 sm:grid-cols-3" style={{ borderColor: "#2a2823" }}>
-        <Stat
-          label="Dumps on you"
-          value={vsMarket(t.dump_vs_market)}
-          sub={`${Math.round(t.dump_rate_observed * t.n)} of ${t.n} calls`}
-          accent={vsMarketColor(t.dump_vs_market)}
-        />
-        <Stat
-          label="Calls that rug"
-          value={vsMarket(t.rug_vs_market)}
-          sub={`${Math.round(t.rug_rate_observed * t.n)} of ${t.n} calls`}
-          accent={vsMarketColor(t.rug_vs_market)}
-        />
-        <Stat
-          label="Evidence"
-          value={
-            <>
-              {Math.round(t.evidence_weight * 100)}
-              <span className="font-sans text-base font-normal">%</span>
-            </>
-          }
-          sub={`their own record, ${t.n} calls`}
-          accent="text-zinc-100"
-        />
-      </div>
+      {/* v2 caller card: grade, grouped tape, trench bars. Same trust block as the rest of the page. */}
+      <V2Card card={card} />
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
       <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-600" style={{ borderColor: "#2a2823" }}>
-        1.00× is the trench average: {rate(0.199)} of calls dumped into, {rate(0.45)} that rug on
-        their own. Evidence is how much of the score is their own record versus the trench baseline.
+        1.00× is the trench average: {rate(TRUST_PRIORS.dump.p)} of calls sold into, {rate(TRUST_PRIORS.rug.p)} that rug.
+        The 2× rate is shown and never scored.{" "}
+        <Link href="/methodology" className="underline hover:text-zinc-400">How the grade is built</Link>
+        {" · "}
+        <a href={`/api/card/caller/${wallet}`} className="underline hover:text-zinc-400">card image</a>
       </p>
-
-      {/* The un-scored axis, stated as such. This is the whole epistemic posture of the product
-          in one box: we measured picking skill, it does not persist, so it does not move the
-          grade — but you get to see it, with its reliability attached. */}
-      <div className="border-b-2 px-6 py-4" style={{ borderColor: "#2a2823" }}>
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">THE 2× RATE — MEASURED, NEVER SCORED</p>
-          <span className="text-xs text-zinc-600">reliability {t.opportunity.reliability.toFixed(2)}</span>
-        </div>
-        <p className="mt-1.5 text-sm text-zinc-300">
-          <span className="text-lg font-bold tnum text-zinc-100">{rate(t.opportunity.two_x_rate)}</span> of their
-          calls put a 2× on the table inside 24h. {vsMarket(t.opportunity.vs_market)} the trench rate
-          of {rate(0.256)}.
-        </p>
-        <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">
-          This moves nothing. Across 245 callers, last period&apos;s 2× rate barely predicts the next
-          (r = 0.11): the best third goes on to hit 26.1% against the worst third&apos;s 22.0%. Alpha
-          is a coin flip out here. Character is not, so character is what Karma scores.{" "}
-          <Link href="/methodology" className="underline hover:text-zinc-400">See the working</Link>.
-        </p>
-      </div>
-
-      {/* sparkline */}
-      <div className="px-6 py-5">
-        <p className="mb-2 text-xs uppercase tracking-wide text-zinc-500">
-          EVERY CALL, OLDEST FIRST · BAR HEIGHT = THE UPSIDE THAT WAS ON THE TABLE
-        </p>
-        <Sparkline tokens={scored} />
-      </div>
 
       {/* Calls too fresh to score, read off the 1h price. Never counted in the grade. */}
       {(() => {
@@ -290,7 +213,7 @@ function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-5 py-10">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
       {/* #karma-share: identity row + the card's top half is what "Share on X" turns into an image. */}
       <div id="karma-share">
       <div className="mb-3 flex items-center justify-between text-sm">
@@ -353,19 +276,6 @@ function Shell({
         </Link>
       </p>
     </main>
-  );
-}
-
-function Stat({ label, value, sub, accent }: { label: string; value: React.ReactNode; sub?: string; accent?: string }) {
-  return (
-    <div
-      className="border-b-2 px-4 py-3 text-center last:border-b-0 sm:border-b-0 sm:border-r-2 sm:last:border-r-0"
-      style={{ borderColor: "#2a2823" }}
-    >
-      <div className={`silk text-xl font-bold tnum ${accent ?? "text-zinc-100"}`}>{value}</div>
-      <div className="silk mt-1.5 text-[9px] tracking-[0.14em] text-zinc-600">{label.toUpperCase()}</div>
-      {sub ? <div className="mt-1 text-[10px] tnum text-zinc-600">{sub}</div> : null}
-    </div>
   );
 }
 
