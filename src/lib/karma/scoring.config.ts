@@ -233,16 +233,16 @@ export type TrustPrior = { p: number; tau: number; reliability: number };
  * Graduation is displayed, never scored, the way the 2× rate is for callers. Set by `npm run dev-calibrate`.
  */
 export const DEV_PRIORS = {
-  // PROVISIONAL (2026-10-13): dump axis from the first 200-dev sample (53 devs with ≥3 held settled launches,
-  // 1,794 launches, 221 dumps; per-dev median 3%, mean 12%: a long tail of serial dumpers); bundle axis from a
-  // 38-launch spot check (3 bundled), tau guessed. Replace both from the full `npm run dev-calibrate` +
-  // `dev-calibrate-bundles` run. Changing `version` re-scores every stored dev report.
-  version: "dev-v1-provisional-2026-10-13",
-  sample: { devs: 53, launches: 1794, as_of: "2026-10-13" },
-  dump: { p: 0.123, tau: 0.189, reliability: 0 },
-  bundle: { p: 0.08, tau: 0.15, reliability: 0 },
-  /** Displayed only, and noisy: the sample over-weights graduated coins, and pump.fun's `complete` flag fires low. */
-  graduation: { p: 0.142 },
+  // Measured 2026-10-13 (`npm run dev-calibrate` + `dev-calibrate-bundles`, seed/dev_sample.json). Dump axis:
+  // 93 devs with ≥3 held settled launches, 10,886 launches, 1,176 dumps. Bundle axis: 127 devs, their 3 latest
+  // settled launches each, 364 checked, 16 bundled: rare, and concentrated in a few devs (hence tau ≫ p).
+  // Changing `version` re-scores every stored dev report.
+  version: "dev-v1-2026-10-13",
+  sample: { devs: 93, launches: 10886, as_of: "2026-10-13" },
+  dump: { p: 0.108, tau: 0.134, reliability: 0 },
+  bundle: { p: 0.044, tau: 0.153, reliability: 0 },
+  /** Displayed only: pump.fun's `complete` flag, across 11,784 settled launches from the sample. */
+  graduation: { p: 0.075 },
   weights: { dumpExp: 2, bundleExp: 1.5 },
   /** A launch counts once it's this old: outcomes are still moving before that. */
   settleMs: 86_400_000,

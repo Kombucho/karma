@@ -99,6 +99,38 @@ export interface DevReport {
 }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+/**
+ * Dev karma is graded against the dev norm, as caller karma is against the caller norm. The raw score of a dev
+ * who dumps and bundles at exactly the norm's rates is ~74/100, which on the caller scale would read S, though
+ * an average pump.fun dev is nothing to trust. So the raw score is mapped onto the shared scale by anchors set
+ * at multiples of the norm: ≤0.25× its rates on both axes is S, ≤0.5× A, ≤0.75× B, ≤1.5× C (the norm sits mid-C),
+ * ≤2.5× D, worse is F. Anchors move with the priors, so a recalibration re-grades on its own.
+ */
+const rawAtNorm = (k: number) => {
+  const { dump, bundle, weights } = DEV_PRIORS;
+  return 100 * (1 - clamp01(k * dump.p)) ** weights.dumpExp * (1 - clamp01(k * bundle.p)) ** weights.bundleExp;
+};
+const NORM_MULTIPLES = { S: 0.25, A: 0.5, B: 0.75, C: 1.5, D: 2.5 } as const;
+function onSharedScale(raw: number): number {
+  const g = SCORING.trustGrades;
+  const pts: Array<[number, number]> = [
+    [0, 0],
+    [rawAtNorm(NORM_MULTIPLES.D), g.D],
+    [rawAtNorm(NORM_MULTIPLES.C), g.C],
+    [rawAtNorm(NORM_MULTIPLES.B), g.B],
+    [rawAtNorm(NORM_MULTIPLES.A), g.A],
+    [rawAtNorm(NORM_MULTIPLES.S), g.S],
+    [100, 100],
+  ];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    if (raw <= x1) return y0 + ((raw - x0) / (x1 - x0)) * (y1 - y0);
+  }
+  return 100;
+}
+
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export function devTrust(m: { dumps: number; bought: number; bundles: number; checked: number; graduated: number; settled: number }): DevReport["trust"] {
@@ -109,7 +141,8 @@ export function devTrust(m: { dumps: number; bought: number; bundles: number; ch
   const d = shrink(dObs, m.bought, P.dump);
   const b = shrink(bObs, m.checked, P.bundle);
   const { dumpExp, bundleExp } = P.weights;
-  const karma = Math.round(100 * (1 - clamp01(d)) ** dumpExp * (1 - clamp01(b)) ** bundleExp);
+  const rawKarma = 100 * (1 - clamp01(d)) ** dumpExp * (1 - clamp01(b)) ** bundleExp;
+  const karma = Math.round(onSharedScale(rawKarma));
 
   // 95% band by the delta method, as for callers: each axis's posterior variance through the score's slope.
   const sdD = posteriorSd(m.bought, P.dump);
@@ -140,8 +173,8 @@ export function devTrust(m: { dumps: number; bought: number; bundles: number; ch
 
   return {
     karma,
-    karma_low: Math.round(Math.max(0, karma - 1.96 * sdK)),
-    karma_high: Math.round(Math.min(100, karma + 1.96 * sdK)),
+    karma_low: Math.round(onSharedScale(Math.max(0, rawKarma - 1.96 * sdK))),
+    karma_high: Math.round(onSharedScale(Math.min(100, rawKarma + 1.96 * sdK))),
     grade,
     title: GRADE_TITLES[grade],
     floored: grade !== raw,
