@@ -225,6 +225,32 @@ export const TRUST_PRIORS = {
 
 export type TrustPrior = { p: number; tau: number; reliability: number };
 
+/**
+ * Dev Karma priors: how pump.fun devs treat the people who buy their launches. Same shape as TRUST_PRIORS
+ * (shrunk rates, multiplied, same grade cuts and floors), different axes:
+ *   dump:   the dev bought, sold ≥80% of the bag in profit, and the coin now sits ≥80% under its high
+ *   bundle: other wallets ended the creation block holding ≥20% of supply (the launch check)
+ * Graduation is displayed, never scored, the way the 2× rate is for callers. Set by `npm run dev-calibrate`.
+ */
+export const DEV_PRIORS = {
+  // PROVISIONAL (2026-10-13): dump axis from the first 200-dev sample (53 devs with ≥3 held settled launches,
+  // 1,794 launches, 221 dumps; per-dev median 3%, mean 12%: a long tail of serial dumpers); bundle axis from a
+  // 38-launch spot check (3 bundled), tau guessed. Replace both from the full `npm run dev-calibrate` +
+  // `dev-calibrate-bundles` run. Changing `version` re-scores every stored dev report.
+  version: "dev-v1-provisional-2026-10-13",
+  sample: { devs: 53, launches: 1794, as_of: "2026-10-13" },
+  dump: { p: 0.123, tau: 0.189, reliability: 0 },
+  bundle: { p: 0.08, tau: 0.15, reliability: 0 },
+  /** Displayed only, and noisy: the sample over-weights graduated coins, and pump.fun's `complete` flag fires low. */
+  graduation: { p: 0.142 },
+  weights: { dumpExp: 2, bundleExp: 1.5 },
+  /** A launch counts once it's this old: outcomes are still moving before that. */
+  settleMs: 86_400_000,
+  /** Launch checks run on at most this many of the dev's latest settled launches (each ~7s of RPC, then stored). */
+  bundleChecks: 3,
+  bundleShare: 20,
+} as const;
+
 export const GRADE_TITLES = {
   S: "Chad",
   A: "Solid",

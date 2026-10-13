@@ -11,6 +11,8 @@
     "call-times": "tsx scripts/fetch-call-times.ts",
     "score-callouts": "tsx scripts/score-from-callouts.ts",
     "pull-live": "tsx scripts/pull-live-reports.ts",
+    "dev-calibrate": "tsx scripts/dev-calibrate.ts",
+    "dev-calibrate-bundles": "tsx scripts/dev-calibrate-bundles.ts",
     "daily": "npm run harvest-pnl && npm run score-callouts -- --new && npm run pull-live -- --write && npm run leaderboard",
     "harvest-pnl": "tsx scripts/harvest-pnl-leaderboard.ts",
     "fingerprint": "tsx scripts/trade-fingerprint.ts",

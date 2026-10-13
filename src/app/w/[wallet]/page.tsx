@@ -5,6 +5,7 @@ import Receipts from "./Receipts";
 import ShareButtons from "./ShareButtons";
 import BehaviorCard from "./BehaviorCard";
 import LiveCallouts from "./LiveCallouts";
+import DevCard from "./DevCard";
 import SeenInCoins from "./SeenInCoins";
 import Avatar from "../../Avatar";
 import {
@@ -338,6 +339,11 @@ function Shell({
         {live ? <LiveCallouts key={wallet} wallet={wallet} mode={live} /> : null}
         {children}
       </div>
+      </div>
+
+      {/* Dev Karma: only renders for wallets that have launched pump.fun coins. Outside #karma-share on purpose. */}
+      <div className="mt-5">
+        <DevCard wallet={wallet} />
       </div>
 
       <p className="mt-4 text-center text-xs text-zinc-600">
