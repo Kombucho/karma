@@ -1,8 +1,8 @@
 {
   "handle": "chargememan",
   "wallet": "7sA5em1nTKmLvGm8H85cpgA9hM9YvCoPp729mwe6akhh",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "7sA5em1nTKmLvGm8H85cpgA9hM9YvCoPp729mwe6akhh",
-    "klass": "patient-trader",
-    "n_trades": 6,
-    "trades_per_day": 0.25944660399709923,
-    "distinct_mints": 4,
-    "sell_ratio": 0.5,
-    "median_hold_min": 461.81666666666666,
-    "round_trips": 2,
-    "sniped": 0,
-    "sniper_sampled": 3,
-    "window_hours": 555,
-    "verdict": "Human pace: 7.7h median hold, and they actually take profit. The style is copyable. Whether it pays is not something we measured.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "icyfish27948",
-    "x_username": null,
-    "followers": 126,
-    "bio": null,
-    "avatar_url": "https://socialimages.pump.fun/profile-images/pumpatar/2/Dark-blue~Body-Emerald~Face-3~Empty+2~Cap-back-red~Bracelet-orange~Necklace-White.webp",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108184
-  }
+  "tokens": []
 }

@@ -1,8 +1,8 @@
 {
   "handle": "boru_crypto",
   "wallet": "3rwzJNVRrprfTQD3xFgxRK279tVAhNBtGtQk4WdP6Lu2",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,34 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "3rwzJNVRrprfTQD3xFgxRK279tVAhNBtGtQk4WdP6Lu2",
-    "klass": "bot/scalper",
-    "n_trades": 2,
-    "trades_per_day": 3927.2727272727266,
-    "distinct_mints": 1,
-    "sell_ratio": 0.5,
-    "median_hold_min": 0.7333333333333333,
-    "round_trips": 1,
-    "sniped": 0,
-    "sniper_sampled": 1,
-    "window_hours": 0,
-    "verdict": "3927 trades a day, 1min median hold. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  }
+  "tokens": []
 }

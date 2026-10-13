@@ -1,8 +1,8 @@
 {
   "handle": "exploitzonsol",
   "wallet": "F5Tw3a3sUNXRUVabtKPE9C6mRxAoMnKDd8W2SLFQtAEB",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "F5Tw3a3sUNXRUVabtKPE9C6mRxAoMnKDd8W2SLFQtAEB",
-    "klass": "bot/scalper",
-    "n_trades": 200,
-    "trades_per_day": 64.00071111901244,
-    "distinct_mints": 200,
-    "sell_ratio": 1,
-    "median_hold_min": null,
-    "round_trips": 0,
-    "sniped": 0,
-    "sniper_sampled": 0,
-    "window_hours": 75,
-    "verdict": "64 trades a day, unknown hold time. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "exploitz",
-    "x_username": null,
-    "followers": 57,
-    "bio": "@exploitzonsol",
-    "avatar_url": "https://pump.mypinata.cloud/ipfs/QmVB6VuFMqAsMjxaNjENwJY1mfyDf9S2KiXUZNC9TAWWqA",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108572
-  }
+  "tokens": []
 }

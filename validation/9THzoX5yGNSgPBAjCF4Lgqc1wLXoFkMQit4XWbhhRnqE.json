@@ -1,8 +1,8 @@
 {
   "handle": "dedmeow5",
   "wallet": "9THzoX5yGNSgPBAjCF4Lgqc1wLXoFkMQit4XWbhhRnqE",
-  "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -38,40 +38,13 @@
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "9THzoX5yGNSgPBAjCF4Lgqc1wLXoFkMQit4XWbhhRnqE",
-    "klass": "patient-trader",
-    "n_trades": 10,
-    "trades_per_day": 1.6379333224643313,
-    "distinct_mints": 6,
-    "sell_ratio": 0.5,
-    "median_hold_min": 8552.533333333333,
-    "round_trips": 3,
-    "sniped": 0,
-    "sniper_sampled": 4,
-    "window_hours": 146.5,
-    "verdict": "Human pace: 142.5h median hold, and they actually take profit. The style is copyable. Whether it pays is not something we measured.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "wrynarwhal89202",
-    "x_username": null,
-    "followers": 76,
-    "bio": null,
-    "avatar_url": null,
-    "banned": false,
-    "is_pump_user": false,
-    "checked_at": 1790108271
-  }
+  "tokens": []
 }

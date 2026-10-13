@@ -1,8 +1,8 @@
 {
   "handle": "0xMistBlade",
   "wallet": "14HDbSrjCJKgwCXDBXv8PGRGFaLrAqDBq2mCwSA46q5x",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "14HDbSrjCJKgwCXDBXv8PGRGFaLrAqDBq2mCwSA46q5x",
-    "klass": "bot/scalper",
-    "n_trades": 200,
-    "trades_per_day": 7.938786808198819,
-    "distinct_mints": 73,
-    "sell_ratio": 0.545,
-    "median_hold_min": 1.275,
-    "round_trips": 64,
-    "sniped": 1,
-    "sniper_sampled": 8,
-    "window_hours": 604.6,
-    "verdict": "8 trades a day, 1min median hold. That's a bot farming the curve, not a trader. Nothing here for a human to copy.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "gigawhaleorthop",
-    "x_username": null,
-    "followers": 153,
-    "bio": null,
-    "avatar_url": "https://socialimages.pump.fun/profile-images/pumpatar/2/Dark-blue~Body-2-Blue~Face-5~Blush~Crown~Bracelet-orange~Bowtie-Red.webp",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790107884
-  }
+  "tokens": []
 }

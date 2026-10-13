@@ -1,8 +1,8 @@
 {
   "handle": "deecayz",
   "wallet": "Dv32u9mvSXGVNshf7xM7afuMoPRifQxzuzEjfmfMysZY",
-  "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 2,
@@ -19,10 +19,10 @@
     "wallet": "Dv32u9mvSXGVNshf7xM7afuMoPRifQxzuzEjfmfMysZY",
     "n_tokens": 1,
     "wins": 0,
-    "losses": 0,
+    "losses": 1,
     "dumps": 0,
     "rugs": 0,
-    "neutrals": 1,
+    "neutrals": 0,
     "follower_hit_rate": 0,
     "median_copy_return": -0.5507593013203714,
     "dump_rate": 0,
@@ -38,24 +38,22 @@
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "0 of 1 calls gave a 2x+ shot.",
+    "verdict": "Copying their buys won 0 of 1 times.",
     "coverage": {
       "scored": 1,
       "incomplete": 0,
       "no_price_data": 1,
       "pending": 0
-    },
-    "median_peak_multiple": 1.1161571224103344,
-    "model": "opportunity-v2"
+    }
   },
   "tokens": [
     {
       "mint": "ANE1pK3pBr7UHXV9nTNqtKMexiBPXKAUvWiJqoJXpump",
-      "symbol": "E91",
-      "name": "the pumpfun pill",
+      "symbol": null,
+      "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -75,9 +73,9 @@
       "fully_exited": true,
       "tokens_held": 0,
       "position_open": false,
-      "last_trade_time": 1788061125,
+      "last_trade_time": 1787845805,
       "last_trade_side": null,
-      "entry_price": 7.43856428895004e-8,
+      "entry_price": 7.267677359062692e-8,
       "exit_vwap": null,
       "wallet_roi": 0,
       "wallet_realized_pnl_sol": 0,
@@ -94,7 +92,7 @@
       "drawdown_after_exit": null,
       "drawdown_window_partial": false,
       "max_drop_from_peak_24h": -0.5975112377462628,
-      "copy_entry_price": 7.43856428895004e-8,
+      "copy_entry_price": 7.267677359062692e-8,
       "copy_return_24h": -0.5507593013203714,
       "copy_peak_multiple": 1.1161571224103344,
       "copy_return_follow_out": null,
@@ -102,9 +100,7 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 0,
-      "caller_likely_lost": false,
-      "dumped": false,
-      "rugged": false
+      "caller_likely_lost": false
     },
     {
       "mint": "2H8KqS27g2MTGct5BYqCvSh2vNSchuqAmaZU3nDiPJhk",
@@ -132,53 +128,28 @@
       "fully_exited": true,
       "tokens_held": 0,
       "position_open": false,
-      "last_trade_time": 1788061125,
+      "last_trade_time": 1787837814,
       "last_trade_side": null,
-      "entry_price": 7.320097693725884e-8,
+      "entry_price": 7.151932309551616e-8,
       "exit_vwap": null,
       "wallet_roi": -0.47290939526405956,
-      "wallet_realized_pnl_sol": -0.9188194791094814,
+      "wallet_realized_pnl_sol": -0.8817318423477262,
       "entry_mcap_sol": null,
       "pools": [],
-      "market_price_at_entry": 7.320097693725884e-8,
+      "market_price_at_entry": 7.151932309551616e-8,
       "price_1h": null,
       "price_6h": null,
       "price_24h": null,
       "price_7d": null,
-      "peak_price_after_entry": 9.359120634190694e-8,
+      "peak_price_after_entry": 9.144112558775118e-8,
       "drawdown_after_exit": null,
       "drawdown_window_partial": false,
       "max_drop_from_peak_24h": null,
-      "copy_entry_price": 7.320097693725884e-8,
+      "copy_entry_price": 7.151932309551616e-8,
       "copy_return_24h": null,
       "copy_peak_multiple": 1.2785513289272727,
       "copy_return_follow_out": null,
       "price_source": "pumpfun"
     }
-  ],
-  "behavior": {
-    "wallet": "Dv32u9mvSXGVNshf7xM7afuMoPRifQxzuzEjfmfMysZY",
-    "klass": "patient-trader",
-    "n_trades": 76,
-    "trades_per_day": 10.550060732257506,
-    "distinct_mints": 16,
-    "sell_ratio": 0.3157894736842105,
-    "median_hold_min": 47.03333333333333,
-    "round_trips": 11,
-    "sniped": 1,
-    "sniper_sampled": 8,
-    "window_hours": 172.9,
-    "verdict": "Human pace: 47min median hold, and they actually take profit. The style is copyable. Whether it pays is not something we measured.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "deecayzsol",
-    "x_username": null,
-    "followers": 281,
-    "bio": null,
-    "avatar_url": "https://socialimages.pump.fun/profile-images/Dv32u9mvSXGVNshf7xM7afuMoPRifQxzuzEjfmfMysZY/2e95cda5-23df-4db4-8b48-308f61946404",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108499
-  }
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "handle": "Korean_bags",
   "wallet": "6KR7SorsUQtNH6CB6JpAnWCAKeTysa95iyXeWihdNeGT",
-  "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp",
+  "computed_at": 1791807957,
+  "config_version": "v1-defaults-callout-24h",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 0,
@@ -34,44 +34,17 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": true,
+    "karma_score": null,
     "grade": null,
     "title": null,
     "confidence": "low",
-    "verdict": "No scorable callouts.",
+    "verdict": "No public pump.fun callouts found — not a caller.",
     "coverage": {
       "scored": 0,
       "incomplete": 0,
       "no_price_data": 0,
       "pending": 0
-    },
-    "median_peak_multiple": 0,
-    "karma_score": null,
-    "model": "opportunity-v2"
+    }
   },
-  "tokens": [],
-  "behavior": {
-    "wallet": "6KR7SorsUQtNH6CB6JpAnWCAKeTysa95iyXeWihdNeGT",
-    "klass": "sniper",
-    "n_trades": 200,
-    "trades_per_day": 248.41148903136772,
-    "distinct_mints": 56,
-    "sell_ratio": 0.43,
-    "median_hold_min": 0.06666666666666667,
-    "round_trips": 51,
-    "sniped": 8,
-    "sniper_sampled": 8,
-    "window_hours": 19.3,
-    "verdict": "Aped 8 of 8 sampled coins inside the first minute. Entries that early, that often, aren't luck — that's a cabal seat.",
-    "checked_at": 1790106010
-  },
-  "identity": {
-    "username": "korean_bags",
-    "x_username": null,
-    "followers": 422,
-    "bio": "Korean",
-    "avatar_url": "https://pump.mypinata.cloud/ipfs/QmY1X8yUykscSHXrkQB3M2KUBpTX49kNK3GGu5STV3Qs4G",
-    "banned": false,
-    "is_pump_user": true,
-    "checked_at": 1790108115
-  }
+  "tokens": []
 }
