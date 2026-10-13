@@ -133,22 +133,25 @@ export async function fingerprintWallet(wallet: string, cache: KV, now: number):
   const holds = [...firstSellAfterBuy.entries()].map(([m, sell]) => (sell - firstBuy.get(m)!) / 60);
 
   // Sniper sample: check the wallet's most recently entered mints against coin creation time.
-  // Creation timestamps never change → cached forever; the per-wallet cost amortises to ~0.
   const sampled = [...firstBuy.entries()].sort((a, b) => b[1] - a[1]).slice(0, TH.sniperSampleMints);
   let sniped = 0;
   let sniperSampled = 0;
   for (const [mint, buyAt] of sampled) {
     try {
-      const key = `pump_created:${mint}`;
-      let created = await cache.get<number>(key);
-      if (created === null || created === undefined) {
+      // Creation time and creator never change → cached forever; the per-wallet cost amortises to ~0.
+      const key = `pump_coin:${mint}`;
+      let coin = await cache.get<{ created: number; creator: string | null }>(key);
+      if (!coin) {
         const cRes = await pumpFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`);
         if (!cRes || !cRes.ok) continue;
-        const coin = (await cRes.json()) as { created_timestamp?: number };
-        if (!coin.created_timestamp) continue;
-        created = coin.created_timestamp > 1e12 ? coin.created_timestamp / 1000 : coin.created_timestamp;
-        await cache.set(key, created);
+        const j = (await cRes.json()) as { created_timestamp?: number; creator?: string };
+        if (!j.created_timestamp) continue;
+        coin = { created: j.created_timestamp > 1e12 ? j.created_timestamp / 1000 : j.created_timestamp, creator: j.creator ?? null };
+        await cache.set(key, coin);
       }
+      // Buying your own launch at second zero is launching, not sniping.
+      if (coin.creator === wallet) continue;
+      const created = coin.created;
       sniperSampled++;
       if (buyAt - created <= TH.sniperWindowSec && buyAt >= created) sniped++;
     } catch {
