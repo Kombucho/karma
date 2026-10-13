@@ -18,7 +18,10 @@ export type SightingKind =
   /** Bought before a caller's call and sold into the hour after it. `with` = the caller. */
   | "front_run"
   /** Proven side wallet of a caller: funded by them, or moved SOL to or from them. `with` = the caller. */
-  | "side_wallet";
+  | "side_wallet"
+  /** First funded a wallet that then bought a launch's creation block. `with` = the bundle wallet it seeded.
+   *  The fresh-wallet bundle: the buyers are new every launch, the purse behind them isn't. */
+  | "seeded";
 
 export interface Sighting {
   kind: SightingKind;

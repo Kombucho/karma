@@ -25,9 +25,11 @@ interface Crew { wallets: string[]; launches: CrewLaunch[]; devs: number; devs_i
 interface Run { mint: string; symbol: string | null; call_at: number; buy_at: number; buy_sig: string; sell_sig: string; sol_in: number; sol_out: number }
 interface Candidate { wallet: string; hits: number; of: number; sol_out: number; proof: { kind: "funded_by_caller" | "shared_tx" | null; sig: string | null }; runs: Run[] }
 interface SideCaller { caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: Candidate[] }
+interface Purse { funder: string; wallets_seeded: number; launches: Array<{ mint: string; symbol: string | null; at: number; slot: number | null; buyers: Array<{ wallet: string; sol: number | null }> }> }
 interface Proof {
   generated_at: string;
-  thresholds: { crew_min_launches: number; crew_fast_exit: number; crew_min_pct?: number; side_min_calls: number };
+  purses?: Purse[];
+  thresholds: { crew_min_launches: number; crew_fast_exit: number; crew_min_pct?: number; purse_min_launches?: number; side_min_calls: number };
   crews: Crew[];
   side_wallets: SideCaller[];
 }
@@ -146,8 +148,51 @@ export default function ProofPage() {
         </div>
       </section>
 
+      {p.purses?.length ? (
+        <section className="mt-6 ink-box px-4 py-4">
+          <p className="silk mb-3 text-[10px] tracking-[0.08em]">2 · THE PURSE BEHIND FRESH WALLETS</p>
+          <p className="text-xs text-zinc-500">
+            bundle tools can use brand-new wallets every launch, so the buyers never repeat. the wallet that funds them
+            does. each of these first-funded creation-block buyers on at least {p.thresholds.purse_min_launches ?? 3} launches
+            (exchanges and public services filtered out).
+          </p>
+          <div className="mt-3 space-y-3">
+            {p.purses.slice(0, 10).map((x) => (
+              <div key={x.funder} className="border-t border-foreground/15 pt-2 text-xs text-zinc-400">
+                <p className="text-sm">
+                  <Acct w={x.funder} /> <span className="text-zinc-400">funded {x.wallets_seeded} bundle wallets across {x.launches.length} launches</span>
+                </p>
+                <ul className="mt-1 space-y-0.5">
+                  {x.launches.slice(0, 6).map((l) => (
+                    <li key={l.mint} className="flex flex-wrap items-baseline gap-x-2">
+                      <Link href={`/coin/${l.mint}`} className="text-zinc-200 hover:underline">
+                        {l.symbol ? `$${l.symbol}` : short(l.mint)}
+                      </Link>
+                      <span className="text-zinc-600">{day(l.at)}</span>
+                      {l.slot ? (
+                        <a href={`https://solscan.io/block/${l.slot}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">
+                          creation block
+                        </a>
+                      ) : null}
+                      <span>
+                        bought by {l.buyers.map((b, i) => (
+                          <span key={b.wallet}>
+                            {i ? ", " : ""}
+                            <Acct w={b.wallet} />
+                          </span>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="mt-6 ink-box px-4 py-4">
-        <p className="silk mb-3 text-[10px] tracking-[0.08em]">2 · CALLERS&apos; OTHER HANDS</p>
+        <p className="silk mb-3 text-[10px] tracking-[0.08em]">{p.purses?.length ? "3" : "2"} · CALLERS&apos; OTHER HANDS</p>
         <p className="text-xs text-zinc-500">
           a side wallet buys a coin before its caller posts the call, then sells into the people the call brings in.
           shown when it&apos;s <b className="text-zinc-300">proven</b> (the caller funded it, or the two signed the same
