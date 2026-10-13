@@ -29,6 +29,8 @@ const CREW_FAST_EXIT = 0.5;
 /** Average share of supply the crew takes per launch. Dust buys can't move a price, so they're no crew. */
 const CREW_MIN_PCT = 3;
 const SIDE_MIN = 4;
+/** A purse: one wallet first-funded creation-block buyers on at least this many launches. */
+const PURSE_MIN = 3;
 const cache = new FileCache();
 
 async function symbolOf(mint: string): Promise<string | null> {
@@ -96,6 +98,25 @@ async function crews() {
   return out.sort((a, b) => b.launches.length - a.launches.length || b.wallets.length - a.wallets.length);
 }
 
+/** Fresh-wallet bundles: the buyers are new each launch, the wallet that funded them isn't. */
+async function purses() {
+  const all = await listSightings();
+  const out = [];
+  for (const [funder, list] of all) {
+    const seeded = list.filter((s) => s.kind === "seeded");
+    const byMint = new Map<string, Sighting[]>();
+    for (const s of seeded) byMint.set(s.mint, [...(byMint.get(s.mint) ?? []), s]);
+    if (byMint.size < PURSE_MIN) continue;
+    const launches = [];
+    for (const [mint, ss] of byMint) {
+      launches.push({ mint, symbol: await symbolOf(mint), at: ss[0].at, slot: ss[0].slot ?? null, buyers: ss.map((x) => ({ wallet: x.with ?? "", sol: x.sol ?? null })) });
+    }
+    launches.sort((a, b) => b.at - a.at);
+    out.push({ funder, launches, wallets_seeded: new Set(seeded.map((s) => s.with)).size });
+  }
+  return out.sort((a, b) => b.launches.length - a.launches.length || b.wallets_seeded - a.wallets_seeded);
+}
+
 function sideWallets() {
   let file: { callers: Array<{ caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: SideWalletCandidate[] }> };
   try {
@@ -112,8 +133,9 @@ function sideWallets() {
 async function main() {
   const c = await crews();
   const s = sideWallets();
-  writeFileSync(OUT, JSON.stringify({ generated_at: new Date().toISOString(), thresholds: { crew_min_launches: CREW_MIN, crew_fast_exit: CREW_FAST_EXIT, crew_min_pct: CREW_MIN_PCT, side_min_calls: SIDE_MIN }, crews: c, side_wallets: s }, null, 2) + "\n");
-  console.log(`  ${c.length} crews (${c.reduce((a, x) => a + x.wallets.length, 0)} wallets), ${s.length} callers with side wallets → ${OUT}`);
+  const pu = await purses();
+  writeFileSync(OUT, JSON.stringify({ generated_at: new Date().toISOString(), thresholds: { crew_min_launches: CREW_MIN, crew_fast_exit: CREW_FAST_EXIT, crew_min_pct: CREW_MIN_PCT, purse_min_launches: PURSE_MIN, side_min_calls: SIDE_MIN }, crews: c, purses: pu, side_wallets: s }, null, 2) + "\n");
+  console.log(`  ${c.length} crews (${c.reduce((a, x) => a + x.wallets.length, 0)} wallets), ${pu.length} purses, ${s.length} callers with side wallets → ${OUT}`);
   for (const x of c.slice(0, 8)) console.log(`    crew of ${x.wallets.length}: ${x.launches.length} launches together, ${x.devs} devs, ${Math.round(x.fast_exit_share * 100)}% fast exits`);
 }
 
