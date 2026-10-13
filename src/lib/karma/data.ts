@@ -136,7 +136,7 @@ export interface WalletReport {
   /** Present on every v3-scored file. Absent means the wallet had too thin a record to score. */
   trust?: Trust;
   /** pump.fun profile pulled by enrich-identities. Reach orders the board, never the grade. */
-  identity?: { username?: string | null; followers?: number | null } | null;
+  identity?: { username?: string | null; x_username?: string | null; followers?: number | null; avatar_url?: string | null; banned?: boolean } | null;
   scan: Record<string, number | string>;
   score: {
     wallet: string;

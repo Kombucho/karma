@@ -8,6 +8,7 @@ import { SCORING, TRUST_PRIORS } from "./scoring.config";
 import type { Candle, TokenResult } from "./types";
 import { SolanaRpc } from "./sources/solana";
 import { txBalances } from "./sources/wallet-history";
+import { fetchPumpProfile, type PumpIdentity } from "./sources/pump-profile";
 
 /**
  * Callout-first scoring core, shared by the offline sweep (scripts/score-from-callouts.ts) and the live
@@ -567,6 +568,8 @@ export interface ScoreOptions {
   priorKind?: "callouts" | "apes";
   /** Never fall back to apes (the caller sweep: the board is callers only). */
   callsOnly?: boolean;
+  /** The identity already on file: kept when pump.fun's profile can't be read this run. */
+  priorIdentity?: PumpIdentity | null;
 }
 
 /**
@@ -639,8 +642,12 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   const onFomo = tokens.filter((t) => t.venue === "fomo").length;
 
   const score = aggregate(wallet, tokens, 0, SCORING, now);
+  // Who it is: the pump.fun profile (X handle linked through pump.fun's own sign-in, avatar, followers), read on
+  // every scoring so a re-score never loses the face the card shows.
+  const identity = (await fetchPumpProfile(wallet).catch(() => null)) ?? opts.priorIdentity ?? null;
   const report: CallerReport = {
-    handle, wallet, computed_at: now, config_version: CALLOUT_MODEL,
+    handle: handle ?? identity?.x_username ?? null, wallet,
+    ...(identity ? { identity } : {}), computed_at: now, config_version: CALLOUT_MODEL,
     kind,
     ...(apes && onFomo ? { venue: "fomo" } : {}),
     scan: {
