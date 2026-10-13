@@ -1,0 +1,231 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+export const metadata: Metadata = {
+  title: "The Proof — Karma",
+  description:
+    "Wallets that come back. Bundle crews that buy launch after launch together and dump in seconds, and callers' side wallets that sell into their own calls. Every claim links to the transaction on Solscan.",
+};
+
+/**
+ * The Proof: what wallet memory found, shown only past an evidence bar, every piece linked to the chain.
+ * Read from seed/proof.json (npm run proof); nothing here is hand-entered.
+ */
+interface CrewLaunch {
+  mint: string;
+  symbol: string | null;
+  at: number;
+  slot: number | null;
+  dev: string | null;
+  wallets: Array<{ wallet: string; pct: number | null; exited_s: number | null; sig: string | null }>;
+}
+interface Crew { wallets: string[]; launches: CrewLaunch[]; devs: number; devs_in_crew?: string[]; avg_pct?: number; fast_exit_share: number }
+interface Run { mint: string; symbol: string | null; call_at: number; buy_at: number; buy_sig: string; sell_sig: string; sol_in: number; sol_out: number }
+interface Candidate { wallet: string; hits: number; of: number; sol_out: number; proof: { kind: "funded_by_caller" | "shared_tx" | null; sig: string | null }; runs: Run[] }
+interface SideCaller { caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: Candidate[] }
+interface Proof {
+  generated_at: string;
+  thresholds: { crew_min_launches: number; crew_fast_exit: number; crew_min_pct?: number; side_min_calls: number };
+  crews: Crew[];
+  side_wallets: SideCaller[];
+}
+
+function load(): Proof | null {
+  try {
+    return JSON.parse(readFileSync(path.join(process.cwd(), "seed", "proof.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
+const day = (t: number) => new Date(t * 1000).toISOString().slice(0, 10);
+const hm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
+
+function Acct({ w, label }: { w: string; label?: string }) {
+  return (
+    <a href={`https://solscan.io/account/${w}`} target="_blank" rel="noopener noreferrer" className="font-mono underline decoration-dotted underline-offset-2 hover:text-zinc-100">
+      {label ?? short(w)}
+    </a>
+  );
+}
+function Tx({ sig, children }: { sig: string; children: React.ReactNode }) {
+  return (
+    <a href={`https://solscan.io/tx/${sig}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2 hover:text-zinc-100">
+      {children}
+    </a>
+  );
+}
+
+export default function ProofPage() {
+  const p = load();
+  if (!p)
+    return (
+      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10">
+        <p className="text-sm text-zinc-500">the proof is being rebuilt. check back shortly.</p>
+      </main>
+    );
+  const crewWallets = p.crews.reduce((a, c) => a + c.wallets.length, 0);
+  const crewLaunches = new Set(p.crews.flatMap((c) => c.launches.map((l) => l.mint))).size;
+
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10">
+      <p className="silk text-[10px] tracking-[0.08em]">▶ THE PROOF — WALLETS THAT COME BACK</p>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight">Same wallets, different coin.</h1>
+      <p className="mt-2 text-sm text-zinc-400">
+        one coin scan sees a cluster. karma remembers every wallet it has seen bundle a launch or work a call, so when
+        the same wallets turn up again, it notices. everything below cleared an evidence bar, and every wallet, block and
+        transaction opens on solscan. check it yourself. that&apos;s the point.
+      </p>
+
+      <section className="mt-6 ink-box px-4 py-4">
+        <p className="silk mb-3 text-[10px] tracking-[0.08em]">1 · CREWS THAT TRAVEL</p>
+        <div className="grid grid-cols-3 gap-px bg-foreground/10 text-center">
+          <Big v={String(p.crews.length)} k="crews" />
+          <Big v={String(crewWallets)} k="wallets in them" />
+          <Big v={String(crewLaunches)} k="launches they bundled" />
+        </div>
+        <p className="mt-3 text-xs text-zinc-500">
+          a crew is a set of wallets that bought the creation block of at least {p.thresholds.crew_min_launches} launches{" "}
+          <b className="text-zinc-300">together</b>, took {p.thresholds.crew_min_pct ?? 3}%+ of supply on average, and was fully
+          out within seconds on at least {Math.round(p.thresholds.crew_fast_exit * 100)}% of those buys. one wallet in many launches can be a public sniper
+          bot. the same wallets arriving together, launch after launch, and cashing out before anyone else can, is not luck.
+        </p>
+
+        <div className="mt-4 space-y-4">
+          {p.crews.slice(0, 12).map((c, i) => (
+            <div key={c.wallets.join()} className="border-t border-foreground/15 pt-3">
+              <p className="text-sm">
+                <b className="text-red-400">Crew {i + 1}</b>
+                <span className="text-zinc-400">
+                  {" "}· {c.wallets.length} wallets · {c.launches.length} launches together · {c.devs} dev{c.devs === 1 ? "" : "s"} ·{" "}
+                  {Math.round(c.fast_exit_share * 100)}% out within seconds
+                </span>
+              </p>
+              {c.devs_in_crew?.length ? (
+                <p className="mt-1 text-xs text-red-300">
+                  {c.devs_in_crew.length === 1 ? "One of the devs is" : `${c.devs_in_crew.length} of the devs are`} in the crew: they take turns launching and
+                  buying each other&apos;s creation blocks.
+                </p>
+              ) : null}
+              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-400">
+                {c.wallets.map((w) => (
+                  <Acct key={w} w={w} />
+                ))}
+              </p>
+              <ul className="mt-2 space-y-1 text-xs text-zinc-400">
+                {c.launches.slice(0, 8).map((l) => (
+                  <li key={l.mint} className="flex flex-wrap items-baseline gap-x-2">
+                    <Link href={`/coin/${l.mint}`} className="text-zinc-200 hover:underline">
+                      {l.symbol ? `$${l.symbol}` : short(l.mint)}
+                    </Link>
+                    <span className="text-zinc-600">{day(l.at)}</span>
+                    {l.slot ? (
+                      <a href={`https://solscan.io/block/${l.slot}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">
+                        creation block
+                      </a>
+                    ) : null}
+                    <span className="text-zinc-500">
+                      {l.wallets.length} of the crew took {l.wallets.reduce((a, w) => a + (w.pct ?? 0), 0).toFixed(0)}%
+                      {l.wallets.every((w) => w.exited_s !== null) ? `, all out in ≤${Math.max(...l.wallets.map((w) => w.exited_s ?? 0))}s` : ""}
+                    </span>
+                    {l.dev ? (
+                      <span className={c.devs_in_crew?.includes(l.dev) ? "text-red-300" : "text-zinc-600"}>
+                        dev <Acct w={l.dev} />
+                        {c.devs_in_crew?.includes(l.dev) ? " (crew)" : ""}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+                {c.launches.length > 8 ? <li className="text-zinc-600">+ {c.launches.length - 8} more</li> : null}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-6 ink-box px-4 py-4">
+        <p className="silk mb-3 text-[10px] tracking-[0.08em]">2 · CALLERS&apos; OTHER HANDS</p>
+        <p className="text-xs text-zinc-500">
+          a side wallet buys a coin before its caller posts the call, then sells into the people the call brings in.
+          shown when it&apos;s <b className="text-zinc-300">proven</b> (the caller funded it, or the two signed the same
+          transaction) or when the pattern repeats on at least {p.thresholds.side_min_calls} calls. copy-trade bots that
+          follow the caller&apos;s own buy by seconds, and bots that do this to every caller, are filtered out.
+        </p>
+        {p.side_wallets.length === 0 ? (
+          <p className="mt-3 text-sm text-zinc-400">
+            nothing has cleared the bar yet. the hunt runs over the graded callers; cases land here as they&apos;re proven.
+          </p>
+        ) : (
+          <div className="mt-4 space-y-4">
+            {p.side_wallets.map((c) => (
+              <div key={c.caller} className="border-t border-foreground/15 pt-3">
+                <p className="text-sm">
+                  <Link href={`/w/${c.caller}`} className="font-bold hover:underline">
+                    {c.handle ? `@${c.handle}` : short(c.caller)}
+                  </Link>
+                  <span className="text-zinc-400">
+                    {c.grade ? ` · graded ${c.grade}` : ""}
+                    {c.followers ? ` · ${c.followers.toLocaleString()} followers` : ""} · <Acct w={c.caller} label="caller wallet" />
+                  </span>
+                </p>
+                {c.candidates.map((x) => (
+                  <div key={x.wallet} className="mt-2 text-xs text-zinc-400">
+                    <p>
+                      <Acct w={x.wallet} />{" "}
+                      {x.proof.kind ? (
+                        <b className="text-red-400">
+                          {x.proof.kind === "funded_by_caller" ? "funded by the caller" : "signed a transaction with the caller"}
+                          {x.proof.sig ? (
+                            <>
+                              {" "}
+                              (<Tx sig={x.proof.sig}>tx</Tx>)
+                            </>
+                          ) : null}
+                        </b>
+                      ) : (
+                        <b className="text-amber-400">pattern only</b>
+                      )}{" "}
+                      · front-ran {x.hits} of {x.of} calls · {x.sol_out.toFixed(1)} SOL sold into them
+                    </p>
+                    <ul className="mt-1 space-y-0.5 pl-3">
+                      {x.runs.slice(0, 6).map((r) => (
+                        <li key={r.mint}>
+                          <Link href={`/coin/${r.mint}`} className="text-zinc-200 hover:underline">
+                            {r.symbol ? `$${r.symbol}` : short(r.mint)}
+                          </Link>{" "}
+                          call {day(r.call_at)} {hm(r.call_at)} · <Tx sig={r.buy_sig}>bought</Tx> {Math.round((r.call_at - r.buy_at) / 60)}m before ·{" "}
+                          <Tx sig={r.sell_sig}>sold</Tx> {r.sol_out.toFixed(2)} SOL after
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <p className="mt-6 text-xs text-zinc-600">
+        signals from the chain, not accusations: a wallet here did what the links show, and you can read every one. memory
+        grows every time someone opens a coin or a launch, so this page fills in with use. rebuilt {p.generated_at.slice(0, 10)}.{" "}
+        <Link href="/receipts" className="underline">
+          the receipts
+        </Link>{" "}
+        test the grades.
+      </p>
+    </main>
+  );
+}
+
+function Big({ v, k }: { v: string; k: string }) {
+  return (
+    <div className="bg-background px-3 py-3">
+      <div className="text-2xl font-bold tnum">{v}</div>
+      <div className="mt-1 text-[11px] leading-tight text-zinc-500">{k}</div>
+    </div>
+  );
+}
