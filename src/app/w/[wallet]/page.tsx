@@ -323,12 +323,14 @@ function Shell({
       <div id="karma-share">
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
-          <Avatar src={avatar ?? avatarUrlFor(handle)} alt={handle ? `@${handle}` : fomo ? "Fomo wallet" : "unlinked wallet"} size={44} />
+          <Avatar src={avatar ?? avatarUrlFor(handle) ?? (fomo ? "/fomo.png" : null)} alt={handle ? `@${handle}` : fomo ? "Fomo wallet" : "unlinked wallet"} size={44} />
           <span className="silk text-base font-bold">
             {handle ? `@${handle}` : fomo ? "Fomo wallet" : "Unlinked wallet"}
           </span>
           {fomo && handle ? (
             <span className="silk shrink-0 border border-current px-1.5 py-0.5 text-[9px] tracking-[0.1em] text-fuchsia-400" title="Their buys are placed on Fomo (paid by Fomo's gas relayer), where followers copy every trade">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/fomo.png" alt="" width={12} height={12} className="mr-1 inline-block align-[-2px]" />
               ON FOMO
             </span>
           ) : null}
