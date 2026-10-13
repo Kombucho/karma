@@ -73,6 +73,52 @@ function Box({ title, aside, tone, children }: { title: string; aside?: string; 
   );
 }
 
+type Level = "danger" | "careful" | "ok";
+const VERDICT_STYLE: Record<Level | "reading" | "unknown", { word: string; tone: string; bar: string }> = {
+  danger: { word: "DANGER", tone: "text-red-400", bar: "bg-red-500/15 border-l-red-500" },
+  careful: { word: "CAREFUL", tone: "text-amber-400", bar: "bg-amber-500/10 border-l-amber-500" },
+  ok: { word: "NO RED FLAGS", tone: "text-lime-400", bar: "bg-lime-500/10 border-l-lime-500" },
+  reading: { word: "READING", tone: "text-zinc-400", bar: "bg-white/[0.03] border-l-zinc-600" },
+  unknown: { word: "NO RECORD", tone: "text-zinc-400", bar: "bg-white/[0.03] border-l-zinc-600" },
+};
+
+/**
+ * One line, up in a second: the dev's record, the launch block and who called it, rolled into a word and the
+ * reasons behind it. Each signal is something a scanner can't see from holders alone. One danger signal or two
+ * careful ones make DANGER. "No red flags" is the best it says: Karma grades conduct, it doesn't pick winners.
+ */
+function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch | null, list: Caller[], callersPending: boolean) {
+  const flags: Array<{ level: Level; text: string }> = [];
+  const t = dev?.is_dev ? dev.trust : null;
+  const why = (v: string) => v.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
+  if (t?.grade === "F") flags.push({ level: "danger", text: `dev graded F: ${why(t.verdict)}` });
+  else if (t?.grade === "D") flags.push({ level: "careful", text: `dev graded D: ${why(t.verdict)}` });
+  else if (t) flags.push({ level: "ok", text: `dev graded ${t.grade} over ${dev!.launches} launch${dev!.launches === 1 ? "" : "es"}` });
+
+  const sc = launch?.available ? launch.score : undefined;
+  const insiders = launch?.others_pct ?? 0;
+  // DANGER on the launch alone takes a bundle by the Dev Karma bar: other wallets ending block 0 with ≥20%.
+  if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: "danger", text: `${insiders.toFixed(0)}% held by other wallets out of the creation block` });
+  else if (sc && sc.points >= 25) flags.push({ level: "careful", text: `launch block scores ${sc.points}/${sc.evaluated_max} on bundle signals${insiders ? ` (${insiders.toFixed(0)}% to other wallets)` : ""}` });
+  else if (sc) flags.push({ level: "ok", text: "clean launch block" });
+
+  const firstTen = list.slice(0, 10);
+  const earlyBad = firstTen.filter((c) => c.grade === "D" || c.grade === "F").length;
+  const earlyGraded = firstTen.filter((c) => c.grade).length;
+  if (earlyBad >= 2) flags.push({ level: "danger", text: `${earlyBad} of the first ${firstTen.length} callers grade D or F` });
+  else if (earlyBad === 1) flags.push({ level: "careful", text: `1 of the first ${firstTen.length} callers grades D or F` });
+  else if (earlyGraded) flags.push({ level: "ok", text: `${earlyGraded} early caller${earlyGraded === 1 ? "" : "s"} graded, none D or F` });
+
+  const danger = flags.filter((f) => f.level === "danger").length;
+  const careful = flags.filter((f) => f.level === "careful").length;
+  const pending = devPending || launch === null || callersPending;
+  const level: keyof typeof VERDICT_STYLE =
+    danger || careful >= 2 ? "danger" : careful ? "careful" : flags.length ? (pending ? "reading" : "ok") : pending ? "reading" : "unknown";
+  // Worst first, so the line leads with the reason.
+  const order: Level[] = ["danger", "careful", "ok"];
+  return { level, flags: flags.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level)), pending };
+}
+
 export default function CoinIntel({ mint }: { mint: string }) {
   const [callers, setCallers] = useState<{ total: number; callers: Caller[] } | null | "error">(null);
   const [launch, setLaunch] = useState<Launch | null>(null);
@@ -105,7 +151,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
     fetch(`/api/dev/${devWallet}`, { method: "POST" })
       .then((r) => r.json())
       .then((j: DevSummary) => setDev({ ...j, wallet: devWallet }))
-      .catch(() => null);
+      .catch(() => setDev({ is_dev: null, wallet: devWallet }));
   }, [devWallet]);
 
   // Score the earliest unscored callers in the background, then refresh: the panel fills in as people use it.
@@ -136,8 +182,27 @@ export default function CoinIntel({ mint }: { mint: string }) {
   const launchedAt = launch?.creation?.block_time ?? null;
   const launchTone = sc ? (sc.points >= 50 ? "bad" : sc.points >= 25 ? "warn" : undefined) : undefined;
 
+  const devPending = !!devWallet && dev === null;
+  const v = verdictOf(dev, devPending || (launch === null), launch, list, callers === null);
+  const vs = VERDICT_STYLE[v.level];
+
   return (
     <div className="mb-5 overflow-hidden border-2 border-foreground bg-white/[0.02]">
+      <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`}>
+        <p className={`silk text-2xl font-bold tracking-[0.04em] ${vs.tone}`}>{vs.word}</p>
+        {v.flags.length ? (
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {v.flags.map((f) => (
+              <li key={f.text} className={f.level === "danger" ? "text-red-300" : f.level === "careful" ? "text-amber-300" : "text-zinc-400"}>
+                {f.level === "ok" ? "✓" : "✗"} {f.text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-sm text-zinc-500">{v.pending ? "reading the dev, the launch block and the callers…" : "no dev record, launch check or graded callers for this coin."}</p>
+        )}
+        {v.pending && v.flags.length ? <p className="mt-1 text-[11px] text-zinc-500">still reading…</p> : null}
+      </div>
       <Box
         title="WHO CALLED IT"
         tone={earlyBad.length ? "bad" : bad.length ? "warn" : undefined}
@@ -261,7 +326,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
         <Box
           title="THE DEV'S RECORD"
           tone={dev.trust && (dev.trust.grade === "D" || dev.trust.grade === "F") ? "bad" : undefined}
-          aside={`${dev.launches}${dev.capped ? "+" : ""} LAUNCHES`}
+          aside={`${dev.launches}${dev.capped ? "+" : ""} LAUNCH${dev.launches === 1 ? "" : "ES"}`}
         >
           <div className="flex items-baseline gap-3 text-sm">
             <span className={`silk text-xl font-bold ${dev.trust ? GRADE_TONE[dev.trust.grade] ?? "" : "text-zinc-600"}`}>{dev.trust?.grade ?? "–"}</span>
