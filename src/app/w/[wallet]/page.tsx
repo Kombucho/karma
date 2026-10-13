@@ -61,6 +61,9 @@ export default async function CardPage({
 
   const stale = needsRescore(report);
   const scored = report.tokens.filter((t) => t.status === "scored");
+  // No public callouts: the wallet's own buys were graded as its calls (social-trading apps push every buy).
+  const apes = report.kind === "apes";
+  const unit = apes ? "apes" : "calls";
 
   // ── No score. v3 has no UNPROVEN cliff — shrinkage lets a thin record be scored honestly
   // with a wide band — so the only wallets without a grade are ones with essentially no
@@ -68,8 +71,10 @@ export default async function CardPage({
   if (!report.trust) {
     const reason =
       (report.scan?.callouts ?? 0) === 0
-        ? "No public pump.fun calls found. This wallet doesn't shill, it just trades."
-        : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
+        ? "No public pump.fun calls, and no pump.fun buys to grade in its place."
+        : apes
+          ? `No public calls, so we grade their buys: only ${scored.length} settled so far. Too thin to read, so we don't pretend.`
+          : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
     return (
       <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
         <div className="px-6 py-8">
@@ -102,11 +107,16 @@ export default async function CardPage({
   const gs = GRADE_STYLE[grade];
   const shareText =
     `${handle ? `@${handle}` : shortWallet(wallet)} is a Karma ${grade} — ${gs.title}, ${t.karma}/100.\n\n` +
-    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} calls.\n\n` +
+    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} ${apes ? "apes (buys graded as calls)" : "calls"}.\n\n` +
     `receipts, not vibes:`;
 
   return (
     <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+      {apes ? (
+        <p className="silk border-b-2 bg-white/[0.04] px-6 py-2 text-[10px] tracking-[0.1em] text-zinc-400" style={{ borderColor: "#2a2823" }}>
+          GRADED ON THEIR APES · NO PUBLIC CALLOUTS, SO EVERY COIN THEY BOUGHT COUNTS AS A CALL TO WHOEVER COPIES THEM
+        </p>
+      ) : null}
       {/* headline grade */}
       <div className={`flex items-stretch gap-0 border-b-2 ${gs.bg}`} style={{ borderColor: "#2a2823" }}>
         <div
@@ -126,7 +136,7 @@ export default async function CardPage({
             {/* The band, always shown. A 6-call read and a 40-call read are not the same claim,
                 and hiding that behind a single number is how every other tracker overclaims. */}
             <span className="text-xs tnum text-zinc-500">
-              95% band {t.karma_low}–{t.karma_high} · {t.confidence} confidence · {t.n} calls
+              95% band {t.karma_low}–{t.karma_high} · {t.confidence} confidence · {t.n} {unit}
             </span>
           </div>
           {t.grade_floored ? (
@@ -144,13 +154,13 @@ export default async function CardPage({
         <Stat
           label="Dumps on you"
           value={vsMarket(t.dump_vs_market)}
-          sub={`${Math.round(t.dump_rate_observed * t.n)} of ${t.n} calls`}
+          sub={`${Math.round(t.dump_rate_observed * t.n)} of ${t.n} ${unit}`}
           accent={vsMarketColor(t.dump_vs_market)}
         />
         <Stat
           label="Calls that rug"
           value={vsMarket(t.rug_vs_market)}
-          sub={`${Math.round(t.rug_rate_observed * t.n)} of ${t.n} calls`}
+          sub={`${Math.round(t.rug_rate_observed * t.n)} of ${t.n} ${unit}`}
           accent={vsMarketColor(t.rug_vs_market)}
         />
         <Stat
@@ -161,7 +171,7 @@ export default async function CardPage({
               <span className="font-sans text-base font-normal">%</span>
             </>
           }
-          sub={`their own record, ${t.n} calls`}
+          sub={`their own record, ${t.n} ${unit}`}
           accent="text-zinc-100"
         />
       </div>
