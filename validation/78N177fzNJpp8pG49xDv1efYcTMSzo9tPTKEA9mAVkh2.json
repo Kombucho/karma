@@ -1,7 +1,7 @@
 {
   "handle": "imsheepsol",
   "wallet": "78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2",
-  "computed_at": 1791807957,
+  "computed_at": 1791887041,
   "config_version": "v1-defaults-callout-24h-trust-v3",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
@@ -9,7 +9,7 @@
     "scored": 44,
     "from_pumpfun": 0,
     "from_geckoterminal": 44,
-    "incomplete": 8,
+    "incomplete": 9,
     "no_price_data": 8,
     "caller_book": 44,
     "dumped_before_rug": 7,
@@ -27,41 +27,10 @@
     "median_copy_return": -0.49081811745670173,
     "dump_rate": 0.1590909090909091,
     "rug_rate": 0.1590909090909091,
-    "wallet_realized_pnl_sol": -77.81607749225873,
+    "wallet_realized_pnl_sol": -77.31903585846025,
     "longest_win_streak": 2,
     "open_positions": 0,
-    "active_now": [
-      "EXiQMqzNRBMwdC68e42ErHjWoQSQzXTwjYWDMXvTpump",
-      "564TGXSRPH2a7vJvdp1uSaZ4M1qDmeKgoMZyfBvYpump",
-      "D5GWkj9od5wupHML1npgxCVxTmLy3d5YKVrnx3Lkpump",
-      "HZL2ga4kXjZp8377B5TcWBuqvBTtxqK2KZb6mjcnpump",
-      "3gBBEqNbxpDxu7NhRKxfx3ZFstdig26opNHawrhwpump",
-      "24Xf8WZgcot7xy5FragMGDKyxS56wEcA7pGvAiRPpump",
-      "2B733qVxbfPBTbncPWtgrbWPK1bFnkd9RKc56DJ1pump",
-      "9oyWHsMfM98f9eRghuwbjM2a18e9EoygsbLM2mUDpump",
-      "CMvjwxFhS9mxbRXw3NjA4sD4dseC2iYFjh57rS7Ppump",
-      "HF5V8JjanxiCe8utKXypqvVKDzsKEA2bLihQxLydpump",
-      "CbZwXDvbHafP8aQRTEXGThMPbT6bEtBjo4cnV9jgpump",
-      "AGmKjJwXiu5wCC7fiDPptetoMCa7rYsSaYX2Cqxqpump",
-      "Yd1q8LFVdbQmJKoRP3vF21ez869j7VERGxWR24apump",
-      "AB4ajyiDAVyRXGjFrLKLJ7JpkaPq4KLdVMb4BvJFpump",
-      "DRtJHc8VWGkUDfVfPX85RkoS82wKKLvF9GgGv7LBpump",
-      "E5ALzRbvXkA8HpdX1eRYQLM91FMsTCEUwWpXea2Cpump",
-      "8PB2Du28E2eGX67mNvE6cm8xxKmXT2oBr8h6Z3ePpump",
-      "94GamPwEApypDRmsqiA2oWU6ffr3HzkKURXotEGvpump",
-      "36DZZNmLR2Z8ZUhKxKrXLkF3PtV9SXd8NejhN9v5pump",
-      "3ywNhTNf6HmjjXhEEM4GTWFYYctFcMNwALV19xLrpump",
-      "DdRj81YkJ72bT1EGPRVHxUhgA3XB7o9QpDwxt7xGpump",
-      "2hQYQGNV4HQeSB5uK5fx1ZzJwmEZMom6uMn4pvrfpump",
-      "8kF9we95QVTmzf9uSBRR4c9Zz3MctnLfj3Qjx3JGpump",
-      "Hx9v5LV1SKxmmBCmEXbVPY7Pn4iVasXmaCkbc1vypump",
-      "9VVGMaDRm5ZS8vFkk3QE2KVRMKLw49D8auT6WQU8pump",
-      "578GL8NjXbb676nqrkYwgoLVpvo5YxgHbkFs8uBHpaid",
-      "2GrBu7oAJLp5BUVJshDtPzyjweG4qP2RLYHW9yCVpump",
-      "9g4Pib6AM3oVdP9YA7ZcssAXAuhoUzkjR8w27doYpump",
-      "FAH243DnkRMCx7riMpg7HJz5ioaQRipEkq8WDfZBpump",
-      "8u1r2dsmKqoDr42TcywWd9SktE5UxGrMFnakqhDRpump"
-    ],
+    "active_now": [],
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
@@ -72,7 +41,7 @@
     "verdict": "9 dumps, 11 rugs in 44 calls. Trench average on both — you're gambling, not following.",
     "coverage": {
       "scored": 44,
-      "incomplete": 8,
+      "incomplete": 9,
       "no_price_data": 8,
       "pending": 0
     },
@@ -86,6 +55,55 @@
     "model": "trust-v3"
   },
   "tokens": [
+    {
+      "mint": "5iuuyGB44rLQfxuQFdUvifXqgtdPHvYyfL97tUdapump",
+      "symbol": "Nietzsche",
+      "name": "Friedrich Nietzsche",
+      "logo_url": "https://cdn.dexscreener.com/cms/images/EyWRw6F45Nk4SOAg?width=800&height=800&quality=95&format=auto",
+      "status": "incomplete",
+      "label": null,
+      "notes": [
+        "called < 24h ago, outcome not settled"
+      ],
+      "entry_time": 1791869838,
+      "exit_time": null,
+      "first_buy_sig": null,
+      "last_sell_sig": null,
+      "n_buys": 0,
+      "n_sells": 0,
+      "sol_spent": 0,
+      "tokens_bought": 0,
+      "sol_received": 0,
+      "tokens_sold": 0,
+      "tokens_transferred_in": 0,
+      "tokens_transferred_out": 0,
+      "fraction_sold": null,
+      "fully_exited": false,
+      "tokens_held": 0,
+      "position_open": false,
+      "last_trade_time": null,
+      "last_trade_side": null,
+      "entry_price": 4.983413949881159e-7,
+      "exit_vwap": null,
+      "wallet_roi": null,
+      "wallet_realized_pnl_sol": null,
+      "entry_mcap_sol": null,
+      "pools": [],
+      "market_price_at_entry": 4.983413949881159e-7,
+      "price_1h": null,
+      "price_6h": null,
+      "price_24h": null,
+      "price_7d": null,
+      "peak_price_after_entry": 7.769926831520559e-7,
+      "drawdown_after_exit": null,
+      "drawdown_window_partial": false,
+      "max_drop_from_peak_24h": null,
+      "copy_entry_price": 4.983413949881159e-7,
+      "copy_return_24h": null,
+      "copy_peak_multiple": 1.559157418922795,
+      "copy_return_follow_out": null,
+      "price_source": "pumpfun"
+    },
     {
       "mint": "EXiQMqzNRBMwdC68e42ErHjWoQSQzXTwjYWDMXvTpump",
       "symbol": "67cat",
@@ -175,7 +193,7 @@
       "entry_price": 7.717240633202886e-7,
       "exit_vwap": null,
       "wallet_roi": 0.7537295982068369,
-      "wallet_realized_pnl_sol": 2.9392243988272564,
+      "wallet_realized_pnl_sol": 3.0442068251211474,
       "entry_mcap_sol": null,
       "pools": [
         "Bos7G49PSy2SaYnPNWsZjDL25Sc4qgUwmncmGAZitv1f",
@@ -289,7 +307,7 @@
       "entry_price": 4.14472955354083e-7,
       "exit_vwap": null,
       "wallet_roi": 0.11806308808436591,
-      "wallet_realized_pnl_sol": 0.15224804016499768,
+      "wallet_realized_pnl_sol": 0.15768599470204786,
       "entry_mcap_sol": null,
       "pools": [
         "G9hs1HqodLCCXhVbcg5aE6za7abq49P25Qck4txZgDuz",
@@ -346,7 +364,7 @@
       "entry_price": 6.798138319154114e-7,
       "exit_vwap": null,
       "wallet_roi": -0.2981893368817383,
-      "wallet_realized_pnl_sol": -0.5334700938109299,
+      "wallet_realized_pnl_sol": -0.552524435094245,
       "entry_mcap_sol": null,
       "pools": [
         "AUFqJn9tA3LLHFSjtrGGBRD2oUmH7JYUxYoGHds19yJh",
@@ -403,7 +421,7 @@
       "entry_price": 4.461828759736514e-8,
       "exit_vwap": null,
       "wallet_roi": 0.6719081820528338,
-      "wallet_realized_pnl_sol": 2.0624440813107654,
+      "wallet_realized_pnl_sol": 2.136109904116901,
       "entry_mcap_sol": null,
       "pools": [
         "EDEAawdqEsM4d1AvHVPHerFMSyXjo6BxXsbwZbLyKUd1"
@@ -458,7 +476,7 @@
       "entry_price": 6.304821419854289e-8,
       "exit_vwap": null,
       "wallet_roi": 0.08288192563195462,
-      "wallet_realized_pnl_sol": 0.1269405197063237,
+      "wallet_realized_pnl_sol": 0.131474547036491,
       "entry_mcap_sol": null,
       "pools": [
         "D2QmbjC8P4QkZ1DGzuwRoB1s8kAN7djwtXQ6RwMP7jR7"
@@ -513,7 +531,7 @@
       "entry_price": 6.609246521311546e-8,
       "exit_vwap": null,
       "wallet_roi": 0.31375670029436675,
-      "wallet_realized_pnl_sol": 0.4530062187561695,
+      "wallet_realized_pnl_sol": 0.4691865729986762,
       "entry_mcap_sol": null,
       "pools": [
         "E9zwmweKxTu4X1tVD6BKcMkXJfhCbPXFVU3fwd6fGRtA"
@@ -569,7 +587,7 @@
       "entry_price": 3.133885362440531e-7,
       "exit_vwap": null,
       "wallet_roi": -0.3753567486726247,
-      "wallet_realized_pnl_sol": -1.866873265712537,
+      "wallet_realized_pnl_sol": -1.9335537427444716,
       "entry_mcap_sol": null,
       "pools": [
         "6DkyQHJQ4kksUmCB1AyfPAwQ9qZc5fBUFx9TuAzBWzPG",
@@ -684,7 +702,7 @@
       "entry_price": 4.539649123873235e-8,
       "exit_vwap": null,
       "wallet_roi": 0.691290102034677,
-      "wallet_realized_pnl_sol": 2.2692624010502245,
+      "wallet_realized_pnl_sol": 2.350315304957394,
       "entry_mcap_sol": null,
       "pools": [
         "8RPSaMVXTTKUtfe7wMpUsuoxGNVnPVMd1ZH9B2uXjnFN"
@@ -797,7 +815,7 @@
       "entry_price": 5.679845852567129e-7,
       "exit_vwap": null,
       "wallet_roi": -0.44565166064735395,
-      "wallet_realized_pnl_sol": -0.8518499941046443,
+      "wallet_realized_pnl_sol": -0.8822761430081526,
       "entry_mcap_sol": null,
       "pools": [
         "AM1nz3BTGikjpqhXSzUAmuJ4XFDJtAsCpradVcd5wsW9"
@@ -852,7 +870,7 @@
       "entry_price": 1.6488581234286948e-7,
       "exit_vwap": null,
       "wallet_roi": 0.1754592734922989,
-      "wallet_realized_pnl_sol": 0.5232149586621837,
+      "wallet_realized_pnl_sol": 0.5419030097873481,
       "entry_mcap_sol": null,
       "pools": [
         "CBHFFsW83AgTGzjn7rmn6ydnp75pCXDaANcytJDdT2Cn",
@@ -908,7 +926,7 @@
       "entry_price": 1.1223845191012515e-7,
       "exit_vwap": null,
       "wallet_roi": 0.03246732767627055,
-      "wallet_realized_pnl_sol": 0.0281609425894171,
+      "wallet_realized_pnl_sol": 0.029166787560267093,
       "entry_mcap_sol": null,
       "pools": [
         "HwpNBXxjuXMMbTUdkBtFmF7EHYe9qMwUbUSC17UpmD4C"
@@ -963,7 +981,7 @@
       "entry_price": 1.1473242248220538e-7,
       "exit_vwap": null,
       "wallet_roi": -0.11061232580798519,
-      "wallet_realized_pnl_sol": -0.10079068924426358,
+      "wallet_realized_pnl_sol": -0.10439070396546632,
       "entry_mcap_sol": null,
       "pools": [
         "4ecof16Ak1fSYB7edYm2ei3mc7ot2S52wL9BmZdiT3Jd"
@@ -1018,7 +1036,7 @@
       "entry_price": 5.902771986809135e-8,
       "exit_vwap": null,
       "wallet_roi": 1.1004317386827092,
-      "wallet_realized_pnl_sol": 3.7188972128225446,
+      "wallet_realized_pnl_sol": 3.8517277829197023,
       "entry_mcap_sol": null,
       "pools": [
         "EHTc7UnEq82xJRsw2oz2G3baZk2JRG25rmgC3ZmSTKGY"
@@ -1073,7 +1091,7 @@
       "entry_price": 1.1158277245041007e-7,
       "exit_vwap": null,
       "wallet_roi": -0.25771023397814274,
-      "wallet_realized_pnl_sol": -0.3738569738052645,
+      "wallet_realized_pnl_sol": -0.38721029661131784,
       "entry_mcap_sol": null,
       "pools": [
         "35SwYSNZK58KSC7K7muUwEYDBszG6q1Z55uQSx6v5gjD"
@@ -1128,7 +1146,7 @@
       "entry_price": 1.3522416812188748e-7,
       "exit_vwap": null,
       "wallet_roi": 0.018660021278300888,
-      "wallet_realized_pnl_sol": 0.017813634546834288,
+      "wallet_realized_pnl_sol": 0.01844989715291007,
       "entry_mcap_sol": null,
       "pools": [
         "5dmC1g79wmgZWFaUjKGx17x2mLdVFfhqYxQdaGwFgy7V"
@@ -1183,7 +1201,7 @@
       "entry_price": 4.649531913955591e-8,
       "exit_vwap": null,
       "wallet_roi": 0.7377234511844069,
-      "wallet_realized_pnl_sol": 2.2786435025220753,
+      "wallet_realized_pnl_sol": 2.3600314780876785,
       "entry_mcap_sol": null,
       "pools": [
         "7JJPK2DCXR3Pb98bMqTS93hWAjp6wX7wvFziUXbNZm2N"
@@ -1238,7 +1256,7 @@
       "entry_price": 2.260419422367082e-7,
       "exit_vwap": null,
       "wallet_roi": -0.5142561658452005,
-      "wallet_realized_pnl_sol": -0.7669842960591702,
+      "wallet_realized_pnl_sol": -0.7943792347925759,
       "entry_mcap_sol": null,
       "pools": [
         "foNjYksT4CbhLpGJTVHN3NgXGMa33BvXgjvDKELaibt"
@@ -1293,7 +1311,7 @@
       "entry_price": 5.263889895972491e-8,
       "exit_vwap": null,
       "wallet_roi": 0.1032022142280455,
-      "wallet_realized_pnl_sol": 0.0922983904387213,
+      "wallet_realized_pnl_sol": 0.09559507951599762,
       "entry_mcap_sol": null,
       "pools": [
         "FSfu2mwjXgTBxE2GGdr2o7m8Z5boCT4fLyvkSWhXd3HH"
@@ -1348,7 +1366,7 @@
       "entry_price": 4.642797102373673e-8,
       "exit_vwap": null,
       "wallet_roi": -0.24338708526773126,
-      "wallet_realized_pnl_sol": -0.23527193682738892,
+      "wallet_realized_pnl_sol": -0.24367531656826796,
       "entry_mcap_sol": null,
       "pools": [
         "JA5JVVBHfHesxfzDRFiDsyV9BkEz4XwUTFVCZGCEXo4J"
@@ -1403,7 +1421,7 @@
       "entry_price": 1.4892995561285565e-7,
       "exit_vwap": null,
       "wallet_roi": -0.22494406204542647,
-      "wallet_realized_pnl_sol": -0.5253501281890007,
+      "wallet_realized_pnl_sol": -0.5441144427248673,
       "entry_mcap_sol": null,
       "pools": [
         "EhqNFXyT5c5QUdfUYddxpAV9jdtTkpNPve5k9GYVhhEi"
@@ -1459,7 +1477,7 @@
       "entry_price": 2.2450845667039103e-7,
       "exit_vwap": null,
       "wallet_roi": -0.015756483562581126,
-      "wallet_realized_pnl_sol": -0.013672825697302327,
+      "wallet_realized_pnl_sol": -0.014161188006954147,
       "entry_mcap_sol": null,
       "pools": [
         "8iPa4erVAxHCgt1DfrdVVfMEvWLh53qN2r3umVXDbfJv"
@@ -1515,7 +1533,7 @@
       "entry_price": 9.597265231621733e-8,
       "exit_vwap": null,
       "wallet_roi": -0.2987262671445858,
-      "wallet_realized_pnl_sol": -0.45481210054206916,
+      "wallet_realized_pnl_sol": -0.47105695678434134,
       "entry_mcap_sol": null,
       "pools": [
         "BrQvAmdsCqK1YadwqPYzm7w2evb6qqKePH6mnCGSkC9f"
@@ -1570,7 +1588,7 @@
       "entry_price": 4.675277973241733e-8,
       "exit_vwap": null,
       "wallet_roi": 0.616850244054505,
-      "wallet_realized_pnl_sol": 3.1293586540611096,
+      "wallet_realized_pnl_sol": 3.2411322445287865,
       "entry_mcap_sol": null,
       "pools": [
         "GEbme26TFyj4xtkEZ9Z8pNVNjT3Gbq8UfsKiwHqGYoTX"
@@ -1625,7 +1643,7 @@
       "entry_price": 0.0000016483321435575812,
       "exit_vwap": null,
       "wallet_roi": -0.04146087549030355,
-      "wallet_realized_pnl_sol": -0.15254302911526033,
+      "wallet_realized_pnl_sol": -0.1579915199882707,
       "entry_mcap_sol": null,
       "pools": [
         "GKVfZiv4EUNViMRfUejEn5QJN29oXGCyk7FY2iUv3bGi",
@@ -1681,7 +1699,7 @@
       "entry_price": 4.357582933267753e-8,
       "exit_vwap": null,
       "wallet_roi": 0.37954376193319384,
-      "wallet_realized_pnl_sol": 1.9997857098676814,
+      "wallet_realized_pnl_sol": 2.07121351782053,
       "entry_mcap_sol": null,
       "pools": [
         "6muLuz2kf68tLckiZAhBADZCEFCqHqgaivoNy4tzb6Nn"
@@ -3390,6 +3408,16 @@
     "verdict": "9 dumps, 11 rugs in 44 calls. Trench average on both — you're gambling, not following.",
     "model": "trust-v3",
     "priors_version": "trust-v3-fairwindow-2026-09",
-    "as_of": 1791807957
+    "as_of": 1791887041
+  },
+  "identity": {
+    "username": "sheep",
+    "x_username": "imsheepsol",
+    "followers": 22502,
+    "bio": "sunshinenaths #1 fan ❤️",
+    "avatar_url": "https://pump.mypinata.cloud/ipfs/QmPijtBwnV3PtNr2hG1fXac5WSRku25KkWruPbpNaSRBLb",
+    "banned": false,
+    "is_pump_user": true,
+    "checked_at": 1791902111
   }
 }
