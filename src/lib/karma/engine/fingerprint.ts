@@ -142,7 +142,7 @@ export async function fingerprintWallet(wallet: string, cache: KV, now: number):
       const key = `pump_created:${mint}`;
       let created = await cache.get<number>(key);
       if (created === null || created === undefined) {
-        const cRes = await pumpFetch(`https://frontend-api-v3.pump.fun/coins/${mint}`);
+        const cRes = await pumpFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`);
         if (!cRes || !cRes.ok) continue;
         const coin = (await cRes.json()) as { created_timestamp?: number };
         if (!coin.created_timestamp) continue;
