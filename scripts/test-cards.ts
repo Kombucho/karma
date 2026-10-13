@@ -2,7 +2,7 @@
  * Card-model checks. No network. Locks the rules the v2 cards are not allowed to break:
  * neutral tiers, grouped caller tapes, platform deployers, and no invented "signals flagged" score.
  */
-import { callerCard, callerTape, isPlatformDeployer, migratedLead, devCard, CALLER_TIER } from "../src/lib/karma/cards/model";
+import { callerBasis, callerCard, callerTape, isPlatformDeployer, migratedLead, devCard, CALLER_TIER } from "../src/lib/karma/cards/model";
 import { coinCard } from "../src/lib/karma/cards/coin-model";
 import type { TokenReceipt, Trust } from "../src/lib/karma/data";
 import type { CoinScan } from "../src/lib/karma/engine/coin";
@@ -52,6 +52,13 @@ ok("no CURSED tier", !Object.values(CALLER_TIER).some((t) => /cursed/i.test(t)))
 ok("caller card has no jev", !JSON.stringify(view).toLowerCase().includes("jev"));
 check("dump bar matches observed count", view.bars[0].countLabel, "0 of 4");
 check("2x bar is shown not scored", view.bars[2].note?.includes("shown, not scored"), true);
+check("default basis stays calls", view.sub.includes("graded calls"), true);
+const fomo = callerCard({ handle: null, wallet: "Fomo111111111111111111111111111111111111", trust, tokens, basis: "fomo" });
+check("undoxxed fomo wallet keeps the fomo name", fomo.name, "Fomo wallet");
+ok("fomo card names the record", fomo.sub.includes("Fomo calls") && fomo.tapeTitle.includes("FOMO CALLS"));
+check("fomo basis", callerBasis({ kind: "apes", venue: "fomo" }), "fomo");
+check("ape basis", callerBasis({ kind: "apes" }), "apes");
+check("callout basis", callerBasis({ kind: "callouts" }), "calls");
 
 console.log("\ndev");
 check("70/69 is a platform", isPlatformDeployer(70, 69), true);

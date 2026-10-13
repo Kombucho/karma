@@ -120,11 +120,12 @@ async function main() {
   async function scoreOne({ wallet, handle, source_url }: Target): Promise<"done" | "failed"> {
     console.log(`\nKarma · ${wallet}${handle ? ` (@${handle})` : ""}`);
     if (source_url) console.log(`  source: ${source_url}`);
-    const prior = ((await readReport(wallet))?.tokens ?? []) as Scored[];
+    const before = await readReport(wallet);
+    const prior = (before?.tokens ?? []) as Scored[];
     let report;
     try {
       // Settled calls never change, so only --full re-prices them; everything else prices new calls only.
-      report = await scoreCallouts(wallet, { handle, prior, cache, now, solPrice, reuseSettled: !full, log: (l) => console.log(l) });
+      report = await scoreCallouts(wallet, { handle, prior, cache, now, solPrice, reuseSettled: !full, callsOnly: true, priorIdentity: before?.identity ?? null, log: (l) => console.log(l) });
     } catch (e) {
       // Network drop or indexer outage mid-wallet: retry the whole wallet in a later pass, never half-write it.
       console.log(`  failed: ${(e as Error).message}`);

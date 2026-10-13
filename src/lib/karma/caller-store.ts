@@ -66,12 +66,14 @@ export async function listStoredBoardReports(): Promise<Array<{ wallet: string; 
     for (let from = 0; ; from += 1000) {
       const { data, error } = await c
         .from("wallet_facts")
-        .select("wallet:v->>wallet, handle:v->>handle, computed_at:v->computed_at, trust:v->trust, dumps:v->score->dumps, rugs:v->score->rugs, wins:v->score->wins, verdict:v->score->>verdict")
+        .select("wallet:v->>wallet, handle:v->>handle, computed_at:v->computed_at, trust:v->trust, dumps:v->score->dumps, rugs:v->score->rugs, wins:v->score->wins, verdict:v->score->>verdict, kind:v->>kind")
         .like("key", "callrep:%")
         .order("key")
         .range(from, from + 999);
       if (error) return null;
       for (const r of (data ?? []) as Array<Record<string, unknown>>) {
+        // The board ranks callers; wallets graded on their own buys (apes) live on their cards only.
+        if (r.kind === "apes") continue;
         out.push({
           wallet: r.wallet as string,
           handle: (r.handle as string | null) ?? null,
@@ -96,7 +98,7 @@ export async function getStoredBoardReportsFor(wallets: string[]): Promise<Map<s
   try {
     const { data, error } = await c
       .from("wallet_facts")
-      .select("wallet:v->>wallet, handle:v->>handle, computed_at:v->computed_at, trust:v->trust, dumps:v->score->dumps, rugs:v->score->rugs, wins:v->score->wins, verdict:v->score->>verdict")
+      .select("wallet:v->>wallet, handle:v->>handle, computed_at:v->computed_at, trust:v->trust, dumps:v->score->dumps, rugs:v->score->rugs, wins:v->score->wins, verdict:v->score->>verdict, kind:v->>kind")
       .in("key", wallets.map((w) => `callrep:${w}`));
     if (error) return out;
     for (const r of (data ?? []) as Array<Record<string, unknown>>) {

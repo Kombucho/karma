@@ -9,6 +9,7 @@ import DevCard from "./DevCard";
 import SeenInCoins from "./SeenInCoins";
 import Avatar from "../../Avatar";
 import {
+  tradesOnFomo,
   BASE58_ADDRESS,
   getLatestWalletReport,
   identityFor,
@@ -46,8 +47,12 @@ export default async function CardPage({
 
   const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
-  const handle = report?.handle ?? identity?.handle ?? null;
+  // The X handle the wallet linked through pump.fun's own sign-in wins: it's declared, not guessed.
+  const xHandle = report?.identity?.x_username ?? null;
+  const handle = xHandle ?? report?.handle ?? identity?.handle ?? null;
+  const avatar = report?.identity?.avatar_url ?? null;
   const sybil = sybilFor(wallet);
+  const fomoTrader = tradesOnFomo(wallet) || report?.venue === "fomo";
   // Reach from the pump.fun profile (enrich-identities). Validation block covers every scored
   // caller; kols.json is the fallback for seed-listed ones. Never touches the grade.
   const reach = report?.identity?.followers ?? identity?.followers ?? null;
@@ -55,7 +60,7 @@ export default async function CardPage({
   // Not scored yet: score its callouts live (and keep the result), showing its trading meanwhile.
   if (!report) {
     return (
-      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
+      <Shell fomo={fomoTrader} handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
         <BehaviorCard wallet={wallet} />
         <SeenInCoins wallet={wallet} />
       </Shell>
@@ -64,6 +69,10 @@ export default async function CardPage({
 
   const stale = needsRescore(report);
   const scored = report.tokens.filter((t) => t.status === "scored");
+  // No public callouts: the wallet's own buys were graded as its calls (social-trading apps push every buy).
+  const apes = report.kind === "apes";
+  const fomo = apes && report.venue === "fomo";
+  const onFomo = Number(report.scan?.on_fomo ?? 0);
 
   // ── No score. v3 has no UNPROVEN cliff — shrinkage lets a thin record be scored honestly
   // with a wide band — so the only wallets without a grade are ones with essentially no
@@ -71,10 +80,12 @@ export default async function CardPage({
   if (!report.trust) {
     const reason =
       (report.scan?.callouts ?? 0) === 0
-        ? "No public pump.fun calls found. This wallet doesn't shill, it just trades."
-        : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
+        ? "No public pump.fun calls, and no pump.fun buys to grade in its place."
+        : apes
+          ? `No public calls, so we grade their buys: only ${scored.length} settled so far. Too thin to read, so we don't pretend.`
+          : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
     return (
-      <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+      <Shell fomo={fomoTrader} handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
         <div className="px-6 py-8">
           <div className="flex items-center gap-4">
             <span className="grid h-16 w-16 place-items-center rounded-xl bg-white/5 text-3xl font-bold text-zinc-500 ring-1 ring-white/10">
@@ -105,13 +116,20 @@ export default async function CardPage({
   const gs = GRADE_STYLE[grade];
   const shareText =
     `${handle ? `@${handle}` : shortWallet(wallet)} is a Karma ${grade} — ${gs.title}, ${t.karma}/100.\n\n` +
-    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} calls.\n\n` +
+    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} ${fomo ? "Fomo calls" : apes ? "apes (buys graded as calls)" : "calls"}.\n\n` +
     `receipts, not vibes:`;
 
-  const card = callerCard({ handle, wallet, trust: t, tokens: report.tokens });
+  const card = callerCard({ handle, wallet, trust: t, tokens: report.tokens, basis: fomo ? "fomo" : apes ? "apes" : "calls" });
 
   return (
-    <Shell handle={handle} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+    <Shell fomo={fomoTrader} handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+      {apes ? (
+        <p className="silk border-b-2 bg-white/[0.04] px-6 py-2 text-[10px] tracking-[0.1em] text-zinc-400" style={{ borderColor: "#2a2823" }}>
+          {fomo
+            ? `GRADED ON THEIR FOMO CALLS · ${onFomo} OF ${report.tokens.length} BUYS PLACED ON FOMO, WHERE EVERY BUY GOES OUT TO FOLLOWERS WHO COPY IT`
+            : "GRADED ON THEIR APES · NO PUBLIC CALLOUTS, SO EVERY COIN THEY BOUGHT COUNTS AS A CALL TO WHOEVER COPIES THEM"}
+        </p>
+      ) : null}
       {/* v2 caller card: grade, grouped tape, trench bars. Same trust block as the rest of the page. */}
       <V2Card card={card} />
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
@@ -194,7 +212,10 @@ function SybilBanner({ sybil }: { sybil: SybilMembership }) {
 }
 
 function Shell({
+  fomo,
   handle,
+  xLinked,
+  avatar,
   wallet,
   source,
   sybil,
@@ -202,7 +223,13 @@ function Shell({
   live,
   children,
 }: {
+  /** Their buys go through Fomo (its gas relayer pays for them): copy-traders there follow every buy. */
+  fomo?: boolean;
   handle: string | null;
+  /** The handle is the X account linked on the wallet's pump.fun profile. */
+  xLinked?: boolean;
+  /** pump.fun profile picture; the X avatar (unavatar) is the fallback, then the frog. */
+  avatar?: string | null;
   wallet: string;
   source?: string | null;
   sybil?: SybilMembership | null;
@@ -218,10 +245,17 @@ function Shell({
       <div id="karma-share">
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
-          <Avatar src={avatarUrlFor(handle)} alt={handle ? `@${handle}` : "unlinked wallet"} size={44} />
+          <Avatar src={avatar ?? avatarUrlFor(handle) ?? (fomo ? "/fomo.png" : null)} alt={handle ? `@${handle}` : fomo ? "Fomo wallet" : "unlinked wallet"} size={44} />
           <span className="silk text-base font-bold">
-            {handle ? `@${handle}` : "Unlinked wallet"}
+            {handle ? `@${handle}` : fomo ? "Fomo wallet" : "Unlinked wallet"}
           </span>
+          {fomo && handle ? (
+            <span className="silk shrink-0 border border-current px-1.5 py-0.5 text-[9px] tracking-[0.1em] text-fuchsia-400" title="Their buys are placed on Fomo (paid by Fomo's gas relayer), where followers copy every trade">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/fomo.png" alt="" width={12} height={12} className="mr-1 inline-block align-[-2px]" />
+              ON FOMO
+            </span>
+          ) : null}
           {followers ? (
             <span className="silk shrink-0 text-xs font-bold text-zinc-400">
               {followers.toLocaleString()} followers
@@ -246,6 +280,25 @@ function Shell({
           >
             source ↗
           </a>
+        ) : xLinked && handle ? (
+          <a
+            href={`https://x.com/${handle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-share-skip
+            className="text-xs text-zinc-500 hover:text-zinc-300"
+            title="This X account is linked to the wallet on its pump.fun profile"
+          >
+            X, linked on pump.fun ↗
+          </a>
+        ) : fomo ? (
+          <span
+            data-share-skip
+            className="text-xs text-fuchsia-400/80"
+            title="Fomo doesn't publish its traders' wallets, so no public handle is tied to this one. Its buys are placed on Fomo (paid by Fomo's gas relayer)."
+          >
+            undoxxed: Fomo hides who trades it
+          </span>
         ) : (
           <span data-share-skip className="text-xs text-amber-500/70">verify this is their trading wallet</span>
         )}

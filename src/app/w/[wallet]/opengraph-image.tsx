@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getLatestWalletReport, identityFor, shortWalletOG } from "@/lib/karma/data";
-import { callerCard } from "@/lib/karma/cards/model";
+import { callerBasis, callerCard } from "@/lib/karma/cards/model";
 
 /**
  * PNG unfurl for the caller page. Same card model as the on-page card and /api/card/caller,
@@ -38,7 +38,7 @@ export default async function Image({ params }: { params: Promise<{ wallet: stri
   const { wallet } = await params;
   const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
-  const handle = report?.handle ?? identity?.handle ?? null;
+  const handle = report?.identity?.x_username ?? report?.handle ?? identity?.handle ?? null;
   const who = handle ? `@${handle}` : shortWalletOG(wallet);
   const avatar = await loadAvatar(wallet, handle);
 
@@ -56,7 +56,7 @@ export default async function Image({ params }: { params: Promise<{ wallet: stri
     );
   }
 
-  const card = callerCard({ handle, wallet, trust: report.trust, tokens: report.tokens });
+  const card = callerCard({ handle, wallet, trust: report.trust, tokens: report.tokens, basis: callerBasis(report) });
   const accent = card.accent === "good" ? "#c6d84a" : "#e36a1e";
 
   return new ImageResponse(

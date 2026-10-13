@@ -1,5 +1,5 @@
 import { BASE58_ADDRESS, getLatestWalletReport } from "@/lib/karma/data";
-import { callerCard } from "@/lib/karma/cards/model";
+import { callerBasis, callerCard } from "@/lib/karma/cards/model";
 import { cardSvg, emptyCardSvg, svgHeaders } from "@/lib/karma/cards/svg";
 
 /** Share image for a caller card. Same numbers as the wallet page. */
@@ -15,5 +15,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ wallet:
       headers: svgHeaders,
     });
   }
-  return new Response(cardSvg(callerCard({ handle: report.handle, wallet, trust: report.trust, tokens: report.tokens })), { headers: svgHeaders });
+  const handle = report.identity?.x_username ?? report.handle ?? null;
+  return new Response(cardSvg(callerCard({ handle, wallet, trust: report.trust, tokens: report.tokens, basis: callerBasis(report) })), { headers: svgHeaders });
 }

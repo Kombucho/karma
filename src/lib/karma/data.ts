@@ -129,10 +129,14 @@ export interface WalletReport {
   wallet: string;
   computed_at: number;
   config_version: string;
+  /** "apes": no public callouts, so the wallet's own buys were graded as its calls. Absent = callouts. */
+  kind?: "callouts" | "apes";
+  /** Apes only: "fomo" when the buys were placed on Fomo (its gas relayer paid for them). */
+  venue?: "fomo";
   /** Present on every v3-scored file. Absent means the wallet had too thin a record to score. */
   trust?: Trust;
   /** pump.fun profile pulled by enrich-identities. Reach orders the board, never the grade. */
-  identity?: { username?: string | null; followers?: number | null } | null;
+  identity?: { username?: string | null; x_username?: string | null; followers?: number | null; avatar_url?: string | null; banned?: boolean } | null;
   scan: Record<string, number | string>;
   score: {
     wallet: string;
@@ -225,6 +229,23 @@ export function sybilIndex(): Map<string, SybilMembership> {
 }
 
 /** Is this wallet a known Sybil-farm deployer, funder, or puppet? Null if clean. */
+let _fomo: Set<string> | null = null;
+/**
+ * Wallets proven to trade on Fomo: their buys are paid for by Fomo's gas relayer (seed/fomo_traders.json,
+ * npm run harvest-fomo). Chain evidence, read from the wallet's own transactions, never from Fomo.
+ */
+export function tradesOnFomo(wallet: string): boolean {
+  if (!_fomo) {
+    try {
+      const j = JSON.parse(readFileSync(path.join(ROOT, "seed", "fomo_traders.json"), "utf8")) as { traders: Array<{ wallet: string; evidence: string | null }> };
+      _fomo = new Set(j.traders.filter((t) => t.evidence).map((t) => t.wallet));
+    } catch {
+      _fomo = new Set();
+    }
+  }
+  return _fomo.has(wallet);
+}
+
 export function sybilFor(wallet: string): SybilMembership | null {
   return sybilIndex().get(wallet) ?? null;
 }

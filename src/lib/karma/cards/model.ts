@@ -105,7 +105,22 @@ function callerPhrase(t: Trust): string {
   return GRADE_STYLE[t.grade].title.toUpperCase();
 }
 
-export function callerCard(input: { handle: string | null; wallet: string; trust: Trust; tokens: TokenReceipt[] }): CardView {
+/** What the graded rows actually are. Apes and Fomo calls are still a caller card; the words change. */
+export type CallerBasis = "calls" | "apes" | "fomo";
+
+export function callerBasis(report: { kind?: string | null; venue?: string | null } | null | undefined): CallerBasis {
+  if (report?.kind === "apes" && report.venue === "fomo") return "fomo";
+  if (report?.kind === "apes") return "apes";
+  return "calls";
+}
+
+const BASIS_UNIT: Record<CallerBasis, string> = {
+  calls: "calls",
+  apes: "apes",
+  fomo: "Fomo calls",
+};
+
+export function callerCard(input: { handle: string | null; wallet: string; trust: Trust; tokens: TokenReceipt[]; basis?: CallerBasis }): CardView {
   const t = input.trust;
   const tape = callerTape(input.tokens);
   const n = t.n;
@@ -113,12 +128,15 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
   const rugs = Math.round(t.rug_rate_observed * n);
   const wins = Math.round(t.opportunity.two_x_rate * n);
   const grade = t.grade;
+  const basis = input.basis ?? "calls";
+  const unit = BASIS_UNIT[basis];
   const lines = [
     `${GRADE_TITLES[grade]} · ${t.confidence} confidence · range ${t.karma_low}–${t.karma_high}`,
   ];
   if (t.grade_floored) {
     lines.push(`Grade capped at ${grade}: they sell into their own buyers above the trench rate. The formula alone would have graded them higher.`);
   }
+  const quote = basis === "calls" ? t.verdict : t.verdict.replace(/\bcalls\b/g, unit);
   return {
     kind: "caller",
     accent: grade === "S" || grade === "A" ? "good" : "warn",
@@ -127,11 +145,11 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
     hero: grade,
     phrase: callerPhrase(t),
     score: `${t.karma}/100`,
-    name: input.handle ? `@${input.handle}` : shortWallet(input.wallet),
-    sub: `caller · ${shortWallet(input.wallet)} · ${n} graded calls · range ${t.karma_low}–${t.karma_high}`,
+    name: input.handle ? `@${input.handle}` : basis === "fomo" ? "Fomo wallet" : shortWallet(input.wallet),
+    sub: `${basis === "fomo" ? "fomo" : basis === "apes" ? "apes" : "caller"} · ${shortWallet(input.wallet)} · ${n} graded ${unit} · range ${t.karma_low}–${t.karma_high}`,
     cardLabel: "CALLER CARD",
     frame: "GRADE = SIGNAL, NOT A VERDICT",
-    tapeTitle: `CALL TAPE · ${tape.length} CALLS`,
+    tapeTitle: `CALL TAPE · ${tape.length} ${unit.toUpperCase()}`,
     tapeNote: "GROUPED BY OUTCOME · NO PER-CALL ORDER",
     cells: tape.map((tone) => ({ tone })),
     legend: [
@@ -165,7 +183,7 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
       },
     ],
     lines,
-    quote: t.verdict,
+    quote,
   };
 }
 
