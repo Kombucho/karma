@@ -53,3 +53,37 @@ export async function listStoredCallerReports(): Promise<CallerReport[]> {
   }
   return out;
 }
+
+/**
+ * Just what a board row needs from every stored report (no token receipts), so merging the whole live
+ * corpus into the board is one light query. Null when the store is unconfigured or erroring.
+ */
+export async function listStoredBoardReports(): Promise<Array<{ wallet: string; handle: string | null; computed_at: number; trust: unknown; score: unknown }> | null> {
+  const c = db();
+  if (!c) return null;
+  try {
+    const out: Array<{ wallet: string; handle: string | null; computed_at: number; trust: unknown; score: unknown }> = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await c
+        .from("wallet_facts")
+        .select("wallet:v->>wallet, handle:v->>handle, computed_at:v->computed_at, trust:v->trust, dumps:v->score->dumps, rugs:v->score->rugs, wins:v->score->wins, verdict:v->score->>verdict")
+        .like("key", "callrep:%")
+        .order("key")
+        .range(from, from + 999);
+      if (error) return null;
+      for (const r of (data ?? []) as Array<Record<string, unknown>>) {
+        out.push({
+          wallet: r.wallet as string,
+          handle: (r.handle as string | null) ?? null,
+          computed_at: Number(r.computed_at),
+          trust: r.trust ?? undefined,
+          score: { dumps: r.dumps, rugs: r.rugs, wins: r.wins, verdict: r.verdict },
+        });
+      }
+      if (!data || data.length < 1000) break;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}

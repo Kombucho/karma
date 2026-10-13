@@ -7,33 +7,55 @@ const LOADER_LINES = [
   "PULLING THEIR PUMP.FUN CALLOUTS…",
   "PRICING EVERY CALL 24H OUT…",
   "CHECKING WHO SOLD INTO THEIR OWN FOLLOWERS…",
-  "FREE-TIER CHARTS. ABOUT A MINUTE PER 30 CALLS.",
+  "FREE-TIER CHARTS. RECEIPTS LAND AS THEY'RE PRICED.",
   "STILL READING. EVERY CALL GETS ITS OWN RECEIPT.",
-  "ALMOST. WHAT YOU SEE HERE GETS KEPT FOR THE NEXT PERSON.",
+  "WHAT YOU SEE HERE GETS KEPT FOR THE NEXT PERSON.",
 ];
 
+/** A busy caller takes a few rounds; past this many the next visitor finishes the job. */
+const MAX_ROUNDS = 8;
+
+interface Round {
+  status?: string;
+  done?: boolean;
+  callouts?: number;
+  priced?: number;
+  error?: string;
+}
+
 /**
- * Kicks off the live callout score for a wallet with no report (`first`) or a stale one (`refresh`), then
- * re-renders the server page with the stored result. Scoring runs server-side and is kept, so the next
- * visitor gets it instantly.
+ * Scores a wallet's callouts live: with no report (`first`) or a stale one (`refresh`). Each round prices
+ * what it can in ~50s and stores it; the server page re-renders after every round, so receipts fill in as
+ * they're priced. The result is kept, so the next visitor gets it instantly.
  */
 export default function LiveCallouts({ wallet, mode }: { wallet: string; mode: "first" | "refresh" }) {
   const router = useRouter();
-  const [state, setState] = useState<"working" | "error" | "busy">("working");
+  const [state, setState] = useState<"working" | "error" | "busy" | "gated" | "done">("working");
+  const [progress, setProgress] = useState<{ priced: number; total: number } | null>(null);
   const [line, setLine] = useState(0);
   const started = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    fetch(`/api/callouts/${wallet}`, { method: "POST" })
-      .then(async (res) => {
+    (async () => {
+      for (let round = 0; round < MAX_ROUNDS; round++) {
+        let res: Response;
+        try {
+          res = await fetch(`/api/callouts/${wallet}`, { method: "POST" });
+        } catch {
+          return setState("error");
+        }
         if (res.status === 429) return setState("busy");
-        const body = (await res.json().catch(() => ({}))) as { status?: string };
-        if (body.status === "scored" || body.status === "fresh") router.refresh();
-        else setState("error");
-      })
-      .catch(() => setState("error"));
+        if (res.status === 402) return setState("gated");
+        const body = (await res.json().catch(() => ({}))) as Round;
+        if (body.status !== "scored" && body.status !== "fresh") return setState("error");
+        if (body.callouts) setProgress({ priced: body.priced ?? 0, total: body.callouts });
+        router.refresh();
+        if (body.done) return setState("done");
+      }
+      setState("done");
+    })();
   }, [wallet, router]);
 
   useEffect(() => {
@@ -45,14 +67,19 @@ export default function LiveCallouts({ wallet, mode }: { wallet: string; mode: "
   const msg =
     state === "busy"
       ? "Callout reads are busy right now. Reload in a minute."
-      : state === "error"
-        ? "pump.fun didn't answer. Reload to try again."
-        : null;
+      : state === "gated"
+        ? "Out of fresh scans for today. Hold $KARMA to scan more."
+        : state === "error"
+          ? "pump.fun didn't answer. Reload to try again."
+          : null;
+  const counter = progress && progress.priced < progress.total ? `${progress.priced} of ${progress.total} calls priced · ` : "";
+
+  if (state === "done") return null;
 
   if (mode === "refresh") {
     return (
-      <p className="px-6 pt-4 text-center text-xs tracking-wide text-zinc-500">
-        {msg ?? "Checking for new callouts since this was scored…"}
+      <p data-share-skip className="px-6 pt-4 text-center text-xs tracking-wide text-zinc-500">
+        {msg ?? `${counter}Checking for new callouts since this was scored…`}
       </p>
     );
   }
@@ -60,7 +87,7 @@ export default function LiveCallouts({ wallet, mode }: { wallet: string; mode: "
   return (
     <div className="px-6 pt-8 pb-2 text-center">
       <p className="text-2xl font-bold text-zinc-300">{msg ? "NOT YET" : "READING CALLOUTS"}</p>
-      <p className="mt-2 text-sm text-zinc-500">{msg ?? LOADER_LINES[line]}</p>
+      <p className="mt-2 text-sm text-zinc-500">{msg ?? `${counter}${LOADER_LINES[line]}`}</p>
     </div>
   );
 }

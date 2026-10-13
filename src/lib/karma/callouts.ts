@@ -347,6 +347,10 @@ export async function evaluateCallout(
       for (const pool of meta.pools.slice(0, cfg.maxPoolsPerToken)) {
         candles.push(...(await getCandles(pool.address, callout.coinMint, MINUTE_15, callTime - 900, rangeEnd, cache)));
         r.pools.push(pool.address);
+        // One pool already spanning entry → +24h settles the call; the next pool would be a wasted request
+        // against GeckoTerminal's ~28/min, the floor on every scan.
+        const s = new PriceSeries(candles, coverage);
+        if (s.priceAt(callTime) !== null && s.priceAt(callTime + DAY) !== null) break;
       }
     }
   } catch (e) {
@@ -409,6 +413,9 @@ export async function evaluateCallout(
 
 
 // ── one wallet, end to end ──────────────────────────────────────────────────────
+
+/** Marks a call the live route ran out of time on; the next round prices it. */
+export const UNPRICED_NOTE = "not evaluated yet, picked up on the next look";
 
 /** Bump SCORING.version whenever the model changes so prior-model reports get re-scored. */
 export const CALLOUT_MODEL = SCORING.version + "-callout-24h";
@@ -485,7 +492,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
         if (!opts.partial) throw e;
         const kept = priorByMint.get(c.coinMint);
         const r = kept ?? seedResult(c, { symbol: null, name: null });
-        if (!kept) r.notes.push("not evaluated yet, picked up on the next look");
+        if (!kept) r.notes.push(UNPRICED_NOTE);
         tokens.push(r);
       }
     }
@@ -584,10 +591,12 @@ const FRESH_NON_CALLER_S = 24 * 3600;
  * Does this report need a re-score? Stale when it's old, on an older model, or holds calls that were too
  * fresh to settle when it was written and have settled since (new information waiting either way).
  */
-export function needsRescore(r: { computed_at: number; config_version?: string; scan?: Record<string, unknown>; tokens?: Array<{ status: string; entry_time?: number | null }> } | null, now = Math.floor(Date.now() / 1000)): boolean {
+export function needsRescore(r: { computed_at: number; config_version?: string; scan?: Record<string, unknown>; tokens?: Array<{ status: string; entry_time?: number | null; notes?: string[] }> } | null, now = Math.floor(Date.now() / 1000)): boolean {
   if (!r) return true;
   if (typeof r.config_version !== "string" || !r.config_version.includes("callout-24h")) return true;
   const isCaller = Number(r.scan?.callouts ?? 0) > 0 || (r.tokens?.length ?? 0) > 0;
   if (now - r.computed_at > (isCaller ? FRESH_CALLER_S : FRESH_NON_CALLER_S)) return true;
-  return (r.tokens ?? []).some((t) => t.status === "incomplete" && !!t.entry_time && now - t.entry_time >= SCORING.settleSeconds);
+  return (r.tokens ?? []).some(
+    (t) => (t.status === "incomplete" && !!t.entry_time && now - t.entry_time >= SCORING.settleSeconds) || !!t.notes?.includes(UNPRICED_NOTE),
+  );
 }

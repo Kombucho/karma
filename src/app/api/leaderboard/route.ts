@@ -1,9 +1,9 @@
-import { getLeaderboard, gradeIndex } from "@/lib/karma/data";
+import { getLiveLeaderboard, gradeIndex } from "@/lib/karma/data";
 
 /** Cached board data (PRD §9). Reads the pre-built leaderboard.json and backfills
  *  the letter grade per row. No live scoring on request. */
-export function GET() {
-  const board = getLeaderboard();
+export async function GET() {
+  const board = await getLiveLeaderboard();
   const grades = gradeIndex();
   const withGrades = (rows: typeof board.highest) =>
     rows.map((r) => ({ ...r, grade: grades.get(r.wallet)?.grade ?? null, title: grades.get(r.wallet)?.title ?? null }));

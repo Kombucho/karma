@@ -1,6 +1,6 @@
 import Link from "next/link";
 import BoardRow from "../BoardRow";
-import { getLeaderboard, gradeIndex } from "@/lib/karma/data";
+import { getLiveLeaderboard, gradeIndex } from "@/lib/karma/data";
 
 type Tab = "highest" | "shame" | "unproven";
 
@@ -18,7 +18,7 @@ export default async function LeaderboardPage({
   const { tab: tabParam } = await searchParams;
   const tab: Tab = tabParam === "highest" || tabParam === "unproven" ? tabParam : "shame";
 
-  const board = getLeaderboard();
+  const board = await getLiveLeaderboard();
   const grades = gradeIndex();
   const rows = board[tab] ?? [];
   const active = TABS.find((t) => t.key === tab)!;

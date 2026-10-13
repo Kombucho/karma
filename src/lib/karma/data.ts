@@ -2,7 +2,8 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { GRADE_TITLES } from "./scoring.config";
 import type { Grade, Label } from "./types";
-import { getStoredCallerReport } from "./caller-store";
+import { getStoredCallerReport, listStoredBoardReports } from "./caller-store";
+import { mergeRows, rowFromReport, splitBoard } from "./board";
 
 /**
  * Server-side reader for the on-disk scoring output. The callout-first pivot
@@ -234,6 +235,25 @@ export function getLeaderboard(): Leaderboard {
   } catch {
     return { generated_at: null, highest: [], shame: [], unproven: [] };
   }
+}
+
+let _live: { at: number; board: Leaderboard } | null = null;
+const LIVE_BOARD_TTL_MS = 5 * 60_000;
+
+/**
+ * The board as people see it: the committed seed/leaderboard.json with every live-scored lookup laid over
+ * it (newer wins), so using Karma moves the rankings without a deploy. Cached per instance for 5 minutes;
+ * falls back to the file alone when the store is unreachable.
+ */
+export async function getLiveLeaderboard(): Promise<Leaderboard> {
+  if (_live && Date.now() - _live.at < LIVE_BOARD_TTL_MS) return _live.board;
+  const file = getLeaderboard();
+  const stored = await listStoredBoardReports();
+  if (!stored?.length) return file;
+  const merged = mergeRows([...file.highest, ...file.shame, ...file.unproven], stored.map(rowFromReport));
+  const board = { ...file, ...splitBoard(merged) };
+  _live = { at: Date.now(), board };
+  return board;
 }
 
 export function getWalletReport(wallet: string): WalletReport | null {

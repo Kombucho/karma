@@ -1,6 +1,8 @@
+import { cookies, headers } from "next/headers";
 import { BASE58_ADDRESS, getLatestWalletReport, identityFor } from "@/lib/karma/data";
-import { needsRescore, scoreCallouts, type Scored } from "@/lib/karma/callouts";
+import { UNPRICED_NOTE, needsRescore, scoreCallouts, type Scored } from "@/lib/karma/callouts";
 import { putStoredCallerReport } from "@/lib/karma/caller-store";
+import { SESSION_COOKIE, canFreshScan, clientIp, recordFreshScan, resolveAccess } from "@/lib/karma/access";
 import { FactCache } from "@/lib/karma/fact-cache";
 import { withBudget } from "@/lib/karma/http";
 import { allow, tooMany } from "@/lib/karma/throttle";
@@ -8,30 +10,37 @@ import { allow, tooMany } from "@/lib/karma/throttle";
 /**
  * Live callout scoring for any wallet. `POST /api/callouts/<wallet>`
  *
- * The wallet page calls this when the wallet has no report, or a stale one. It reads the wallet's
- * pump.fun callouts, prices each against a true 24h GeckoTerminal window, applies the trust model and
- * stores the result, so every lookup grows the corpus instead of being thrown away.
+ * The wallet page calls this when the wallet has no report, or a stale one. It reads the wallet's pump.fun
+ * callouts, prices each against a true 24h GeckoTerminal window, applies the trust model and stores the
+ * result, so every lookup grows the corpus (and the board) instead of being thrown away.
  *
- * Bounded by a time budget: calls it can't price in time keep their previous result or go in as
- * unsettled, and the next look finishes them. GeckoTerminal's ~30 req/min free tier is the floor here,
- * so a fresh 30-call wallet takes a minute or two; a repeat look inside the freshness window is instant.
+ * Runs in short rounds: each prices what it can in ~50s, stores it, and says whether it's `done`. The page
+ * re-renders between rounds, so receipts fill in as they're priced instead of after a 4-minute wait. Settled
+ * calls are reused, so a round only spends GeckoTerminal requests (~28/min, the floor) on calls still open.
  */
 
-export const maxDuration = 300;
-const BUDGET_MS = 240_000;
+export const maxDuration = 120;
+const ROUND_MS = 50_000;
 
 export async function POST(req: Request, { params }: { params: Promise<{ wallet: string }> }) {
   const { wallet } = await params;
   if (!BASE58_ADDRESS.test(wallet)) return Response.json({ error: "not a Solana address" }, { status: 400 });
 
   const current = await getLatestWalletReport(wallet);
-  if (!needsRescore(current)) return Response.json({ status: "fresh", computed_at: current!.computed_at });
+  if (!needsRescore(current)) return Response.json({ status: "fresh", done: true, computed_at: current!.computed_at });
 
-  // Only the scoring run is budgeted: answering "already fresh" costs nothing upstream.
-  if (!allow("callouts", req, 6, 40)) return tooMany();
+  // Only scoring is budgeted: answering "already fresh" costs nothing upstream.
+  if (!allow("callouts", req, 8, 60)) return tooMany();
+
+  // A wallet nobody has looked at before is a fresh scan under the hold-to-scan gate (off unless KARMA_GATE=on).
+  // Follow-up rounds and refreshes of a known wallet are free: they finish or update work already counted.
+  const access = current ? null : await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, clientIp(await headers()));
+  if (access && !canFreshScan(access)) {
+    return Response.json({ status: "gated", error: "out of fresh scans today — hold $KARMA to scan more", used: access.used, daily: access.daily }, { status: 402 });
+  }
 
   try {
-    const { value: report, hit } = await withBudget(BUDGET_MS, () =>
+    const { value: report } = await withBudget(ROUND_MS, () =>
       scoreCallouts(wallet, {
         handle: current?.handle ?? identityFor(wallet)?.handle ?? null,
         prior: (current?.tokens ?? []) as Scored[],
@@ -41,11 +50,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
       }),
     );
     const saved = await putStoredCallerReport(report);
+    if (access) await recordFreshScan(access);
+    const unpriced = report.tokens.filter((t) => t.notes.includes(UNPRICED_NOTE)).length;
     return Response.json({
       status: "scored",
-      partial: hit,
+      done: unpriced === 0,
       saved,
-      callouts: report.scan.callouts,
+      callouts: report.tokens.length,
+      priced: report.tokens.length - unpriced,
       graded: !!report.trust,
       computed_at: report.computed_at,
     });
