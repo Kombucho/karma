@@ -35,7 +35,7 @@ export async function pumpFunCoin(mint: string, cache: KV): Promise<PumpCoin | n
   const hit = await cache.get<PumpCoin>(key);
   if (hit) return hit;
   try {
-    const res = await fetch(`https://frontend-api-v3.pump.fun/coins/${mint}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null; // transient — don't cache the miss
     const c = (await res.json()) as { creator?: string; created_timestamp?: number; complete?: boolean; usd_market_cap?: number };
     const coin: PumpCoin = {
@@ -92,7 +92,7 @@ async function fetchPumpEvm(mint: string): Promise<Record<string, unknown> | nul
   const why: string[] = [];
   for (const m of variants) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await fetch(`https://frontend-api-v3.pump.fun/coins/${m}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) }).catch(
+      const res = await fetch(`https://frontend-api-v3.pump.fun/coins-v2/${m}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) }).catch(
         (e: unknown) => (why.push(`${m}: ${e instanceof Error ? e.message : "fetch failed"}`), null),
       );
       if (res?.ok) {
