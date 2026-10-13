@@ -304,6 +304,100 @@ function overlayCallerBook(r: Scored, pos: PumpPosition | undefined, solPrice: n
   if (pos.updatedAt) r.last_trade_time = Math.floor(new Date(pos.updatedAt).getTime() / 1000);
 }
 
+// ── apes as calls ────────────────────────────────────────────────────────────────
+
+/**
+ * On social trading apps (Fomo and the like) every buy is pushed to followers who copy it, so for a wallet with no
+ * pump.fun callouts its own buys ARE its calls. Each coin's first buy becomes one call at that moment, priced and
+ * labelled exactly like a callout (the wallet's own position still tells a dump from a shared loss).
+ *
+ * Source: pump.fun's user-trades feed (pump coins only), paged back by cursor until the lookback or the page cap.
+ * A coin whose earliest trade in view is a sell was entered before the window: its entry is unknown, so it's skipped.
+ */
+const APE_PAGES = 8;
+const APE_MAX_SETTLED = 30;
+const APE_MAX_OPEN = 8;
+
+interface PumpTrade { isBuy: boolean; timestamp: string; mint: string; baseAmount?: number; amountUsd?: number }
+
+/**
+ * The wallet's own book per coin, rebuilt from its trades: pump.fun's position API only knows pump.fun accounts,
+ * and a wallet trading from another app has none. Same shape, so the dump-vs-victim labelling is unchanged.
+ * Realized PnL counts the share of the bag sold: sale proceeds against that share of the cost.
+ */
+function positionsFromTrades(trades: PumpTrade[]): Map<string, PumpPosition> {
+  const book = new Map<string, { bought: number; sold: number; cost: number; proceeds: number; last: string }>();
+  for (const t of trades) {
+    const b = book.get(t.mint) ?? { bought: 0, sold: 0, cost: 0, proceeds: 0, last: t.timestamp };
+    const qty = Number(t.baseAmount ?? 0);
+    const usd = Number(t.amountUsd ?? 0);
+    if (t.isBuy) { b.bought += qty; b.cost += usd; } else { b.sold += qty; b.proceeds += usd; }
+    if (t.timestamp > b.last) b.last = t.timestamp;
+    book.set(t.mint, b);
+  }
+  const out = new Map<string, PumpPosition>();
+  for (const [mint, b] of book) {
+    if (b.bought <= 0 || b.cost <= 0) continue;
+    const frac = Math.min(1, b.sold / b.bought);
+    const basis = b.cost * frac;
+    out.set(mint, {
+      coinMint: mint,
+      isExited: frac >= 0.9,
+      amountHeld: Math.max(0, b.bought - b.sold),
+      amountBought: b.bought,
+      pnlPercentage: basis > 0 ? (b.proceeds / basis - 1) * 100 : null,
+      realizedPnlUsd: basis > 0 ? b.proceeds - basis : 0,
+      likelyLost: false,
+      updatedAt: b.last,
+    });
+  }
+  return out;
+}
+
+export async function fetchApeCalls(wallet: string, since: number, now: number): Promise<{ calls: PumpCallout[]; positions: Map<string, PumpPosition> }> {
+  const trades: PumpTrade[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < APE_PAGES; page++) {
+    const url = `https://frontend-api-v3.pump.fun/user-trades/${wallet}?limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    const res = await pumpFetch(url);
+    if (!res || !res.ok) {
+      if (page === 0) throw new Error(`pump.fun user-trades unavailable (${res?.status ?? "network"})`);
+      break;
+    }
+    const j = (await res.json()) as { trades?: PumpTrade[]; nextCursor?: string | null };
+    const batch = (j.trades ?? []).filter((t) => t.mint && t.timestamp);
+    trades.push(...batch);
+    cursor = j.nextCursor ?? null;
+    const oldest = batch.length ? new Date(batch[batch.length - 1].timestamp).getTime() / 1000 : 0;
+    if (!cursor || !batch.length || oldest < since) break;
+  }
+
+  const first = new Map<string, PumpTrade>();
+  for (const t of trades.sort((a, b) => +new Date(a.timestamp) - +new Date(b.timestamp))) {
+    if (!first.has(t.mint)) first.set(t.mint, t);
+  }
+  const entries = [...first.values()]
+    .filter((t) => t.isBuy)
+    .map((t) => ({ mint: t.mint, at: Math.floor(new Date(t.timestamp).getTime() / 1000) }))
+    .filter((e) => e.at >= since)
+    .sort((a, b) => b.at - a.at);
+  const settled = entries.filter((e) => e.at + DAY <= now).slice(0, APE_MAX_SETTLED);
+  const open = entries.filter((e) => e.at + DAY > now).slice(0, APE_MAX_OPEN);
+  // calloutPrice 0: the entry comes from the indexer's price at the buy, never a fallback.
+  const calls = [...open, ...settled].map((e) => ({
+    calloutId: `ape:${e.mint}`,
+    coinMint: e.mint,
+    createdAt: e.at * 1000,
+    calloutPrice: 0,
+    maxMultiplier: 0,
+    maxMultiplierAt: 0,
+    maxPriceSol: 0,
+    multiple: 0,
+    thesis: null,
+  }));
+  return { calls, positions: positionsFromTrades(trades) };
+}
+
 // ── evaluate one callout ────────────────────────────────────────────────────────
 
 export async function evaluateCallout(
@@ -444,6 +538,10 @@ export interface ScoreOptions {
   /** Reuse prior settled calls instead of re-pricing them (live mode: a repeat look only prices new calls). */
   reuseSettled?: boolean;
   log?: (line: string) => void;
+  /** Kind of the prior report's calls; prior calls of the other kind are dropped. */
+  priorKind?: "callouts" | "apes";
+  /** Never fall back to apes (the caller sweep: the board is callers only). */
+  callsOnly?: boolean;
 }
 
 /**
@@ -456,15 +554,23 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   const log = opts.log ?? (() => {});
   const handle = opts.handle ?? null;
 
-  const callouts = await fetchCallouts(wallet, since);
-  log(`  ${callouts.length} callouts in last ${LOOKBACK_DAYS}d`);
+  const pumpCallouts = await fetchCallouts(wallet, since);
+  log(`  ${pumpCallouts.length} callouts in last ${LOOKBACK_DAYS}d`);
+  // No public callouts: grade the wallet's own buys instead (see fetchApeCalls). A wallet that ever posts a
+  // callout is graded on those alone, so the two kinds never mix in one report.
+  const kind: "callouts" | "apes" = pumpCallouts.length || opts.callsOnly ? "callouts" : "apes";
+  const apes = kind === "apes" ? await fetchApeCalls(wallet, since, now) : null;
+  const callouts = apes ? apes.calls : pumpCallouts;
+  if (kind === "apes") log(`  no callouts: ${callouts.length} apes graded as calls`);
 
-  const prior = (opts.prior ?? []).filter((t) => (t.entry_time ?? 0) >= since);
+  // Never carry calls of the other kind forward (a wallet that started posting callouts drops its apes).
+  const priorKind = opts.priorKind ?? "callouts";
+  const prior = (priorKind === kind ? opts.prior ?? [] : []).filter((t) => (t.entry_time ?? 0) >= since);
   const priorByMint = new Map(prior.map((t) => [t.mint, t]));
   const tokens: Scored[] = [];
 
   if (callouts.length) {
-    const positions = await fetchPositions(wallet, callouts.map((c) => c.coinMint));
+    const positions = apes ? apes.positions : await fetchPositions(wallet, callouts.map((c) => c.coinMint));
     log(`  caller book ${positions.size}/${callouts.length}`);
     const solPrice = opts.solPrice !== undefined ? opts.solPrice : await fetchSolPrice();
     for (const [i, c] of callouts.entries()) {
@@ -508,8 +614,11 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   const score = aggregate(wallet, tokens, 0, SCORING, now);
   const report: CallerReport = {
     handle, wallet, computed_at: now, config_version: CALLOUT_MODEL,
+    kind,
     scan: {
-      source: "pump.fun callouts + GeckoTerminal enrichment", callouts: callouts.length,
+      source: kind === "apes" ? "pump.fun trades (first buy of each coin as a call) + GeckoTerminal enrichment" : "pump.fun callouts + GeckoTerminal enrichment",
+      kind,
+      callouts: callouts.length,
       scored: tokens.filter((t) => t.status === "scored").length,
       from_pumpfun: tokens.filter((t) => t.price_source === "pumpfun" && t.status === "scored").length,
       from_geckoterminal: tokens.filter((t) => t.price_source === "geckoterminal" && t.status === "scored").length,
@@ -519,7 +628,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
       dumped_before_rug: tokens.filter((t) => t.label === "DUMP").length,
       held_through_rug: tokens.filter((t) => t.held_through_rug).length,
     },
-    score: tokens.length ? score : { ...score, verdict: "No public pump.fun callouts found — not a caller." },
+    score: tokens.length ? score : { ...score, verdict: "No public pump.fun callouts and no pump.fun buys to grade." },
     tokens,
   };
   return applyTrust(report);
@@ -587,9 +696,11 @@ const FRESH_NON_CALLER_S = 24 * 3600;
  * Does this report need a re-score? Stale when it's old, on an older model, or holds calls that were too
  * fresh to settle when it was written and have settled since (new information waiting either way).
  */
-export function needsRescore(r: { computed_at: number; config_version?: string; scan?: Record<string, unknown>; tokens?: Array<{ status: string; entry_time?: number | null; notes?: string[] }> } | null, now = Math.floor(Date.now() / 1000)): boolean {
+export function needsRescore(r: { computed_at: number; config_version?: string; kind?: string; scan?: Record<string, unknown>; tokens?: Array<{ status: string; entry_time?: number | null; notes?: string[] }> } | null, now = Math.floor(Date.now() / 1000)): boolean {
   if (!r) return true;
   if (typeof r.config_version !== "string" || !r.config_version.includes("callout-24h")) return true;
+  // Stored as "not a caller" before apes were graded: worth one more look at their buys.
+  if (!r.kind && !(r.tokens?.length)) return true;
   const isCaller = Number(r.scan?.callouts ?? 0) > 0 || (r.tokens?.length ?? 0) > 0;
   if (now - r.computed_at > (isCaller ? FRESH_CALLER_S : FRESH_NON_CALLER_S)) return true;
   return (r.tokens ?? []).some(

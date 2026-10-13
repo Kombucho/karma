@@ -129,6 +129,8 @@ export interface WalletReport {
   wallet: string;
   computed_at: number;
   config_version: string;
+  /** "apes": no public callouts, so the wallet's own buys were graded as its calls. Absent = callouts. */
+  kind?: "callouts" | "apes";
   /** Present on every v3-scored file. Absent means the wallet had too thin a record to score. */
   trust?: Trust;
   /** pump.fun profile pulled by enrich-identities. Reach orders the board, never the grade. */

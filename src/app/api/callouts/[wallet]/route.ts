@@ -44,6 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
       scoreCallouts(wallet, {
         handle: current?.handle ?? identityFor(wallet)?.handle ?? null,
         prior: (current?.tokens ?? []) as Scored[],
+        priorKind: current?.kind === "apes" ? "apes" : "callouts",
         cache: new FactCache(),
         partial: true,
         reuseSettled: true,

@@ -124,7 +124,7 @@ async function main() {
     let report;
     try {
       // Settled calls never change, so only --full re-prices them; everything else prices new calls only.
-      report = await scoreCallouts(wallet, { handle, prior, cache, now, solPrice, reuseSettled: !full, log: (l) => console.log(l) });
+      report = await scoreCallouts(wallet, { handle, prior, cache, now, solPrice, reuseSettled: !full, callsOnly: true, log: (l) => console.log(l) });
     } catch (e) {
       // Network drop or indexer outage mid-wallet: retry the whole wallet in a later pass, never half-write it.
       console.log(`  failed: ${(e as Error).message}`);
