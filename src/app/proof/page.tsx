@@ -153,8 +153,8 @@ export default function ProofPage() {
           <p className="silk mb-3 text-[10px] tracking-[0.08em]">2 · THE PURSE BEHIND FRESH WALLETS</p>
           <p className="text-xs text-zinc-500">
             bundle tools can use brand-new wallets every launch, so the buyers never repeat. the wallet that funds them
-            does. each of these first-funded creation-block buyers on at least {p.thresholds.purse_min_launches ?? 3} launches
-            (exchanges and public services filtered out).
+            does. each of these first-funded 3+ different creation-block buyers across at least{" "}
+            {p.thresholds.purse_min_launches ?? 3} launches (exchanges, bridges and public services filtered out).
           </p>
           <div className="mt-3 space-y-3">
             {p.purses.slice(0, 10).map((x) => (

@@ -13,6 +13,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { FileCache } from "../src/lib/karma/cache";
+import { SolanaRpc } from "../src/lib/karma/sources/solana";
+import { SCORING } from "../src/lib/karma/scoring.config";
 import { pumpFetch } from "../src/lib/karma/callouts";
 import { listSightings, type Sighting } from "../src/lib/karma/wallet-memory";
 import type { SideWalletCandidate } from "../src/lib/karma/side-wallets";
@@ -29,8 +31,20 @@ const CREW_FAST_EXIT = 0.5;
 /** Average share of supply the crew takes per launch. Dust buys can't move a price, so they're no crew. */
 const CREW_MIN_PCT = 3;
 const SIDE_MIN = 4;
-/** A purse: one wallet first-funded creation-block buyers on at least this many launches. */
+/** A purse: one wallet first-funded creation-block buyers on at least this many launches… */
 const PURSE_MIN = 3;
+/** …through at least this many different wallets (one wallet buying many launches is a repeat buyer, not a purse). */
+const PURSE_MIN_WALLETS = 3;
+/** Exchanges, bridges and other public services fund strangers by the thousand: never a purse. */
+const SERVICES = new Set<string>(
+  (() => {
+    try {
+      return (JSON.parse(readFileSync(path.join(process.cwd(), "seed", "cex_funders.json"), "utf8")).funders as Array<{ address: string }>).map((f) => f.address);
+    } catch {
+      return [];
+    }
+  })(),
+);
 const cache = new FileCache();
 
 async function symbolOf(mint: string): Promise<string | null> {
@@ -98,15 +112,33 @@ async function crews() {
   return out.sort((a, b) => b.launches.length - a.launches.length || b.wallets.length - a.wallets.length);
 }
 
+/**
+ * A purse seeds a handful of wallets and goes quiet. An exchange or service either sits on a fortune or trades
+ * around the clock (a full 1,000-signature page inside serviceSpanHours). Either one rules a funder out.
+ */
+async function isService(rpc: SolanaRpc, funder: string): Promise<boolean> {
+  const [bal, sigs] = await Promise.all([rpc.getBalance(funder).catch(() => null), rpc.getSignatures(funder, undefined, 1000).catch(() => [])]);
+  if (bal !== null && bal >= SCORING.coin.exchangeFunderMinBalanceSol) return true;
+  const span = sigs.length >= 1000 ? ((sigs[0].blockTime ?? 0) - (sigs.at(-1)?.blockTime ?? 0)) / 3600 : null;
+  return span !== null && span <= SCORING.coin.serviceSpanHours;
+}
+
 /** Fresh-wallet bundles: the buyers are new each launch, the wallet that funded them isn't. */
 async function purses() {
+  const rpc = SolanaRpc.fromEnv(cache);
   const all = await listSightings();
   const out = [];
   for (const [funder, list] of all) {
+    if (SERVICES.has(funder)) continue;
     const seeded = list.filter((s) => s.kind === "seeded");
+    if (new Set(seeded.map((s) => s.with)).size < PURSE_MIN_WALLETS) continue;
     const byMint = new Map<string, Sighting[]>();
     for (const s of seeded) byMint.set(s.mint, [...(byMint.get(s.mint) ?? []), s]);
     if (byMint.size < PURSE_MIN) continue;
+    if (await isService(rpc, funder)) {
+      console.log(`    ${funder.slice(0, 8)} dropped: exchange or service`);
+      continue;
+    }
     const launches = [];
     for (const [mint, ss] of byMint) {
       launches.push({ mint, symbol: await symbolOf(mint), at: ss[0].at, slot: ss[0].slot ?? null, buyers: ss.map((x) => ({ wallet: x.with ?? "", sol: x.sol ?? null })) });
