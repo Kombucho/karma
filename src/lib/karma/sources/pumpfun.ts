@@ -1,6 +1,7 @@
 import { address, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
 import type { KV } from "../cache";
 import { PUMP_FUN_PROGRAM } from "../constants";
+import { pumpFrontFetch } from "./pump-http";
 
 /** The pump.fun bonding curve account for a mint (PDA of ["bonding-curve", mint]). GeckoTerminal uses it as the pool id. */
 export async function pumpFunCurveAddress(mint: string): Promise<string> {
@@ -35,8 +36,8 @@ export async function pumpFunCoin(mint: string, cache: KV): Promise<PumpCoin | n
   const hit = await cache.get<PumpCoin>(key);
   if (hit) return hit;
   try {
-    const res = await fetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null; // transient — don't cache the miss
+    const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, 8000);
+    if (!res?.ok) return null; // transient — don't cache the miss
     const c = (await res.json()) as { creator?: string; created_timestamp?: number; complete?: boolean; usd_market_cap?: number };
     const coin: PumpCoin = {
       creator: c.creator ?? null,
@@ -92,7 +93,7 @@ async function fetchPumpEvm(mint: string): Promise<Record<string, unknown> | nul
   const why: string[] = [];
   for (const m of variants) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await fetch(`https://frontend-api-v3.pump.fun/coins-v2/${m}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) }).catch(
+      const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${m}`, 8000).catch(
         (e: unknown) => (why.push(`${m}: ${e instanceof Error ? e.message : "fetch failed"}`), null),
       );
       if (res?.ok) {
@@ -165,8 +166,8 @@ export async function pumpFunDevStats(dev: string, cache: KV, aliveMcapUsd = 500
   if (hit) return hit;
   const LIMIT = 100;
   try {
-    const res = await fetch(`https://frontend-api-v3.pump.fun/coins?creator=${dev}&limit=${LIMIT}&offset=0`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null;
+    const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins?creator=${dev}&limit=${LIMIT}&offset=0`, 8000);
+    if (!res?.ok) return null;
     const coins = (await res.json()) as Array<{ complete?: boolean; usd_market_cap?: number }>;
     if (!Array.isArray(coins)) return null;
     const stats: PumpDevStats = {
@@ -182,12 +183,62 @@ export async function pumpFunDevStats(dev: string, cache: KV, aliveMcapUsd = 500
   }
 }
 
+/** One of a dev's recent pump.fun launches, newest first. Enough to ask each mint for a bundle read. */
+export interface PumpLaunchRef {
+  mint: string;
+  symbol: string | null;
+  name: string | null;
+  /** Unix seconds. */
+  created: number;
+  complete: boolean;
+  market_cap_usd: number | null;
+}
+
+/**
+ * The dev's most recent launches. One pump.fun page, cached an hour. Null when pump.fun is unreachable —
+ * callers must show an empty state, not a made-up tape.
+ */
+export async function pumpFunRecentLaunches(dev: string, cache: KV, limit = 10): Promise<PumpLaunchRef[] | null> {
+  const key = `pump_launches:${dev}:${limit}`;
+  const hit = await cache.get<PumpLaunchRef[] | null>(key);
+  if (hit !== undefined) return hit;
+  try {
+    const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins?creator=${dev}&limit=${Math.max(limit, 10)}&offset=0`, 8000);
+    if (!res?.ok) return null;
+    const coins = (await res.json()) as Array<{
+      mint?: string;
+      symbol?: string;
+      name?: string;
+      created_timestamp?: number;
+      complete?: boolean;
+      usd_market_cap?: number | null;
+    }>;
+    if (!Array.isArray(coins)) return null;
+    const rows: PumpLaunchRef[] = coins
+      .filter((c) => typeof c.mint === "string" && c.mint)
+      .map((c) => ({
+        mint: c.mint!,
+        symbol: c.symbol ?? null,
+        name: c.name ?? null,
+        created: Math.floor((c.created_timestamp ?? 0) / 1000),
+        complete: !!c.complete,
+        market_cap_usd: c.usd_market_cap ?? null,
+      }))
+      .sort((a, b) => b.created - a.created)
+      .slice(0, limit);
+    await cache.set(key, rows, 3600);
+    return rows;
+  } catch {
+    return null;
+  }
+}
+
 /** Name, symbol and image from pump.fun's coin record, for a header that's up before any scan. Null off pump.fun. */
 export async function pumpFunCoinRecord(mint: string, cache: KV): Promise<{ name: string | null; symbol: string | null; image: string | null } | null> {
   const key = `pump_rec:${mint}`;
   const hit = await cache.get<{ name: string | null; symbol: string | null; image: string | null } | null>(key);
   if (hit !== undefined) return hit;
-  const res = await fetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(4000) }).catch(() => null);
+  const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, 4000).catch(() => null);
   if (!res) return null; // transient: don't cache
   const c = res.ok ? ((await res.json().catch(() => null)) as Record<string, unknown> | null) : null;
   const str = (v: unknown) => (typeof v === "string" && v ? v : null);

@@ -11,7 +11,12 @@ import type { EntryRead } from "@/lib/karma/sources/holder-entry";
 import { fetchMarketRegime, type MarketRegime } from "@/lib/karma/sources/market";
 import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
 import { SCORING } from "@/lib/karma/scoring.config";
-import { evmVerdict, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
+import { evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
+import { coinCard } from "@/lib/karma/cards/coin-model";
+import { migratedLead } from "@/lib/karma/cards/model";
+import V2Card from "@/components/V2Card";
+import DevCard from "../../w/[wallet]/DevCard";
+import JevReadPanel from "./JevRead";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
@@ -96,7 +101,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   // The fast reads (callers, the launch block) render at once; the holder scan streams in under them.
   const pump = await pumpFunCoinRecord(mint, serverCache).catch(() => null);
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-5 py-10">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
       {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
       {BASE58_ADDRESS.test(mint) ? <CoinIntel mint={mint} /> : null}
       <Suspense fallback={<ScanLoading />}>
@@ -204,41 +209,27 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
 
   const s = scan.summary;
   // The one-glance verdict (shared with the quant features): one word, then at most three facts, worst first.
+  const glance = solanaVerdict(scan, s);
   const {
-    verdict, kols, badKols, bundles, farm, dev, serialLauncher, devBag, clusters, ts, hs, clusterPct, connectedPct,
-    crowdFake, en, snipersHold, insiders, hb, ecoRed, rewardRed, ecoAmber, ms, lpPull, ff, sib,
-  } = solanaVerdict(scan, s);
-  const chips: Chip[] = [];
-  if (ts && ts.severity !== "clean" && ts.risks[0]) chips.push({ text: ts.risks[0], bad: ts.severity === "danger" });
-  if (clusters.length) chips.push({ text: `${clusters.reduce((x, c) => x + c.member_count, 0)} wallets, one actor · ${clusterPct.toFixed(1)}%`, bad: true });
-  if (lpPull) chips.push({ text: `liquidity pullable · ${Math.round(ms!.lp!.pullable_share! * 100)}%`, bad: true });
-  if (ff && ff.severity !== "none") chips.push({ text: `last hour: ${ff.fresh_count} fresh wallets buying`, bad: ff.severity === "alert" });
-  if (ecoRed || ecoAmber)
-    chips.push({ text: `${hb!.ecosystem_only.length} top holders are launchpad insiders · ${hb!.ecosystem_only_pct.toFixed(1)}%`, bad: ecoRed });
-  if (sib && sib.verdict !== "none") chips.push({ text: `${sib.core_wallets} wallets shared with other coins`, bad: sib.verdict === "cabal" });
-  if (ms?.severity === "danger" && !lpPull) chips.push({ text: ms.signals.find((x) => x.severity === "danger")?.text ?? "market structure", bad: true });
-  if (insiders)
-    chips.push({
-      text: snipersHold ? `snipers still hold ${en!.sniper_pct.toFixed(1)}%` : `insider-shaped supply · ${en!.cohort_pct.toFixed(1)}%`,
-      bad: true,
-    });
-  if (bundles.size) chips.push({ text: `${bundles.size} sybil bundle${bundles.size > 1 ? "s" : ""} · ${s.pct_bundled.toFixed(1)}%`, bad: true });
-  if (farm) chips.push({ text: "deployer farms its own holders", bad: true });
-  if (serialLauncher) chips.push({ text: `dev: ${dev!.launches}${dev!.launches_capped ? "+" : ""} launched, 0 graduated`, bad: true });
-  if (devBag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });
-  if (badKols.length) chips.push({ text: `${badKols.length} graded larper${badKols.length > 1 ? "s" : ""} · ${s.pct_bad_kol.toFixed(1)}%`, bad: true });
-  if (crowdFake) chips.push({ text: `crowd ~${Math.round(hs!.manufactured_pct * 100)}% manufactured`, bad: true });
-  if (s.top10_pct > 60) chips.push({ text: `top 10 hold ${s.top10_pct.toFixed(0)}%`, bad: false });
-  if (!chips.length) {
-    if (s.pct_kol > 0) chips.push({ text: `known callers hold ${s.pct_kol.toFixed(1)}%`, bad: false });
-    chips.push({ text: `${s.holder_count.toLocaleString()} holders · top 10 hold ${s.top10_pct.toFixed(0)}%`, bad: false });
-  }
+    verdict, kols, bundles, farm, dev, serialLauncher, devBag, clusters, ts, hs, connectedPct,
+    crowdFake, en, insiders, hb, ecoRed, rewardRed, ms, ff, sib,
+  } = glance;
+  const chips = solanaChips(scan, s, glance);
 
-  const devValue = !dev ? "—" : dev.launches === null ? `${dev.holds_pct.toFixed(1)}%` : `${dev.launches}${dev.launches_capped ? "+" : ""}/${dev.graduated ?? 0}`;
-  const devLabel = !dev ? "dev" : dev.launches === null ? "dev holds" : "dev launched / grad";
+  const devValue = !dev ? "—" : dev.launches === null ? `${dev.holds_pct.toFixed(1)}%` : migratedLead(dev.graduated ?? 0, dev.launches, dev.launches_capped);
+  const devLabel = !dev ? "dev" : dev.launches === null ? "dev holds" : "migrated";
+  const coinView = coinCard(scan);
 
   return (
     <Shell bare={bare} mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
+      {coinView ? (
+        <div className="border-b-2 border-foreground">
+          <V2Card card={coinView} />
+          <p className="bg-[#14120e] px-4 pb-3 text-center text-[11px] text-[#6b675d]">
+            <a href={`/api/card/coin/${mint}`} className="underline hover:text-[#efece1]">coin card image</a>
+          </p>
+        </div>
+      ) : null}
       <VerdictStrip verdict={verdict} chips={[...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)].slice(0, 3)} provisional={scan.provisional} />
 
       {/* numbers before prose: the figures that answer "is this a trap". A figure we don't have is dropped, not dashed. */}
@@ -343,7 +334,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
         </Panel>
       ) : null}
 
-      {dev ? <DevPanel dev={dev} serial={serialLauncher} bag={devBag} /> : null}
+      {dev ? <DevCard wallet={dev.wallet} seed={devSeed(dev)} /> : null}
       {hs ? <CrowdPanel s={hs} /> : null}
 
       {kols.length ? (
@@ -371,8 +362,11 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
         </p>
       </WhyDetails>
 
-      {/* Jev's chart read (levels, pattern, crowd), SHADOW until graded; embed + indicators only once candles mean something */}
-      <ChartReadPanel mint={mint} chartNetwork={scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? scan.chart_ref.network : null} />
+      {/* Chart and Jev's Read sit side by side. Jev's Read is only on the coin page — never on caller or dev cards. */}
+      <div className="grid border-t-2 border-foreground lg:grid-cols-2">
+        <ChartReadPanel mint={mint} chartNetwork={scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? scan.chart_ref.network : null} />
+        <JevReadPanel mint={mint} />
+      </div>
 
       <Footer at={scan.checked_at} />
     </Shell>
@@ -624,42 +618,24 @@ function EntryPanel({ en, bad }: { en: EntryRead; bad: boolean }) {
   );
 }
 
-function DevPanel({ dev, serial, bag, explorer }: { dev: DevProfile; serial: boolean; bag: boolean; explorer?: string }) {
-  const farm = !!dev.fanout && dev.fanout.distinct_recipients >= SCORING.coin.farmRecipients;
-  const red = serial || bag || farm;
-  const evm = dev.native_symbol != null; // EVM devs carry a native-balance symbol; Solana devs don't.
+function devSeed(dev: DevProfile) {
+  const evm = dev.native_symbol != null;
   const age = dev.age_days === null ? (evm ? null : "aged wallet") : dev.age_days < 1 ? "new today" : `${Math.round(dev.age_days)}d old`;
-  const verdict = serial
-    ? "SERIAL LAUNCHER"
-    : dev.launches !== null && dev.launches > 1 && (dev.graduated ?? 0) > 0
-      ? "HAS SHIPPED"
-      : dev.launches !== null && dev.launches <= 1
-        ? "FIRST COIN"
-        : undefined;
-  const facts: { v: string; l: string; bad?: boolean }[] = [];
-  if (!evm && dev.launches !== null && dev.launches > 1) {
-    facts.push({ v: `${dev.launches}${dev.launches_capped ? "+" : ""}`, l: "launched" });
-    facts.push({ v: `${dev.graduated ?? 0}`, l: "graduated", bad: serial });
-    facts.push({ v: `${dev.alive ?? 0}`, l: "alive" });
-  }
-  facts.push({ v: `${dev.holds_pct.toFixed(1)}%`, l: "holds", bad: bag });
-  if (evm && dev.tx_count != null) facts.push({ v: dev.tx_count.toLocaleString(), l: "txns" });
-  if (evm && dev.native_balance != null) facts.push({ v: dev.native_balance.toFixed(2), l: dev.native_symbol ?? "" });
-  return (
-    <Panel tone={red ? "bad" : undefined} title="THE DEV" aside={verdict}>
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-xs text-zinc-500">
-        {facts.map((f) => (
-          <span key={f.l}>
-            <span className={`tnum text-base font-bold ${f.bad ? "text-red-400" : "text-zinc-100"}`}>{f.v}</span> {f.l}
-          </span>
-        ))}
-        {age ? <span>{age}</span> : null}
-        <a href={explorer ? `${explorer}/address/${dev.wallet}` : `https://solscan.io/account/${dev.wallet}`} target="_blank" rel="noopener noreferrer" className="font-mono">
-          {shortWallet(dev.wallet)}
-        </a>
-      </div>
-    </Panel>
-  );
+  const extra = [
+    evm && dev.tx_count != null ? `${dev.tx_count.toLocaleString()} txns` : null,
+    evm && dev.native_balance != null ? `${dev.native_balance.toFixed(2)} ${dev.native_symbol ?? ""}`.trim() : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return {
+    wallet: dev.wallet,
+    launches: dev.launches,
+    capped: dev.launches_capped,
+    graduated: dev.graduated,
+    alive: dev.alive,
+    holdsPct: dev.holds_pct,
+    ageLabel: [age, extra || null].filter(Boolean).join(" · ") || null,
+  };
 }
 
 /** THE CROWD: the sampled organic-vs-manufactured read — a composition bar with its numbers, receipts one tap away. */
@@ -785,14 +761,19 @@ function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) {
         </div>
       ) : null}
 
-      {dev ? <DevPanel dev={dev} serial={false} bag={bag} explorer={market.explorer_base} /> : null}
+      {dev ? <DevCard wallet={dev.wallet} seed={devSeed(dev)} /> : null}
 
       <WhyDetails readout={s.readout} signals={s.signals} />
 
-      {/* chart read — only on coins old enough for candles to mean anything (the read itself is Solana-only for now) */}
-      {scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? (
-        <ChartReadPanel mint={scan.mint} chartNetwork={scan.chart_ref.network} />
-      ) : null}
+      {/* Chart and Jev's Read. Jev stays on the coin page only, beside the chart. */}
+      <div className="grid border-t-2 border-foreground lg:grid-cols-2">
+        {scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? (
+          <ChartReadPanel mint={scan.mint} chartNetwork={scan.chart_ref.network} />
+        ) : (
+          <div />
+        )}
+        <JevReadPanel mint={scan.mint} />
+      </div>
 
       <Footer at={scan.checked_at} note={`${market.chain_label} · ${source}`} />
     </>

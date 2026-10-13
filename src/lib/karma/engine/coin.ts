@@ -126,6 +126,13 @@ export interface DevProfile {
   native_balance?: number | null;
   /** EVM only: symbol for that native balance. */
   native_symbol?: string | null;
+  /** "X of Y migrated". Set on the coin API response. Graduation off the bonding curve. */
+  migrated?: string | null;
+  /** Near-total migration at volume: a launchpad or platform deployer, not a personal record. */
+  platform_like?: boolean;
+  /** Last 10 launches and each one's scanned sybil-bundle share. Null percent = not scanned. */
+  bundle_history?: { mint: string; symbol: string | null; pct_bundled: number | null }[];
+  bundle_history_note?: string;
 }
 
 /** The market read for an EVM coin — what pump.fun and the chain tell us without a holder index. */

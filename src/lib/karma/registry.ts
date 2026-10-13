@@ -72,6 +72,15 @@ export function excludedFunders(): Set<string> {
   return set;
 }
 
-/** One process-wide cache + RPC client, so every live surface shares rate limits and warm entries. */
-export const serverCache = new FactCache();
-export const serverRpc = SolanaRpc.fromEnv(serverCache);
+/**
+ * One process-wide cache + RPC client, so every live surface shares rate limits and warm entries.
+ * Next's dev bundler can evaluate this module more than once (the page and a route handler each get a
+ * copy). A module-level `new` would split them, and the coin share image and Jev's Read would miss the
+ * scan the page just stored. The global keeps a single cache for the process.
+ */
+const processSingletons = globalThis as typeof globalThis & {
+  __karmaServerCache?: FactCache;
+  __karmaServerRpc?: SolanaRpc;
+};
+export const serverCache = (processSingletons.__karmaServerCache ??= new FactCache());
+export const serverRpc = (processSingletons.__karmaServerRpc ??= SolanaRpc.fromEnv(serverCache));

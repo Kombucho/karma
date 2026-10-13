@@ -60,6 +60,45 @@ export function solanaVerdict(scan: CoinScan, s: Summary) {
   };
 }
 
+export type GlanceChip = { text: string; bad: boolean };
+
+/**
+ * The same flag lines the coin page stamps under the verdict. One list, so the on-page card, the
+ * share image and the strip cannot invent a second "signals" score.
+ */
+export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof solanaVerdict>): GlanceChip[] {
+  const {
+    ts, clusters, clusterPct, lpPull, ms, ff, ecoRed, ecoAmber, hb, sib, insiders, snipersHold, en,
+    bundles, farm, serialLauncher, dev, devBag, badKols, crowdFake, hs,
+  } = v;
+  const chips: GlanceChip[] = [];
+  if (ts && ts.severity !== "clean" && ts.risks[0]) chips.push({ text: ts.risks[0], bad: ts.severity === "danger" });
+  if (clusters.length) chips.push({ text: `${clusters.reduce((x, c) => x + c.member_count, 0)} wallets, one actor · ${clusterPct.toFixed(1)}%`, bad: true });
+  if (lpPull) chips.push({ text: `liquidity pullable · ${Math.round(ms!.lp!.pullable_share! * 100)}%`, bad: true });
+  if (ff && ff.severity !== "none") chips.push({ text: `last hour: ${ff.fresh_count} fresh wallets buying`, bad: ff.severity === "alert" });
+  if (ecoRed || ecoAmber)
+    chips.push({ text: `${hb!.ecosystem_only.length} top holders are launchpad insiders · ${hb!.ecosystem_only_pct.toFixed(1)}%`, bad: ecoRed });
+  if (sib && sib.verdict !== "none") chips.push({ text: `${sib.core_wallets} wallets shared with other coins`, bad: sib.verdict === "cabal" });
+  if (ms?.severity === "danger" && !lpPull) chips.push({ text: ms.signals.find((x) => x.severity === "danger")?.text ?? "market structure", bad: true });
+  if (insiders)
+    chips.push({
+      text: snipersHold ? `snipers still hold ${en!.sniper_pct.toFixed(1)}%` : `insider-shaped supply · ${en!.cohort_pct.toFixed(1)}%`,
+      bad: true,
+    });
+  if (bundles.size) chips.push({ text: `${bundles.size} sybil bundle${bundles.size > 1 ? "s" : ""} · ${s.pct_bundled.toFixed(1)}%`, bad: true });
+  if (farm) chips.push({ text: "deployer farms its own holders", bad: true });
+  if (serialLauncher) chips.push({ text: `dev: ${dev!.launches}${dev!.launches_capped ? "+" : ""} launched, 0 graduated`, bad: true });
+  if (devBag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });
+  if (badKols.length) chips.push({ text: `${badKols.length} graded larper${badKols.length > 1 ? "s" : ""} · ${s.pct_bad_kol.toFixed(1)}%`, bad: true });
+  if (crowdFake) chips.push({ text: `crowd ~${Math.round(hs!.manufactured_pct * 100)}% manufactured`, bad: true });
+  if (s.top10_pct > 60) chips.push({ text: `top 10 hold ${s.top10_pct.toFixed(0)}%`, bad: false });
+  if (!chips.length) {
+    if (s.pct_kol > 0) chips.push({ text: `known callers hold ${s.pct_kol.toFixed(1)}%`, bad: false });
+    chips.push({ text: `${s.holder_count.toLocaleString()} holders · top 10 hold ${s.top10_pct.toFixed(0)}%`, bad: false });
+  }
+  return chips;
+}
+
 /** The EVM verdict: no holder index off Solana, so it's the dev-and-market read. */
 export function evmVerdict(scan: CoinScan, s: Summary, market: EvmMarket) {
   const dev = scan.dev;
