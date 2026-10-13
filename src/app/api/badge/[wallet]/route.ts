@@ -1,4 +1,4 @@
-import { BASE58_ADDRESS, getWalletReport, resolveHandle } from "@/lib/karma/data";
+import { BASE58_ADDRESS, getLatestWalletReport, resolveHandle } from "@/lib/karma/data";
 
 /**
  * Embeddable SVG badge. `GET /api/badge/<wallet-or-@handle>?style=flat`
@@ -64,7 +64,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ wallet:
   const input = decodeURIComponent(raw).replace(/\.svg$/, "");
   const wallet = BASE58_ADDRESS.test(input) ? input : resolveHandle(input);
 
-  const report = wallet ? getWalletReport(wallet) : null;
+  const report = wallet ? await getLatestWalletReport(wallet) : null;
   const t = report?.trust;
 
   if (!t) {

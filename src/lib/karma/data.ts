@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import { GRADE_TITLES } from "./scoring.config";
 import type { Grade, Label } from "./types";
+import { getStoredCallerReport } from "./caller-store";
 
 /**
  * Server-side reader for the on-disk scoring output. The callout-first pivot
@@ -243,6 +244,18 @@ export function getWalletReport(wallet: string): WalletReport | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The newest report we hold for a wallet: the committed corpus file or the live-scored one a visitor's
+ * lookup stored, whichever was computed later. Callers that can await should prefer this over the file read.
+ */
+export async function getLatestWalletReport(wallet: string): Promise<WalletReport | null> {
+  const file = getWalletReport(wallet);
+  const stored = (await getStoredCallerReport(wallet)) as WalletReport | null;
+  if (!stored) return file;
+  if (!file) return stored;
+  return stored.computed_at > file.computed_at ? { ...stored, identity: stored.identity ?? file.identity, handle: stored.handle ?? file.handle } : file;
 }
 
 let _gradeIndex: Map<string, { grade: Grade | null; title: string | null }> | null = null;

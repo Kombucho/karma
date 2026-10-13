@@ -1,0 +1,591 @@
+import type { KV } from "./cache";
+import { RateLimiter, HttpError, fetchJson } from "./http";
+import { MINUTE_15, getCandles } from "./sources/geckoterminal";
+import { getTokenMeta } from "./sources/dexscreener";
+import { PriceSeries } from "./engine/prices";
+import { aggregate, labelFor, trustBreakdown, isRuggedForTrust, isDumped, hadTwoXShot } from "./engine/rules";
+import { SCORING, TRUST_PRIORS } from "./scoring.config";
+import type { Candle, TokenResult } from "./types";
+
+/**
+ * Callout-first scoring core, shared by the offline sweep (scripts/score-from-callouts.ts) and the live
+ * route (/api/callouts/[wallet]) that scores any wallet someone looks up and keeps the result.
+ *
+ * A callout IS the signal: it's when followers learned about the token, so `calloutPrice` is the
+ * follower's real entry with zero simulation. GeckoTerminal supplies the true 24h trajectory; pump.fun's
+ * own numbers only ever produce an upside-only WIN, never a manufactured rug.
+ */
+
+const BROWSER_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+  "Origin": "https://pump.fun",
+  "Referer": "https://pump.fun/",
+};
+
+// Global pacer for ALL pump.fun frontend calls (callouts + positions + sol-price). One shared
+// limiter across the whole run so we don't trip Cloudflare — ~50 req/min, backing off hard on 429/530.
+const pumpLimiter = new RateLimiter(1200);
+
+async function pumpFetch(url: string): Promise<Response | null> {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await pumpLimiter.take();
+    const res = await fetch(url, { headers: BROWSER_HEADERS, signal: AbortSignal.timeout(15_000) });
+    if (res.ok) return res;
+    if (res.status === 429 || res.status >= 500) {
+      pumpLimiter.penalize(Math.min(30_000, 2000 * 2 ** attempt)); // 2s,4s,8s… whole-limiter cooldown
+      continue;
+    }
+    return res; // hard non-retryable (e.g. 404) — let caller inspect status
+  }
+  return null; // exhausted retries → signal transient failure
+}
+
+export const LOOKBACK_DAYS = SCORING.lookbackDays;
+const MAX_CALLOUTS = SCORING.lookbackMaxTokens;
+export const DAY = 86400;
+
+// pump.fun's EVM callouts live on Robinhood Chain (chainId 4663 = GeckoTerminal network "robinhood")
+const EVM_NETWORK = "robinhood";
+const isEvm = (mint: string) => mint.startsWith("0x");
+
+export interface PumpCallout {
+  calloutId: string;
+  coinMint: string;
+  createdAt: number;       // ms
+  calloutPrice: number;    // SOL per token (entry)
+  maxMultiplier: number;   // peak price ÷ callout price (all-time since callout)
+  maxMultiplierAt: number; // ms, when the peak happened
+  maxPriceSol: number;
+  multiple: number;        // current price ÷ callout price (live)
+  thesis: string | null;
+}
+
+// TokenResult plus audit flags: which source produced the trajectory, and the
+// caller-book overlay that distinguishes a dumper from a caller who got rugged too.
+export type Scored = TokenResult & {
+  price_source?: "geckoterminal" | "pumpfun";
+  caller_book?: boolean;      // did we have the wallet's own position for this token
+  caller_exited?: boolean;
+  caller_pnl_usd?: number | null;
+  caller_likely_lost?: boolean;
+  held_through_rug?: boolean; // rugged AND the caller ate it too (victim, not perpetrator)
+};
+
+// One position (caller book) from pump.fun's own portfolio API — no Helius needed.
+export interface PumpPosition {
+  coinMint: string;
+  isExited: boolean;
+  amountHeld: number;
+  amountBought: number;
+  pnlPercentage: number | null;
+  realizedPnlUsd: number | null;
+  likelyLost: boolean;
+  updatedAt: string | null;
+}
+
+export async function fetchPositions(wallet: string, mints: string[]): Promise<Map<string, PumpPosition>> {
+  const map = new Map<string, PumpPosition>();
+  // Chunk mints to keep the URL sane (~30 is fine in one shot, but be safe).
+  for (let i = 0; i < mints.length; i += 40) {
+    const chunk = mints.slice(i, i + 40);
+    const qs = chunk.map((m) => `mints=${encodeURIComponent(m)}`).join("&");
+    const url = `https://frontend-api-v3.pump.fun/user-positions/${wallet}?${qs}&updatesLimit=0`;
+    try {
+      const res = await pumpFetch(url);
+      if (!res || !res.ok) continue;
+      const data = await res.json() as { positions?: PumpPosition[] };
+      for (const p of data.positions ?? []) map.set(p.coinMint, p);
+    } catch {
+      // caller book is best-effort; price-only labels still work without it
+    }
+  }
+  return map;
+}
+
+export async function fetchSolPrice(): Promise<number | null> {
+  try {
+    const res = await pumpFetch("https://frontend-api-v3.pump.fun/sol-price");
+    if (!res || !res.ok) return null;
+    return (await res.json() as { solPrice?: number }).solPrice ?? null;
+  } catch { return null; }
+}
+
+/**
+ * Caller-book-aware label. The finesse: when a called coin collapsed, split by what
+ * the caller themselves did — cashed out at a profit (DUMP, perpetrator) vs held/lost
+ * alongside followers (RUG, victim). Clean profit-taking on a coin that survived is
+ * never penalised. Falls back to price-only labelFor when we have no position.
+ */
+function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof SCORING): void {
+  if (!pos) { r.label = labelFor(r, cfg); r.caller_book = false; return; }
+
+  r.caller_book = true;
+  r.caller_exited = pos.isExited;
+  r.caller_pnl_usd = pos.realizedPnlUsd ?? null;
+  r.caller_likely_lost = pos.likelyLost;
+
+  const drop = r.max_drop_from_peak_24h;
+  const collapsed = drop !== null && drop <= cfg.rug.dropFromPeak;            // ≤ -80%
+  const midCollapse = drop !== null && drop <= cfg.dump.maxDrawdownAfterExit; // ≤ -50%
+  const roi = pos.pnlPercentage !== null ? pos.pnlPercentage / 100 : null;
+  const exitedProfit = pos.isExited && roi !== null && roi > cfg.dump.minWalletRoi;
+  const ret = r.copy_return_24h ?? 0;
+
+  // 1. Follower ended materially up → WIN, even if the caller took profit. Taking
+  //    profit while your followers are also green is NOT dumping on them.
+  if (ret >= cfg.win.minCopyReturn24h) { r.label = "WIN"; return; }
+
+  // 2. Follower did NOT end up and the caller cashed out into a ≥50% fall → DUMP.
+  //    This is exit liquidity: caller won, follower lost.
+  if ((collapsed || midCollapse) && exitedProfit) { r.label = "DUMP"; return; }
+
+  // 3. Full collapse with no profitable caller exit → RUG. Flag whether the caller
+  //    ate it too (held / likelyLost / exited at a loss) — victim, not perpetrator.
+  if (collapsed) {
+    r.label = "RUG";
+    r.held_through_rug = pos.likelyLost || !pos.isExited || (roi !== null && roi <= 0);
+    return;
+  }
+
+  // 4. No collapse: could-have-doubled counts as a win, else loss/flat.
+  if ((r.copy_peak_multiple ?? 0) >= cfg.win.minPeakMultiple) r.label = "WIN";
+  else if (ret < cfg.loss.maxCopyReturn24h) r.label = "LOSS";
+  else r.label = "NEUTRAL";
+}
+
+// ── pump.fun callouts ─────────────────────────────────────────────────────────
+
+/** One page with retry/backoff on rate-limit (429) and edge/5xx (530). Throws on hard failure. */
+async function fetchCalloutPage(url: string): Promise<{ callouts?: PumpCallout[] }> {
+  const res = await pumpFetch(url);
+  if (res === null) throw new Error("callout API rate-limited after retries");
+  if (!res.ok) throw new Error(`callout API ${res.status}`);
+  return await res.json() as { callouts?: PumpCallout[] };
+}
+
+/**
+ * Fetch a wallet's callouts. Distinguishes a genuine empty (200 with [] → the wallet is
+ * not a caller) from a transient failure (rate-limit/5xx → THROWS, so main() skips it for
+ * a re-run instead of silently branding a real caller "not a caller").
+ */
+export async function fetchCallouts(wallet: string, since: number): Promise<PumpCallout[]> {
+  // pump.fun's callout API ignores `offset` (returns the same page), so dedupe by mint and
+  // stop as soon as a page adds nothing new — otherwise the same calls get multiplied per page.
+  const byMint = new Map<string, PumpCallout>();
+  for (let offset = 0; offset < 500; offset += 100) {
+    const url = `https://frontend-api-v3.pump.fun/callout/list/${wallet}?limit=100&offset=${offset}&sortBy=TIMESTAMP&sortOrder=DESC`;
+    let data: { callouts?: PumpCallout[] };
+    try {
+      data = await fetchCalloutPage(url);
+    } catch (e) {
+      if (offset === 0) throw e;        // first page failed → propagate, don't fake "no calls"
+      break;                             // later page failed → keep what we have
+    }
+    const raw = data.callouts ?? [];
+    let added = 0;
+    for (const c of raw) {
+      if (c.createdAt / 1000 < since || !(c.calloutPrice > 0)) continue;
+      const prev = byMint.get(c.coinMint);
+      if (!prev) { byMint.set(c.coinMint, c); added++; }        // one entry per coin…
+      else if (c.createdAt < prev.createdAt) byMint.set(c.coinMint, c); // …keep the earliest call
+    }
+    // No new coins this page, page wasn't full, or we've run past the window → done.
+    if (added === 0 || raw.length < 100 || raw[raw.length - 1].createdAt / 1000 < since) break;
+    await new Promise((r) => setTimeout(r, 350));
+  }
+  return [...byMint.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_CALLOUTS);
+}
+
+// ── EVM (Robinhood Chain) candles via GeckoTerminal ─────────────────────────────
+
+const evmLimiter = new RateLimiter(60_000 / 28);
+type Row = [number, number, number, number, number, number];
+
+async function evmCandles(mint: string, from: number, to: number, cache: KV): Promise<Candle[]> {
+  const key = `rh-pool:${mint}`;
+  let pool = await cache.get<string | null>(key);
+  if (pool === undefined || pool === null) {
+    try {
+      const j = await fetchJson<{ data?: Array<{ attributes?: { address?: string } }> }>(
+        `https://api.geckoterminal.com/api/v2/networks/${EVM_NETWORK}/tokens/${mint}/pools`,
+        {}, { limiter: evmLimiter },
+      );
+      pool = j.data?.[0]?.attributes?.address ?? null;
+    } catch (e) {
+      if (e instanceof HttpError && [400, 401, 404].includes(e.status)) pool = null;
+      else throw e;
+    }
+    await cache.set(key, pool, pool ? undefined : 3600);
+  }
+  if (!pool) return [];
+
+  const before = Math.ceil(to / MINUTE_15.seconds) * MINUTE_15.seconds;
+  const rkey = `rh-ohlcv:${pool}:${before}`;
+  let rows = await cache.get<Row[]>(rkey);
+  if (!rows) {
+    try {
+      const url = `https://api.geckoterminal.com/api/v2/networks/${EVM_NETWORK}/pools/${pool}/ohlcv/minute` +
+        `?aggregate=15&before_timestamp=${before}&limit=1000&currency=token&token=${mint}`;
+      const j = await fetchJson<{ data?: { attributes?: { ohlcv_list?: Row[] } } }>(url, {}, { limiter: evmLimiter });
+      rows = j.data?.attributes?.ohlcv_list ?? [];
+    } catch (e) {
+      if (e instanceof HttpError && [400, 401, 404].includes(e.status)) rows = [];
+      else throw e;
+    }
+    await cache.set(rkey, rows, before < Math.floor(Date.now() / 1000) - 3600 ? undefined : 600);
+  }
+  return rows
+    .map(([t, o, h, l, c, v]) => ({ t, o, h, l, c, v, res: MINUTE_15.seconds, pool: pool! }))
+    .filter((c) => c.t + c.res > from && c.t < to)
+    .sort((a, b) => a.t - b.t);
+}
+
+/** The call as pump.fun recorded it, before any price work: every result starts here. */
+function seedResult(callout: PumpCallout, meta: { symbol: string | null; name: string | null; logoUrl?: string | null }): Scored {
+  const callTime = Math.floor(callout.createdAt / 1000);
+  return {
+    mint: callout.coinMint,
+    symbol: meta.symbol,
+    name: meta.name,
+    logo_url: meta.logoUrl ?? null,
+    status: "incomplete",
+    label: null,
+    notes: [],
+    entry_time: callTime,
+    exit_time: null,
+    first_buy_sig: null,
+    last_sell_sig: null,
+    n_buys: 0,
+    n_sells: 0,
+    sol_spent: 0,
+    tokens_bought: 0,
+    sol_received: 0,
+    tokens_sold: 0,
+    tokens_transferred_in: 0,
+    tokens_transferred_out: 0,
+    fraction_sold: null,
+    fully_exited: false,
+    tokens_held: 0,
+    position_open: false,
+    last_trade_time: null,
+    last_trade_side: null,
+    entry_price: callout.calloutPrice,
+    exit_vwap: null,
+    wallet_roi: null,
+    wallet_realized_pnl_sol: null,
+    entry_mcap_sol: null,
+    pools: [],
+    market_price_at_entry: callout.calloutPrice,
+    price_1h: null,
+    price_6h: null,
+    price_24h: null,
+    price_7d: null,
+    peak_price_after_entry: callout.maxPriceSol || null,
+    drawdown_after_exit: null,
+    drawdown_window_partial: false,
+    max_drop_from_peak_24h: null,
+    copy_entry_price: callout.calloutPrice,
+    copy_return_24h: null,
+    copy_peak_multiple: callout.maxMultiplier || null,
+    copy_return_follow_out: null,
+    price_source: "pumpfun",
+  };
+}
+
+/** The wallet's own position on the coin, from pump.fun's portfolio API: display fields only, labels read it later. */
+function overlayCallerBook(r: Scored, pos: PumpPosition | undefined, solPrice: number | null): void {
+  if (!pos) return;
+  r.tokens_held = pos.amountHeld ?? 0;
+  r.fully_exited = pos.isExited;
+  r.position_open = !pos.isExited && (pos.amountHeld ?? 0) > 0;
+  r.fraction_sold = pos.amountBought > 0
+    ? Math.min(1, Math.max(0, 1 - (pos.amountHeld ?? 0) / pos.amountBought))
+    : pos.isExited ? 1 : null;
+  r.wallet_roi = pos.pnlPercentage !== null ? pos.pnlPercentage / 100 : null;
+  r.wallet_realized_pnl_sol = pos.realizedPnlUsd !== null && solPrice
+    ? pos.realizedPnlUsd / solPrice
+    : null;
+  if (pos.updatedAt) r.last_trade_time = Math.floor(new Date(pos.updatedAt).getTime() / 1000);
+}
+
+// ── evaluate one callout ────────────────────────────────────────────────────────
+
+export async function evaluateCallout(
+  callout: PumpCallout,
+  pos: PumpPosition | undefined,
+  solPrice: number | null,
+  cache: KV,
+  now: number,
+): Promise<Scored> {
+  const cfg = SCORING;
+  const callTime = Math.floor(callout.createdAt / 1000);
+  const evm = isEvm(callout.coinMint);
+  const meta = evm
+    ? { symbol: null as string | null, name: null as string | null, pools: [] as Array<{ address: string }> }
+    : await getTokenMeta(callout.coinMint, cache);
+
+  const r = seedResult(callout, meta);
+
+  // Too fresh to have a settled outcome.
+  if (callTime + DAY > now) {
+    r.status = "incomplete";
+    r.notes.push("called < 24h ago, outcome not settled");
+    return r;
+  }
+
+  // ── PRIMARY: a true 24h window from an indexer. This is the ONLY basis for a full
+  //    label set (WIN/LOSS/NEUTRAL/DUMP/RUG). pump.fun's lifetime `multiple` is NOT used
+  //    to manufacture rugs — an eventually-dead coin ≠ a coin that hurt the 24h follower.
+  const rangeEnd = Math.min(now, callTime + DAY + 3600);
+  const coverage: Array<[number, number]> = [[callTime - 900, rangeEnd]];
+  let candles: Candle[] = [];
+
+  try {
+    if (evm) {
+      candles = await evmCandles(callout.coinMint, callTime - 900, rangeEnd, cache);
+    } else if (meta.pools.length) {
+      for (const pool of meta.pools.slice(0, cfg.maxPoolsPerToken)) {
+        candles.push(...(await getCandles(pool.address, callout.coinMint, MINUTE_15, callTime - 900, rangeEnd, cache)));
+        r.pools.push(pool.address);
+      }
+    }
+  } catch {
+    // indexer hiccup — fall through to the pump.fun upside-only path
+  }
+
+  let gecko24h = false;
+  if (candles.length) {
+    const series = new PriceSeries(candles, coverage);
+    const entry = series.priceAt(callTime) ?? callout.calloutPrice;
+    const price24h = series.priceAt(callTime + DAY);
+    if (price24h !== null && entry > 0) {
+      r.market_price_at_entry = entry;
+      r.price_1h = series.priceAt(callTime + 3600);
+      r.price_6h = series.priceAt(callTime + 6 * 3600);
+      r.price_24h = price24h;
+      r.copy_return_24h = price24h / entry - 1;
+      r.max_drop_from_peak_24h = series.maxDropFromPeak(callTime, Math.min(now, callTime + DAY));
+      const peak = series.maxIn(callTime, Math.min(now, callTime + DAY));
+      r.peak_price_after_entry = peak;
+      r.copy_peak_multiple = peak !== null && entry > 0 ? peak / entry : r.copy_peak_multiple;
+      r.notes.push("24h trajectory from GeckoTerminal");
+      r.price_source = "geckoterminal";
+      r.status = "scored";
+      gecko24h = true;
+    }
+  }
+
+  // ── CALLER BOOK: overlay the wallet's own position (display + DUMP detection) ───
+  overlayCallerBook(r, pos, solPrice);
+
+  if (gecko24h) {
+    labelWithCaller(r, pos, cfg);
+    if (r.held_through_rug) r.notes.push("caller held/lost through the rug — victim, not dumper");
+    return r;
+  }
+
+  // ── pump.fun-only (no true 24h price): UPSIDE-ONLY. maxMultiplierAt tells us whether
+  //    the ≥2x peak landed inside 24h — an honest WIN (the follower could have doubled).
+  //    We never manufacture a RUG/DUMP from lifetime data, so everything else is left
+  //    unscored (excluded from the grade), not branded a rug.
+  const peakWithin24h = callout.maxMultiplierAt > 0 && callout.maxMultiplierAt / 1000 <= callTime + DAY;
+  if ((callout.maxMultiplier ?? 0) >= cfg.win.minPeakMultiple && peakWithin24h) {
+    r.copy_peak_multiple = callout.maxMultiplier;
+    r.copy_return_24h = null;        // unmeasured; the ≥2x-in-24h peak alone qualifies
+    r.max_drop_from_peak_24h = null; // never use lifetime drawdown
+    r.price_source = "pumpfun";
+    r.status = "scored";
+    r.label = "WIN";
+    r.notes.push("pump.fun upside: peaked ≥2x within 24h of callout (24h return unmeasured)");
+    return r;
+  }
+
+  r.status = "no_price_data";
+  r.notes.push("no true 24h price; pump.fun lifetime numbers excluded from grading");
+  return r;
+}
+
+
+// ── one wallet, end to end ──────────────────────────────────────────────────────
+
+/** Bump SCORING.version whenever the model changes so prior-model reports get re-scored. */
+export const CALLOUT_MODEL = SCORING.version + "-callout-24h";
+
+export interface CallerReport {
+  handle: string | null;
+  wallet: string;
+  computed_at: number;
+  config_version: string;
+  scan: Record<string, number | string>;
+  score: ReturnType<typeof aggregate>;
+  tokens: Scored[];
+  trust?: ReturnType<typeof trustBreakdown> & { model: string; priors_version: string; as_of: number };
+  [k: string]: unknown;
+}
+
+export interface ScoreOptions {
+  handle?: string | null;
+  /** The wallet's previous calls: pump.fun only serves the latest 30, so this is the only memory of older ones. */
+  prior?: Scored[];
+  cache: KV;
+  now?: number;
+  solPrice?: number | null;
+  /**
+   * Live mode: a call that can't be evaluated this run (time budget, indexer hiccup) keeps its prior result,
+   * or goes in as unsettled so the next visit picks it up. Strict mode (the sweep) throws instead, so a
+   * half-scored wallet is never written.
+   */
+  partial?: boolean;
+  /** Reuse prior settled calls instead of re-pricing them (live mode: a repeat look only prices new calls). */
+  reuseSettled?: boolean;
+  log?: (line: string) => void;
+}
+
+/**
+ * Score one wallet from its callouts. Throws when the callout list itself can't be fetched: a transient
+ * failure must never be recorded as "not a caller".
+ */
+export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise<CallerReport> {
+  const now = opts.now ?? Math.floor(Date.now() / 1000);
+  const since = now - LOOKBACK_DAYS * DAY;
+  const log = opts.log ?? (() => {});
+  const handle = opts.handle ?? null;
+
+  const callouts = await fetchCallouts(wallet, since);
+  log(`  ${callouts.length} callouts in last ${LOOKBACK_DAYS}d`);
+
+  const prior = (opts.prior ?? []).filter((t) => (t.entry_time ?? 0) >= since);
+  const priorByMint = new Map(prior.map((t) => [t.mint, t]));
+  const tokens: Scored[] = [];
+
+  if (callouts.length) {
+    const positions = await fetchPositions(wallet, callouts.map((c) => c.coinMint));
+    log(`  caller book ${positions.size}/${callouts.length}`);
+    const solPrice = opts.solPrice !== undefined ? opts.solPrice : await fetchSolPrice();
+    for (const [i, c] of callouts.entries()) {
+      // A settled call's 24h window never changes: reuse its prices, refresh only the caller's position.
+      const kept = opts.reuseSettled ? priorByMint.get(c.coinMint) : undefined;
+      if (kept && kept.status === "scored" && kept.entry_time === Math.floor(c.createdAt / 1000)) {
+        const r: Scored = structuredClone(kept);
+        if (r.price_source === "geckoterminal") {
+          overlayCallerBook(r, positions.get(c.coinMint), solPrice);
+          r.held_through_rug = undefined;
+          labelWithCaller(r, positions.get(c.coinMint), SCORING);
+        }
+        tokens.push(r);
+        continue;
+      }
+      try {
+        const res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, opts.cache, now);
+        log(`  [${String(i + 1).padStart(2)}/${callouts.length}] ${(res.symbol ?? res.mint.slice(0, 6)).padEnd(10)} ${res.status === "scored" ? res.label : res.status}`);
+        tokens.push(res);
+      } catch (e) {
+        if (!opts.partial) throw e;
+        const kept = priorByMint.get(c.coinMint);
+        const r = kept ?? seedResult(c, { symbol: null, name: null });
+        if (!kept) r.notes.push("not evaluated yet, picked up on the next look");
+        tokens.push(r);
+      }
+    }
+  }
+
+  // Carry forward every earlier call still inside the lookback window.
+  const seen = new Set(tokens.map((t) => t.mint));
+  let carried = 0;
+  for (const t of prior) {
+    if (seen.has(t.mint)) continue;
+    tokens.push(t);
+    seen.add(t.mint);
+    carried++;
+  }
+  if (carried) log(`  + ${carried} earlier calls carried forward`);
+
+  const score = aggregate(wallet, tokens, 0, SCORING, now);
+  const report: CallerReport = {
+    handle, wallet, computed_at: now, config_version: CALLOUT_MODEL,
+    scan: {
+      source: "pump.fun callouts + GeckoTerminal enrichment", callouts: callouts.length,
+      scored: tokens.filter((t) => t.status === "scored").length,
+      from_pumpfun: tokens.filter((t) => t.price_source === "pumpfun" && t.status === "scored").length,
+      from_geckoterminal: tokens.filter((t) => t.price_source === "geckoterminal" && t.status === "scored").length,
+      incomplete: tokens.filter((t) => t.status === "incomplete").length,
+      no_price_data: tokens.filter((t) => t.status === "no_price_data").length,
+      caller_book: tokens.filter((t) => t.caller_book).length,
+      dumped_before_rug: tokens.filter((t) => t.label === "DUMP").length,
+      held_through_rug: tokens.filter((t) => t.held_through_rug).length,
+    },
+    score: tokens.length ? score : { ...score, verdict: "No public pump.fun callouts found — not a caller." },
+    tokens,
+  };
+  return applyTrust(report);
+}
+
+/** One entry per coin (earliest call): pump.fun's paging bug duplicates callouts. */
+function dedupeByMint<T extends { mint: string; entry_time?: number | null }>(toks: T[]): T[] {
+  const m = new Map<string, T>();
+  for (const t of toks) {
+    const prev = m.get(t.mint);
+    if (!prev || (t.entry_time ?? 0) < (prev.entry_time ?? 0)) m.set(t.mint, t);
+  }
+  return [...m.values()];
+}
+
+/**
+ * The v3 trust model on top of a report, in place. Below the call floor there is nothing honest to grade,
+ * so the report carries no trust block. The pre-v3 score is kept once under score.legacy_v2 (audit trail).
+ */
+type TrustTok = { mint: string; status: string; entry_time?: number | null; label?: string | null; dumped?: boolean; rugged?: boolean; max_drop_from_peak_24h?: number | null; copy_peak_multiple?: number | null };
+
+export function applyTrust<T extends object>(report: T): T {
+  const d = report as unknown as { computed_at: number; config_version: string; tokens: TrustTok[]; score?: Record<string, unknown>; trust?: unknown };
+  const toks = dedupeByMint(d.tokens.filter((t) => t.status === "scored"));
+  const n = toks.length;
+  if (n < SCORING.minCallsToScore) {
+    delete d.trust;
+    return report;
+  }
+  const t = trustBreakdown({
+    dumps: toks.filter(isDumped).length,
+    rugs: toks.filter(isRuggedForTrust).length,
+    twoX: toks.filter(hadTwoXShot).length,
+    n,
+  });
+  const s = (d.score ?? {}) as Record<string, unknown>;
+  const legacy = s.legacy_v2 ?? {
+    model: s.model ?? "callout-v1",
+    karma_score: s.karma_score ?? null,
+    grade: s.grade ?? null,
+    title: s.title ?? null,
+    config_version: d.config_version,
+  };
+  d.trust = { ...t, model: "trust-v3", priors_version: TRUST_PRIORS.version, as_of: d.computed_at };
+  d.score = {
+    ...s,
+    legacy_v2: legacy,
+    karma_score: t.karma,
+    grade: t.grade,
+    title: t.title,
+    unproven: false,
+    confidence: t.confidence,
+    verdict: t.verdict,
+    model: "trust-v3",
+  };
+  d.config_version = String(d.config_version).replace(/-trust-v3$/, "") + "-trust-v3";
+  return report;
+}
+
+/** A caller posts new calls all the time; a wallet with none rarely starts. */
+const FRESH_CALLER_S = 6 * 3600;
+const FRESH_NON_CALLER_S = 24 * 3600;
+
+/**
+ * Does this report need a re-score? Stale when it's old, on an older model, or holds calls that were too
+ * fresh to settle when it was written and have settled since (new information waiting either way).
+ */
+export function needsRescore(r: { computed_at: number; config_version?: string; scan?: Record<string, unknown>; tokens?: Array<{ status: string; entry_time?: number | null }> } | null, now = Math.floor(Date.now() / 1000)): boolean {
+  if (!r) return true;
+  if (typeof r.config_version !== "string" || !r.config_version.includes("callout-24h")) return true;
+  const isCaller = Number(r.scan?.callouts ?? 0) > 0 || (r.tokens?.length ?? 0) > 0;
+  if (now - r.computed_at > (isCaller ? FRESH_CALLER_S : FRESH_NON_CALLER_S)) return true;
+  return (r.tokens ?? []).some((t) => t.status === "incomplete" && !!t.entry_time && now - t.entry_time >= SCORING.settleSeconds);
+}
