@@ -9,7 +9,8 @@ import type { Candle } from "../types";
  * (~30 req/min per IP, throttled hard in practice). Every GeckoTerminal call in the app goes through
  * gtJson / gtFetch so that switch lives in one place.
  */
-const KEY = process.env.COINGECKO_API_KEY?.trim() || null;
+// Read at call time, not import time: scripts load .env.local after their imports have run.
+const apiKey = () => process.env.COINGECKO_API_KEY?.trim() || null;
 const PRO = "https://pro-api.coingecko.com/api/v3";
 const FREE = "https://api.geckoterminal.com/api/v2";
 const proLimiter = new RateLimiter(60_000 / 250); // under the plan's 300/min, shared with the rest of the process
@@ -18,15 +19,15 @@ const freeLimiter = new RateLimiter(60_000 / 28);
 const CREDIT_FLOOR = 0.05;
 const CHECK_EVERY_MS = 10 * 60_000;
 
-let proOff = !KEY;
+let proOff = false;
 let checkedAt = 0;
 
 async function proUsable(): Promise<boolean> {
-  if (proOff) return false;
+  if (proOff || !apiKey()) return false;
   if (Date.now() - checkedAt > CHECK_EVERY_MS) {
     checkedAt = Date.now();
     try {
-      const k = (await fetch(`${PRO}/key`, { headers: { "x-cg-pro-api-key": KEY! }, signal: AbortSignal.timeout(5000) }).then((r) => r.json())) as {
+      const k = (await fetch(`${PRO}/key`, { headers: { "x-cg-pro-api-key": apiKey()! }, signal: AbortSignal.timeout(5000) }).then((r) => r.json())) as {
         monthly_call_credit?: number;
         current_remaining_monthly_calls?: number;
       };
@@ -47,7 +48,7 @@ const proRefused = (e: unknown) => e instanceof QuotaError || (e instanceof Http
 export async function gtJson<T>(path: string, opts: { retries?: number; timeoutMs?: number } = {}): Promise<T> {
   if (await proUsable()) {
     try {
-      return await fetchJson<T>(`${PRO}/onchain${path}`, { headers: { "x-cg-pro-api-key": KEY! } }, { limiter: proLimiter, ...opts });
+      return await fetchJson<T>(`${PRO}/onchain${path}`, { headers: { "x-cg-pro-api-key": apiKey()! } }, { limiter: proLimiter, ...opts });
     } catch (e) {
       if (!proRefused(e)) throw e;
       console.warn(`[geckoterminal] CoinGecko key refused (${(e as Error).message.slice(0, 80)}): back on the keyless API`);
@@ -62,7 +63,7 @@ export async function gtFetch(path: string, init: { timeoutMs?: number } = {}): 
   const signal = () => AbortSignal.timeout(init.timeoutMs ?? 8000);
   if (await proUsable()) {
     await proLimiter.take();
-    const res = await fetch(`${PRO}/onchain${path}`, { headers: { accept: "application/json", "x-cg-pro-api-key": KEY! }, signal: signal() });
+    const res = await fetch(`${PRO}/onchain${path}`, { headers: { accept: "application/json", "x-cg-pro-api-key": apiKey()! }, signal: signal() });
     if (res.status !== 401 && res.status !== 403) return res;
     proOff = true;
   }
@@ -70,7 +71,7 @@ export async function gtFetch(path: string, init: { timeoutMs?: number } = {}): 
 }
 
 /** True when calls are going to the paid API (for logs and pacing decisions). */
-export const gtKeyed = () => !proOff;
+export const gtKeyed = () => !proOff && !!apiKey();
 
 const BASE = "/networks/solana";
 const PAGE = 1000;
