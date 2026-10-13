@@ -11,7 +11,7 @@ export async function pumpFunCurveAddress(mint: string): Promise<string> {
   return pda;
 }
 
-const PUMP_HEADERS = {
+export const PUMP_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
   Origin: "https://pump.fun",
   Referer: "https://pump.fun/",
@@ -180,4 +180,18 @@ export async function pumpFunDevStats(dev: string, cache: KV, aliveMcapUsd = 500
   } catch {
     return null;
   }
+}
+
+/** Name, symbol and image from pump.fun's coin record, for a header that's up before any scan. Null off pump.fun. */
+export async function pumpFunCoinRecord(mint: string, cache: KV): Promise<{ name: string | null; symbol: string | null; image: string | null } | null> {
+  const key = `pump_rec:${mint}`;
+  const hit = await cache.get<{ name: string | null; symbol: string | null; image: string | null } | null>(key);
+  if (hit !== undefined) return hit;
+  const res = await fetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(4000) }).catch(() => null);
+  if (!res) return null; // transient: don't cache
+  const c = res.ok ? ((await res.json().catch(() => null)) as Record<string, unknown> | null) : null;
+  const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+  const rec = c && (c.mint || c.name) ? { name: str(c.name), symbol: str(c.symbol), image: str(c.image_uri) } : null;
+  await cache.set(key, rec, rec ? 3600 : 300);
+  return rec;
 }

@@ -87,3 +87,29 @@ export async function listStoredBoardReports(): Promise<Array<{ wallet: string; 
     return null;
   }
 }
+
+/** The board projection for just these wallets (one query), keyed by wallet. Empty when unconfigured or erroring. */
+export async function getStoredBoardReportsFor(wallets: string[]): Promise<Map<string, { wallet: string; handle: string | null; computed_at: number; trust: unknown; score: unknown }>> {
+  const out = new Map<string, { wallet: string; handle: string | null; computed_at: number; trust: unknown; score: unknown }>();
+  const c = db();
+  if (!c || !wallets.length) return out;
+  try {
+    const { data, error } = await c
+      .from("wallet_facts")
+      .select("wallet:v->>wallet, handle:v->>handle, computed_at:v->computed_at, trust:v->trust, dumps:v->score->dumps, rugs:v->score->rugs, wins:v->score->wins, verdict:v->score->>verdict")
+      .in("key", wallets.map((w) => `callrep:${w}`));
+    if (error) return out;
+    for (const r of (data ?? []) as Array<Record<string, unknown>>) {
+      out.set(r.wallet as string, {
+        wallet: r.wallet as string,
+        handle: (r.handle as string | null) ?? null,
+        computed_at: Number(r.computed_at),
+        trust: r.trust ?? undefined,
+        score: { dumps: r.dumps, rugs: r.rugs, wins: r.wins, verdict: r.verdict },
+      });
+    }
+  } catch {
+    // board falls back to the committed corpus
+  }
+  return out;
+}
