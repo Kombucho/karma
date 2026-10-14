@@ -20,7 +20,13 @@ export default function ScoreHolders({ wallets }: { wallets: string[] }) {
     if (started.current || !todo.length) return;
     started.current = true;
     (async () => {
-      await Promise.resolve(); // state updates belong in the async callback, not the effect body
+      // Callers first (they share the grading route's per-visitor limit): wait for them, or 90s at most.
+      await new Promise<void>((resolve) => {
+        // The holder scan streams in after the callers, which may already be done.
+        if ((window as unknown as { karmaCallersScored?: boolean }).karmaCallersScored) return resolve();
+        const t = setTimeout(resolve, 90_000);
+        window.addEventListener("karma:callers-scored", () => { clearTimeout(t); resolve(); }, { once: true });
+      });
       setState({ done: 0, total: todo.length });
       for (const [i, w] of todo.entries()) {
         // The grading route allows 8 calls a minute per visitor: space the holders out.
@@ -37,7 +43,8 @@ export default function ScoreHolders({ wallets }: { wallets: string[] }) {
     })();
   }, [todo, router]);
 
-  if (!todo.length || !state) return null;
+  if (!todo.length) return null;
+  if (!state) return <p className="mt-2 text-[11px] text-zinc-600">{todo.length} holders Karma hasn&apos;t graded yet: queued after the callers.</p>;
   return (
     <p className="mt-2 text-[11px] text-zinc-500">
       {state.done < state.total
