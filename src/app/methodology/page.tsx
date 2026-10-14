@@ -195,6 +195,19 @@ export default function MethodologyPage() {
         ))}
       </div>
 
+      {/* 6 · BEYOND CALLERS — the same idea applied to everyone else who touches a coin. */}
+      <p className="silk mt-8 text-[10px] tracking-[0.08em] text-zinc-500">BEYOND CALLERS</p>
+      <div className="mt-3 grid gap-3">
+        <Sin tint="amber" tag="DEVS" weight="DEV KARMA · AGAINST THE DEV NORM, NOT THE CALLER ONE"
+          body="a dev is graded on two things across every pump.fun launch: did they dump on the buyers (sold their bag in profit and the coin now sits 80%+ under its high), and did other wallets walk out of the creation block with 20%+ of supply. the average dev lands mid-C; an S takes a quarter of the norm's rates on both." />
+        <Sin tint="amber" tag="TRADERS" weight="NO PUBLIC CALLS · THEIR BUYS ARE THE CALLS"
+          body="a wallet with no callouts is graded on its own buys, priced the same way. on apps like Fomo every buy is pushed to followers who copy it, so a buy really is a call: those are tagged Fomo calls, read from Fomo's gas relayer on-chain. undoxxed wallets stay undoxxed." />
+        <Sin tint="red" tag="MEMORY" weight="SEPARATE FROM THE GRADE · EVERY ROW LINKS TO THE CHAIN"
+          body="every launch block, every caller's calls and every coin opened is written down per wallet. a crew is wallets that bought 3+ launches' creation blocks together and cashed out in seconds. a side wallet is named only past a hard bar: 10+ of one caller's calls over 2+ weeks, bots filtered, proven when there's a direct transfer between the two." />
+        <Sin tint="green" tag="COINS" weight="WHO HOLDS IT NOW BEATS WHO BOUGHT AT LAUNCH"
+          body="past day one, the risk is who sits on the supply today. every top holder is checked against everything above, the book is summed into a share held by bad records, clean ones and unknowns, top holders' last-24h selling is read from the trades, and an hourly snapshot shows who's arriving and who's leaving." />
+      </div>
+
       {/* Single closing line to /audit. */}
       <p className="mt-8 text-center">
         <Link href="/audit" className="silk text-[11px] tracking-[0.08em] text-green-400 underline">
