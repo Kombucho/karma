@@ -29,7 +29,8 @@ const HEADERS = {
   Origin: "https://pump.fun",
   Referer: "https://pump.fun/",
 };
-const limiter = new RateLimiter(900);
+// ~1 request every 1.5s by default: pump.fun's swap feed starts answering 429 after a few hours at ~1/s.
+const limiter = new RateLimiter(Number(process.env.SIDE_PACE_MS ?? 1500));
 
 export interface CoinTrade { wallet: string; buy: boolean; at: number; sol: number; sig: string }
 
@@ -142,6 +143,8 @@ export interface SideWalletCandidate {
   /** Other callers it front-ran in this run (a generic bot does this to everyone). */
   other_callers: number;
   copy_bot: boolean;
+  /** Share of its recent coins that are this caller's calls (null: unreadable). */
+  focus?: number | null;
   proof: { kind: "funded_by_caller" | "shared_tx" | null; sig: string | null };
   runs: FrontRun[];
 }
@@ -170,6 +173,31 @@ export function candidatesFor(caller: string, runs: FrontRun[], callsRead: numbe
     });
   }
   return out.filter((c) => !c.copy_bot && c.other_callers <= 1).sort((a, b) => b.hits - a.hits || b.sol_out - a.sol_out);
+}
+
+/**
+ * A trading bot: 1,000 transactions inside a day. A person's side wallet trades a caller's calls, not every
+ * coin on the chain every few seconds. One signature page, cached for the run.
+ */
+export async function isBot(rpc: SolanaRpc, wallet: string): Promise<boolean> {
+  const sigs = await rpc.getSignatures(wallet, undefined, 1000).catch(() => []);
+  if (sigs.length < 1000) return false;
+  const span = ((sigs[0].blockTime ?? 0) - (sigs.at(-1)?.blockTime ?? 0)) / 3600;
+  return span <= 24;
+}
+
+/**
+ * Focus: the share of a wallet's recent pump.fun coins that are this caller's calls. A side wallet works its
+ * caller's calls; a spray bot buys whatever is trending and overlaps any popular caller by chance.
+ */
+export async function focusOn(wallet: string, callMints: Set<string>): Promise<number | null> {
+  await limiter.take();
+  const res = await fetch(`https://frontend-api-v3.pump.fun/user-trades/${wallet}?limit=200`, { headers: HEADERS, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  if (!res?.ok) return null;
+  const j = (await res.json().catch(() => null)) as { trades?: Array<{ mint: string }> } | null;
+  const coins = new Set((j?.trades ?? []).map((t) => t.mint));
+  if (!coins.size) return null;
+  return [...coins].filter((m) => callMints.has(m)).length / coins.size;
 }
 
 /**
