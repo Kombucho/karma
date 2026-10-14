@@ -1,6 +1,8 @@
 import type { KV } from "../cache";
 import { bundleCount, getSightings, recordSightings } from "../wallet-memory";
 import { db } from "../db";
+import { INFRA_OWNERS } from "../constants";
+import { LAUNCHPAD_PROGRAMS, findCreationAnywhere } from "./creation";
 import type { SolanaRpc } from "./solana";
 import { PUMP_HEADERS } from "./pumpfun";
 
@@ -76,6 +78,10 @@ export interface LaunchCheck {
   mint: string;
   checked_at: number;
   creation: { signature: string; slot: number; block_time: number; fee_payer: string; third_party_sol: { to: string; sol: number }[] } | null;
+  /** Where the coin launched (pump.fun, Meteora bonding curve…), and whether `creation` is the launch itself or,
+   *  when the launch couldn't be traced, the coin's first pool. */
+  launchpad?: string | null;
+  creation_kind?: "launch" | "first_pool";
   /** Wallets holding the coin at the end of the creation slot (dev included, curve/pool excluded). */
   slot_buyers: SlotBuyer[];
   /** Everything bought in the creation slot by wallets other than the dev, % of supply. */
@@ -112,6 +118,13 @@ const host = (u: unknown): string | null => {
 
 const band = (p: number) =>
   p >= 75 ? "creation-slot cluster and a fast exit" : p >= 50 ? "many launch signals" : p >= 25 ? "some launch signals" : "few launch signals";
+
+/** The launchpad a transaction ran through, from the programs it touched. */
+function launchpadOf(keys: string[]): string | null {
+  for (const k of keys) if (LAUNCHPAD_PROGRAMS[k]) return LAUNCHPAD_PROGRAMS[k];
+  if (keys.includes("cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG")) return "Meteora DAMM v2";
+  return null;
+}
 
 async function pumpCoinRecord(mint: string): Promise<Record<string, unknown> | null> {
   const res = await fetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, { headers: PUMP_HEADERS, signal: AbortSignal.timeout(8000) }).catch(() => null);
@@ -221,39 +234,62 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   const coin = await pumpCoinRecord(mint);
   const creator = typeof coin?.creator === "string" ? coin.creator : null;
   const createdMs = typeof coin?.created_timestamp === "number" ? coin.created_timestamp : null;
-  if (!coin || !creator || !createdMs) return null; // not a pump.fun coin we can place in time
 
   const notEvaluated: string[] = [];
-  const supply = BigInt(String(coin.total_supply ?? "1000000000000000"));
-  const pctOf = (raw: bigint) => (supply > 0n ? Number((raw * 1_000_000n) / supply) / 10_000 : 0);
-  const curve = typeof coin.bonding_curve === "string" ? coin.bonding_curve : null;
-  const pool = typeof coin.pump_swap_pool === "string" ? coin.pump_swap_pool : typeof coin.pool_address === "string" ? coin.pool_address : null;
-  const infra = new Set([curve, pool, ...Object.keys(KNOWN_PROGRAMS)].filter(Boolean) as string[]);
+  const curve = typeof coin?.bonding_curve === "string" ? coin.bonding_curve : null;
+  const pool = typeof coin?.pump_swap_pool === "string" ? coin.pump_swap_pool : typeof coin?.pool_address === "string" ? coin.pool_address : null;
+  const infra = new Set([curve, pool, ...Object.keys(KNOWN_PROGRAMS), ...INFRA_OWNERS].filter(Boolean) as string[]);
 
-  const metadataUri = typeof coin.metadata_uri === "string" ? coin.metadata_uri : null;
+  const metadataUri = typeof coin?.metadata_uri === "string" ? coin.metadata_uri : null;
   const metadata: LaunchCheck["metadata"] = {
     uri_host: host(metadataUri),
-    image_host: host(coin.image_uri),
-    twitter: typeof coin.twitter === "string" && coin.twitter ? coin.twitter : null,
-    website: typeof coin.website === "string" && coin.website ? coin.website : null,
-    telegram: typeof coin.telegram === "string" && coin.telegram ? coin.telegram : null,
+    image_host: host(coin?.image_uri),
+    twitter: typeof coin?.twitter === "string" && coin.twitter ? coin.twitter : null,
+    website: typeof coin?.website === "string" && coin.website ? coin.website : null,
+    telegram: typeof coin?.telegram === "string" && coin.telegram ? coin.telegram : null,
     fingerprint: null,
   };
 
-  const found = await findCreation(rpc, creator, mint, Math.floor(createdMs / 1000));
+  // pump.fun launches are found through the dev's history; anything else (or a pump.fun record whose create
+  // transaction isn't a pump.fun create, as for coins it lists from other launchpads) through its first pool.
+  let found: { signature: string; tx: Awaited<ReturnType<typeof findCreation>> extends infer F ? F extends { tx: infer T } ? T : never : never } | null =
+    coin && creator && createdMs ? await findCreation(rpc, creator, mint, Math.floor(createdMs / 1000)) : null;
+  let launchpad: string | null = found ? "pump.fun" : null;
+  let creationKind: "launch" | "first_pool" = "launch";
+  if (!found) {
+    const any = await findCreationAnywhere(rpc, mint).catch(() => null);
+    if (any) {
+      found = { signature: any.signature, tx: any.tx as never };
+      launchpad = any.launchpad ?? launchpadOf(any.tx.transaction.message.accountKeys.map((k) => k.pubkey));
+      creationKind = any.kind;
+      if (any.pool) infra.add(any.pool);
+    }
+  }
+  if (!coin && !found) return null; // not a coin we can place in time
+
+  const supplyRaw = coin?.total_supply ?? (await rpc.call<{ value: { amount: string } }>("getTokenSupply", [mint]).then((r) => r.value.amount, () => null));
+  const supply = BigInt(String(supplyRaw ?? "1000000000000000"));
+  const pctOf = (raw: bigint) => (supply > 0n ? Number((raw * 1_000_000n) / supply) / 10_000 : 0);
+
   const base: Omit<LaunchCheck, "score" | "lines"> = {
-    version: VERSION, mint, checked_at: now, creation: null, slot_buyers: [], others_pct: 0, dev_pct: 0,
+    version: VERSION, mint, checked_at: now, creation: null, launchpad, creation_kind: creationKind, slot_buyers: [], others_pct: 0, dev_pct: 0,
     next_slots: null, cosigned: [], jito_tips: 0, fast_exits: 0, metadata, not_evaluated: notEvaluated,
   };
   if (!found) {
-    notEvaluated.push("creation transaction not found in the dev's recent history");
+    notEvaluated.push("creation transaction not found (neither in the dev's history nor through the coin's first pool)");
     return finish(base, []);
   }
+  if (creationKind === "first_pool") notEvaluated.push("the launch itself (traced back to the coin's first pool, not its launch)");
 
   const { tx } = found;
   const feePayer = tx.transaction.message.accountKeys[0].pubkey;
   // Under 0.005 SOL is account rent (the mint, the curve's token account), not a fee or a prefund.
-  const sol = thirdPartySol(tx as never, feePayer).filter((t) => !infra.has(t.to) && t.to !== mint && t.sol >= 0.005);
+  // SOL into a token account inside the create transaction is wrapped SOL funding a pool's liquidity (a launch
+  // straight into an AMM deposits it), not a payment to anyone.
+  const txMeta = (tx as unknown as { meta: { preTokenBalances?: TokenBal[]; postTokenBalances?: TokenBal[] } }).meta;
+  const txKeys = tx.transaction.message.accountKeys.map((k) => k.pubkey);
+  const tokenAccts = new Set([...(txMeta.preTokenBalances ?? []), ...(txMeta.postTokenBalances ?? [])].map((b) => txKeys[b.accountIndex]));
+  const sol = thirdPartySol(tx as never, feePayer).filter((t) => !infra.has(t.to) && !tokenAccts.has(t.to) && t.to !== mint && t.sol >= 0.005);
   base.creation = { signature: found.signature, slot: tx.slot, block_time: tx.blockTime, fee_payer: feePayer, third_party_sol: sol };
 
   // Launch-tool fingerprint (heuristic): the metadata host shares a distinctive prefix with a fee recipient.

@@ -29,6 +29,8 @@ interface Launch {
   available: boolean;
   reason?: string;
   creation?: { block_time: number; fee_payer: string } | null;
+  launchpad?: string | null;
+  creation_kind?: "launch" | "first_pool";
   slot_buyers?: { wallet: string; pct: number; is_dev: boolean; exited_in_s: number | null; traced: boolean; paid_jito_tip: boolean; seen_launches?: number }[];
   others_pct?: number;
   dev_pct?: number;
@@ -272,6 +274,11 @@ export default function CoinIntel({ mint }: { mint: string }) {
           <p className="text-xs text-zinc-500">{launch.reason ?? "launch check unavailable"}</p>
         ) : (
           <>
+            {launch.launchpad || launch.creation_kind === "first_pool" ? (
+              <p className="mb-1.5 text-[11px] text-zinc-500">
+                {launch.creation_kind === "first_pool" ? "Read from the coin's first pool (the launch itself couldn't be traced)" : `Launched on ${launch.launchpad}`}
+              </p>
+            ) : null}
             <ul className="space-y-1 text-sm text-zinc-300">
               {(launch.lines ?? []).map((l) => (
                 <li key={l}>· {l}</li>
