@@ -3,7 +3,8 @@
  *
  *   npm run side-wallets                       # → seed/side_wallets.json + wallet memory
  *   SIDE_CALLERS=40 SIDE_CALLS=20 npm run side-wallets
- *   npm run side-wallets -- <caller wallet>    # one caller
+ *   npm run side-wallets -- <caller wallet>    # one caller (deep: every call on file)
+ *   npm run side-wallets -- --deepen           # every caller with a "seen" wallet on file, all calls each
  *
  * Callers are taken biggest audience first (reach is where a side wallet does the most damage). Every front-run
  * and every proven link is written to wallet memory with its transaction, so the proof page links to Solscan.
@@ -14,7 +15,7 @@ import path from "node:path";
 import { FileCache } from "../src/lib/karma/cache";
 import { SolanaRpc } from "../src/lib/karma/sources/solana";
 import { POST_S, PRE_S, candidatesFor, crewsOf, focusOn, frontRunsOf, isBot, proveLink, tierOf, tradesAroundCall, type FrontRun, type SideWalletCandidate } from "../src/lib/karma/side-wallets";
-import { recordSightings } from "../src/lib/karma/wallet-memory";
+import { listSightings, recordSightings } from "../src/lib/karma/wallet-memory";
 
 for (const f of [".env.local", ".env"]) {
   try { process.loadEnvFile(f); } catch {}
@@ -41,6 +42,19 @@ interface Report {
 
 async function main() {
   const one = process.argv.slice(2).find((a) => !a.startsWith("-"));
+  // --deepen: re-read only callers whose earlier run left a "seen" wallet, at every call on file. The pattern bar
+  // (10+ calls over 2+ weeks) can't be reached from a 10-call read, and re-reading everyone deep costs 3×.
+  const deepen = process.argv.includes("--deepen")
+    ? new Set(
+        (() => {
+          try {
+            return (JSON.parse(readFileSync(OUT, "utf8")).callers as Array<{ caller: string; candidates: unknown[] }>).filter((c) => c.candidates.length).map((c) => c.caller);
+          } catch {
+            return [];
+          }
+        })(),
+      )
+    : null;
   const cache = new FileCache();
   const rpc = SolanaRpc.fromEnv(cache);
   const slot = await rpc.call<number>("getSlot", [{ commitment: "confirmed" }]);
@@ -50,10 +64,10 @@ async function main() {
   const graded: Report[] = readdirSync(DIR)
     .filter((f) => f.endsWith(".json"))
     .map((f) => JSON.parse(readFileSync(path.join(DIR, f), "utf8")) as Report)
-    .filter((r) => (one ? r.wallet === one : !!r.trust))
+    .filter((r) => (one ? r.wallet === one : deepen ? deepen.has(r.wallet) : !!r.trust))
     .sort((a, b) => (b.identity?.followers ?? 0) - (a.identity?.followers ?? 0));
   const worst = graded.filter((r) => r.trust?.grade === "D" || r.trust?.grade === "F").slice(0, Math.ceil(MAX_CALLERS / 2));
-  const reports = one ? graded.slice(0, 1) : [...new Map([...worst, ...graded].map((r) => [r.wallet, r])).values()].slice(0, MAX_CALLERS);
+  const reports = one ? graded.slice(0, 1) : deepen ? graded : [...new Map([...worst, ...graded].map((r) => [r.wallet, r])).values()].slice(0, MAX_CALLERS);
 
   const runsBy = new Map<string, { report: Report; runs: FrontRun[]; read: number }>();
   for (const [i, r] of reports.entries()) {
@@ -73,8 +87,12 @@ async function main() {
     console.log(`  [${i + 1}/${reports.length}] @${r.identity?.x_username ?? r.handle ?? r.wallet.slice(0, 6)}: ${read}/${calls.length} calls read, ${new Set(runs.map((x) => x.wallet)).size} wallets front-ran at least one`);
   }
 
-  // A wallet that front-runs many different callers is a generic bot, not anyone's side wallet.
+  // A wallet that front-runs many different callers is a generic bot, not anyone's side wallet. Memory remembers
+  // every caller a wallet was seen front-running in earlier runs, so a one-caller deep read keeps this filter.
   const callersHit = new Map<string, Set<string>>();
+  for (const [w, list] of await listSightings()) {
+    for (const x of list) if (x.kind === "front_run" && x.with) callersHit.set(w, (callersHit.get(w) ?? new Set()).add(x.with));
+  }
   for (const [caller, { runs }] of runsBy) for (const r of runs) callersHit.set(r.wallet, (callersHit.get(r.wallet) ?? new Set()).add(caller));
 
   const results: Array<{ caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: SideWalletCandidate[]; crews: string[][] }> = [];
