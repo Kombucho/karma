@@ -13,7 +13,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { FileCache } from "../src/lib/karma/cache";
 import { SolanaRpc } from "../src/lib/karma/sources/solana";
-import { POST_S, PRE_S, candidatesFor, frontRunsOf, proveLink, tradesAroundCall, type FrontRun, type SideWalletCandidate } from "../src/lib/karma/side-wallets";
+import { POST_S, PRE_S, candidatesFor, focusOn, frontRunsOf, isBot, proveLink, tradesAroundCall, type FrontRun, type SideWalletCandidate } from "../src/lib/karma/side-wallets";
 import { recordSightings } from "../src/lib/karma/wallet-memory";
 
 for (const f of [".env.local", ".env"]) {
@@ -25,6 +25,10 @@ const OUT = path.join(process.cwd(), "seed", "side_wallets.json");
 const MAX_CALLERS = Number(process.env.SIDE_CALLERS ?? 40);
 const MAX_CALLS = Number(process.env.SIDE_CALLS ?? 20);
 const PROVE_TOP = 5;
+/** SOL sold into the calls, in total: dust doesn't hurt anyone. */
+const MIN_SOL_OUT = 1;
+/** Share of the wallet's recent coins that are this caller's calls. */
+const MIN_FOCUS = 0.2;
 
 interface Report {
   wallet: string;
@@ -76,7 +80,16 @@ async function main() {
   const sightings: Parameters<typeof recordSightings>[0] = [];
   for (const [caller, { report, runs, read }] of runsBy) {
     const elsewhere = new Map([...callersHit].map(([w, s]) => [w, [...s].filter((c) => c !== caller).length]));
-    const cands = candidatesFor(caller, runs, read, elsewhere);
+    // Past the pattern: not a bot (1,000 txs a day), sold real size into the calls, and focused on this caller.
+    const callMints = new Set(report.tokens.map((t) => t.mint));
+    const cands = [];
+    for (const c of candidatesFor(caller, runs, read, elsewhere)) {
+      if (c.sol_out < MIN_SOL_OUT) continue;
+      if (await isBot(rpc, c.wallet)) continue;
+      const focus = await focusOn(c.wallet, callMints);
+      if (focus !== null && focus < MIN_FOCUS) continue;
+      cands.push({ ...c, focus });
+    }
     for (const c of cands.slice(0, PROVE_TOP)) c.proof = await proveLink(rpc, c.wallet, caller, cache);
     for (const c of cands) {
       for (const run of c.runs) {
@@ -91,6 +104,11 @@ async function main() {
     results.push({ caller, handle: report.identity?.x_username ?? report.handle, followers: report.identity?.followers ?? null, grade: report.trust?.grade ?? null, calls_read: read, candidates: cands });
   }
 
+  // SIDE_DRY=1: score what's cached and print, write nothing (a peek while a long run is still going).
+  if (process.env.SIDE_DRY) {
+    console.log(`\n  dry run: ${results.length} callers, ${results.flatMap((r) => r.candidates).length} candidates`);
+    return;
+  }
   const written = await recordSightings(sightings);
   const prev = (() => { try { return JSON.parse(readFileSync(OUT, "utf8")) as { callers: typeof results }; } catch { return { callers: [] as typeof results }; } })();
   const merged = new Map(prev.callers.map((c) => [c.caller, c]));
