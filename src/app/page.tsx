@@ -7,6 +7,18 @@ import HeroGallery, { type GalleryPerson } from "./HeroGallery";
 import TryOne from "./TryOne";
 import { coverageStats, getLiveLeaderboard, gradeIndex, getQuotes } from "@/lib/karma/data";
 import { avatarUrlFor } from "@/lib/karma/grade-ui";
+import { evmChains } from "@/lib/karma/sources/evm";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+/** Small live counts for WHAT KARMA READS, from the committed seeds (null when a file isn't there). */
+function seedCount<T>(file: string, pick: (j: T) => number): number | null {
+  try {
+    return pick(JSON.parse(readFileSync(path.join(process.cwd(), "seed", file), "utf8")) as T);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Home, to the letter of Front-end/Karma v3.dc.html: two-panel hero (pitch + the guy who got
@@ -94,6 +106,9 @@ export default async function Home({
         </div>
       </section>
 
+      {/* ── what karma reads: every layer, one tile each, with a live number and a way in ── */}
+      <WhatItReads graded={stats.graded} />
+
       {/* ── boards teaser ── */}
       <div id="ledger" className="mt-3 grid min-w-0 gap-3 scroll-mt-4">
         <Teaser title="chads" subtitle="the chain matches the thread" href="/leaderboard?tab=highest">
@@ -150,12 +165,47 @@ export default async function Home({
           ))}
         </div>
         <div className="silk border-t-2 border-foreground px-3 py-2 text-[9px] tracking-[0.1em] text-zinc-500">
-          FULL WORKING ON <Link href="/methodology" className="text-foreground">THE METHODOLOGY</Link> · WE GRADE OURSELVES TOO, ON <Link href="/audit" className="text-foreground">THE AUDIT</Link>
+          FULL WORKING ON <Link href="/methodology" className="text-foreground">THE METHODOLOGY</Link> · TESTED ON <Link href="/receipts" className="text-foreground">THE RECEIPTS</Link> · WALLETS THAT COME BACK ON <Link href="/proof" className="text-foreground">THE PROOF</Link> · WE GRADE OURSELVES TOO, ON <Link href="/audit" className="text-foreground">THE AUDIT</Link>
         </div>
       </section>
 
       <BuyKarma />
     </main>
+  );
+}
+
+function WhatItReads({ graded }: { graded: number }) {
+  const crews = seedCount<{ crews: unknown[] }>("proof.json", (j) => j.crews.length);
+  const crewWallets = seedCount<{ crews: Array<{ wallets: string[] }> }>("proof.json", (j) => j.crews.reduce((a, c) => a + c.wallets.length, 0));
+  const tested = seedCount<{ calls: number }>("receipts.json", (j) => j.calls);
+  const devs = seedCount<{ dump_prior?: { launches: number } }>("dev_sample.json", (j) => j.dump_prior?.launches ?? 0);
+  const fomo = seedCount<{ traders: Array<{ evidence: string | null }> }>("fomo_traders.json", (j) => j.traders.filter((t) => t.evidence).length);
+  const tiles: Array<{ k: string; v: string; d: string; href: string; cta: string }> = [
+    { k: "CALLERS", v: `${graded}`, d: "graded on whether they sell into the people they call in, and whether their coins die on them.", href: "/leaderboard", cta: "the board" },
+    { k: "DEVS", v: devs ? `${Math.round(devs / 1000)}k` : "dev karma", d: "launches measured for the dev norm. every dev graded on dumping on buyers and bundling their own launches.", href: "/w/HyYNVYmnFmi87NsQqWzLJhUTPBKQUfgfhdbBa554nMFF", cta: "a serial dumper" },
+    { k: "TRADERS & FOMO", v: fomo ? `${fomo} on fomo` : "fomo", d: "no public calls? their buys are graded as calls. buys placed on Fomo, where followers copy them, are tagged as Fomo calls.", href: "/w/AnCMde5PQzP7hVQmh5TeeCiUgGAqTY8kK9d9o91nEs3Q", cta: "a fomo wallet" },
+    { k: "COINS, TODAY", v: `${evmChains().length + 1} chains`, d: "who holds it now and their record, who sold in the last 24h, the launch block on pump.fun, Meteora or any pool.", href: "/coin/2RSsw9tntE1RmoiPnNFiu93EzQu2eLnCAzvZiqMSoatH", cta: "read a coin" },
+    { k: "MEMORY", v: crews !== null ? `${crews} crews` : "crews", d: `wallets that come back: ${crewWallets ?? "the"} wallets bundling launch after launch together, every one linked to the chain.`, href: "/proof", cta: "the proof" },
+    { k: "RECEIPTS", v: tested ? tested.toLocaleString() : "tested", d: "calls the grade never saw: grades set on the earlier half of each record, checked against the later half.", href: "/receipts", cta: "the receipts" },
+  ];
+  return (
+    <section className="mt-3 border-2 border-foreground">
+      <div className="silk bg-foreground px-3 py-2 text-[10px] tracking-[0.1em] text-background">▶ WHAT KARMA READS</div>
+      <div className="grid bg-background sm:grid-cols-2 lg:grid-cols-3">
+        {tiles.map((t, i) => (
+          <Link
+            key={t.k}
+            href={t.href}
+            className={`block px-4 py-4 no-underline hover:bg-white/[0.03] ${i > 0 ? "border-t-2 border-foreground" : ""} ${i % 3 ? "lg:border-l-2" : ""} ${i < 3 ? "lg:border-t-0" : ""} ${i % 2 ? "sm:border-l-2" : ""} ${i < 2 ? "sm:border-t-0" : ""} border-foreground`}
+          >
+            <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">{t.k}</p>
+            <p className="mt-1 text-2xl font-bold tnum">{t.v}</p>
+            <p className="serif mt-1.5 text-[14px] leading-snug text-zinc-400">{t.d}</p>
+            <p className="silk mt-2 text-[9px] tracking-[0.1em] text-green-400">{t.cta} →</p>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
