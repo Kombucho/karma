@@ -1,0 +1,645 @@
+{
+  "generated_at": "2026-10-14T15:04:25.756Z",
+  "study_at": "2026-10-14T15:01:44.469Z",
+  "frontruns": 15522,
+  "sample": 800,
+  "classified": 532,
+  "terminals": [
+    {
+      "id": "term-6Vo3",
+      "name": null,
+      "label": "unnamed (6Vo3…)",
+      "traders": 167,
+      "callers": 36,
+      "fee_pct": null,
+      "kind": "relayer",
+      "fingerprint": [
+        "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "6Vo3245eszAb5wuqEMw8mGdbfRUdKbHhDHP5LcaGuTAB"
+      ]
+    },
+    {
+      "id": "term-FLASH",
+      "name": null,
+      "label": "unnamed (FLASH…)",
+      "traders": 142,
+      "callers": 36,
+      "fee_pct": 1.02,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "3PvqoztjnRxaAiFmLuEfqZkU4GSbjUareks8S2xCZaTa",
+        "FLASHX8DrLbgeR8FcfNV1F5krxYcYMUdBkrP1EPBtxB9",
+        "3Tu1Y9aNveLFN4WTAwnAwXL6tbUp5MMe3RxyybG4jTAS"
+      ]
+    },
+    {
+      "id": "fomo",
+      "name": "Fomo",
+      "label": "Fomo",
+      "traders": 107,
+      "callers": 33,
+      "fee_pct": null,
+      "kind": "relayer",
+      "fingerprint": [
+        "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51"
+      ]
+    },
+    {
+      "id": "term-GMGN",
+      "name": null,
+      "label": "unnamed (GMGN…)",
+      "traders": 44,
+      "callers": 30,
+      "fee_pct": 1.01,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "ByRRgnZenY6W2sddo1VJzX9o4sMU4gPDUkcmgrpGBxRy",
+        "GMgnVFR8Jb39LoXsEVzb3DvBy3ywCmdmJquHUy1Lrkqb",
+        "6TxjC5wJzuuZgTtnTMipwwULEbMPx5JPW3QwWkdTGnrn"
+      ]
+    },
+    {
+      "id": "term-term9",
+      "name": null,
+      "label": "unnamed (term9…)",
+      "traders": 20,
+      "callers": 18,
+      "fee_pct": 1.02,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "term9YPb9mzAsABaqN71A4xdbxHmpBNZavpBiQKZzN3",
+        "J5XGHmzrRmnYWbmw45DbYkdZAU2bwERFZ11qCDXPvFB5"
+      ]
+    },
+    {
+      "id": "term-b1oom",
+      "name": null,
+      "label": "unnamed (b1oom…)",
+      "traders": 4,
+      "callers": 4,
+      "fee_pct": 1.01,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "7HeD6sLLqAnKVRuSfc1Ko3BSPMNKWgGTiWLKXJF31vKM",
+        "b1oomGGqPKGD6errbyfbVMBuzSC8WtAAYo8MwNafWW1"
+      ]
+    },
+    {
+      "id": "term-Af35",
+      "name": null,
+      "label": "unnamed (Af35…)",
+      "traders": 4,
+      "callers": 4,
+      "fee_pct": 0.51,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "Af35pWcCUZkXYpTGpEbakhrhtV1q86LTDF9hNmHiccph"
+      ]
+    },
+    {
+      "id": "term-7sHX",
+      "name": null,
+      "label": "unnamed (7sHX…)",
+      "traders": 4,
+      "callers": 4,
+      "fee_pct": 1.01,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "7sHXjs1j7sDJGVSMSPjD1b4v3FD6uRSvRWfhRdfv5BiA"
+      ]
+    },
+    {
+      "id": "term-troy",
+      "name": null,
+      "label": "unnamed (troy…)",
+      "traders": 4,
+      "callers": 3,
+      "fee_pct": 1.62,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "9yMwSPk9mrXSN7yDHUuZurAh1sjbJsfpUqjZ7SvVtdco",
+        "75amCPfPecHipzFeE7gsBi8rLptXCEQGewon7jePpwHP",
+        "troyXT7Ty3s2rjJe4bqWaroUrS4Fjd8rbHHNHxcACF4"
+      ]
+    },
+    {
+      "id": "debot",
+      "name": "debot_router",
+      "label": "debot_router",
+      "traders": 3,
+      "callers": 3,
+      "fee_pct": null,
+      "kind": "program",
+      "fingerprint": [
+        "G7MVcM9YzGxrmLtmobUgyt8A6WhQ2dgQX3aSJcPejdEp"
+      ]
+    },
+    {
+      "id": "term-Maestro",
+      "name": null,
+      "label": "unnamed (Maestro…)",
+      "traders": 3,
+      "callers": 3,
+      "fee_pct": 1.01,
+      "kind": "fee wallet",
+      "fingerprint": [
+        "MaestroUL88UBnZr3wfoN7hqmNWFi3ZYCGqZoJJHE36",
+        "MaestroAAe9ge5HTc64VbBQZ6fP77pwvrhM8i1XWSAx"
+      ]
+    }
+  ],
+  "callers": [
+    {
+      "caller": "CAPn1yH4oSywsxGU456jfgTrSSUidf9jgeAnHceNUJdw",
+      "handle": "cap100x",
+      "traders": 19,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.5263157894736842,
+        "traders": 10
+      },
+      "unclassified": 0.15789473684210525
+    },
+    {
+      "caller": "8deJ9xeUvXSJwicYptA9mHsU2rN2pDx37KWzkDkEXhU6",
+      "handle": "CookerFlips",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.5,
+        "traders": 10
+      },
+      "unclassified": 0.15
+    },
+    {
+      "caller": "BAr5csYtpWoNpwhUjixX7ZPHXkUciFZzjBp9uNxZXJPh",
+      "handle": "jackduval",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.47368421052631576,
+        "traders": 9
+      },
+      "unclassified": 0.15789473684210525
+    },
+    {
+      "caller": "DdM1tyCdoEyoxYYmGMjdf5rRPcpmj3UzZTpE7ScuTf7d",
+      "handle": "Flippingprofits",
+      "traders": 19,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.47368421052631576,
+        "traders": 9
+      },
+      "unclassified": 0.47368421052631576
+    },
+    {
+      "caller": "21rgbFW6sujQovCw3qt6R2EdE97Yzzvk8sSc37Bb72Cm",
+      "handle": "hexiecs",
+      "traders": 20,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.45,
+        "traders": 9
+      },
+      "unclassified": 0.45
+    },
+    {
+      "caller": "4DdrfiDHpmx55i4SPssxVzS9ZaKLb8qr45NKY9Er9nNh",
+      "handle": "TheMisterTurtle",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.45,
+        "traders": 9
+      },
+      "unclassified": 0.2
+    },
+    {
+      "caller": "8MpJbCLZDXTvbDQUPdBGkZD2kqN2qj1mVkFgyaYMrbN5",
+      "handle": "sambati_",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.45,
+        "traders": 9
+      },
+      "unclassified": 0.2
+    },
+    {
+      "caller": "5hAgYC8TJCcEZV7LTXAzkTrm7YL29YXyQQJPCNrG84zM",
+      "handle": "Schoen_xyz",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.4,
+        "traders": 8
+      },
+      "unclassified": 0.05
+    },
+    {
+      "caller": "8k1sAmVUjzaZkxqexeYkCPphjcQobYugQeGmCyvKtHNG",
+      "handle": "PoorGoat_",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.3684210526315789,
+        "traders": 7
+      },
+      "unclassified": 0.3157894736842105
+    },
+    {
+      "caller": "D1H83ueSw5Nxy5okxH7VBfV4jRnqAK5Mm1tm3JAj3m5t",
+      "handle": "ieatjeets",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.3684210526315789,
+        "traders": 7
+      },
+      "unclassified": 0.3157894736842105
+    },
+    {
+      "caller": "215nhcAHjQQGgwpQSJQ7zR26etbjjtVdW74NLzwEgQjP",
+      "handle": "0GAntD",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.35,
+        "traders": 7
+      },
+      "unclassified": 0.35
+    },
+    {
+      "caller": "5YRgrP3mjGzrzirYYN5HAQH19cTYREYwGxW6XRJQUzij",
+      "handle": "slingoorio",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.35,
+        "traders": 7
+      },
+      "unclassified": 0.55
+    },
+    {
+      "caller": "87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ",
+      "handle": "Dior100x",
+      "traders": 20,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.35,
+        "traders": 7
+      },
+      "unclassified": 0.25
+    },
+    {
+      "caller": "AK18Ru6UzvbhBWcfnhALuMM4hSXvyDCmvMkrZD3QQqrU",
+      "handle": "zinceth",
+      "traders": 18,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.3333333333333333,
+        "traders": 6
+      },
+      "unclassified": 0.3888888888888889
+    },
+    {
+      "caller": "AH39BneW9UeWxQysUcwogQrYFdPvJuRVZ5w4ccq9SKfL",
+      "handle": "_logjam",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.3157894736842105,
+        "traders": 6
+      },
+      "unclassified": 0.21052631578947367
+    },
+    {
+      "caller": "ApRnQN2HkbCn7W2WWiT2FEKvuKJp9LugRyAE1a9Hdz1",
+      "handle": "runitbackghost",
+      "traders": 19,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.3157894736842105,
+        "traders": 6
+      },
+      "unclassified": 0.2631578947368421
+    },
+    {
+      "caller": "2T5NgDDidkvhJQg8AHDi74uCFwgp25pYFMRZXBaCUNBH",
+      "handle": "untaxxable",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.3,
+        "traders": 6
+      },
+      "unclassified": 0.3
+    },
+    {
+      "caller": "6DQAGJT7VZPVBsuG4kn3AvpyHCEi7B2RFFvMZdbqQqqP",
+      "handle": "Cupseyy",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.3,
+        "traders": 6
+      },
+      "unclassified": 0.25
+    },
+    {
+      "caller": "6HJetMbdHBuk3mLUainxAPpBpWzDgYbHGTS2TqDAUSX2",
+      "handle": "OnlyLJC",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.3,
+        "traders": 6
+      },
+      "unclassified": 0.4
+    },
+    {
+      "caller": "6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy",
+      "handle": "MemeRetire",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.3,
+        "traders": 6
+      },
+      "unclassified": 0.15
+    },
+    {
+      "caller": "7YndBV5gp3VvAiBbSfv8M7CoyMhFsiKeGYWkwee49fTg",
+      "handle": "poe_real69",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.3,
+        "traders": 6
+      },
+      "unclassified": 0.2
+    },
+    {
+      "caller": "8MaVa9kdt3NW4Q5HyNAm1X5LbR8PQRVDc1W8NMVK88D5",
+      "handle": "daumenxyz",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.3,
+        "traders": 6
+      },
+      "unclassified": 0.15
+    },
+    {
+      "caller": "Be24Gbf5KisDk1LcWWZsBn8dvB816By7YzYF5zWZnRR6",
+      "handle": "Chairman_DN",
+      "traders": 17,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.29411764705882354,
+        "traders": 5
+      },
+      "unclassified": 0.4117647058823529
+    },
+    {
+      "caller": "9oqcX4mTVdLP7MDs7ZTL7jueW5EMjXTx7bwqy57cEuww",
+      "handle": "miragemunny",
+      "traders": 19,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.2631578947368421,
+        "traders": 5
+      },
+      "unclassified": 0.3684210526315789
+    },
+    {
+      "caller": "BQVz7fQ1WsQmSTMY3umdPEPPTm1sdcBcX9sP7o6kPRmB",
+      "handle": "Limfork",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.2631578947368421,
+        "traders": 5
+      },
+      "unclassified": 0.10526315789473684
+    },
+    {
+      "caller": "DrJ6SnDXkEsPeGdmSs93v5rwWumv5QMvAGSZjAyWSd5o",
+      "handle": "IcedKnife",
+      "traders": 19,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.2631578947368421,
+        "traders": 5
+      },
+      "unclassified": 0.42105263157894735
+    },
+    {
+      "caller": "EVqxB3F6iUBeWsTpBFQqWwxpqUS8s4NrzgxBvQ2VRbTq",
+      "handle": "faposhi__",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.2631578947368421,
+        "traders": 5
+      },
+      "unclassified": 0.42105263157894735
+    },
+    {
+      "caller": "GccvEcZqMrcNdp3CarCasGdN5dUfdQ4wZ6iQsk5myRzX",
+      "handle": "SoloFNF",
+      "traders": 19,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.2631578947368421,
+        "traders": 5
+      },
+      "unclassified": 0.42105263157894735
+    },
+    {
+      "caller": "J23qr98GjGJJqKq9CBEnyRhHbmkaVxtTJNNxKu597wsA",
+      "handle": "gr3gor14n",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.2631578947368421,
+        "traders": 5
+      },
+      "unclassified": 0.47368421052631576
+    },
+    {
+      "caller": "2X4H5Y9C4Fy6Pf3wpq8Q4gMvLcWvfrrwDv2bdR8AAwQv",
+      "handle": "OrangeSBS",
+      "traders": 20,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.25,
+        "traders": 5
+      },
+      "unclassified": 0.2
+    },
+    {
+      "caller": "4UrFSCrGxgoCtCUBAEZq7ZmPK3Pczkxx7PwYnkBMi1KR",
+      "handle": "J777Crypto",
+      "traders": 20,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.25,
+        "traders": 5
+      },
+      "unclassified": 0.45
+    },
+    {
+      "caller": "5B52w1ZW9tuwUduueP5J7HXz5AcGfruGoX6YoAudvyxG",
+      "handle": "Yennii56",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.25,
+        "traders": 5
+      },
+      "unclassified": 0.3
+    },
+    {
+      "caller": "B5TrL7PsRUwCTL5bVcueieht5QchTw4TWLQDKqEaxEzi",
+      "handle": "B5Tr…xEzi",
+      "traders": 19,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.21052631578947367,
+        "traders": 4
+      },
+      "unclassified": 0.3684210526315789
+    },
+    {
+      "caller": "EnPjBjzy6zaufzpZ2m3Q8nPS3KpyiRxNLKtcSiMYwWCa",
+      "handle": "collectible",
+      "traders": 19,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.21052631578947367,
+        "traders": 4
+      },
+      "unclassified": 0.3684210526315789
+    },
+    {
+      "caller": "5f1AoBaqeBZ3sQhNVQp7xYANb7ykj4xzYBh8eW5RYyFE",
+      "handle": "CryptoDevinL",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.2,
+        "traders": 4
+      },
+      "unclassified": 0.45
+    },
+    {
+      "caller": "6S8GezkxYUfZy9JPtYnanbcZTMB87Wjt1qx3c6ELajKC",
+      "handle": "nyhrox",
+      "traders": 20,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.2,
+        "traders": 4
+      },
+      "unclassified": 0.25
+    },
+    {
+      "caller": "6vbrTLsWy76TxDQAUKLqZrPohQuq6EVaJgfGzR82paFa",
+      "handle": "MarcellxMarcell",
+      "traders": 20,
+      "top": {
+        "id": "term-6Vo3",
+        "label": "unnamed (6Vo3…)",
+        "share": 0.2,
+        "traders": 4
+      },
+      "unclassified": 0.5
+    },
+    {
+      "caller": "FNcrF6nt9BXswJrHom4hNmXCeW9no2C8wKh5UqdP8ueu",
+      "handle": "berdushsol",
+      "traders": 18,
+      "top": {
+        "id": "term-GMGN",
+        "label": "unnamed (GMGN…)",
+        "share": 0.16666666666666666,
+        "traders": 3
+      },
+      "unclassified": 0.4444444444444444
+    },
+    {
+      "caller": "DNsh1UfJdxmze6T6GV9QK5SoFm7HsM5TRNxVuwVgo8Zj",
+      "handle": "Hashbergers",
+      "traders": 19,
+      "top": {
+        "id": "term-FLASH",
+        "label": "unnamed (FLASH…)",
+        "share": 0.15789473684210525,
+        "traders": 3
+      },
+      "unclassified": 0.3684210526315789
+    },
+    {
+      "caller": "HsQnUgdVVUJNTTEe5mzpQFFi55oXq4UwcjByEFb3Rd52",
+      "handle": "0xcounter",
+      "traders": 19,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.15789473684210525,
+        "traders": 3
+      },
+      "unclassified": 0.7368421052631579
+    },
+    {
+      "caller": "4Be9CvxqHW6BYiRAxW9Q3xu1ycTMWaL5z8NX4HR3ha7t",
+      "handle": "idrawline",
+      "traders": 20,
+      "top": {
+        "id": "fomo",
+        "label": "Fomo",
+        "share": 0.1,
+        "traders": 2
+      },
+      "unclassified": 0.65
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import {
   getLatestWalletReport,
   identityFor,
   sybilFor,
+  terminalsSeed,
   type SybilMembership,
   type TokenReceipt,
 } from "@/lib/karma/data";
@@ -142,6 +143,16 @@ export default async function CardPage({
         {" · "}
         <a href={`/api/card/caller/${wallet}`} className="underline hover:text-foreground">card image</a>
       </p>
+      {(() => {
+        const fr = terminalsSeed()?.callers.find((c) => c.caller === wallet && c.top && c.top.share >= 0.3);
+        return fr ? (
+          <p className="border-b-2 px-6 py-2 text-[11px] text-zinc-400" style={{ borderColor: "#2a2823" }}>
+            <span className="silk mr-2 text-[9px] tracking-[0.1em] text-zinc-500">FRONT-RUN BY</span>
+            {Math.round(fr.top!.share * 100)}% of the {fr.traders} wallets that bought before their calls and sold into
+            them trade through {fr.top!.label}. <Link href="/proof" className="underline">the platforms</Link>
+          </p>
+        ) : null;
+      })()}
 
       {/* Calls too fresh to score, read off the 1h price. Never counted in the grade. */}
       {(() => {

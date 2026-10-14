@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readFileSync } from "node:fs";
+import { terminalsSeed } from "@/lib/karma/data";
 import path from "node:path";
 
 export const metadata: Metadata = {
@@ -262,6 +263,8 @@ export default function ProofPage() {
         )}
       </section>
 
+      <Platforms />
+
       <p className="mt-6 text-xs text-zinc-600">
         signals from the chain, not accusations: a wallet here did what the links show, and you can read every one. memory
         grows every time someone opens a coin or a launch, so this page fills in with use. rebuilt {p.generated_at.slice(0, 10)}.{" "}
@@ -271,6 +274,75 @@ export default function ProofPage() {
         test the grades.
       </p>
     </main>
+  );
+}
+
+/**
+ * THE PLATFORMS BEHIND THE FRONT-RUNS: the wallets that buy before a call and sell into it are mostly bots, and bots
+ * run on trading platforms that leave a fingerprint (a fee wallet taking ~1% of every trade, a gas relayer, a
+ * router program). Named only where it's proven; the rest by fingerprint.
+ */
+function Platforms() {
+  const t = terminalsSeed();
+  if (!t || !t.terminals.length) return null;
+  const top = t.terminals.slice(0, 6);
+  const leaning = t.callers.filter((c) => c.top && c.top.share >= 0.4).sort((a, b) => (b.top?.share ?? 0) - (a.top?.share ?? 0)).slice(0, 8);
+  return (
+    <section className="mt-6 ink-box px-4 py-4">
+      <p className="silk mb-3 text-[10px] tracking-[0.08em]">THE PLATFORMS BEHIND THE FRONT-RUNS</p>
+      <p className="text-xs text-zinc-500">
+        the wallets that buy before a call and sell into it are mostly bots, and bots run on trading platforms. each
+        leaves a fingerprint in its trades: a fee wallet taking ~1% of every buy, a gas relayer, a router program. of{" "}
+        {t.sample} sampled front-run buys (from {t.frontruns.toLocaleString()} around graded callers&apos; calls),{" "}
+        {Math.round((t.classified / t.sample) * 100)}% trace to one. named only where it&apos;s proven; the rest go by
+        fingerprint, since anyone can mint a vanity address.
+      </p>
+      <table className="mt-3 w-full text-xs tnum">
+        <thead>
+          <tr className="silk text-left text-[9px] tracking-[0.08em] text-zinc-500">
+            <th className="py-1 font-normal">PLATFORM</th>
+            <th className="pl-3 text-right font-normal">TRADERS</th>
+            <th className="pl-3 text-right font-normal">CALLERS</th>
+            <th className="pl-3 text-right font-normal">FEE</th>
+          </tr>
+        </thead>
+        <tbody>
+          {top.map((p) => (
+            <tr key={p.id} className="border-t border-foreground/15">
+              <td className="py-1.5">
+                <span className={p.name ? "font-bold text-zinc-100" : "text-zinc-300"}>{p.label}</span>{" "}
+                <span className="text-zinc-600">
+                  {p.kind} <Acct w={p.fingerprint[0]} />
+                </span>
+              </td>
+              <td className="pl-3 text-right">{p.traders}</td>
+              <td className="pl-3 text-right">{p.callers}</td>
+              <td className="pl-3 text-right text-zinc-500">{p.fee_pct !== null ? `${p.fee_pct}%` : "gas only"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {leaning.length ? (
+        <>
+          <p className="mt-4 text-xs text-zinc-400">callers whose front-runners lean on one platform:</p>
+          <ul className="mt-1 space-y-0.5 text-xs text-zinc-400">
+            {leaning.map((c) => (
+              <li key={c.caller}>
+                <Link href={`/w/${c.caller}`} className="text-zinc-200 hover:underline">
+                  {c.handle ? `@${c.handle}` : short(c.caller)}
+                </Link>{" "}
+                {Math.round((c.top!.share) * 100)}% of {c.traders} front-runners via {c.top!.label}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px] text-zinc-600">
+            a signal, not a verdict: a front-runner here is anyone who bought in the 30 minutes before a call and sold
+            in the 15 after, and ~20 per caller is a small sample. partly it reflects which platforms a caller&apos;s
+            crowd uses.
+          </p>
+        </>
+      ) : null}
+    </section>
   );
 }
 
