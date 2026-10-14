@@ -5,7 +5,6 @@ import { coinCard } from "@/lib/karma/cards/coin-model";
 import { cardImage } from "@/components/CardImage";
 import { CARD } from "@/lib/karma/cards/palette";
 import type { CoinScan } from "@/lib/karma/engine/coin";
-import { serverCache } from "@/lib/karma/registry";
 
 /** PNG unfurl for a coin. Stored scan only — never a fresh RPC sweep. */
 export const alt = "Karma coin card";
@@ -14,8 +13,7 @@ export const contentType = "image/png";
 
 export default async function Image({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
-  const hot = await serverCache.get<CoinScan>(`coinscan:${mint}`);
-  const scan = hot && !hot.partial ? hot : (await getStoredScan<CoinScan>(mint))?.scan;
+  const scan = (await getStoredScan<CoinScan>(mint))?.scan;
   const view = scan && !scan.partial ? coinCard(scan) : null;
   if (!view) {
     return new ImageResponse(

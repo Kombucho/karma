@@ -56,29 +56,31 @@ export function cardSvg(card: CardView): string {
 
   const lines = monoLines(card.hero, PANEL_INNER, 16, 78);
   const heroSize = monoFontSize(Math.max(...lines.map((l) => l.length)), PANEL_INNER, 16, 78);
-  const phraseRows = phraseLines(card.phrase);
+  const phraseRows = card.phrase.trim() ? phraseLines(card.phrase) : [];
   const phraseSize = monoFontSize(Math.max(...phraseRows.map((l) => l.length), 1), PANEL_INNER, 12, 18);
-  const scoreLines = card.score ? wrapText(card.score, 28).slice(0, 3) : [];
+  const scoreLines = card.score ? wrapText(card.score, 32).slice(0, 6) : [];
   const heroBlock = lines.length * (heroSize + 8);
-  const phraseBlock = phraseRows.length * (phraseSize + 6);
-  const scoreBlock = scoreLines.length * 18;
-  const block = heroBlock + 16 + phraseBlock + (scoreLines.length ? 12 + scoreBlock : 0);
+  const phraseBlock = phraseRows.length ? 12 + phraseRows.length * (phraseSize + 6) : 0;
+  const scoreBlock = scoreLines.length * 16;
+  const block = heroBlock + 16 + phraseBlock + (scoreLines.length ? 8 + scoreBlock : 0);
   let hy = PANEL_Y + 150 + Math.max(0, (340 - block) / 2);
   for (const line of lines) {
     hy += heroSize;
     parts.push(text(cx, hy, line, { size: heroSize, fill: accent, anchor: "middle", weight: 700 }));
     hy += 8;
   }
-  hy += 12;
-  for (const line of phraseRows) {
-    hy += phraseSize;
-    parts.push(text(cx, hy, line, { size: phraseSize, fill: accent, anchor: "middle" }));
-    hy += 6;
+  if (phraseRows.length) {
+    hy += 12;
+    for (const line of phraseRows) {
+      hy += phraseSize;
+      parts.push(text(cx, hy, line, { size: phraseSize, fill: accent, anchor: "middle" }));
+      hy += 6;
+    }
   }
-  hy += 8;
+  if (scoreLines.length) hy += 8;
   for (const line of scoreLines) {
     hy += 16;
-    parts.push(text(cx, hy, line, { size: 14, fill: CARD.ink, anchor: "middle" }));
+    parts.push(text(cx, hy, line, { size: 13, fill: CARD.ink, anchor: "middle" }));
   }
   parts.push(text(cx, PANEL_Y + PANEL_H - 22, "RECEIPTS, NOT VIBES", { size: 11, fill: CARD.dim, anchor: "middle" }));
   parts.push(`</g>`);
@@ -174,8 +176,10 @@ export function cardSvg(card: CardView): string {
       extra = 40;
     }
     if (bar.note) {
-      parts.push(text(BODY_X, trackY + extra, ellipsize(bar.note, 90), { size: 11, fill: CARD.dim }));
-      extra += 16;
+      for (const bit of wrapText(bar.note, 120).slice(0, 3)) {
+        parts.push(text(BODY_X, trackY + extra, bit, { size: 11, fill: CARD.dim }));
+        extra += 14;
+      }
     }
     y = trackY + extra + 8;
   }

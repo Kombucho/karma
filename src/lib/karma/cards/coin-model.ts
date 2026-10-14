@@ -2,12 +2,17 @@ import { shortWallet } from "../grade-ui";
 import { SCORING } from "../scoring.config";
 import type { CoinHolder, CoinScan } from "../engine/coin";
 import { evmVerdict, solanaChips, solanaVerdict, type Verdict } from "../engine/verdict";
-import { tickCaption } from "./layout";
 import type { CardAccent, CardCell, CardView } from "./model";
 
 /**
  * Coin card. The hero is the existing verdict word (clean / caution / coordinated / danger).
- * There is no "signals flagged" count — the lines under the tape are the same chips the page already stamps.
+ * There is no "signals flagged" count. The lines under the tape are the same chips the page stamps,
+ * with the jargon swapped for plain words. The numbers are the scan's.
+ *
+ * Sources: coin_scans via getStoredScan, or the coin engine's CoinScan when that row is older than
+ * the scan this request just computed and stored. Holder squares, top-10, and the early-buyer
+ * percent are fields on that scan. The process cache is not a source: share SVG and OG read the
+ * stored row only, and the page card prefers the stored row when it is at least as new.
  */
 
 const VERDICT_WORD: Record<Verdict, string> = {
@@ -52,6 +57,32 @@ function usd(n: number | null): string | null {
 
 type HolderTone = "connected" | "insider" | "caller" | "none";
 
+const HOLDER_WORD: Record<HolderTone, string> = {
+  connected: "bought together",
+  insider: "early buyer",
+  caller: "known caller",
+  none: "no record",
+};
+
+/** The chip list is the engine's. The card says the same fact without the internal names. */
+function plainChip(text: string): string {
+  return text
+    .replace(/\bgraded larpers\b/gi, "callers we don't trust")
+    .replace(/\bgraded larper\b/gi, "caller we don't trust")
+    .replace(/\bsybil bundles\b/gi, "groups that bought together")
+    .replace(/\bsybil bundle\b/gi, "group that bought together")
+    .replace(/\blaunchpad insiders\b/gi, "wallets that only show up on new coins")
+    .replace(/\binsider-shaped\b/gi, "early-buyer")
+    .replace(/\bsnipers\b/gi, "instant buyers")
+    .replace(/\bmanufactured\b/gi, "staged");
+}
+
+function countedLegend(tones: string[], names: Record<string, string>, order: string[]) {
+  const counts: Record<string, number> = {};
+  for (const tone of tones) counts[tone] = (counts[tone] ?? 0) + 1;
+  return order.filter((tone) => counts[tone]).map((tone) => ({ tone, label: `${names[tone]} ${counts[tone]}` }));
+}
+
 /** Biggest-first holder squares. One tone each, connected before insider before known caller. */
 export function holderTone(h: CoinHolder, scan: CoinScan): HolderTone {
   const clustered = (scan.holder_clusters ?? []).some((c) => c.members.includes(h.wallet) || c.funder === h.wallet);
@@ -74,9 +105,7 @@ export function coinCard(scan: CoinScan): CardView | null {
   const verdict: Verdict = evm ? evmVerdict(scan, s, scan.market!).verdict : solanaVerdict(scan, s).verdict;
   const accent: CardAccent = verdict === "clean" ? "good" : "warn";
 
-  const chips = evm
-    ? evmFlagLines(scan)
-    : solanaChips(scan, s, solanaVerdict(scan, s)).map((c) => c.text);
+  const chips = (evm ? evmFlagLines(scan) : solanaChips(scan, s, solanaVerdict(scan, s)).map((c) => c.text)).map(plainChip);
 
   const holders = [...scan.holders].sort((a, b) => b.pct_supply - a.pct_supply);
   const shown = holders.slice(0, 40);
@@ -90,66 +119,70 @@ export function coinCard(scan: CoinScan): CardView | null {
   const flagLine = SCORING.coin.entryCohortPct;
   const mcap = usd(scan.market?.mcap_usd ?? null);
   const age = ageLabel(scan.age_seconds);
-  const score = [age, mcap, `${s.holder_count.toLocaleString()} holders`].filter(Boolean).join(" · ");
-
   const safety = scan.token_safety?.severity ?? null;
+  const topSentence = `The biggest 10 wallets hold ${of100(s.top10_pct)}.`;
+  const earlySentence =
+    insiderPct == null
+      ? "The early-buyer check did not run."
+      : `Early buyers that look like insiders hold ${of100(insiderPct)}.`;
 
   return {
     kind: "coin",
     accent,
-    tier: COIN_TIER[verdict],
+    tier: "COIN",
     kicker: "COIN CHECK",
     hero: VERDICT_WORD[verdict],
-    phrase: verdict === "clean" ? "NOTHING FLAGGED" : "EXISTING FLAGS",
-    score,
+    phrase: "",
+    score: `${topSentence} ${earlySentence}`,
     name: scan.symbol ? `$${scan.symbol}` : shortWallet(scan.mint),
     sub: [
       scan.name,
       shortWallet(scan.mint),
-      `${s.holder_count.toLocaleString()} holders indexed`,
+      age,
+      mcap,
+      `${s.holder_count.toLocaleString()} holders`,
       safety ? `token safety: ${safety}` : null,
     ]
       .filter(Boolean)
       .join(" · "),
     cardLabel: "COIN CARD",
     frame: "FLAGS = SIGNALS, NOT A RUG CALL",
-    tapeTitle: shown.length ? `HOLDER TAPE · TOP ${shown.length} · BIGGEST FIRST` : "HOLDER TAPE",
-    tapeNote: holders.length > shown.length ? `showing the biggest ${shown.length} of ${holders.length}` : "one square per analyzed holder",
+    tapeTitle: shown.length ? `Biggest ${shown.length} holders` : "Holders",
+    tapeNote: holders.length > shown.length ? `showing the biggest ${shown.length} of ${holders.length}` : "one square per holder",
     cells,
     emptyTape: cells.length ? undefined : "No holder book on this scan.",
-    legend: [
-      { tone: "connected", label: "connected / bundled" },
-      { tone: "insider", label: "insider-shaped" },
-      { tone: "caller", label: "known caller" },
-      { tone: "none", label: "no record" },
-    ],
+    legend: countedLegend(
+      cells.map((cell) => cell.tone),
+      HOLDER_WORD,
+      ["connected", "insider", "caller", "none"],
+    ),
     bars: [
       {
-        label: "TOP 10 HOLD",
+        label: "Do the biggest 10 wallets hold most of it?",
         countLabel: of100(s.top10_pct),
         fill: Math.max(0, Math.min(1, s.top10_pct / 100)),
         tick: 0.6,
-        tickLabel: tickCaption("60%", "caution"),
+        tickLabel: "we look twice above 60",
       },
       insiderPct == null
         ? {
-            label: "INSIDER-SHAPED",
+            label: "Do the early buyers look like insiders?",
             countLabel: "not read",
             fill: 0,
             tick: flagLine / 100,
-            tickLabel: tickCaption(`${flagLine}%`, "flag"),
-            note: "entry lens did not run",
+            tickLabel: `we flag this above ${flagLine}`,
+            note: "The early-buyer check did not run.",
           }
         : {
-            label: "INSIDER-SHAPED",
+            label: "Do the early buyers look like insiders?",
             countLabel: of100(insiderPct),
             fill: Math.max(0, Math.min(1, insiderPct / 100)),
             tick: flagLine / 100,
-            tickLabel: tickCaption(`${flagLine}%`, "flag"),
+            tickLabel: `we flag this above ${flagLine}`,
           },
     ],
     lines: chips.slice(0, 6),
-    quote: s.readout?.[0] ?? s.verdict,
+    quote: "",
   };
 }
 

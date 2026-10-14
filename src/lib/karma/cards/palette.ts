@@ -46,7 +46,12 @@ export const TONE_FILL: Record<string, string> = {
   dump: "#d94a32",
   rug: "#e07a20",
   win: "#7dae2f",
-  flat: "#3a3832",
+  /** A settled call that lost money. Not the held grey, and not a dump. */
+  loss: "#5b7c99",
+  /** Settled, and nothing much happened. A solid grey, darker than a loss and lighter than the ground. */
+  flat: "#8a8478",
+  /** Not settled, or no outcome stored. A blue, never the held grey and never the win green. */
+  pending: "#3d5f86",
   connected: "#d94a32",
   insider: "#e0b03a",
   caller: "#7dae2f",

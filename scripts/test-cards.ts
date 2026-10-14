@@ -1,14 +1,16 @@
 /**
  * Card-model checks. No network. Locks the rules the v2 cards are not allowed to break:
- * neutral tiers, grouped caller tapes, platform deployers, and no invented "signals flagged" score.
+ * real outcomes (a missing one is pending, never held), plain questions, and no invented score.
  */
-import { callerBasis, callerCard, callerTape, isPlatformDeployer, migratedLead, devCard, CALLER_TIER, DEV_TIERS } from "../src/lib/karma/cards/model";
+import { readFileSync } from "node:fs";
+import { callerBasis, callerCard, callerTape, callerTone, isPlatformDeployer, migratedLead, devCard, missingWithoutPending, CALLER_TIER, DEV_TIERS } from "../src/lib/karma/cards/model";
 import { coinCard, COIN_TIER } from "../src/lib/karma/cards/coin-model";
 import { heroLines, displayLines, phraseLines, squareGlyphPx, monoFontSize, barGeometry } from "../src/lib/karma/cards/layout";
 import { labelInk, CARD, TONE_FILL } from "../src/lib/karma/cards/palette";
 import { cardSvg, SVG_BODY_X, SVG_TRACK_W } from "../src/lib/karma/cards/svg";
-import type { TokenReceipt, Trust } from "../src/lib/karma/data";
+import type { TokenReceipt, Trust, WalletReport } from "../src/lib/karma/data";
 import type { CoinScan } from "../src/lib/karma/engine/coin";
+import { hadTwoXShot, isDumped, isRugged } from "../src/lib/karma/engine/rules";
 
 let pass = 0;
 const failures: string[] = [];
@@ -41,27 +43,47 @@ const tok = (over: Partial<TokenReceipt>): TokenReceipt => ({
 
 console.log("\ncaller tape");
 const tokens = [
-  tok({ label: "WIN", mint: "w" }),
+  tok({ label: "WIN", mint: "w", copy_peak_multiple: 3 }),
   tok({ dumped: true, label: "WIN", mint: "d" }),
   tok({ rugged: true, label: "LOSS", mint: "r" }),
   tok({ label: "NEUTRAL", mint: "f" }),
 ];
 check("grouped dump, rug, win, flat — not input order", callerTape(tokens), ["dump", "rug", "win", "flat"]);
+check("a settled loss is not held", callerTone(tok({ label: "LOSS", copy_peak_multiple: 4 })), "loss");
+check("an open call with a 2× peak is pending", callerTone(tok({ status: "incomplete", label: null, copy_peak_multiple: 4 })), "pending");
+check("a scored call with no label is pending", callerTone(tok({ label: null })), "pending");
 
 const view = callerCard({ handle: "CryptoCurb", wallet: "5hh7UE6i2BtyCvaMMadS71wFwK88JRmtRTfXkjZ3CHvF", trust, tokens });
-check("S tier is neutral", view.tier, "TOP TIER");
-check("cleaner phrase", view.phrase, "CLEANER THAN TRENCH");
+check("corner is the card kind", view.tier, "CALLER");
+check("the letter is the only verdict word", view.hero, "S");
+check("no slogan under the letter", view.phrase, "");
 ok("no CURSED tier", !Object.values(CALLER_TIER).some((t) => /cursed/i.test(t)));
 ok("caller card has no jev", !JSON.stringify(view).toLowerCase().includes("jev"));
-check("dump bar matches observed count", view.bars[0].countLabel, "0 of 4");
-check("2x bar is shown not scored", view.bars[2].note?.includes("shown, not scored"), true);
-check("default basis stays calls", view.sub.includes("graded calls"), true);
+check("dump bar counts dumped tokens", view.bars[0].countLabel, "1 of 4");
+check("rug bar counts rugged tokens", view.bars[1].countLabel, "1 of 4");
+check("2x bar counts settled peaks", view.bars[2].countLabel, "1 of 4");
+ok("2x bar does not dismiss itself", view.bars[2].note == null);
+check("follow line counts dumps and rugs", view.score.startsWith("Not safe to follow: 2 of 4 calls dumped or rugged."), true);
+check("comparison is the base rate, not this caller", view.bars[0].tickLabel, "most callers: about 1 in 5");
+ok("default basis stays calls", view.sub.includes("caller") && view.sub.includes("4 settled"));
+const banned = ["trench", "top tier", "chad", "graded calls", "shown, not scored", "white tick", "range"];
+for (const word of banned) ok(`caller card drops “${word}”`, !JSON.stringify(view).toLowerCase().includes(word));
 const fomo = callerCard({ handle: null, wallet: "Fomo111111111111111111111111111111111111", trust, tokens, basis: "fomo" });
 check("undoxxed fomo wallet keeps the fomo name", fomo.name, "Fomo wallet");
-ok("fomo card names the record", fomo.sub.includes("Fomo calls") && fomo.tapeTitle.includes("FOMO CALLS"));
+ok("fomo card names the record", fomo.sub.startsWith("Fomo") && fomo.tapeTitle === "4 Fomo calls");
 check("fomo basis", callerBasis({ kind: "apes", venue: "fomo" }), "fomo");
 check("ape basis", callerBasis({ kind: "apes" }), "apes");
 check("callout basis", callerBasis({ kind: "callouts" }), "calls");
+const open = callerCard({
+  handle: "x",
+  wallet: "w",
+  trust,
+  tokens: [...tokens, tok({ status: "incomplete", label: null, copy_peak_multiple: 3, mint: "open" })],
+});
+check("open 2× is not a win square", open.cells.filter((c) => c.tone === "win").length, 1);
+check("open 2× is pending", open.cells.filter((c) => c.tone === "pending").length, 1);
+ok("open 2× is named and not counted", !!open.bars[2].note?.includes("Not counted"));
+check("outcomes match the tokens", missingWithoutPending(open, [...tokens, tok({ status: "incomplete", label: null, copy_peak_multiple: 3, mint: "open" })]), null);
 
 console.log("\ndev");
 check("70/69 is a platform", isPlatformDeployer(70, 69), true);
@@ -76,11 +98,13 @@ const platform = devCard({
   trust: null, history: [], historyNote: "none stored",
 });
 check("platform tier", platform.tier, "PLATFORM");
-ok("platform does not celebrate a personal grade", platform.quote.includes("platform"));
+ok("platform does not celebrate a personal grade", platform.lines.some((line) => line.includes("launchpad")));
 check("platform hero is the count", platform.hero, "69 of 70");
-check("platform phrase carries migrated", platform.phrase, "MIGRATED");
-ok("migrate tick names the marker", platform.bars[0].tickLabel.startsWith("white tick = "));
-ok("migrate tick does not swallow the note", platform.bars[0].note === "shown, not scored");
+check("platform has no second slogan", platform.phrase, "");
+check("platform says how many reached a market", platform.score, "69 of 70 launches reached a public market.");
+check("migrate question", platform.bars[0].label, "Reached a public market?");
+check("migrate comparison is the dev base rate", platform.bars[0].tickLabel, "most devs: about 1 in 13");
+ok("migrate bar is not dismissed", platform.bars[0].note == null);
 
 const dev = devCard({
   wallet: "Dev111111111111111111111111111111111111111",
@@ -103,14 +127,14 @@ const noList = devCard({
   history: [], historyNote: "Pump.fun didn't return a launch list, so there is no bundle history to show.",
 });
 check("no launch list is not a shipping grade", noList.tier, "NO LAUNCH LIST");
-check("no launch list phrase is not a second badge", noList.phrase, "NOTHING TO GRADE");
+check("no launch list has no second badge", noList.phrase, "");
 ok("no launch list does not say mixed shipper", noList.tier !== "MIXED SHIPPER");
 const tiny = devCard({
   wallet: "Tiny1111111111111111111111111111111111111",
   launches: 350, capped: true, graduated: 1, alive: null, holdsPct: null, ageLabel: null,
   history: [], historyNote: "none stored",
 });
-check("a rate under half a percent is not zero", tiny.score, "<1% of launches");
+check("a small count stays the count", tiny.score, "1 of 350+ launches reached a public market.");
 check("capped hero keeps the plus", tiny.hero, "1 of 350+");
 const oneLaunch = devCard({
   wallet: "One11111111111111111111111111111111111111",
@@ -118,7 +142,7 @@ const oneLaunch = devCard({
   history: [], historyNote: "No recent launches on the list.",
 });
 check("one launch is a first launch", oneLaunch.tier, "FIRST LAUNCH");
-ok("one launch is singular", oneLaunch.quote.includes("1 coin,"));
+ok("one launch is singular", oneLaunch.score.includes("Launched 1 coin"));
 
 console.log("\ncoin");
 const scan = {
@@ -140,16 +164,21 @@ const scan = {
 
 const coin = coinCard(scan)!;
 check("coin hero is the verdict word", coin.hero, "COORDINATED");
-check("coin corner is the verdict, not a caller tier", coin.tier, "COORDINATED");
+check("coin corner is the card kind, not a second verdict", coin.tier, "COIN");
+check("coin has no slogan under the verdict", coin.phrase, "");
 ok("no signals-flagged score", !JSON.stringify(coin).toLowerCase().includes("signals flagged"));
+ok("coin card drops bundle jargon", !JSON.stringify(coin).toLowerCase().includes("sybil") && !JSON.stringify(coin).toLowerCase().includes("larper"));
 check("biggest holder first is the bundle", coin.cells[0].tone, "connected");
 check("known caller second", coin.cells[1].tone, "caller");
 check("top 10 fill is 9% exactly", coin.bars[0].fill, 0.09);
 check("insider fill is 7.8% exactly", coin.bars[1].fill, 0.078);
 check("top 10 tick is the 60% line", coin.bars[0].tick, 0.6);
 check("insider tick is the 15% line", coin.bars[1].tick, 0.15);
-check("top 10 words name the tick", coin.bars[0].tickLabel, "white tick = 60% caution");
-check("insider words name the tick", coin.bars[1].tickLabel, "white tick = 15% flag");
+check("top 10 question", coin.bars[0].label, "Do the biggest 10 wallets hold most of it?");
+check("top 10 words name the line", coin.bars[0].tickLabel, "we look twice above 60");
+check("insider words name the line", coin.bars[1].tickLabel, "we flag this above 15");
+check("score uses the scan percents", coin.score, "The biggest 10 wallets hold 9 of 100. Early buyers that look like insiders hold 7.8 of 100.");
+check("legend counts the squares", coin.legend.map((item) => item.label).sort(), ["bought together 1", "known caller 1"]);
 
 const callerTiers = Object.values(CALLER_TIER) as string[];
 const devTiers = Object.values(DEV_TIERS) as string[];
@@ -181,7 +210,8 @@ const phrase = phraseLines("CLEANER THAN TRENCH");
 ok("wrapped phrase fits the desktop panel", fits(Math.max(...phrase.map((l) => l.length)), 16, 12));
 ok("svg coordinated fits the panel", monoFontSize(11, 224, 16, 78) * 11 * 0.62 <= 224);
 check("light tape takes ink", labelInk(TONE_FILL.insider), CARD.ground);
-check("dark tape takes paper", labelInk(TONE_FILL.flat), CARD.ink);
+check("dark tape takes paper", labelInk(TONE_FILL.pending), CARD.ink);
+check("held grey takes ink", labelInk(TONE_FILL.flat), CARD.ground);
 check("blank tape takes paper", labelInk("none"), CARD.ink);
 
 const svg = cardSvg(coin);
@@ -191,7 +221,66 @@ ok("svg tick is a 1px marker", svg.includes(`width="1" height="16"`));
 ok("svg tick sits on the 60% line", svg.includes(`x="${(SVG_BODY_X + (geo.tickX ?? 0)).toFixed(2)}"`));
 ok("svg coin card does not say HEAVY", !svg.includes("HEAVY"));
 const heavy = callerCard({ handle: "x", wallet: "w", trust: { ...trust, grade: "F" }, tokens });
-ok("svg caller card still says HEAVY for an F", cardSvg(heavy).includes("HEAVY"));
+ok("an F card shows the letter, not HEAVY", cardSvg(heavy).includes(">F<") && !cardSvg(heavy).includes("HEAVY"));
+const callerSvg = cardSvg(view);
+ok("svg score keeps the follow line", callerSvg.includes("Not safe to follow:") && callerSvg.includes("dumped or rugged."));
+ok("empty phrase is not an em dash", !cardSvg(view).includes(">—<"));
+
+console.log("\nreal wallets");
+function loadReport(wallet: string): WalletReport {
+  return JSON.parse(readFileSync(new URL(`../validation/${wallet}.json`, import.meta.url), "utf8")) as WalletReport;
+}
+/** Same mint rule as the card: a settled copy wins, otherwise the earliest. */
+function settledRows(rows: TokenReceipt[]): TokenReceipt[] {
+  const m = new Map<string, TokenReceipt>();
+  for (const t of rows) {
+    const prev = m.get(t.mint);
+    if (!prev) {
+      m.set(t.mint, t);
+      continue;
+    }
+    const prevScored = prev.status === "scored";
+    const nextScored = t.status === "scored";
+    if (nextScored && !prevScored) m.set(t.mint, t);
+    else if (nextScored === prevScored && (t.entry_time ?? 0) < (prev.entry_time ?? 0)) m.set(t.mint, t);
+  }
+  return [...m.values()].filter((t) => t.status === "scored");
+}
+
+const pscl = loadReport("2J2rtMBRLxAbFkSLgrsuSNN8N5KMTJVaRTdnGfbZ5Vjw");
+const psclCard = callerCard({ handle: pscl.handle, wallet: pscl.wallet, trust: pscl.trust!, tokens: pscl.tokens });
+const psclSettled = settledRows(pscl.tokens);
+check("DEV_pscl outcomes are all on the card", missingWithoutPending(psclCard, pscl.tokens), null);
+check("DEV_pscl dumps", psclCard.bars[0].countLabel, `${psclSettled.filter(isDumped).length} of ${psclSettled.length}`);
+check("DEV_pscl rugs", psclCard.bars[1].countLabel, `${psclSettled.filter(isRugged).length} of ${psclSettled.length}`);
+check("DEV_pscl 2x", psclCard.bars[2].countLabel, `${psclSettled.filter(hadTwoXShot).length} of ${psclSettled.length}`);
+check("DEV_pscl dump count", psclSettled.filter(isDumped).length, 0);
+check("DEV_pscl rug count", psclSettled.filter(isRugged).length, 0);
+check("DEV_pscl 2x count", psclSettled.filter(hadTwoXShot).length, 0);
+check("DEV_pscl settled", psclSettled.length, 30);
+check("DEV_pscl losses", psclCard.cells.filter((c) => c.tone === "loss").length, 29);
+check("DEV_pscl holds", psclCard.cells.filter((c) => c.tone === "flat").length, 1);
+check("DEV_pscl pending", psclCard.cells.filter((c) => c.tone === "pending").length, 30);
+ok("DEV_pscl follow line", psclCard.score.includes("Safe to follow: 0 of 30 calls dumped or rugged."));
+ok("DEV_pscl sample line", psclCard.score.includes("a decent sample") && psclCard.score.includes("30 calls are still open"));
+const held = { ...psclCard, cells: psclCard.cells.map((c) => (c.tone === "pending" ? { tone: "flat" } : c)) };
+const missing = missingWithoutPending(held, pscl.tokens);
+ok("pending painted as held fails", !!missing && missing.includes("pending"));
+
+const putrickk = loadReport("AVjEtg2ECYKXYeqdRQXvaaAZBjfTjYuSMTR4WLhKoeQN");
+const putCard = callerCard({ handle: putrickk.handle, wallet: putrickk.wallet, trust: putrickk.trust!, tokens: putrickk.tokens });
+const putSettled = settledRows(putrickk.tokens);
+const putDumps = putSettled.filter(isDumped).length;
+check("Putrickk outcomes are all on the card", missingWithoutPending(putCard, putrickk.tokens), null);
+check("Putrickk dump bar is the dumped tokens", putCard.bars[0].countLabel, `${putDumps} of ${putSettled.length}`);
+check("Putrickk rug bar is the rugged tokens", putCard.bars[1].countLabel, `${putSettled.filter(isRugged).length} of ${putSettled.length}`);
+check("Putrickk 2x bar is the settled peaks", putCard.bars[2].countLabel, `${putSettled.filter(hadTwoXShot).length} of ${putSettled.length}`);
+ok("Putrickk has real dumps", putDumps > 0);
+ok("Putrickk dump squares match the bar", putCard.cells.filter((c) => c.tone === "dump").length === putDumps);
+const follow = putCard.score.match(/(\d+) of (\d+) calls dumped or rugged/);
+ok("a dump that is also a rug is one call", !!follow && Number(follow[1]) <= Number(follow[2]));
+const putSvg = cardSvg(putCard);
+ok("share image keeps the unsettled 2x warning", putSvg.includes("Not counted") && putSvg.includes("until they settle."));
 
 console.log(`\n${pass} passed, ${failures.length} failed`);
 if (failures.length) {
