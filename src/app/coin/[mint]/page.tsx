@@ -20,6 +20,7 @@ import JevReadPanel from "./JevRead";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
+import { holdersNow, recordSnapshot, type HoldersNow } from "@/lib/karma/holders-now";
 import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
@@ -87,6 +88,8 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
   await recordScanRun(scan, "page"); // append-only wallet history
   // Feeds the sibling-overlap lens (no-op until the coin_holders table exists).
   if (scan.eligible) await recordHolders(mint, scan.holders, { checkedAt: scan.checked_at }).catch(() => 0);
+  // Dated top-holder snapshot: the next look can say who arrived, who left, who's adding and who's selling.
+  if (scan.eligible) await recordSnapshot(mint, scan.holders, scan.checked_at).catch(() => undefined);
   return scan;
 }
 
@@ -249,6 +252,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           .slice(0, 4)}
       </BigRow>
 
+      <HoldersNowPanel hn={await holdersNow(mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} />
       {ts && ts.severity !== "clean" ? <TokenSafetyPanel ts={ts} /> : null}
       {clusters.length ? <ConnectedPanel clusters={clusters} /> : null}
       {en && en.cohort_count > 0 && en.cohort_pct >= 3 ? <EntryPanel en={en} bad={insiders} /> : null}
@@ -510,6 +514,57 @@ function HolderRow({ h }: { h: CoinHolder }) {
 }
 
 /** RugCheck-style token-safety warning: program hazard / authority / Token-2022 extension. */
+/**
+ * WHO HOLDS IT NOW: the top holders as they stand, each against everything Karma remembers about the wallet.
+ * The launch lenses describe minute one; by day two the risk is who's sitting on supply today.
+ */
+function HoldersNowPanel({ hn, now }: { hn: HoldersNow | null; now: number }) {
+  if (!hn || !hn.rows.length) return null;
+  const tone = hn.bad_pct >= 20 ? "bad" : hn.bad_pct >= 8 ? "warn" : undefined;
+  const sh = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
+  const since = hn.since;
+  const moves = since ? since.entered.length + since.left.length + since.up.length + since.down.length : 0;
+  return (
+    <Panel title="WHO HOLDS IT NOW" tone={tone} aside={`TOP ${hn.rows.length} · RECORDS FROM KARMA'S MEMORY`}>
+      <p className="text-sm text-zinc-300">
+        <b className={hn.bad_pct >= 8 ? "text-red-400" : "text-zinc-100"}>{hn.bad_pct.toFixed(1)}%</b> of supply sits with wallets that have a
+        bad record · <b className="text-lime-400">{hn.good_pct.toFixed(1)}%</b> with a clean one ·{" "}
+        <span className="text-zinc-400">{hn.unknown_pct.toFixed(1)}% no clear record</span>
+      </p>
+      <ul className="mt-2 divide-y divide-white/10 text-xs">
+        {hn.rows.map((r) => (
+          <li key={r.wallet} className="flex items-baseline gap-3 py-1.5">
+            <span className="w-12 shrink-0 tnum text-zinc-400">{r.pct.toFixed(1)}%</span>
+            <a href={`/w/${r.wallet}`} className="min-w-0 flex-1 truncate font-mono text-zinc-200 hover:underline">
+              {r.handle ? `@${r.handle}` : sh(r.wallet)}
+            </a>
+            <span className={`shrink-0 text-right ${r.verdict === "bad" ? "text-red-400" : r.verdict === "good" ? "text-lime-400" : "text-zinc-600"}`}>
+              {r.tags.length ? r.tags.join(" · ") : "no record"}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {since && moves ? (
+        <p className="mt-2 text-xs text-zinc-400">
+          since {ago(since.at, now)} ago:{" "}
+          {[
+            ...since.entered.map((x) => `+ ${sh(x.wallet)} new at ${x.pct.toFixed(1)}%`),
+            ...since.left.map((x) => `− ${sh(x.wallet)} left (had ${x.was.toFixed(1)}%)`),
+            ...since.up.map((x) => `↑ ${sh(x.wallet)} ${x.from.toFixed(1)}→${x.to.toFixed(1)}%`),
+            ...since.down.map((x) => `↓ ${sh(x.wallet)} ${x.from.toFixed(1)}→${x.to.toFixed(1)}%`),
+          ]
+            .slice(0, 8)
+            .join(" · ")}
+        </p>
+      ) : since ? (
+        <p className="mt-2 text-xs text-zinc-500">no change in the top holders since {ago(since.at, now)} ago.</p>
+      ) : (
+        <p className="mt-2 text-xs text-zinc-600">first snapshot of this coin&apos;s holders: the next look shows who moved.</p>
+      )}
+    </Panel>
+  );
+}
+
 function TokenSafetyPanel({ ts }: { ts: TokenSafety }) {
   const danger = ts.severity === "danger";
   return (
