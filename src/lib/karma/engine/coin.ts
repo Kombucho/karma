@@ -930,14 +930,23 @@ export async function scanCoin(
     }),
   );
 
-  // A program's vault authority looks like a plain wallet (system-owned, no data) but trades nonstop. Any top
-  // owner with 100 transactions inside two minutes is infrastructure, whatever launchpad it belongs to.
+  // A program's vault authority looks like a plain wallet (system-owned, no data) but trades nonstop. Any big top
+  // owner with 100 transactions inside two minutes is infrastructure, whatever launchpad it belongs to. Only owners
+  // with 2%+ of supply can distort the book, at most six are checked, and the answer is kept for a day: a signature
+  // lookup is the slowest call on the free RPC, and checking every top owner added ~30-40s to a cold scan.
   const busy = new Set<string>();
-  const firstOwners = [...new Set(pool.filter((h) => ownerPrograms.get(h.owner) === SYSTEM_PROGRAM && !INFRA_OWNERS.has(h.owner)).map((h) => h.owner))].slice(0, cfg.coin.topHolders + 5);
+  const bigOwners = [...new Set(pool.filter((h) => ownerPrograms.get(h.owner) === SYSTEM_PROGRAM && !INFRA_OWNERS.has(h.owner) && pct(h.amountRaw) >= 2).map((h) => h.owner))].slice(0, 6);
   await Promise.all(
-    firstOwners.map(async (o) => {
-      const sigs = await rpc.getSignatures(o, undefined, 100).catch(() => []);
-      if (sigs.length >= 100 && (sigs[0].blockTime ?? 0) - (sigs.at(-1)?.blockTime ?? 0) <= 120) busy.add(o);
+    bigOwners.map(async (o) => {
+      const key = `busyowner:${o}`;
+      let isBusy = await cache.get<boolean>(key);
+      if (isBusy === undefined || isBusy === null) {
+        const sigs = await rpc.getSignatures(o, undefined, 100).catch(() => null);
+        if (!sigs) return;
+        isBusy = sigs.length >= 100 && (sigs[0].blockTime ?? 0) - (sigs.at(-1)?.blockTime ?? 0) <= 120;
+        await cache.set(key, isBusy, 86_400);
+      }
+      if (isBusy) busy.add(o);
     }),
   );
 

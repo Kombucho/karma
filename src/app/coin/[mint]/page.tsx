@@ -23,6 +23,7 @@ import { recordScanRun } from "@/lib/karma/history";
 import { holdersNow, recordSnapshot, type HoldersNow } from "@/lib/karma/holders-now";
 import HolderFlow from "./HolderFlow";
 import ScoreHolders from "./ScoreHolders";
+import ScanTimer from "./ScanTimer";
 import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
@@ -125,7 +126,8 @@ function ScanLoading() {
         pulling every holder, who funded them, and how far the money fans out. a cold scan takes about a minute;
         the callers and the launch above are already in.
       </p>
-      <p className="mt-3 text-xs leading-relaxed text-zinc-600">
+      <ScanTimer />
+      <p className="mt-2 text-xs leading-relaxed text-zinc-600">
         free-tier chain reads. once anyone has scanned a coin, the next look is instant.
       </p>
     </div>
