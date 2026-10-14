@@ -256,6 +256,26 @@ export function tradesOnFomo(wallet: string): boolean {
   return _fomo.has(wallet);
 }
 
+export interface TerminalsSeed {
+  generated_at: string;
+  frontruns: number;
+  sample: number;
+  classified: number;
+  terminals: Array<{ id: string; name: string | null; label: string; traders: number; callers: number; fee_pct: number | null; kind: string; fingerprint: string[] }>;
+  callers: Array<{ caller: string; handle: string | null; traders: number; top: { id: string; label: string; share: number; traders: number } | null; unclassified: number }>;
+}
+let _terminals: TerminalsSeed | null | undefined;
+/** The platform study (seed/terminals.json, npm run terminals-seed): which trading platforms front-run whose calls. */
+export function terminalsSeed(): TerminalsSeed | null {
+  if (_terminals !== undefined) return _terminals;
+  try {
+    _terminals = JSON.parse(readFileSync(path.join(ROOT, "seed", "terminals.json"), "utf8")) as TerminalsSeed;
+  } catch {
+    _terminals = null;
+  }
+  return _terminals;
+}
+
 export function sybilFor(wallet: string): SybilMembership | null {
   return sybilIndex().get(wallet) ?? null;
 }
