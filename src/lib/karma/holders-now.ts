@@ -1,0 +1,140 @@
+import { db } from "./db";
+import { sybilFor, tradesOnFomo } from "./data";
+import type { CoinHolder } from "./engine/coin";
+import type { Sighting } from "./wallet-memory";
+
+/**
+ * Who holds it now, and what's their record. The launch lenses describe minute one; by day two the risk is the
+ * wallets sitting on supply today. Every top holder is looked up against everything Karma remembers (caller
+ * grade, dev grade, wallet memory, Sybil farms, Fomo) in one query, and the book is summed into a share of supply
+ * held by wallets with a bad record, a clean one, or none.
+ *
+ * Snapshots: each fresh scan keeps the top holders under `snap:<mint>` (newest first, capped), so the next look
+ * can say who arrived, who left, who's adding and who's selling.
+ */
+
+export type HolderVerdict = "bad" | "good" | "unknown";
+export interface HolderRecord {
+  wallet: string;
+  pct: number;
+  verdict: HolderVerdict;
+  /** Short, worst first: "caller F", "dev D", "bundled 7 launches", "side wallet of 9z33…". */
+  tags: string[];
+  handle: string | null;
+}
+export interface HoldersNow {
+  rows: HolderRecord[];
+  bad_pct: number;
+  good_pct: number;
+  unknown_pct: number;
+  /** Change since the previous snapshot, when there is one. */
+  since: { at: number; entered: Array<{ wallet: string; pct: number }>; left: Array<{ wallet: string; was: number }>; up: Array<{ wallet: string; from: number; to: number }>; down: Array<{ wallet: string; from: number; to: number }> } | null;
+}
+
+const SKIP_KINDS = new Set(["lp_or_infra", "bonding_curve"]);
+const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
+const BAD = new Set(["D", "F"]);
+const GOOD = new Set(["S", "A", "B"]);
+
+interface Facts {
+  callrep?: { kind?: string; trust?: { grade?: string } | null; handle?: string | null; identity?: { x_username?: string | null } | null };
+  devrep?: { is_dev?: boolean | null; dumps?: number; launches?: number; trust?: { grade?: string } | null };
+  seen?: { sightings?: Sighting[] };
+}
+
+async function factsFor(wallets: string[]): Promise<Map<string, Facts>> {
+  const out = new Map<string, Facts>();
+  const c = db();
+  if (!c || !wallets.length) return out;
+  const keys = wallets.flatMap((w) => [`callrep:${w}`, `devrep:${w}`, `seen:${w}`]);
+  try {
+    for (let i = 0; i < keys.length; i += 150) {
+      const { data } = await c.from("wallet_facts").select("key, v").in("key", keys.slice(i, i + 150));
+      for (const r of data ?? []) {
+        const [kind, wallet] = String(r.key).split(":");
+        const f = out.get(wallet) ?? {};
+        (f as Record<string, unknown>)[kind] = r.v;
+        out.set(wallet, f);
+      }
+    }
+  } catch {}
+  return out;
+}
+
+function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
+  const bad: string[] = [];
+  const good: string[] = [];
+  const neutral: string[] = []; // a C: on record, neither cleared nor flagged
+  const sort = (grade: string, tag: string) => (BAD.has(grade) ? bad : GOOD.has(grade) ? good : neutral).push(tag);
+  const callerGrade = f?.callrep?.trust?.grade ?? h.grade ?? null;
+  if (callerGrade) sort(callerGrade, `${f?.callrep?.kind === "apes" ? "trader" : "caller"} ${callerGrade}`);
+  const devGrade = f?.devrep?.is_dev ? f.devrep.trust?.grade ?? null : null;
+  if (devGrade) sort(devGrade, `dev ${devGrade}`);
+  const s = f?.seen?.sightings ?? [];
+  const launches = new Set(s.filter((x) => x.kind === "bundle" || x.kind === "fast_exit").map((x) => x.mint));
+  const fast = s.filter((x) => x.kind === "fast_exit").length;
+  if (launches.size >= 2 && fast) bad.push(`bundled ${launches.size} launches`);
+  const fronts = s.filter((x) => x.kind === "front_run");
+  if (fronts.length >= 3) bad.push(`front-ran ${fronts.length} calls`);
+  const side = s.find((x) => x.kind === "side_wallet");
+  if (side?.with) bad.push(`side wallet of ${short(side.with)}`);
+  if (s.some((x) => x.kind === "seeded")) bad.push("funds bundle wallets");
+  const sybil = sybilFor(h.wallet);
+  if (sybil) bad.push(`sybil ${sybil.role}`);
+  const tags = [...bad, ...neutral, ...good];
+  if (tradesOnFomo(h.wallet)) tags.push("on Fomo");
+  return {
+    wallet: h.wallet,
+    pct: h.pct_supply,
+    verdict: bad.length ? "bad" : good.length ? "good" : "unknown",
+    tags,
+    handle: f?.callrep?.identity?.x_username ?? f?.callrep?.handle ?? h.handle ?? null,
+  };
+}
+
+type Snap = { t: number; h: Array<[string, number]> };
+const SNAP_KEY = (mint: string) => `snap:${mint}`;
+const SNAP_EVERY_S = 3600;
+const SNAP_KEEP = 48;
+
+async function snapshots(mint: string): Promise<Snap[]> {
+  const c = db();
+  if (!c) return [];
+  const { data } = await c.from("wallet_facts").select("v").eq("key", SNAP_KEY(mint)).maybeSingle();
+  return ((data?.v as { snaps?: Snap[] } | undefined)?.snaps ?? []).sort((a, b) => b.t - a.t);
+}
+
+/** Keep this scan's top holders as a dated snapshot (at most one an hour, newest SNAP_KEEP kept). */
+export async function recordSnapshot(mint: string, holders: CoinHolder[], at: number): Promise<void> {
+  const c = db();
+  if (!c) return;
+  const snaps = await snapshots(mint).catch(() => []);
+  if (snaps[0] && at - snaps[0].t < SNAP_EVERY_S) return;
+  const h = holders.filter((x) => !SKIP_KINDS.has(x.kind)).slice(0, 30).map((x) => [x.wallet, Math.round(x.pct_supply * 100) / 100] as [string, number]);
+  const v = { mint, snaps: [{ t: at, h }, ...snaps].slice(0, SNAP_KEEP) };
+  await c.from("wallet_facts").upsert({ key: SNAP_KEY(mint), v, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+}
+
+function diff(prev: Snap, now: Array<[string, number]>): NonNullable<HoldersNow["since"]> {
+  const before = new Map(prev.h);
+  const after = new Map(now);
+  const MOVE = 0.5; // percentage points of supply
+  return {
+    at: prev.t,
+    entered: now.filter(([w, p]) => !before.has(w) && p >= 1).map(([wallet, pct]) => ({ wallet, pct })),
+    left: prev.h.filter(([w, p]) => !after.has(w) && p >= 1).map(([wallet, was]) => ({ wallet, was })),
+    up: now.filter(([w, p]) => before.has(w) && p - before.get(w)! >= MOVE).map(([wallet, to]) => ({ wallet, from: before.get(wallet)!, to })),
+    down: now.filter(([w, p]) => before.has(w) && before.get(w)! - p >= MOVE).map(([wallet, to]) => ({ wallet, from: before.get(wallet)!, to })),
+  };
+}
+
+export async function holdersNow(mint: string, holders: CoinHolder[], scannedAt: number): Promise<HoldersNow> {
+  const top = holders.filter((h) => !SKIP_KINDS.has(h.kind)).slice(0, 20);
+  const facts = await factsFor(top.map((h) => h.wallet));
+  const rows = top.map((h) => judge(h, facts.get(h.wallet)));
+  const sum = (v: HolderVerdict) => rows.filter((r) => r.verdict === v).reduce((a, r) => a + r.pct, 0);
+  // The previous snapshot older than this scan (the one this scan wrote, if any, is skipped).
+  const prev = (await snapshots(mint).catch(() => [])).find((s) => s.t < scannedAt - 60);
+  const now = top.map((h) => [h.wallet, Math.round(h.pct_supply * 100) / 100] as [string, number]);
+  return { rows, bad_pct: sum("bad"), good_pct: sum("good"), unknown_pct: sum("unknown"), since: prev ? diff(prev, now) : null };
+}
