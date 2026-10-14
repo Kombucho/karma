@@ -20,6 +20,7 @@ import { fingerprintWallet } from "../src/lib/karma/engine/fingerprint";
 import { rememberStyle } from "../src/lib/karma/holders-now";
 import { fetchPumpProfile } from "../src/lib/karma/sources/pump-profile";
 import { tradesOnFomo } from "../src/lib/karma/data";
+import { db } from "../src/lib/karma/db";
 
 for (const f of [".env.local", ".env"]) {
   try { process.loadEnvFile(f); } catch {}
@@ -61,8 +62,12 @@ async function main() {
   const cache = new FileCache();
   const wallets = harvest.wallets.slice().sort((a, b) => b.best_pnl_usd - a.best_pnl_usd).slice(0, MAX);
   const people = new Map<string, Person>();
-  const write = () =>
-    writeFileSync(OUT, JSON.stringify({ generated_at: new Date().toISOString(), people: [...people.values()].sort((a, b) => b.pnl_usd - a.pnl_usd) }, null, 2) + "\n");
+  // The file for the repo, and the store so /trenches updates while the run is still going.
+  const write = async () => {
+    const snap = { generated_at: new Date().toISOString(), people: [...people.values()].sort((a, b) => b.pnl_usd - a.pnl_usd) };
+    writeFileSync(OUT, JSON.stringify(snap, null, 2) + "\n");
+    await db()?.from("wallet_facts").upsert({ key: "trenches:latest", v: snap, exp: null, updated_at: snap.generated_at }, { onConflict: "key" });
+  };
 
   for (const [i, w] of wallets.entries()) {
     const old = kept.get(w.wallet);
@@ -103,9 +108,9 @@ async function main() {
     };
     people.set(w.wallet, p);
     console.log(`  [${i + 1}/${wallets.length}] ${(p.handle ?? w.wallet.slice(0, 8)).padEnd(20)} $${Math.round(p.pnl_usd).toLocaleString().padStart(9)}  ${p.grade ?? "–"} ${p.kind ?? ""} ${p.style ?? ""}`);
-    if ((i + 1) % 10 === 0) write();
+    if ((i + 1) % 10 === 0) await write();
   }
-  write();
+  await write();
   const graded = [...people.values()].filter((p) => p.grade).length;
   console.log(`\n  ${people.size} traders, ${graded} graded → ${OUT}`);
 }
