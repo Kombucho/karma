@@ -930,11 +930,23 @@ export async function scanCoin(
     }),
   );
 
+  // A program's vault authority looks like a plain wallet (system-owned, no data) but trades nonstop. Any top
+  // owner with 100 transactions inside two minutes is infrastructure, whatever launchpad it belongs to.
+  const busy = new Set<string>();
+  const firstOwners = [...new Set(pool.filter((h) => ownerPrograms.get(h.owner) === SYSTEM_PROGRAM && !INFRA_OWNERS.has(h.owner)).map((h) => h.owner))].slice(0, cfg.coin.topHolders + 5);
+  await Promise.all(
+    firstOwners.map(async (o) => {
+      const sigs = await rpc.getSignatures(o, undefined, 100).catch(() => []);
+      if (sigs.length >= 100 && (sigs[0].blockTime ?? 0) - (sigs.at(-1)?.blockTime ?? 0) <= 120) busy.add(o);
+    }),
+  );
+
   let infraPct = 0;
   const candidates: RawHolder[] = [];
   for (const h of pool) {
     const isInfra =
       INFRA_OWNERS.has(h.owner) ||
+      busy.has(h.owner) ||
       poolAddrs.has(h.owner) ||
       h.owner === curve ||
       ownerPrograms.get(h.owner) !== SYSTEM_PROGRAM;

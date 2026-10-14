@@ -7,6 +7,9 @@ export const INFRA_OWNERS = new Set([
   "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", // Raydium V4 authority
   "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL", // Raydium CPMM authority
   "3ckQZncmgmS1aZCC5oJmyPTaT1zGzGMKZ7VGVV8h8T1r", // Meteora vault authority
+  // Meteora DAMM v2 pool authority: owns every DAMM v2 pool's vaults (~20 swaps a second, measured 2026-10-14).
+  // Counted as a holder it showed up as a 3–28% "top holder" of all nine Meteora coins checked, and linked them.
+  "HLnpSz9h2S4hiLQ43rnSD9XkcUThA7B8hQMKmDaiTLcC",
 ])
 
 /** Stables and majors: trading these is portfolio rotation, not a call. Excluded from the live strip. */
