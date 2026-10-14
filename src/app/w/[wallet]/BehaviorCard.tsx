@@ -39,8 +39,10 @@ interface Read {
 
 const KLASS_STYLE: Record<string, { label: string; cls: string }> = {
   sniper: { label: "SNIPER", cls: "bg-red-500/15 text-red-300 ring-red-500/40" },
-  "bot/scalper": { label: "BOT", cls: "bg-orange-500/15 text-orange-300 ring-orange-500/40" },
-  "bag-whale": { label: "BAGHOLDER", cls: "bg-amber-500/15 text-amber-300 ring-amber-500/40" },
+  "bot/scalper": { label: "SCALPER", cls: "bg-orange-500/15 text-orange-300 ring-orange-500/40" },
+  dumper: { label: "DUMPER", cls: "bg-red-500/15 text-red-300 ring-red-500/40" },
+  "paper-hands": { label: "PAPER HANDS", cls: "bg-amber-500/15 text-amber-300 ring-amber-500/40" },
+  "bag-whale": { label: "DIAMOND HANDS", cls: "bg-lime-500/15 text-lime-300 ring-lime-500/40" },
   "patient-trader": { label: "POSITION TRADER", cls: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/40" },
   mixed: { label: "MIXED", cls: "bg-zinc-500/15 text-zinc-300 ring-zinc-500/40" },
   "no-data": { label: "COLD WALLET", cls: "bg-zinc-500/15 text-zinc-500 ring-zinc-500/30" },

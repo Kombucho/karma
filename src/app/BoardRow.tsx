@@ -11,8 +11,10 @@ import { GRADE_STYLE, karmaColor, rate, shortWallet, vsMarket, vsMarketColor } f
  */
 const BUCKET: Record<string, { mark: string; label: string; cls: string }> = {
   sniper: { mark: "▲", label: "Sniper", cls: "text-red-400" },
-  "bot/scalper": { mark: "≡", label: "Bot", cls: "text-orange-400" },
-  "bag-whale": { mark: "●", label: "Bagholder", cls: "text-amber-400" },
+  "bot/scalper": { mark: "≡", label: "Scalper", cls: "text-orange-400" },
+  dumper: { mark: "▼", label: "Dumper", cls: "text-red-400" },
+  "paper-hands": { mark: "○", label: "Paper hands", cls: "text-amber-400" },
+  "bag-whale": { mark: "●", label: "Diamond hands", cls: "text-lime-400" },
   "patient-trader": { mark: "◆", label: "Position trader", cls: "text-green-400" },
   mixed: { mark: "~", label: "Mixed", cls: "text-zinc-400" },
   "no-data": { mark: "·", label: "Cold wallet", cls: "text-zinc-600" },

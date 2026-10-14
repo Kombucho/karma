@@ -2,6 +2,7 @@ import { BASE58_ADDRESS } from "@/lib/karma/data";
 import { fingerprintWallet } from "@/lib/karma/engine/fingerprint";
 import { serverCache } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
+import { rememberStyle } from "@/lib/karma/holders-now";
 
 /**
  * Live behaviour read for any wallet — the fallback surface for the ~everyone who pastes a
@@ -26,6 +27,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ wallet: 
       return Response.json({ error: (e as Error).message }, { status: 502 });
     }
     await serverCache.set(key, read, TTL);
+    // Kept in memory too: the coin page's holder panel reads every top holder's trading style from here.
+    await rememberStyle(read).catch(() => undefined);
   }
 
   return Response.json(
