@@ -95,7 +95,7 @@ async function main() {
 
     const p: Person = {
       wallet: w.wallet,
-      handle: profile?.x_username ?? w.xUsername ?? profile?.username ?? w.username ?? null,
+      handle: profile?.x_username ?? w.xUsername ?? profile?.x_in_bio ?? profile?.username ?? w.username ?? null,
       avatar_url: profile?.avatar_url ?? null,
       pnl_usd: w.best_pnl_usd,
       boards: w.boards,

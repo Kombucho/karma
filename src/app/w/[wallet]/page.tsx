@@ -8,6 +8,7 @@ import LiveCallouts from "./LiveCallouts";
 import DevCard from "./DevCard";
 import SeenInCoins from "./SeenInCoins";
 import Avatar from "../../Avatar";
+import { xFromBio } from "@/lib/karma/sources/pump-profile";
 import SeenBefore from "./SeenBefore";
 import {
   tradesOnFomo,
@@ -50,8 +51,13 @@ export default async function CardPage({
   const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
   // The X handle the wallet linked through pump.fun's own sign-in wins: it's declared, not guessed.
+  // Trust order: X linked through pump.fun's sign-in, then an X handle written in the bio (self-reported), then the
+  // seed/report handle, then the pump.fun username (named on pump.fun, no X).
   const xHandle = report?.identity?.x_username ?? null;
-  const handle = xHandle ?? report?.handle ?? identity?.handle ?? null;
+  const bioX = xHandle ? null : report?.identity?.x_in_bio ?? xFromBio(report?.identity?.bio);
+  const pumpName = report?.identity?.username ?? null;
+  const handle = xHandle ?? bioX ?? report?.handle ?? identity?.handle ?? pumpName ?? null;
+  const handleSource: "x" | "bio" | "seed" | "pump" | null = xHandle ? "x" : bioX ? "bio" : report?.handle || identity?.handle ? "seed" : pumpName ? "pump" : null;
   const avatar = report?.identity?.avatar_url ?? null;
   const sybil = sybilFor(wallet);
   const fomoTrader = tradesOnFomo(wallet) || report?.venue === "fomo";
@@ -62,7 +68,7 @@ export default async function CardPage({
   // Not scored yet: score its callouts live (and keep the result), showing its trading meanwhile.
   if (!report) {
     return (
-      <Shell fomo={fomoTrader} handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
+      <Shell fomo={fomoTrader} handle={handle} handleSource={handleSource} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
         <BehaviorCard wallet={wallet} />
         <SeenInCoins wallet={wallet} />
       </Shell>
@@ -87,7 +93,7 @@ export default async function CardPage({
           ? `No public calls, so we grade their buys: only ${scored.length} settled so far. Too thin to read, so we don't pretend.`
           : `Only ${scored.length} settled call${scored.length === 1 ? "" : "s"} on record. Too thin to read, so we don't pretend.`;
     return (
-      <Shell fomo={fomoTrader} handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+      <Shell fomo={fomoTrader} handle={handle} handleSource={handleSource} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
         <div className="px-6 py-8">
           <div className="flex items-center gap-4">
             <span className="grid h-16 w-16 place-items-center rounded-xl bg-white/5 text-3xl font-bold text-zinc-500 ring-1 ring-white/10">
@@ -125,7 +131,7 @@ export default async function CardPage({
   const card = callerCard({ handle, wallet, trust: t, tokens: report.tokens, basis: fomo ? "fomo" : apes ? "apes" : "calls" });
 
   return (
-    <Shell fomo={fomoTrader} handle={handle} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
+    <Shell fomo={fomoTrader} handle={handle} handleSource={handleSource} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
       {apes ? (
         <p className="silk border-b-2 bg-white/[0.04] px-6 py-2 text-[10px] tracking-[0.1em] text-zinc-400" style={{ borderColor: "#2a2823" }}>
           {fomo
@@ -227,6 +233,7 @@ function SybilBanner({ sybil }: { sybil: SybilMembership }) {
 function Shell({
   fomo,
   handle,
+  handleSource,
   xLinked,
   avatar,
   wallet,
@@ -239,6 +246,8 @@ function Shell({
   /** Their buys go through Fomo (its gas relayer pays for them): copy-traders there follow every buy. */
   fomo?: boolean;
   handle: string | null;
+  /** Where the handle came from: X linked on pump.fun, X in the bio, the seed list, or only a pump.fun username. */
+  handleSource?: "x" | "bio" | "seed" | "pump" | null;
   /** The handle is the X account linked on the wallet's pump.fun profile. */
   xLinked?: boolean;
   /** pump.fun profile picture; the X avatar (unavatar) is the fallback, then the frog. */
@@ -258,9 +267,9 @@ function Shell({
       <div id="karma-share">
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
-          <Avatar src={avatar ?? avatarUrlFor(handle) ?? (fomo ? "/fomo.png" : null)} alt={handle ? `@${handle}` : fomo ? "Fomo wallet" : "unlinked wallet"} size={44} />
+          <Avatar src={avatar ?? (handleSource === "pump" ? null : avatarUrlFor(handle)) ?? (fomo ? "/fomo.png" : null)} alt={handle ? `@${handle}` : fomo ? "Fomo wallet" : "unlinked wallet"} size={44} />
           <span className="silk text-base font-bold">
-            {handle ? `@${handle}` : fomo ? "Fomo wallet" : "Unlinked wallet"}
+            {handle ? (handleSource === "pump" ? handle : `@${handle}`) : fomo ? "Fomo wallet" : "Unlinked wallet"}
           </span>
           {fomo && handle ? (
             <span className="silk shrink-0 border border-current px-1.5 py-0.5 text-[9px] tracking-[0.1em] text-fuchsia-400" title="Their buys are placed on Fomo (paid by Fomo's gas relayer), where followers copy every trade">
@@ -271,7 +280,7 @@ function Shell({
           ) : null}
           {followers ? (
             <span className="silk shrink-0 text-xs font-bold text-zinc-400">
-              {followers.toLocaleString()} followers
+              {followers.toLocaleString()} followers on pump.fun
             </span>
           ) : null}
           <a
@@ -292,6 +301,28 @@ function Shell({
             className="text-xs text-zinc-500 hover:text-zinc-300"
           >
             source ↗
+          </a>
+        ) : handleSource === "bio" && handle ? (
+          <a
+            href={`https://x.com/${handle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-share-skip
+            className="text-xs text-zinc-500 hover:text-zinc-300"
+            title="This X account is written in the wallet's pump.fun bio: self-reported, not verified by pump.fun's X sign-in"
+          >
+            X, from their pump.fun bio ↗
+          </a>
+        ) : handleSource === "pump" && handle ? (
+          <a
+            href={`https://pump.fun/profile/${wallet}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-share-skip
+            className="text-xs text-zinc-500 hover:text-zinc-300"
+            title="Named on pump.fun; no X account linked"
+          >
+            on pump.fun, no X linked ↗
           </a>
         ) : xLinked && handle ? (
           <a
