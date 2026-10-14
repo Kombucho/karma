@@ -8,7 +8,8 @@ import { SCORING, TRUST_PRIORS } from "./scoring.config";
 import type { Candle, TokenResult } from "./types";
 import { pumpFrontFetch } from "./sources/pump-http";
 import { SolanaRpc } from "./sources/solana";
-import { txBalances } from "./sources/wallet-history";
+import { terminalOf } from "./sources/terminals";
+import { trackPlatforms } from "./platform-memory";
 import { fetchPumpProfile, type PumpIdentity } from "./sources/pump-profile";
 
 /**
@@ -327,17 +328,21 @@ interface PumpTrade { isBuy: boolean; timestamp: string; mint: string; tx?: stri
  */
 export const FOMO_RELAYER = "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51";
 
-/** Which app placed each buy (by fee payer). One cached getTransaction per call; a failed read leaves it unknown. */
-async function venuesOf(sigs: Map<string, string>, cache: KV): Promise<Map<string, "fomo" | "other">> {
+/**
+ * Which platform placed each buy (sources/terminals.ts: relayer, fee wallet, router, or an own-built bot), one cached
+ * getTransaction per call. Fomo is kept as the card's venue; every platform goes into the wallet's platform memory.
+ */
+async function venuesOf(wallet: string, sigs: Map<string, string>, at: Map<string, number>, cache: KV): Promise<Map<string, "fomo" | "other">> {
   const out = new Map<string, "fomo" | "other">();
   if (!sigs.size) return out;
   const rpc = SolanaRpc.fromEnv(cache);
   await Promise.all(
     [...sigs].map(async ([mint, sig]) => {
-      const tx = await txBalances(rpc, sig, cache).catch(() => null);
-      if (tx) out.set(mint, tx.keys[0] === FOMO_RELAYER ? "fomo" : "other");
+      const p = await terminalOf(rpc, sig, cache, wallet).catch(() => null);
+      if (p) out.set(mint, p.id === "fomo" ? "fomo" : "other");
     }),
   );
+  await trackPlatforms(rpc, cache, [...sigs].map(([mint, sig]) => ({ wallet, sig, at: at.get(mint) ?? 0, context: "buy" as const }))).catch(() => 0);
   return out;
 }
 
@@ -426,7 +431,8 @@ export async function fetchApeCalls(wallet: string, since: number, now: number, 
     thesis: null,
   }));
   const sigs = new Map([...open, ...settled].filter((e) => e.tx).map((e) => [e.mint, e.tx!]));
-  return { calls, positions: positionsFromTrades(trades), venues: await venuesOf(sigs, cache) };
+  const at = new Map([...open, ...settled].map((e) => [e.mint, e.at]));
+  return { calls, positions: positionsFromTrades(trades), venues: await venuesOf(wallet, sigs, at, cache) };
 }
 
 // ── evaluate one callout ────────────────────────────────────────────────────────

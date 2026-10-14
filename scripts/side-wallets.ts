@@ -16,6 +16,7 @@ import { FileCache } from "../src/lib/karma/cache";
 import { SolanaRpc } from "../src/lib/karma/sources/solana";
 import { POST_S, PRE_S, candidatesFor, crewsOf, focusOn, frontRunsOf, isBot, proveLink, tierOf, tradesAroundCall, type FrontRun, type SideWalletCandidate } from "../src/lib/karma/side-wallets";
 import { listSightings, recordSightings } from "../src/lib/karma/wallet-memory";
+import { trackPlatforms } from "../src/lib/karma/platform-memory";
 
 for (const f of [".env.local", ".env"]) {
   try { process.loadEnvFile(f); } catch {}
@@ -133,6 +134,12 @@ async function main() {
     return;
   }
   const written = await recordSightings(sightings);
+  // Platform memory: what each front-runner bought through.
+  await trackPlatforms(
+    rpc,
+    cache,
+    results.flatMap((r) => r.candidates.flatMap((c) => c.runs.map((run) => ({ wallet: c.wallet, sig: run.buy_sig, at: run.buy_at, context: "front_run" as const })))),
+  ).catch(() => 0);
   const prev = (() => { try { return JSON.parse(readFileSync(OUT, "utf8")) as { callers: typeof results }; } catch { return { callers: [] as typeof results }; } })();
   const merged = new Map(prev.callers.map((c) => [c.caller, c]));
   for (const r of results) merged.set(r.caller, r);

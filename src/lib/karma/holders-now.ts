@@ -4,6 +4,7 @@ import type { SolanaRpc } from "./sources/solana";
 import { sybilFor, tradesOnFomo } from "./data";
 import type { CoinHolder } from "./engine/coin";
 import type { Sighting } from "./wallet-memory";
+import { dominantPlatform, platformLabel, type PlatformTally } from "./platform-memory";
 
 /**
  * Who holds it now, and what's their record. The launch lenses describe minute one; by day two the risk is the
@@ -65,13 +66,14 @@ interface Facts {
   devrep?: { is_dev?: boolean | null; dumps?: number; launches?: number; trust?: { grade?: string } | null };
   seen?: { sightings?: Sighting[] };
   style?: StyleFact;
+  plat?: PlatformTally;
 }
 
 async function factsFor(wallets: string[]): Promise<Map<string, Facts>> {
   const out = new Map<string, Facts>();
   const c = db();
   if (!c || !wallets.length) return out;
-  const keys = wallets.flatMap((w) => [`callrep:${w}`, `devrep:${w}`, `seen:${w}`, `style:${w}`]);
+  const keys = wallets.flatMap((w) => [`callrep:${w}`, `devrep:${w}`, `seen:${w}`, `style:${w}`, `plat:${w}`]);
   try {
     for (let i = 0; i < keys.length; i += 150) {
       const { data } = await c.from("wallet_facts").select("key, v").in("key", keys.slice(i, i + 150));
@@ -110,7 +112,9 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
   const sybil = sybilFor(h.wallet);
   if (sybil) bad.push(`sybil ${sybil.role}`);
   const tags = [...bad, ...neutral, ...good];
-  if (tradesOnFomo(h.wallet)) tags.push("on Fomo");
+  const plat = dominantPlatform(f?.plat);
+  if (plat && plat.id !== "fomo") tags.push(`trades via ${platformLabel(plat.id, plat.name)}`);
+  if (tradesOnFomo(h.wallet) || plat?.id === "fomo") tags.push("on Fomo");
   return {
     wallet: h.wallet,
     pct: h.pct_supply,

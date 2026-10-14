@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * SELLING RIGHT NOW: what the top holders bought and sold in the last 24h, loaded after the page renders (the
  * trade feed takes a while to page). A top holder selling while the chart still looks fine is the early tell.
  */
-interface Flow { wallet: string; bought_sol: number; sold_sol: number; buys: number; sells: number; last_sell_at: number | null; last_sell_sig: string | null }
+interface Flow { wallet: string; bought_sol: number; sold_sol: number; buys: number; sells: number; last_sell_at: number | null; last_sell_sig: string | null; via?: string | null }
 interface Resp { available: boolean; from?: number; to?: number; complete?: boolean; wallets?: Flow[] }
 
 const sh = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
@@ -42,6 +42,7 @@ export default function HolderFlow({ mint, holders }: { mint: string; holders: A
             <li key={w.wallet}>
               <a href={`/w/${w.wallet}`} className="font-mono text-zinc-200 hover:underline">{sh(w.wallet)}</a> (holds {pct.get(w.wallet)?.toFixed(1)}%) sold{" "}
               {w.sold_sol.toFixed(2)} SOL in {w.sells} trade{w.sells === 1 ? "" : "s"}
+              {w.via ? <span className="text-zinc-500"> via {w.via}</span> : null}
               {w.last_sell_sig ? (
                 <>
                   {" "}
