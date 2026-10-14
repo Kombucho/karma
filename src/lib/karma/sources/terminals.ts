@@ -1,3 +1,4 @@
+import { getBase58Encoder } from "@solana/kit";
 import type { KV } from "../cache";
 import type { SolanaRpc } from "./solana";
 
@@ -6,6 +7,10 @@ import type { SolanaRpc } from "./solana";
  *   relayer:    it pays its users' gas, so it is the fee payer while the trader only signs (Fomo).
  *   fee_wallet: it skims a share of every trade with a System transfer to its own wallet, inside the swap.
  *   program:    it routes the swap through its own on-chain program.
+ *   token_fee:  it skims a share of the trade in TOKENS (an aggregator's platform fee, e.g. Jupiter's platformFeeBps,
+ *               lands in a fee token account), so the fingerprint is that token account's OWNER.
+ * A buy with none of these that calls a venue (pump.fun, PumpSwap, an AMM) straight from the trader's own signed tx
+ * is "direct": an own-built bot. Those are grouped by the structural shape of the tx (directShapeOf).
  * A fingerprint only counts when many unrelated traders share it (scripts/terminals-study.ts measures that);
  * a name is attached only with evidence that can be checked on-chain, otherwise it stays null ("unnamed terminal").
  */
@@ -13,7 +18,7 @@ import type { SolanaRpc } from "./solana";
 export interface Terminal {
   id: string;
   name: string | null;
-  kind: "fee_wallet" | "relayer" | "program";
+  kind: "fee_wallet" | "relayer" | "program" | "token_fee";
   address: string;
   evidence: string;
   /** Distinct front-running traders seen using it in the study sample (scripts/terminals-study.ts). */
@@ -91,6 +96,11 @@ export interface TxFacts {
   /** Accounts handed to each program's instructions (top-level and inner). */
   program_accounts: Record<string, string[]>;
   memos: string[];
+  /** Token balance changes (post − pre, UI units) per token account, with the account's owner and mint. */
+  token_deltas: Array<{ account: string; owner: string; mint: string; delta: number }>;
+  /** ComputeBudget settings: unit limit, and unit price in micro-lamports per CU. Null when not set. */
+  cu_limit: number | null;
+  cu_price: number | null;
   /** "Program log:" lines, prefixed with the first 6 chars of the program that logged them (max 30). */
   logs: string[];
   failed: boolean;
@@ -101,6 +111,14 @@ interface ParsedIx {
   program?: string;
   parsed?: unknown;
   accounts?: string[];
+  data?: string;
+}
+
+interface TokenBalance {
+  accountIndex: number;
+  mint: string;
+  owner?: string;
+  uiTokenAmount: { amount: string; decimals: number };
 }
 
 interface ParsedTx {
@@ -111,6 +129,8 @@ interface ParsedTx {
     postBalances: number[];
     innerInstructions?: Array<{ index: number; instructions: ParsedIx[] }>;
     logMessages?: string[] | null;
+    preTokenBalances?: TokenBalance[] | null;
+    postTokenBalances?: TokenBalance[] | null;
   } | null;
   transaction: {
     message: {
@@ -149,6 +169,29 @@ export function factsOf(tx: ParsedTx): TxFacts {
   const post = tx.meta?.postBalances ?? [];
   const deltas = keys.map((account, i) => ({ account, lamports: (post[i] ?? 0) - (pre[i] ?? 0) })).filter((d) => d.lamports !== 0);
   const uniq = (xs: string[]) => [...new Set(xs)];
+  // Token balance changes: an account missing on one side had 0 there (created or closed in this tx).
+  const tok = new Map<number, { mint: string; owner: string; decimals: number; pre: bigint; post: bigint }>();
+  for (const [side, list] of [["pre", tx.meta?.preTokenBalances], ["post", tx.meta?.postTokenBalances]] as const)
+    for (const b of list ?? []) {
+      const e = tok.get(b.accountIndex) ?? { mint: b.mint, owner: b.owner ?? "", decimals: b.uiTokenAmount.decimals, pre: 0n, post: 0n };
+      e[side] = BigInt(b.uiTokenAmount.amount);
+      if (!e.owner && b.owner) e.owner = b.owner;
+      tok.set(b.accountIndex, e);
+    }
+  const token_deltas = [...tok]
+    .filter(([, e]) => e.post !== e.pre)
+    .map(([i, e]) => ({ account: keys[i], owner: e.owner, mint: e.mint, delta: Number(e.post - e.pre) / 10 ** e.decimals }));
+  // ComputeBudget instructions come back unparsed: byte 0 is the instruction (2 = unit limit u32, 3 = unit price u64).
+  let cu_limit: number | null = null;
+  let cu_price: number | null = null;
+  for (const ix of tx.transaction.message.instructions) {
+    if (ix.programId !== "ComputeBudget111111111111111111111111111111" || !ix.data) continue;
+    try {
+      const b = Buffer.from(getBase58Encoder().encode(ix.data));
+      if (b[0] === 2 && b.length >= 5) cu_limit = b.readUInt32LE(1);
+      if (b[0] === 3 && b.length >= 9) cu_price = Number(b.readBigUInt64LE(1));
+    } catch {}
+  }
   // Log lines between "Program X invoke" and its end belong to X.
   const logs: string[] = [];
   const stack: string[] = [];
@@ -167,6 +210,9 @@ export function factsOf(tx: ParsedTx): TxFacts {
     inner_programs: uniq((tx.meta?.innerInstructions ?? []).flatMap((g) => g.instructions.map((i) => i.programId))),
     program_accounts: Object.fromEntries([...programAccounts].map(([k, v]) => [k, [...v]])),
     memos,
+    token_deltas,
+    cu_limit,
+    cu_price,
     logs,
     failed: !!tx.meta?.err,
   };
@@ -184,11 +230,14 @@ export function customProgramsOf(f: TxFacts): string[] {
   return f.top_programs.filter((p) => !(p in STANDARD_PROGRAMS));
 }
 
+/** v3 added token balance changes and ComputeBudget settings. */
+export const txFactsKey = (sig: string) => `txterm:v3:${sig}`;
+
 const inflight = new Map<string, Promise<TxFacts | null>>();
 
 /** One cached jsonParsed getTransaction per signature. Null when the RPC can't produce it (a miss isn't cached). */
 export function txFacts(rpc: SolanaRpc, sig: string, cache: KV): Promise<TxFacts | null> {
-  const key = `txterm:v2:${sig}`;
+  const key = txFactsKey(sig);
   const running = inflight.get(key);
   if (running) return running;
   const p = (async () => {
@@ -216,9 +265,118 @@ export function feeTransfersOf(f: TxFacts, trader: string): Array<{ to: string; 
   const pool = poolAccountsOf(f);
   const by = new Map<string, number>();
   for (const t of f.transfers)
-    if (payers.has(t.from) && !payers.has(t.to) && !JITO_TIP_ACCOUNTS.has(t.to) && !pool.has(t.to) && !NEVER_RECIPIENT.has(t.to) && !(t.to in STANDARD_PROGRAMS))
+    if (payers.has(t.from) && !payers.has(t.to) && !JITO_TIP_ACCOUNTS.has(t.to) && !TIP_SERVICES[t.to] && !pool.has(t.to) && !NEVER_RECIPIENT.has(t.to) && !(t.to in STANDARD_PROGRAMS))
       by.set(t.to, (by.get(t.to) ?? 0) + t.lamports);
   return [...by].filter(([, l]) => l >= FEE_MIN_LAMPORTS && l <= FEE_MAX_LAMPORTS).map(([to, lamports]) => ({ to, lamports }));
+}
+
+export const WSOL = "So11111111111111111111111111111111111111112";
+
+/** SOL the trader put into the swap: lamports that left the wallet plus wrapped SOL spent from an existing balance. */
+export function solSpentOf(f: TxFacts, trader: string): number {
+  const lamports = f.deltas.find((d) => d.account === trader)?.lamports ?? 0;
+  const wsol = (f.token_deltas ?? []).filter((t) => t.owner === trader && t.mint === WSOL).reduce((a, t) => a + t.delta, 0);
+  return Math.max(0, -lamports) / 1e9 + Math.max(0, -wsol);
+}
+
+/** Token amount of `mint` the trader received in this tx. */
+function receivedOf(f: TxFacts, trader: string, mint: string): number {
+  return (f.token_deltas ?? []).filter((t) => t.owner === trader && t.mint === mint && t.delta > 0).reduce((a, t) => a + t.delta, 0);
+}
+
+/**
+ * Token-denominated skim candidates: a token account whose balance grew, owned by someone who is not the trader,
+ * the fee payer, a signer, a venue's pool/vault/fee account, a known program or a Jito tip account. `share` is the
+ * amount over what the trader got of the same token (fee taken from the output), or over the SOL spent when the
+ * fee is wrapped SOL (taken from the input). Shares above 5% aren't a skim (a transfer, a split order).
+ */
+export function tokenFeesOf(f: TxFacts, trader: string, solSpent?: number): Array<{ owner: string; account: string; mint: string; amount: number; share: number; base: "output" | "input_sol" }> {
+  const payers = new Set([trader, f.fee_payer, ...f.signers]);
+  const pool = poolAccountsOf(f);
+  const programs = new Set([...f.top_programs, ...f.inner_programs]);
+  const out: ReturnType<typeof tokenFeesOf> = [];
+  for (const t of f.token_deltas ?? []) {
+    if (t.delta <= 0 || !t.owner || payers.has(t.owner) || pool.has(t.account) || pool.has(t.owner)) continue;
+    if (t.owner in STANDARD_PROGRAMS || programs.has(t.owner) || JITO_TIP_ACCOUNTS.has(t.owner) || TIP_SERVICES[t.owner] || NEVER_RECIPIENT.has(t.owner)) continue;
+    const isSol = t.mint === WSOL;
+    const base = isSol ? (solSpent ?? solSpentOf(f, trader)) : receivedOf(f, trader, t.mint);
+    if (!(base > 0)) continue;
+    const share = t.delta / base;
+    if (share > 0.05) continue;
+    out.push({ owner: t.owner, account: t.account, mint: t.mint, amount: t.delta, share, base: isSol ? "input_sol" : "output" });
+  }
+  return out;
+}
+
+/**
+ * Non-Jito landing services, by tip account: their tips are fixed-size SOL transfers, not a terminal's skim.
+ * Lists copied from each service's own docs (2026-10-14): Helius Sender (helius.dev/docs/sending-transactions/sender),
+ * Astralane (astralane.gitbook.io/docs/low-latency/endpoints-and-configs). Nozomi's list couldn't be fetched: left out.
+ */
+export const TIP_SERVICES: Record<string, string> = Object.fromEntries([
+  ...[
+    "4ACfpUFoaSD9bfPdeu6DBt89gB6ENTeHBXCAi87NhDEE", "D2L6yPZ2FmmmTKPgzaMKdhu6EWZcTpLy1Vhx8uvZe7NZ", "9bnz4RShgq1hAnLnZbP8kbgBg1kEmcJBYQq3gQbmnSta",
+    "5VY91ws6B2hMmBFRsXkoAAdsPHBJwRfBht4DXox3xkwn", "2nyhqdwKcJZR2vcqCyrYsaPVdAnFoJjiksCXJ7hfEYgD", "2q5pghRs6arqVjRvT5gfgWfWcHWmw1ZuCzphgd5KfWGJ",
+    "wyvPkWjVZz1M8fHQnMMCDTQDbkManefNNhweYk5WkcF", "3KCKozbAaF75qEU33jtzozcJ29yJuaLJTy2jFdzUY8bT", "4vieeGHPYPG2MmyPRcYjdiDmmhN3ww7hsFNap8pVN3Ey",
+    "4TQLFNWK8AovT1gFvda5jfw2oJeRMKEmw7aH6MGBJ3or",
+  ].map((a) => [a, "helius"]),
+  ...[
+    "astrazznxsGUhWShqgNtAdfrzP2G83DzcWVJDxwV9bF", "astra4uejePWneqNaJKuFFA8oonqCE1sqF6b45kDMZm", "astra9xWY93QyfG6yM8zwsKsRodscjQ2uU2HKNL5prk",
+    "astraRVUuTHjpwEVvNBeQEgwYx9w9CFyfxjYoobCZhL", "astraEJ2fEj8Xmy6KLG7B3VfbKfsHXhHrNdCQx7iGJK", "astraubkDw81n4LuutzSQ8uzHCv4BhPVhfvTcYv8SKC",
+    "astraZW5GLFefxNPAatceHhYjfA1ciq9gvfEg2S47xk", "astrawVNP4xDBKT7rAdxrLYiTSTdqtUr63fSMduivXK", "AstrA1ejL4UeXC2SBP4cpeEmtcFPZVLxx3XGKXyCW6to",
+    "AsTra79FET4aCKWspPqeSFvjJNyp96SvAnrmyAxqg5b7", "AstrABAu8CBTyuPXpV4eSCJ5fePEPnxN8NqBaPKQ9fHR", "AsTRADtvb6tTmrsqULQ9Wji9PigDMjhfEMza6zkynEvV",
+    "AsTRAEoyMofR3vUPpf9k68Gsfb6ymTZttEtsAbv8Bk4d", "AStrAJv2RN2hKCHxwUMtqmSxgdcNZbihCwc1mCSnG83W", "Astran35aiQUF57XZsmkWMtNCtXGLzs8upfiqXxth2bz",
+    "AStRAnpi6kFrKypragExgeRoJ1QnKH7pbSjLAKQVWUum", "ASTRaoF93eYt73TYvwtsv6fMWHWbGmMUZfVZPo3CRU9C",
+  ].map((a) => [a, "astralane"]),
+]);
+
+/** Where the trader's priority tip went: "jito", another tip service's family, or "none". */
+export function tipFamilyOf(f: TxFacts, trader: string): string {
+  const payers = new Set([trader, f.fee_payer, ...f.signers]);
+  const fams = new Set<string>();
+  for (const t of f.transfers) {
+    if (!payers.has(t.from)) continue;
+    if (JITO_TIP_ACCOUNTS.has(t.to)) fams.add("jito");
+    else if (TIP_SERVICES[t.to]) fams.add(TIP_SERVICES[t.to]);
+  }
+  return fams.size ? [...fams].sort().join("+") : "none";
+}
+
+/** Venue programs (curves and AMMs), callable straight from a wallet. */
+export const VENUES = DEX;
+const SHORT: Record<string, string> = {
+  System: "sys", "SPL Token": "tok", "Token-2022": "tok22", "Associated Token Account": "ata", Memo: "memo", "Memo v1": "memo",
+  "pump.fun": "pump", PumpSwap: "pswap", "pump.fun fees": "pfee", "Jupiter v6": "jup", "swap_orchestrator router": "orch", "OKX DEX Router": "okx",
+};
+const decade = (x: number) => `1e${Math.floor(Math.log10(x))}`;
+/** Two significant figures, in k: 123456 → "120k". */
+const sig2k = (x: number) => {
+  const m = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1);
+  const r = Math.round(x / m) * m;
+  return r >= 1000 ? `${r / 1000}k` : String(r);
+};
+
+/**
+ * An own-built bot's buy: the trader's own signed tx calls a venue (curve/AMM) top-level, no relayer, no program
+ * of a terminal, no proportional fee in SOL or tokens. A public aggregator (Jupiter, OKX, the swap_orchestrator
+ * router) called top-level with no fee at all counts too (an API script, shape prefixed by the router), since no
+ * platform sits in between. Returns its structural shape, so the same bot (or the same open-source bot) groups:
+ * the top-level programs, the tip family, the CU price decade and CU limit. Null when the tx isn't direct.
+ */
+export function directShapeOf(f: TxFacts, trader: string): string | null {
+  if (!f.signers.includes(trader)) return null;
+  if (BY_ADDRESS.get(f.fee_payer)?.kind === "relayer") return null;
+  if (!f.top_programs.some((p) => VENUES.has(p) || ROUTERS.has(p))) return null;
+  if (f.top_programs.some((p) => !(p in STANDARD_PROGRAMS))) return null;
+  const spent = solSpentOf(f, trader);
+  // A third party taking a proportional-looking cut (0.2–2% of the SOL in) means an unknown terminal, not a bot.
+  if (spent > 0 && feeTransfersOf(f, trader).some((t) => t.lamports / 1e9 / spent >= 0.002 && t.lamports / 1e9 / spent <= 0.02)) return null;
+  if (tokenFeesOf(f, trader, spent).some((t) => t.share >= 0.0005)) return null;
+  const progs = [...new Set(f.top_programs.filter((p) => p !== "ComputeBudget111111111111111111111111111111").map((p) => SHORT[STANDARD_PROGRAMS[p]] ?? STANDARD_PROGRAMS[p].toLowerCase().replace(/[^a-z0-9]+/g, "")))].sort();
+  const price = f.cu_price ? `p${decade(f.cu_price)}` : "p0";
+  const limit = f.cu_limit ? `l${sig2k(f.cu_limit)}` : "l-";
+  const payer = f.fee_payer === trader ? "" : "|gas:other";
+  return `${progs.join("+")}|${tipFamilyOf(f, trader)}|${price}|${limit}${payer}`;
 }
 
 export const FOMO_RELAYER = "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51";
@@ -229,8 +387,8 @@ const VANITY = (prefix: string) => `vanity prefix "${prefix}" (grindable, so not
 /**
  * Fingerprints measured by scripts/terminals-study.ts on front-run buys around the side-wallet hunt's calls.
  * Entries sharing an id are one terminal: the addresses co-occur in the same transactions (union of relayer,
- * proportional fee wallet and top-level program). Order matters only within classify(): relayer, then fee
- * wallet, then program. `name` is set only where the tx or the program's own on-chain metadata says it.
+ * proportional fee wallet, token-fee owner and top-level program). Order matters only within classify(): relayer,
+ * then fee wallet, then token fee, then program. `name` is set only where the tx or the program's own on-chain metadata says it.
  */
 export const TERMINALS: Terminal[] = [
   {
@@ -298,21 +456,55 @@ export const TERMINALS: Terminal[] = [
   { id: "term-Maestro", name: null, kind: "program", address: "MaestroAAe9ge5HTc64VbBQZ6fP77pwvrhM8i1XWSAx", evidence: `${STUDY}: top-level program of 3 buys by 3 traders, each paying 1.01% to MaestroUL88…. ${VANITY("Maestro")} on both program and fee wallet.`, traders_seen: 3 },
   { id: "term-Maestro", name: null, kind: "fee_wallet", address: "MaestroUL88UBnZr3wfoN7hqmNWFi3ZYCGqZoJJHE36", evidence: `${STUDY}: 1.01% SOL skim from 3 distinct traders, with program MaestroAAe9….`, traders_seen: 3 },
   { id: "debot", name: "debot_router", kind: "program", address: "G7MVcM9YzGxrmLtmobUgyt8A6WhQ2dgQX3aSJcPejdEp", evidence: `${STUDY}: top-level program of 3 buys by 3 traders (logs commission_rate: 100). Name from its on-chain Anchor IDL: "debot_router".`, traders_seen: 3 },
+  { id: "debot", name: "debot_router", kind: "token_fee", address: "D6q3gbhZEoL3GM6p4ReHWgfKMgMAyrDXNbLMbayYouUc", evidence: `${STUDY}: owner of a wrapped-SOL fee account taking 1.02% of the SOL in from 2 distinct traders, inside debot_router (G7MVcM9Y…) buys.`, traders_seen: 2 },
   // Lone proportional fee wallets: a stable share across unrelated traders, no program or relayer to pair with.
   { id: "term-Af35", name: null, kind: "fee_wallet", address: "Af35pWcCUZkXYpTGpEbakhrhtV1q86LTDF9hNmHiccph", evidence: `${STUDY}: 0.51% (p25–p75 0.50–0.51%) SOL skim from 4 distinct traders, 4 callers; direct venue calls.`, traders_seen: 4 },
   { id: "term-7sHX", name: null, kind: "fee_wallet", address: "7sHXjs1j7sDJGVSMSPjD1b4v3FD6uRSvRWfhRdfv5BiA", evidence: `${STUDY}: 1.01% SOL skim from 4 distinct traders on direct PumpSwap buys (same rate and tip accounts as term-GMGN, but never seen with its programs).`, traders_seen: 4 },
+  // Token-fee terminals: a platform fee paid in wrapped SOL to a fee token account, clustered by that account's OWNER.
+  // Unnamed terminal "3LoA": one app routing through three public aggregators (Jupiter RouteV2, OKX SwapTob, the
+  // swap_orchestrator router), charging 0.1% or 0.5% of the SOL in (two tiers, both seen on the same fee wallet),
+  // with simulated, non-round CU limits. Fee owners are plain system wallets (no Jupiter referral account, no name).
+  ...(
+    [
+      ["3LoAYHuSd7Gh8d7RTFnhvYtiTiefdZ5ByamU42vkzd76", 7, "linked by shared traders"],
+      ["7iWnBRRhBCiNXXPhqiGzvvBkKrvFSWqqmxRyu9VyYBxE", 6, "linked by shared traders"],
+      ["HU23r7UoZbqTUuh3vA7emAGztFtqwTeVips789vqxxBw", 2, "linked by shared traders"],
+      ["DSN3j1ykL3obAVNv7ZX49VsFCPe4LqzxHnmtLiPwY6xg", 3, "joined by shape: same 0.1%/0.5% tiers, same Jupiter+OKX routing, simulated CU limits"],
+      ["HFqp6ErWHY6Uzhj8rFyjYuDya2mXUpYEk8VW75K9PSiY", 3, "joined by shape: same 0.1%/0.5% tiers, same Jupiter+swap_orchestrator routing, simulated CU limits"],
+      ["6Gfahmxqn1VfJE1rZ3JsDZdztUKMc4F8bjR9pfu1XhWZ", 2, "joined by shape: same 0.5% tier on Jupiter, simulated CU limits"],
+    ] as const
+  ).map(([address, n, how]): Terminal => ({ id: "term-3LoA", name: null, kind: "token_fee", address, evidence: `${STUDY}: owner of a wrapped-SOL fee account taking 0.1% or 0.5% of the SOL in from ${n} distinct traders, via Jupiter / OKX / swap_orchestrator; ${how}. Plain system wallet, no on-chain name.`, traders_seen: n })),
+  // Unnamed terminal "9yj3": 0.86% (p25–p75 0.86–0.87%) of the SOL in, through Jupiter.
+  { id: "term-9yj3", name: null, kind: "token_fee", address: "9yj3zvLS3fDMqi1F8zhkaWfq8TZpZWHe6cz1Sgt7djXf", evidence: `${STUDY}: owner of a wrapped-SOL fee account taking 0.86% (p25–p75 0.86–0.87%) of the SOL in from 5 distinct traders, 6 buys, via Jupiter SharedAccountsRoute/RouteV2. Plain system wallet, no on-chain name.`, traders_seen: 5 },
+  // Unnamed terminal "3Cgv": 0.1% of the SOL in through Jupiter, every buy carrying a random 40-char memo.
+  ...(
+    [
+      ["3CgvbiM3op4vjrrjH2zcrQUwsqh5veNVRjFCB9N6sRoD", 3],
+      ["GP8StUXNYSZjPikyRsvkTbvRV1GBxMErb59cpeCJnDf1", 2],
+    ] as const
+  ).map(([address, n]): Terminal => ({ id: "term-3Cgv", name: null, kind: "token_fee", address, evidence: `${STUDY}: owner of a wrapped-SOL fee account taking 0.10% of the SOL in from ${n} distinct traders via Jupiter RouteV2; the two owners share a random 40-character memo per buy. No on-chain name.`, traders_seen: n })),
+  // Unnamed terminal "Avea": own top-level program + a 0.6–0.8% wrapped-SOL fee to rotating owners.
+  { id: "term-Avea", name: null, kind: "program", address: "AveaiuA1emN71q9mS2QQ9BEWNAAHmp8sHSvwLFHQjufM", evidence: `${STUDY}: top-level program of 5 buys by 4 traders, paying a wrapped-SOL fee (0.61–0.82% of the SOL in) to the owners below. No security.txt / IDL.`, traders_seen: 4 },
+  { id: "term-Avea", name: null, kind: "token_fee", address: "2416yFoX5ep69Ae8u4EoWN2b1jRMC8diygQDf4zqNAQG", evidence: `${STUDY}: 0.82% wrapped-SOL fee from 2 distinct traders, always with program AveaiuA1….`, traders_seen: 2 },
+  { id: "term-Avea", name: null, kind: "token_fee", address: "7kRfYgbpichh83KfYGubHrNrzNukesSzgD4xvf6CcB5D", evidence: `${STUDY}: 0.61% wrapped-SOL fee from 2 distinct traders, always with program AveaiuA1….`, traders_seen: 2 },
 ];
 
 const BY_ADDRESS = new Map(TERMINALS.map((t) => [t.address, t]));
+
+const traderOf = (f: TxFacts, trader?: string) => trader ?? f.signers.find((s) => !BY_ADDRESS.has(s)) ?? f.fee_payer;
 
 /** Which known terminal (if any) placed this transaction. `trader` defaults to the first signer that isn't a relayer. */
 export function classify(f: TxFacts, trader?: string): Terminal | null {
   const relayer = BY_ADDRESS.get(f.fee_payer);
   if (relayer?.kind === "relayer") return relayer;
-  const who = trader ?? f.signers.find((s) => !BY_ADDRESS.has(s)) ?? f.fee_payer;
+  const who = traderOf(f, trader);
   for (const t of feeTransfersOf(f, who)) {
     const hit = BY_ADDRESS.get(t.to);
     if (hit?.kind === "fee_wallet") return hit;
+  }
+  for (const t of tokenFeesOf(f, who)) {
+    const hit = BY_ADDRESS.get(t.owner);
+    if (hit?.kind === "token_fee") return hit;
   }
   for (const p of f.top_programs) {
     const hit = BY_ADDRESS.get(p);
@@ -321,10 +513,16 @@ export function classify(f: TxFacts, trader?: string): Terminal | null {
   return null;
 }
 
-/** The terminal behind one swap, or null (unknown terminal, or the tx couldn't be read). One cached RPC call. */
-export async function terminalOf(rpc: SolanaRpc, sig: string, cache: KV, trader?: string): Promise<{ id: string; name: string | null } | null> {
+/**
+ * The terminal behind one swap. A known terminal → its id/name; an own-built bot calling a venue directly →
+ * { id: "direct", name: null, group: <structural shape> }; null when it's an unknown terminal or the tx couldn't
+ * be read. One cached RPC call.
+ */
+export async function terminalOf(rpc: SolanaRpc, sig: string, cache: KV, trader?: string): Promise<{ id: string; name: string | null; group?: string } | null> {
   const f = await txFacts(rpc, sig, cache);
   if (!f) return null;
   const t = classify(f, trader);
-  return t ? { id: t.id, name: t.name } : null;
+  if (t) return { id: t.id, name: t.name };
+  const group = directShapeOf(f, traderOf(f, trader));
+  return group ? { id: "direct", name: null, group } : null;
 }
