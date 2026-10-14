@@ -2,7 +2,7 @@
   "handle": "Peenutslmao",
   "wallet": "DTS6KBsfaveqP5WUuWpmk4Mac14nanwwnBaraUAWsrYJ",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -36,11 +36,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 58,
-    "grade": "A",
-    "title": "Solid",
+    "karma_score": 47,
+    "grade": "B",
+    "title": "Fair",
     "confidence": "medium",
-    "verdict": "1 dump, 3 rugs in 24 calls. Cleaner than the trenches on both counts.",
+    "verdict": "Honest record: 1 dump and 3 rugs. 8 of 24 calls lost, 5 of 24 doubled.",
     "coverage": {
       "scored": 24,
       "incomplete": 1,
@@ -54,7 +54,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -2406,10 +2406,11 @@
     }
   ],
   "trust": {
-    "karma": 58,
-    "grade": "A",
-    "title": "Solid",
+    "karma": 47,
+    "grade": "B",
+    "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 24,
     "dump_rate": 0.10521789404064132,
     "rug_rate": 0.19204083659982735,
@@ -2417,8 +2418,14 @@
     "rug_rate_observed": 0.125,
     "dump_vs_market": 0.5287331358826196,
     "rug_vs_market": 0.7651029346606667,
-    "karma_low": 37,
-    "karma_high": 79,
+    "loss_rate": 0.30173536643484644,
+    "loss_rate_observed": 0.3333333333333333,
+    "loss_vs_market": 1.6488271389882319,
+    "win_rate": 0.23622822800678417,
+    "win_vs_market": 0.9227665156515006,
+    "typical_return": -0.4632008466418446,
+    "karma_low": 28,
+    "karma_high": 66,
     "evidence_weight": 0.5960727073688052,
     "confidence": "medium",
     "opportunity": {
@@ -2426,9 +2433,9 @@
       "vs_market": 0.8138020833333334,
       "reliability": 0.2
     },
-    "verdict": "1 dump, 3 rugs in 24 calls. Cleaner than the trenches on both counts.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Honest record: 1 dump and 3 rugs. 8 of 24 calls lost, 5 of 24 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

@@ -1,8 +1,8 @@
-import { GRADE_STYLE, shortWallet, tokenOutcome } from "../grade-ui";
-import { DEV_PRIORS, GRADE_TITLES, SCORING, TRUST_PRIORS } from "../scoring.config";
+import { shortWallet } from "../grade-ui";
+import { hadTwoXShot, isCallerLoss, isDumped, isRugged, scoredTrust } from "../engine/rules";
+import { DEV_PRIORS, TRUST_PRIORS } from "../scoring.config";
 import type { Grade } from "../types";
 import type { TokenReceipt, Trust } from "../data";
-import { tickCaption } from "./layout";
 
 /**
  * The v2 card, as data. The page, the SVG share route and the OG image all render this same object,
@@ -60,14 +60,6 @@ export interface CardView {
 }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-const pct0 = (x: number) => `${Math.round(x * 100)}%`;
-
-/** A rate that rounds to 0% but is not zero reads as "<1%", so "1 of 350" is not "0% of launches". */
-function rateLabel(rate: number): string {
-  const pct = rate * 100;
-  if (pct > 0 && pct < 0.5) return "<1%";
-  return pct0(rate);
-}
 
 /**
  * Neutral tier for a caller grade. Never "CURSED".
@@ -93,38 +85,90 @@ export const DEV_TIERS = {
   noList: "NO LAUNCH LIST",
 } as const;
 
-export type CallerTone = "dump" | "rug" | "win" | "flat";
+export type CallerTone = "dump" | "rug" | "win" | "loss" | "flat" | "pending";
 
-/** One display outcome per scored call. Dump wins over rug, matching tokenOutcome. */
-export function callerTone(t: Pick<TokenReceipt, "label" | "dumped" | "rugged" | "held_through_rug" | "max_drop_from_peak_24h">): CallerTone {
-  const word = tokenOutcome(t).word;
-  if (word === "Dump") return "dump";
-  if (word.startsWith("Rug")) return "rug";
-  if (word === "2× shot") return "win";
-  return "flat";
-}
+const TONE_ORDER: CallerTone[] = ["dump", "rug", "win", "loss", "flat", "pending"];
 
-const TONE_ORDER: CallerTone[] = ["dump", "rug", "win", "flat"];
+const TONE_WORD: Record<CallerTone, string> = {
+  dump: "dumped",
+  rug: "rugged",
+  win: "hit 2×",
+  loss: "lost",
+  flat: "held",
+  pending: "pending",
+};
 
 /**
- * Grouped by outcome. Caller history has no canonical per-call order we are willing to draw,
- * so the tape never pretends to be chronological.
+ * One square per call. Dump and rug use the same predicates as the receipts and as
+ * applyTrust (`isDumped`, `isRugged`). A 2× is a settled WIN only — a peak on a call that
+ * has not closed is not a win. A scored loss is not "held". Anything without a settled
+ * label is pending, never held.
  */
-export function callerTape(tokens: TokenReceipt[]): CallerTone[] {
-  const counts: Record<CallerTone, number> = { dump: 0, rug: 0, win: 0, flat: 0 };
+export function callerTone(t: Pick<TokenReceipt, "status" | "label" | "dumped" | "rugged" | "max_drop_from_peak_24h" | "copy_peak_multiple">): CallerTone {
+  if (t.status !== "scored") return "pending";
+  if (isDumped(t)) return "dump";
+  if (isRugged(t)) return "rug";
+  // A settled WIN is the scorer's 2×. A loss stays a loss even if the price spiked.
+  // No label at all is missing data, not a hold.
+  if (t.label === "WIN") return "win";
+  if (t.label === "LOSS") return "loss";
+  if (t.label === "NEUTRAL") return "flat";
+  return "pending";
+}
+
+/** One row per mint, settled copy winning, else the earliest. Same rule as applyTrust. */
+function onePerMint(tokens: TokenReceipt[]): TokenReceipt[] {
+  const m = new Map<string, TokenReceipt>();
   for (const t of tokens) {
-    if (t.status !== "scored") continue;
-    counts[callerTone(t)]++;
+    const prev = m.get(t.mint);
+    if (!prev) {
+      m.set(t.mint, t);
+      continue;
+    }
+    const prevScored = prev.status === "scored";
+    const nextScored = t.status === "scored";
+    if (nextScored && !prevScored) m.set(t.mint, t);
+    else if (nextScored === prevScored && (t.entry_time ?? 0) < (prev.entry_time ?? 0)) m.set(t.mint, t);
   }
+  return [...m.values()];
+}
+
+/** Every call, including ones that have not settled. Grouped so the legend can count them. */
+export function callerOutcomes(tokens: TokenReceipt[]): CallerTone[] {
+  const rows = onePerMint(tokens);
+  const counts: Record<CallerTone, number> = { dump: 0, rug: 0, win: 0, loss: 0, flat: 0, pending: 0 };
+  for (const t of rows) counts[callerTone(t)]++;
   const cells: CallerTone[] = [];
   for (const tone of TONE_ORDER) for (let i = 0; i < counts[tone]; i++) cells.push(tone);
   return cells;
 }
 
-function callerPhrase(t: Trust): string {
-  if (t.dump_vs_market < 1 && t.rug_vs_market < 1) return "CLEANER THAN TRENCH";
-  if (t.grade_floored || t.dump_vs_market >= SCORING.integrityFloor.dumpVsMarket) return "SELLS INTO BUYERS";
-  return GRADE_STYLE[t.grade].title.toUpperCase();
+export function callerTape(tokens: TokenReceipt[]): CallerTone[] {
+  return callerOutcomes(tokens);
+}
+
+/** "about 1 in 5" from a measured base rate. Never a stand-in for this caller's own count. */
+export function aboutOneIn(p: number): string {
+  if (!Number.isFinite(p) || p <= 0) return "uncommon";
+  return `about 1 in ${Math.max(2, Math.round(1 / p))}`;
+}
+
+function signedPct(x: number): string {
+  const n = Math.round(x * 100);
+  if (n === 0) return "0%";
+  return `${n > 0 ? "+" : "−"}${Math.abs(n)}%`;
+}
+
+function sampleWord(confidence: string): string {
+  if (confidence === "high") return "a solid sample";
+  if (confidence === "low") return "a thin sample";
+  return "a decent sample";
+}
+
+function unitWord(n: number, unit: string): string {
+  if (unit === "apes") return n === 1 ? "ape" : "apes";
+  if (unit === "Fomo calls") return n === 1 ? "Fomo call" : "Fomo calls";
+  return n === 1 ? "call" : "calls";
 }
 
 /** What the graded rows actually are. Apes and Fomo calls are still a caller card; the words change. */
@@ -142,71 +186,139 @@ const BASIS_UNIT: Record<CallerBasis, string> = {
   fomo: "Fomo calls",
 };
 
+function countedLegend(tones: string[], names: Record<string, string>, order: string[]) {
+  const counts: Record<string, number> = {};
+  for (const tone of tones) counts[tone] = (counts[tone] ?? 0) + 1;
+  return order.filter((tone) => counts[tone]).map((tone) => ({ tone, label: `${names[tone]} ${counts[tone]}` }));
+}
+
+/**
+ * Caller card.
+ *
+ * Sources, end to end:
+ * - tokens and trust: getLatestWalletReport → Supabase wallet_facts `callrep:<wallet>` or
+ *   validation/<wallet>.json, whichever computed_at is later. Both are scoring-engine output.
+ * - each square: callerTone → isDumped / isRugged / the settled label. Not dump_rate_observed,
+ *   and not a prior substituted for a missing count.
+ * - "most callers: about 1 in N": TRUST_PRIORS, the measured base rate. Comparison only.
+ * - the letter and the follow line: scoredTrust on these tokens (dumps, rugs, settled
+ *   losses, settled 2×). A stored letter from an older model is not reused.
+ * - confidence word: evidence weight on the dump axis. The karma band is not reprinted.
+ */
 export function callerCard(input: { handle: string | null; wallet: string; trust: Trust; tokens: TokenReceipt[]; basis?: CallerBasis }): CardView {
-  const t = input.trust;
-  const tape = callerTape(input.tokens);
-  const n = t.n;
-  const dumps = Math.round(t.dump_rate_observed * n);
-  const rugs = Math.round(t.rug_rate_observed * n);
-  const wins = Math.round(t.opportunity.two_x_rate * n);
-  const grade = t.grade;
+  const stored = input.trust;
+  const read = scoredTrust(input.tokens);
+  const rows = onePerMint(input.tokens);
+  const tape = callerOutcomes(input.tokens);
+  const settled = rows.filter((row) => row.status === "scored");
+  const n = settled.length;
+  const dumps = settled.filter((row) => isDumped(row)).length;
+  const rugs = settled.filter((row) => isRugged(row)).length;
+  const wins = settled.filter((row) => hadTwoXShot(row)).length;
+  const losses = settled.filter((row) => isCallerLoss(row)).length;
+  const rugAlsoDump = settled.filter((row) => isDumped(row) && isRugged(row)).length;
+  const peakElsewhere = settled.filter((row) => hadTwoXShot(row) && callerTone(row) !== "win");
+  const peakOnBad = peakElsewhere.filter((row) => callerTone(row) === "dump" || callerTone(row) === "rug").length;
+  const pending = tape.filter((tone) => tone === "pending").length;
+  const openDoubles = rows.filter((row) => row.status !== "scored" && hadTwoXShot(row)).length;
+  const grade = read?.grade ?? stored.grade;
+  const confidence = read?.confidence ?? stored.confidence;
   const basis = input.basis ?? "calls";
   const unit = BASIS_UNIT[basis];
-  const lines = [
-    `${GRADE_TITLES[grade]} · ${t.confidence} confidence · range ${t.karma_low}–${t.karma_high}`,
-  ];
-  if (t.grade_floored) {
-    lines.push(`Grade capped at ${grade}: they sell into their own buyers above the trench rate. The formula alone would have graded them higher.`);
+  const who = unitWord(n, unit);
+  const openWho = unitWord(pending, unit);
+  const follow = read?.verdict
+    ?? (n
+      ? `Not enough settled calls for a grade: ${dumps} dumps, ${rugs} rugs, ${losses} of ${n} ${who} lost.`
+      : "Nothing has settled yet, so there is no follow read.");
+  const stillOpen = pending ? `${pending} ${openWho} ${pending === 1 ? "is" : "are"} still open.` : "";
+  const sample = n
+    ? `Based on ${n} settled ${who}, ${sampleWord(confidence)}.${stillOpen ? ` ${stillOpen}` : ""}`
+    : stillOpen;
+  const lines: string[] = [];
+  const floor = read?.floor ?? stored.floor ?? null;
+  if (floor === "outcome") lines.push("The letter is capped: too many settled calls lost for a higher grade.");
+  else if (read?.grade_floored || stored.grade_floored) lines.push("The letter is capped: they sold into followers more often than most callers.");
+  if (read?.typical_return != null) {
+    lines.push(`Typical settled return ${signedPct(read.typical_return)}. Across settled calls, the middle is ${signedPct(TRUST_PRIORS.typicalReturn.median)}.`);
   }
-  const quote = basis === "calls" ? t.verdict : t.verdict.replace(/\bcalls\b/g, unit);
+  const sellQ = basis === "apes" ? "Sold into later buyers?" : "Sold into their followers?";
   return {
     kind: "caller",
     accent: grade === "S" || grade === "A" ? "good" : "warn",
-    tier: CALLER_TIER[grade],
+    tier: "CALLER",
     kicker: "KARMA",
     hero: grade,
-    phrase: callerPhrase(t),
-    score: `${t.karma}/100`,
+    phrase: "",
+    score: [follow, sample].filter(Boolean).join(" "),
     name: input.handle ? `@${input.handle}` : basis === "fomo" ? "Fomo wallet" : shortWallet(input.wallet),
-    sub: `${basis === "fomo" ? "fomo" : basis === "apes" ? "apes" : "caller"} · ${shortWallet(input.wallet)} · ${n} graded ${unit} · range ${t.karma_low}–${t.karma_high}`,
+    sub: `${basis === "fomo" ? "Fomo" : basis === "apes" ? "apes" : "caller"} · ${shortWallet(input.wallet)} · ${n} settled`,
     cardLabel: "CALLER CARD",
-    frame: "GRADE = SIGNAL, NOT A VERDICT",
-    tapeTitle: `CALL TAPE · ${tape.length} ${unit.toUpperCase()}`,
-    tapeNote: "GROUPED BY OUTCOME · NO PER-CALL ORDER",
+    frame: "A READ, NOT A PROMISE",
+    tapeTitle: pending ? `${n} settled · ${pending} still open` : `${n} ${who}`,
+    tapeNote: "one square per call",
     cells: tape.map((tone) => ({ tone })),
-    legend: [
-      { tone: "dump", label: "sold into buyers" },
-      { tone: "rug", label: "rugged" },
-      { tone: "win", label: "hit 2×" },
-      { tone: "flat", label: "held / flat" },
-    ],
+    legend: countedLegend(tape, TONE_WORD, TONE_ORDER),
     bars: [
       {
-        label: "SOLD INTO BUYERS",
+        label: sellQ,
         countLabel: `${dumps} of ${n}`,
         fill: n ? dumps / n : 0,
         tick: TRUST_PRIORS.dump.p,
-        tickLabel: tickCaption(pct0(TRUST_PRIORS.dump.p), "trench"),
+        tickLabel: `most callers: ${aboutOneIn(TRUST_PRIORS.dump.p)}`,
       },
       {
-        label: "CALLS THAT RUGGED",
+        label: "Did the coin die on holders?",
         countLabel: `${rugs} of ${n}`,
         fill: n ? rugs / n : 0,
         tick: TRUST_PRIORS.rug.p,
-        tickLabel: tickCaption(pct0(TRUST_PRIORS.rug.p), "trench"),
+        tickLabel: `most callers: ${aboutOneIn(TRUST_PRIORS.rug.p)}`,
+        note: rugAlsoDump
+          ? `${rugAlsoDump} of these were also dumps, so the square is red.`
+          : undefined,
       },
       {
-        label: "HIT 2× IN 24H",
+        label: "Could followers have doubled?",
         countLabel: `${wins} of ${n}`,
         fill: n ? wins / n : 0,
-        tick: null,
-        tickLabel: "",
-        note: `shown, not scored · ${t.confidence} confidence · range ${t.karma_low}–${t.karma_high}`,
+        tick: TRUST_PRIORS.win.p,
+        tickLabel: `most callers: ${aboutOneIn(TRUST_PRIORS.win.p)}`,
+        note: [
+          peakElsewhere.length
+            ? peakOnBad === peakElsewhere.length
+              ? `${peakElsewhere.length} of these are dumps or rugs, so those squares stay red or orange.`
+              : `${peakElsewhere.length} of these already have another outcome, so the square is not green.`
+            : "",
+          openDoubles
+            ? `${openDoubles} open ${openDoubles === 1 ? "call has" : "calls have"} already touched 2×. Not counted until they settle.`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined,
       },
     ],
     lines,
-    quote,
+    quote: "",
   };
+}
+
+/**
+ * Fails closed: unsettled or unlabelled calls must show as pending, and a loss must not
+ * be painted as held. Returns the problem, or null when the card matches the tokens.
+ */
+export function missingWithoutPending(card: CardView, tokens: TokenReceipt[]): string | null {
+  const outcomes = callerOutcomes(tokens);
+  const pending = outcomes.filter((item) => item === "pending").length;
+  const pendingCells = card.cells.filter((cell) => cell.tone === "pending").length;
+  if (pending > 0 && pendingCells === 0) return "unsettled calls rendered with no pending state";
+  if (pending !== pendingCells) return `pending: tokens ${pending}, card ${pendingCells}`;
+  for (const tone of TONE_ORDER) {
+    if (tone === "pending") continue;
+    const want = outcomes.filter((item) => item === tone).length;
+    const got = card.cells.filter((cell) => cell.tone === tone).length;
+    if (want !== got) return `${tone}: tokens ${want}, card ${got}`;
+  }
+  return null;
 }
 
 /**
@@ -261,6 +373,32 @@ function bundleTone(pct: number | null): string {
   return "bundle";
 }
 
+const DEV_TONE_WORD: Record<string, string> = {
+  bundle: "bundled",
+  insider: "light bundle",
+  flat: "none",
+  unknown: "not scanned",
+};
+
+function launchSentence(migrated: number, launches: number, capped: boolean): string {
+  if (launches === 1 && !capped) {
+    return migrated === 1
+      ? "Launched 1 coin, and it reached a public market."
+      : "Launched 1 coin. It has not reached a public market.";
+  }
+  return `${migrated} of ${launches}${capped ? "+" : ""} launches reached a public market.`;
+}
+
+/**
+ * Dev card.
+ *
+ * Sources:
+ * - launches, graduated, dumps, bought, trust letter: devReport → Supabase wallet_facts `devrep:<wallet>`
+ *   when that row is fresh, otherwise the dev scoring engine, which then stores the row.
+ * - bundle percents: getStoredScan → coin_scans. A missing percent stays blank. It is never filled with 0.
+ * - "most devs: about 1 in N": DEV_PRIORS, comparison only.
+ * The page, /api/card/dev, and the wallet OG (caller card) do not read a process cache for these counts.
+ */
 export function devCard(input: DevCardInput): CardView {
   const launches = input.launches;
   const migrated = input.graduated ?? 0;
@@ -272,57 +410,54 @@ export function devCard(input: DevCardInput): CardView {
     tone: bundleTone(row.pct_bundled),
     label: row.pct_bundled == null ? "—" : `${row.pct_bundled >= 10 ? Math.round(row.pct_bundled) : row.pct_bundled.toFixed(1)}%`,
     caption: row.symbol ? `$${row.symbol}` : shortWallet(row.mint),
-    title: row.pct_bundled == null ? `${row.mint}: no stored bundle scan` : `${row.mint}: ${row.pct_bundled.toFixed(1)}% bundled`,
+    title: row.pct_bundled == null ? `${row.mint}: no stored bundle scan` : `${row.mint}: ${row.pct_bundled.toFixed(1)}% of supply moved together`,
   }));
 
   const bars: CardBar[] = [];
   if (launches != null && launches > 0) {
     bars.push({
-      label: "MIGRATED",
+      label: "Reached a public market?",
       countLabel: migratedLead(migrated, launches, input.capped),
       fill: clamp01(rate),
       tick: DEV_PRIORS.graduation.p,
-      tickLabel: tickCaption(pct0(DEV_PRIORS.graduation.p), "dev norm"),
-      note: "shown, not scored",
+      tickLabel: `most devs: ${aboutOneIn(DEV_PRIORS.graduation.p)}`,
     });
   }
   if (input.alive != null && launches) {
     bars.push({
-      label: "STILL TRADING",
+      label: "Still trading?",
       countLabel: `${input.alive} of ${launches}${input.capped ? "+" : ""}`,
       fill: clamp01(input.alive / launches),
       tick: null,
       tickLabel: "",
-      note: "coins still carrying a market cap · not a grade",
     });
   }
   if (input.dumps != null && input.bought != null && input.bought > 0 && input.trust) {
     bars.push({
-      label: "DUMPS ON BUYERS",
+      label: "Sold into their buyers?",
       countLabel: `${input.dumps} of ${input.bought}`,
       fill: clamp01(input.dumps / input.bought),
       tick: DEV_PRIORS.dump.p,
-      tickLabel: tickCaption(pct0(DEV_PRIORS.dump.p), "dev norm"),
+      tickLabel: `most devs: ${aboutOneIn(DEV_PRIORS.dump.p)}`,
     });
   }
   if (input.holdsPct != null) {
     bars.push({
-      label: "DEV BAG IN THIS COIN",
+      label: "How much of this coin do they still hold?",
       countLabel: `${input.holdsPct.toFixed(1)} of 100`,
       fill: clamp01(input.holdsPct / 100),
       tick: 0.05,
-      tickLabel: tickCaption("5%", "dev-bag flag"),
+      tickLabel: "we flag a bag above 5%",
     });
   }
 
   const lines: string[] = [];
   if (platform) {
-    lines.push("This wallet migrates almost everything it deploys. That volume fits a launchpad or platform deployer, so Karma does not read it as one person's shipping record.");
-  } else if (input.trust) {
-    lines.push(`Dev grade ${input.trust.grade} · ${input.trust.title} · ${input.trust.karma}/100 · ${input.trust.confidence} confidence. A signal about launches, not an accusation.`);
-    if (input.trust.floored) lines.push("Grade capped: they sell into buyers above the dev norm.");
+    lines.push("This wallet migrates almost everything it deploys. That fits a launchpad, so this is not one person's shipping record.");
+  } else if (input.trust?.floored) {
+    lines.push("The letter is capped: they sold into buyers more often than most devs.");
   }
-  if (input.ageLabel) lines.push(input.ageLabel);
+  if (cells.length && input.historyNote) lines.push(input.historyNote);
 
   const tier =
     launches == null
@@ -336,8 +471,7 @@ export function devCard(input: DevCardInput): CardView {
             : rate >= 0.5
               ? DEV_TIERS.ships
               : DEV_TIERS.mixed;
-  const phrase = launches == null ? (input.holdsPct != null ? "OF THIS COIN" : "NOTHING TO GRADE") : "MIGRATED";
-  // The phrase already says MIGRATED, so the hero is the count. "23 of 23 migrated" / "MIGRATED" stuttered.
+  // The hero is the count. A second "MIGRATED" line repeated it.
   const hero =
     launches == null
       ? input.holdsPct != null
@@ -345,6 +479,12 @@ export function devCard(input: DevCardInput): CardView {
         : "—"
       : `${migrated} of ${launches}${input.capped ? "+" : ""}`;
   const accent: CardAccent = !platform && !serial && rate >= 0.5 ? "good" : "warn";
+  const score =
+    launches != null && launches > 0
+      ? launchSentence(migrated, launches, input.capped)
+      : input.holdsPct != null
+        ? `They hold ${input.holdsPct.toFixed(1)}% of this coin.`
+        : "";
 
   return {
     kind: "dev",
@@ -352,29 +492,19 @@ export function devCard(input: DevCardInput): CardView {
     tier,
     kicker: "DEV KARMA",
     hero,
-    phrase,
-    score: launches != null && launches > 0 ? `${rateLabel(rate)} of launches` : input.holdsPct != null ? "holds this coin" : "",
+    phrase: "",
+    score,
     name: shortWallet(input.wallet),
     sub: [input.ageLabel, platform ? "launchpad-like deployer" : null].filter(Boolean).join(" · ") || "dev record",
     cardLabel: "DEV CARD",
     frame: "HISTORY = SIGNAL, NOT AN ACCUSATION",
-    tapeTitle: cells.length ? `BUNDLE HISTORY · LAST ${cells.length} LAUNCHES` : "BUNDLE HISTORY",
-    tapeNote: cells.length ? "NEWEST FIRST · % OF SUPPLY IN SYBIL BUNDLES" : "",
+    tapeTitle: cells.length ? `Last ${cells.length} launches` : "Bundle history",
+    tapeNote: cells.length ? "newest first · share of supply that moved together" : "",
     cells,
     emptyTape: cells.length ? undefined : input.historyNote,
-    legend: [
-      { tone: "bundle", label: "≥5% bundled" },
-      { tone: "insider", label: "bundled, under 5%" },
-      { tone: "flat", label: "none in the scan" },
-      { tone: "unknown", label: "not scanned" },
-    ],
+    legend: countedLegend(cells.map((cell) => cell.tone), DEV_TONE_WORD, ["bundle", "insider", "flat", "unknown"]),
     bars,
-    lines: cells.length ? [input.historyNote, ...lines] : lines,
-    quote: platform
-      ? `${migratedLead(migrated, launches ?? 0, input.capped)}. Read as a platform pattern, not a personal grade.`
-      : input.trust?.verdict ??
-        (launches != null
-          ? `Launched ${launches}${input.capped ? "+" : ""} ${launches === 1 && !input.capped ? "coin" : "coins"}, ${migratedLead(migrated, launches, input.capped)}.`
-          : input.historyNote),
+    lines,
+    quote: "",
   };
 }

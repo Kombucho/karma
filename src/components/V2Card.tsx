@@ -119,7 +119,7 @@ function Fitted({
 export default function V2Card({ card }: { card: CardView }) {
   const accent = ACCENT[card.accent];
   const wide = card.cells.some((c) => c.label);
-  const phrase = phraseLines(card.phrase);
+  const phrase = card.phrase.trim() ? phraseLines(card.phrase) : [];
   const phraseSize = squareFontCqw(Math.max(...phrase.map((line) => line.length), 1), 16, 12);
   return (
     <section
@@ -145,17 +145,19 @@ export default function V2Card({ card }: { card: CardView }) {
             style={{ containerType: "inline-size" }}
           >
             <Fitted text={card.hero} color={accent} maxPx={56} minPx={12} />
-            <div className="mt-3 flex max-w-full flex-col items-center">
-              {phrase.map((line) => (
-                <p
-                  key={line}
-                  className="kscore max-w-full whitespace-nowrap text-center"
-                  style={{ color: accent, fontSize: phraseSize, lineHeight: 1.35 }}
-                >
-                  {line}
-                </p>
-              ))}
-            </div>
+            {phrase.length ? (
+              <div className="mt-3 flex max-w-full flex-col items-center">
+                {phrase.map((line) => (
+                  <p
+                    key={line}
+                    className="kscore max-w-full whitespace-nowrap text-center"
+                    style={{ color: accent, fontSize: phraseSize, lineHeight: 1.35 }}
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+            ) : null}
             {card.score ? (
               <p className="mt-3 max-w-full text-center text-[12px] leading-snug" style={{ color: CARD.ink, overflowWrap: "anywhere" }}>
                 {card.score}

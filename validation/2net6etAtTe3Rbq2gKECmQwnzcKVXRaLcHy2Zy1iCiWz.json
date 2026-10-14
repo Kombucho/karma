@@ -2,7 +2,7 @@
   "handle": "goatedondsticks",
   "wallet": "2net6etAtTe3Rbq2gKECmQwnzcKVXRaLcHy2Zy1iCiWz",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -43,11 +43,11 @@
       "0x17a6ba675cff4f0337fb4900fe02a40336499d32"
     ],
     "unproven": false,
-    "karma_score": 43,
-    "grade": "C",
-    "title": "Coinflip",
+    "karma_score": 49,
+    "grade": "B",
+    "title": "Fair",
     "confidence": "high",
-    "verdict": "10 dumps, 10 rugs in 47 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "10 dumps, 10 rugs in 47 calls. 5 of 47 calls lost, 21 of 47 doubled.",
     "coverage": {
       "scored": 47,
       "incomplete": 1,
@@ -61,7 +61,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3381,10 +3381,11 @@
     }
   ],
   "trust": {
-    "karma": 43,
-    "grade": "C",
-    "title": "Coinflip",
+    "karma": 49,
+    "grade": "B",
+    "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 47,
     "dump_rate": 0.20922705896014165,
     "rug_rate": 0.2268109253549363,
@@ -3392,8 +3393,14 @@
     "rug_rate_observed": 0.2127659574468085,
     "dump_vs_market": 1.0513922560811138,
     "rug_vs_market": 0.9036291846810212,
-    "karma_low": 30,
-    "karma_high": 56,
+    "loss_rate": 0.11554899922703551,
+    "loss_rate_observed": 0.10638297872340426,
+    "loss_vs_market": 0.6314152963225984,
+    "win_rate": 0.36690737601656853,
+    "win_vs_market": 1.433231937564721,
+    "typical_return": -0.5272523981847577,
+    "karma_low": 34,
+    "karma_high": 64,
     "evidence_weight": 0.7429239120968445,
     "confidence": "high",
     "opportunity": {
@@ -3401,9 +3408,9 @@
       "vs_market": 1.745345744680851,
       "reliability": 0.2
     },
-    "verdict": "10 dumps, 10 rugs in 47 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "10 dumps, 10 rugs in 47 calls. 5 of 47 calls lost, 21 of 47 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

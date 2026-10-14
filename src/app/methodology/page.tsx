@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { TRUST_PRIORS } from "@/lib/karma/scoring.config";
 
 export const metadata: Metadata = {
   title: "How Karma works — Karma",
@@ -31,10 +32,10 @@ const pc = (x: number, d = 0) => `${(x * 100).toFixed(d)}%`;
 
 // Mirrors THE SCALE on src/app/page.tsx — same titles, same colours.
 const SCALE = [
-  ["S", "Chad", "text-green-400", "green", "you were never their exit liquidity"],
-  ["A", "Solid", "text-green-400", "green", "dumps and rugs at half the trench rate or less"],
-  ["B", "Fair", "text-lime-400", "lime", "measurably cleaner than the average caller"],
-  ["C", "Coinflip", "text-amber-400", "amber", "trench average. you are gambling, not following"],
+  ["S", "Chad", "text-green-400", "green", "honest, and the settled calls are not a wipeout"],
+  ["A", "Solid", "text-green-400", "green", "cleaner than most, and the picks hold up"],
+  ["B", "Fair", "text-lime-400", "lime", "fair on integrity, and the calls are not a wipeout"],
+  ["C", "Coinflip", "text-amber-400", "amber", "average, or honest calls that mostly lose"],
   ["D", "Exit Liquidity", "text-orange-400", "orange", "they sell into the room they filled"],
   ["F", "Larper", "text-red-400", "red", "your bags funded their exit, repeatedly"],
 ] as const;
@@ -84,8 +85,8 @@ export default function MethodologyPage() {
         <Step
           n="2"
           tint="red"
-          head="grade the conduct"
-          body="not luck. do they dump on you? do their coins die on arrival? that's what we score."
+          head="grade the conduct and the calls"
+          body="do they dump on you, or send you into a coin that dies on arrival? and once a call settles, did it lose or actually run? both move the letter."
         />
         <Step
           n="3"
@@ -135,20 +136,26 @@ export default function MethodologyPage() {
         <p className="mt-3 text-sm text-zinc-500">the audit is being recomputed. check back shortly.</p>
       )}
 
-      {/* 4 · HOW IT SCORES — the two things that move a grade. */}
+      {/* 4 · HOW IT SCORES — integrity, then how the settled calls turned out. */}
       <p className="silk mt-8 text-[10px] tracking-[0.08em] text-zinc-500">
-        HOW IT SCORES — TWO THINGS MOVE A GRADE
+        HOW IT SCORES — INTEGRITY, THEN THE SETTLED CALLS
       </p>
       <div className="mt-3 space-y-3">
         <Sin
           tag="DUMP"
-          weight="the cardinal sin — weighted heaviest"
+          weight="integrity — weighted heaviest"
           body="they took profit, then the price fell ≥50% on whoever still held. clean profit-taking into a coin that survives is never a dump."
         />
         <Sin
           tag="RUG"
-          weight="dead on arrival"
+          weight="integrity — dead on arrival"
           body="the coin gave nobody a real window to get out ahead. it was never meant to run, you were always the exit."
+        />
+        <Sin
+          tag="CALLS"
+          tint="amber"
+          weight="outcome — loss rate, then the 2× rate"
+          body={`a settled call that lost, and was not a dump or a rug, counts against the letter. so does a thin 2× rate. both are shrunk toward the usual rate the same way dumps are: ${pc(TRUST_PRIORS.loss.p)} of settled calls lose, ${pc(TRUST_PRIORS.win.p)} offer a 2×. a short record is pulled toward those rates, and the band on the score widens while the sample is thin.`}
         />
       </div>
 
@@ -158,15 +165,19 @@ export default function MethodologyPage() {
         <p className="mt-2 serif text-[16px] leading-relaxed text-zinc-200">
           a coin that ran and gave you a{" "}
           <strong className="text-green-400">real window to sell at a profit</strong> before it died
-          is <strong className="text-green-400">not</strong> held against the caller. dying isn&apos;t
-          the crime — almost everything here dies. only dumping and dead-on-arrival get you.
+          is <strong className="text-green-400">not</strong> scored as a rug. dying isn&apos;t the
+          crime — almost everything here dies. dumping and dead-on-arrival are the integrity
+          penalties. a separate read asks whether the settled calls lost or doubled.
         </p>
       </div>
 
       <p className="mt-3 serif text-[13px] leading-relaxed text-zinc-500">
-        whether a caller picks 2× winners is shown on every card and{" "}
-        <strong className="text-zinc-400">never scored</strong> — because picking doesn&apos;t
-        survive the test, character does.
+        someone can dump nobody and still grade down. zero dumps with a book that mostly loses is
+        an honest record and a bad one, and the letter says both. a caller at the usual dump, rug,
+        loss and 2× rates scores about the same as the old integrity-only grade. the typical
+        settled return is on the card and is not part of the letter: the middle call in this corpus
+        is down {pc(Math.abs(TRUST_PRIORS.typicalReturn.median))}, so a string of small losses can
+        sit above that middle and still be a wipeout.
       </p>
 
       {/* 5 · THE GRADE SCALE — the bam payoff. */}
@@ -233,15 +244,15 @@ function Stat({ tint, v, k }: { tint: string; v: string; k: string }) {
   );
 }
 
-function Sin({ tag, weight, body }: { tag: string; weight: string; body: string }) {
+function Sin({ tag, weight, body, tint = "red" }: { tag: string; weight: string; body: string; tint?: string }) {
   return (
-    <div className="flex items-start gap-3 border-2 border-red-500/40 bg-red-500/10 px-4 py-3">
-      <span className="silk mt-0.5 shrink-0 rounded bg-red-500/20 px-2 py-1 text-[11px] font-bold tracking-[0.08em] text-red-500">
+    <div className={`flex items-start gap-3 border-2 px-4 py-3 ${TINT_BORDER[tint]} ${TINT_BG[tint]}`}>
+      <span className={`silk mt-0.5 shrink-0 rounded px-2 py-1 text-[11px] font-bold tracking-[0.08em] ${TINT_TEXT[tint]}`}>
         {tag}
       </span>
       <div>
         <p className="serif text-[15px] leading-relaxed text-zinc-200">{body}</p>
-        <p className="silk mt-1 text-[9px] tracking-[0.08em] text-red-500/80">{weight}</p>
+        <p className={`silk mt-1 text-[9px] tracking-[0.08em] ${TINT_TEXT[tint]}`}>{weight}</p>
       </div>
     </div>
   );

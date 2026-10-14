@@ -115,10 +115,10 @@ export default async function Home({
           <ul className="space-y-2.5">
             {(
               [
-                ["S", "Chad", "text-green-400", "you were never their exit liquidity"],
-                ["A", "Solid", "text-green-400", "dumps and rugs at half the trench rate or less"],
-                ["B", "Fair", "text-lime-400", "measurably cleaner than the average caller"],
-                ["C", "Coinflip", "text-amber-400", "trench average. you are gambling, not following"],
+                ["S", "Chad", "text-green-400", "honest, and the settled calls are not a wipeout"],
+                ["A", "Solid", "text-green-400", "cleaner than most, and the picks hold up"],
+                ["B", "Fair", "text-lime-400", "fair on integrity, and the calls are not a wipeout"],
+                ["C", "Coinflip", "text-amber-400", "average, or honest calls that mostly lose"],
                 ["D", "Exit Liquidity", "text-orange-400", "they sell into the room they filled"],
                 ["F", "Larper", "text-red-400", "your bags funded their exit, repeatedly"],
                 ["—", "No record", "text-zinc-500", "under 3 settled calls. nothing to read, no grade"],

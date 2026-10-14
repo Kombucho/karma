@@ -102,11 +102,29 @@ check("karma is monotone decreasing in rug rate", (() => {
 // The regression that made every screenshot attackable: a thin clean record outscoring a proven one.
 check("a 3-call clean record does NOT outscore a 40-call clean record",
   karmaTrust({ dumpRate: 0, rugRate: 0, n: 3 }) < karmaTrust({ dumpRate: 0, rugRate: 0, n: 40 }), true);
-// The v2 bug, locked out: no amount of upside can lift a dumper, because upside is not an input.
-check("the opportunity axis is not an input to karma at all", (() => {
-  type K = Parameters<typeof karmaTrust>[0];
-  const withWin = { dumpRate: 0.5, rugRate: 0.5, n: 20, winRate: 1.0 } as K;
-  return karmaTrust(withWin) === karmaTrust({ dumpRate: 0.5, rugRate: 0.5, n: 20 });
+// Outcome is an input. Omitting it leaves the axis on the prior, so old call sites stay anchored.
+check("omitted win and loss rates sit on the prior", (() => {
+  const implied = karmaTrust({ dumpRate: 0.2, rugRate: 0.2, n: 40 });
+  const explicit = karmaTrust({ dumpRate: 0.2, rugRate: 0.2, n: 40, winRate: TRUST_PRIORS.win.p, lossRate: TRUST_PRIORS.loss.p });
+  return implied === explicit;
+})(), true);
+check("a higher settled win rate raises karma when integrity is held fixed",
+  karmaTrust({ dumpRate: 0, rugRate: 0, n: 40, winRate: 0.6, lossRate: TRUST_PRIORS.loss.p }) >
+    karmaTrust({ dumpRate: 0, rugRate: 0, n: 40, winRate: 0.05, lossRate: TRUST_PRIORS.loss.p }), true);
+check("a higher loss rate lowers karma when integrity is held fixed",
+  karmaTrust({ dumpRate: 0, rugRate: 0, n: 40, winRate: TRUST_PRIORS.win.p, lossRate: 0.7 }) <
+    karmaTrust({ dumpRate: 0, rugRate: 0, n: 40, winRate: TRUST_PRIORS.win.p, lossRate: 0.05 }), true);
+// Wins are scored, and they still cannot rescue a dumper. The integrity floor caps the letter.
+check("a perfect win rate cannot lift a heavy dumper out of the integrity floor", (() => {
+  const n = 200;
+  const dumpRate = D.p * 2;
+  const g = gradeWithFloor(
+    karmaTrust({ dumpRate, rugRate: 0, n, winRate: 1, lossRate: 0 }),
+    shrink(dumpRate, n, D),
+    shrink(0, n, R),
+    shrink(0, n, TRUST_PRIORS.loss),
+  );
+  return g.grade === "D" || g.grade === "F";
 })(), true);
 
 // ── Grades ──────────────────────────────────────────────────────────────────────
@@ -161,8 +179,17 @@ section("Trust breakdown — the object the card renders");
   check("shrunk dump sits between observation and prior", b.dump_rate > 0.1 && b.dump_rate < D.p, true);
   check("vs-market is the shrunk rate over the prior", Math.abs(b.dump_vs_market - b.dump_rate / D.p) < 1e-9, true);
   check("opportunity carries its own reliability", b.opportunity.reliability, TRUST_PRIORS.win.reliability);
-  check("opportunity is reported but did not touch karma",
-    b.karma === karmaTrust({ dumpRate: 0.1, rugRate: 0.3, n: 20 }), true);
+  check("karma uses the same observed rates the breakdown reports",
+    b.karma === karmaTrust({ dumpRate: 0.1, rugRate: 0.3, winRate: 0.2, lossRate: TRUST_PRIORS.loss.p, n: 20 }), true);
+}
+{
+  // @DEV_pscl's settled book: 29 losses, no dump, no rug, no 2×, 30 calls.
+  const poor = trustBreakdown({ dumps: 0, rugs: 0, twoX: 0, losses: 29, n: 30 });
+  check("a wipeout with no dumps is not an S", poor.grade === "S" || poor.grade === "A" || poor.grade === "B", false);
+  check("a wipeout with no dumps is named as poor picks", poor.verdict, "Honest but poor picks: 0 dumps, but 29 of 30 calls lost.");
+  check("a wipeout is not called safe to follow", /safe to follow/i.test(poor.verdict), false);
+  const same = trustBreakdown({ dumps: 0, rugs: 0, twoX: 0, losses: 29, n: 30, returns: [-0.01, -0.5] });
+  check("typical return is reported and does not move karma", same.karma === poor.karma && same.typical_return === -0.255, true);
 }
 {
   const thin = trustBreakdown({ dumps: 0, rugs: 0, twoX: 2, n: 3 });

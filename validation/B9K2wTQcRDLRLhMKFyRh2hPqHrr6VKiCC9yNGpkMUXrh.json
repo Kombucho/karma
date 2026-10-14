@@ -2,7 +2,7 @@
   "handle": "Xanse_crypto",
   "wallet": "B9K2wTQcRDLRLhMKFyRh2hPqHrr6VKiCC9yNGpkMUXrh",
   "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 14,
@@ -38,11 +38,11 @@
       "Hs8JDjxT2gGzSXe6KtycDhKkFGBu7BHR71emwJz5pump"
     ],
     "unproven": false,
-    "karma_score": 46,
+    "karma_score": 53,
     "grade": "B",
     "title": "Fair",
     "confidence": "low",
-    "verdict": "1 dump, 3 rugs in 11 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "1 dump, 3 rugs in 11 calls. 0 of 11 calls lost, 2 of 11 doubled.",
     "coverage": {
       "scored": 11,
       "incomplete": 0,
@@ -50,7 +50,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.4037622302279005,
-    "model": "trust-v3",
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 3.7,
@@ -853,10 +853,11 @@
     }
   ],
   "trust": {
-    "karma": 46,
+    "karma": 53,
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 11,
     "dump_rate": 0.15538864937689456,
     "rug_rate": 0.25724188143059695,
@@ -864,8 +865,14 @@
     "rug_rate_observed": 0.2727272727272727,
     "dump_vs_market": 0.7808474843060028,
     "rug_vs_market": 1.0248680535083543,
-    "karma_low": 25,
-    "karma_high": 67,
+    "loss_rate": 0.06722319599027048,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.3673398687992922,
+    "win_rate": 0.2378101839192515,
+    "win_vs_market": 0.9289460309345761,
+    "typical_return": -0.005174665366555531,
+    "karma_low": 29,
+    "karma_high": 77,
     "evidence_weight": 0.40346918154260697,
     "confidence": "low",
     "opportunity": {
@@ -873,9 +880,9 @@
       "vs_market": 0.7102272727272727,
       "reliability": 0.2
     },
-    "verdict": "1 dump, 3 rugs in 11 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "1 dump, 3 rugs in 11 calls. 0 of 11 calls lost, 2 of 11 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789719811
   },
   "identity": {

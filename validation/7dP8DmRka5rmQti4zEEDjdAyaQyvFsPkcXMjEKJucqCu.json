@@ -2,7 +2,7 @@
   "handle": "Jeetburner",
   "wallet": "7dP8DmRka5rmQti4zEEDjdAyaQyvFsPkcXMjEKJucqCu",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 25,
@@ -42,7 +42,7 @@
     "grade": "C",
     "title": "Coinflip",
     "confidence": "medium",
-    "verdict": "5 dumps, 3 rugs in 15 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "5 dumps, 3 rugs in 15 calls. 0 of 15 calls lost, 4 of 15 doubled.",
     "coverage": {
       "scored": 15,
       "incomplete": 0,
@@ -50,8 +50,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1.3158921921229614,
-    "karma_score": 36,
-    "model": "trust-v3",
+    "karma_score": 42,
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 2.6,
@@ -1427,10 +1427,11 @@
     }
   ],
   "trust": {
-    "karma": 36,
+    "karma": 42,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 15,
     "dump_rate": 0.2634520648534336,
     "rug_rate": 0.2329105047814536,
@@ -1438,8 +1439,14 @@
     "rug_rate_observed": 0.2,
     "dump_vs_market": 1.3238797228815757,
     "rug_vs_market": 0.927930297934078,
-    "karma_low": 19,
-    "karma_high": 53,
+    "loss_rate": 0.05465041766038278,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.29863616207859445,
+    "win_rate": 0.25927464442819254,
+    "win_vs_market": 1.012791579797627,
+    "typical_return": -0.4224711813945565,
+    "karma_low": 23,
+    "karma_high": 61,
     "evidence_weight": 0.479792046055337,
     "confidence": "medium",
     "opportunity": {
@@ -1447,9 +1454,9 @@
       "vs_market": 1.0416666666666667,
       "reliability": 0.2
     },
-    "verdict": "5 dumps, 3 rugs in 15 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "5 dumps, 3 rugs in 15 calls. 0 of 15 calls lost, 4 of 15 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789560228
   },
   "identity": {

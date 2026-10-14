@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { CardView } from "@/lib/karma/cards/model";
 import { ACCENT, CARD, TONE_FILL, labelInk } from "@/lib/karma/cards/palette";
-import { clamp01, ellipsize, monoFontSize, monoLines, phraseLines } from "@/lib/karma/cards/layout";
+import { clamp01, ellipsize, monoFontSize, monoLines, phraseLines, wrapText } from "@/lib/karma/cards/layout";
 
 /**
  * OG bitmap for a v2 card. Satori needs display:flex on every box and an explicit width
@@ -62,7 +62,8 @@ export function cardImage(card: CardView, opts?: { avatar?: string }) {
   const accent = ACCENT[card.accent];
   const wide = card.cells.some((c) => c.label);
   const lines = monoLines(card.hero, 220, 18, 72);
-  const phrase = phraseLines(card.phrase);
+  const phrase = card.phrase.trim() ? phraseLines(card.phrase) : [];
+  const scoreLines = card.score ? wrapText(card.score, 28) : [];
   const heroSize = monoFontSize(Math.max(...lines.map((l) => l.length)), 220, 18, 72);
   const phraseSize = monoFontSize(Math.max(...phrase.map((l) => l.length), 1), 220, 13, 18);
   const cells = card.cells.slice(0, wide ? 8 : 40);
@@ -104,14 +105,24 @@ export function cardImage(card: CardView, opts?: { avatar?: string }) {
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 12 }}>
-          {phrase.map((line) => (
-            <div key={line} style={{ display: "flex", color: accent, fontSize: phraseSize, lineHeight: 1.2 }}>
-              {line}
-            </div>
-          ))}
-        </div>
-        {card.score ? <div style={{ display: "flex", fontSize: 18, marginTop: 10, color: CARD.ink }}>{ellipsize(card.score, 32)}</div> : null}
+        {phrase.length ? (
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 12 }}>
+            {phrase.map((line) => (
+              <div key={line} style={{ display: "flex", color: accent, fontSize: phraseSize, lineHeight: 1.2 }}>
+                {line}
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {scoreLines.length ? (
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 10 }}>
+            {scoreLines.map((line, i) => (
+              <div key={`${i}-${line}`} style={{ display: "flex", fontSize: 15, lineHeight: 1.35, color: CARD.ink }}>
+                {line}
+              </div>
+            ))}
+          </div>
+        ) : null}
         <div style={{ display: "flex", marginTop: "auto", color: CARD.dim, fontSize: 12, letterSpacing: 1 }}>RECEIPTS, NOT VIBES</div>
       </div>
 

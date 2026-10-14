@@ -2,7 +2,7 @@
   "handle": "anglio",
   "wallet": "2ksQ77e9e5SS6VA6poanRGWfkU3R4R5wZnptbJHb2nx9",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -52,11 +52,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 50,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 30,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "medium",
-    "verdict": "5 dumps, 1 rug in 25 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "Not a standout dumper, but poor picks: 5 dumps in 25 calls, and 17 of 25 calls lost.",
     "coverage": {
       "scored": 25,
       "incomplete": 46,
@@ -70,7 +70,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3902,10 +3902,11 @@
     }
   ],
   "trust": {
-    "karma": 50,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 30,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "grade_floored": false,
+    "floor": null,
     "n": 25,
     "dump_rate": 0.19960586166993058,
     "rug_rate": 0.1501197838011904,
@@ -3913,8 +3914,14 @@
     "rug_rate_observed": 0.04,
     "dump_vs_market": 1.0030445310046763,
     "rug_vs_market": 0.5980867880525513,
-    "karma_low": 32,
-    "karma_high": 68,
+    "loss_rate": 0.5788657599464297,
+    "loss_rate_observed": 0.68,
+    "loss_vs_market": 3.163200874024206,
+    "win_rate": 0.1982360754963167,
+    "win_vs_market": 0.7743596699074871,
+    "typical_return": -0.2917922508884452,
+    "karma_low": 18,
+    "karma_high": 42,
     "evidence_weight": 0.6058616699305679,
     "confidence": "medium",
     "opportunity": {
@@ -3922,9 +3929,9 @@
       "vs_market": 0.46875,
       "reliability": 0.2
     },
-    "verdict": "5 dumps, 1 rug in 25 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Not a standout dumper, but poor picks: 5 dumps in 25 calls, and 17 of 25 calls lost.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

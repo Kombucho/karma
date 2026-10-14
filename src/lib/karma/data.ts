@@ -1,9 +1,10 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
-import { GRADE_TITLES } from "./scoring.config";
+import { GRADE_TITLES, TRUST_PRIORS } from "./scoring.config";
 import type { Grade, Label } from "./types";
 import { getStoredCallerReport, listStoredBoardReports } from "./caller-store";
 import { mergeRows, rowFromReport, splitBoard } from "./board";
+import { scoredTrust } from "./engine/rules";
 
 /**
  * Server-side reader for the on-disk scoring output. The callout-first pivot
@@ -91,6 +92,15 @@ export interface Trust {
   model: string;
   priors_version: string;
   as_of: number;
+  /** Set when a floor, not the karma band, decided the letter. */
+  floor?: "integrity" | "outcome" | null;
+  loss_rate?: number;
+  loss_rate_observed?: number;
+  loss_vs_market?: number;
+  win_rate?: number;
+  win_vs_market?: number;
+  /** Median settled copy return. Shown, not an input to the letter. */
+  typical_return?: number | null;
 }
 
 export interface Kol {
@@ -294,9 +304,25 @@ export function getWalletReport(wallet: string): WalletReport | null {
 export async function getLatestWalletReport(wallet: string): Promise<WalletReport | null> {
   const file = getWalletReport(wallet);
   const stored = (await getStoredCallerReport(wallet)) as WalletReport | null;
-  if (!stored) return file;
-  if (!file) return stored;
-  return stored.computed_at > file.computed_at ? { ...stored, identity: stored.identity ?? file.identity, handle: stored.handle ?? file.handle } : file;
+  const report = !stored ? file : !file ? stored : stored.computed_at > file.computed_at ? { ...stored, identity: stored.identity ?? file.identity, handle: stored.handle ?? file.handle } : file;
+  return report ? freshenTrust(report) : null;
+}
+
+/**
+ * Recompute the letter from the stored tokens. A row written by an older model can still say S
+ * after the calls have been counted; the page, the score API, and the card image all read this.
+ */
+function freshenTrust(report: WalletReport): WalletReport {
+  if (!Array.isArray(report.tokens)) return report;
+  const t = scoredTrust(report.tokens);
+  if (!t) return report;
+  return {
+    ...report,
+    trust: { ...t, model: "trust-v4", priors_version: TRUST_PRIORS.version, as_of: report.computed_at },
+    score: report.score
+      ? { ...report.score, karma_score: t.karma, grade: t.grade, title: t.title, verdict: t.verdict, confidence: t.confidence }
+      : report.score,
+  };
 }
 
 let _gradeIndex: Map<string, { grade: Grade | null; title: string | null }> | null = null;

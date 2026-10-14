@@ -2,7 +2,7 @@
   "handle": "Bymotionn",
   "wallet": "DJQwtiowTJmAvAu4vhCaFgPiS3nnKD5r5agZgBQEdHK2",
   "computed_at": 1791881154,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -51,7 +51,7 @@
     "grade": "D",
     "title": "Exit Liquidity",
     "confidence": "medium",
-    "verdict": "Dumped into their own buyers on 12 of 25 calls. 1.9× the trench average.",
+    "verdict": "Dumped into their own buyers on 12 of 25 calls. 9 of 25 doubled.",
     "coverage": {
       "scored": 25,
       "incomplete": 4,
@@ -65,7 +65,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -1700,6 +1700,7 @@
     "grade": "D",
     "title": "Exit Liquidity",
     "grade_floored": false,
+    "floor": null,
     "n": 25,
     "dump_rate": 0.3692471292504896,
     "rug_rate": 0.2648650534112108,
@@ -1707,8 +1708,14 @@
     "rug_rate_observed": 0.28,
     "dump_vs_market": 1.855513212314018,
     "rug_vs_market": 1.0552392566183697,
-    "karma_low": 14,
-    "karma_high": 36,
+    "loss_rate": 0.19654067991768473,
+    "loss_rate_observed": 0.2,
+    "loss_vs_market": 1.0739927864354357,
+    "win_rate": 0.3001724128557578,
+    "win_vs_market": 1.1725484877178038,
+    "typical_return": -0.5931107000992588,
+    "karma_low": 11,
+    "karma_high": 39,
     "evidence_weight": 0.6058616699305679,
     "confidence": "medium",
     "opportunity": {
@@ -1716,9 +1723,9 @@
       "vs_market": 1.40625,
       "reliability": 0.2
     },
-    "verdict": "Dumped into their own buyers on 12 of 25 calls. 1.9× the trench average.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Dumped into their own buyers on 12 of 25 calls. 9 of 25 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791881154
   },
   "identity": {

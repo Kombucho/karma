@@ -150,7 +150,7 @@ function CoinHeader({ mint, name, symbol, logo }: { mint: string; name: string |
 }
 
 async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
-
+  const storedPromise = getStoredScan<CoinScan>(mint);
   let got: Awaited<ReturnType<typeof getScan>>;
   try {
     got = await getScan(mint);
@@ -180,7 +180,9 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
       </Shell>
     );
   }
-  const scan = got;
+  const storedCard = await storedPromise;
+  let scan = got;
+  if (storedCard && !storedCard.scan.partial && storedCard.scan.checked_at >= scan.checked_at) scan = storedCard.scan;
 
   // Ineligible: say why, never render a hollow scan.
   if (!scan.eligible || !scan.summary) {

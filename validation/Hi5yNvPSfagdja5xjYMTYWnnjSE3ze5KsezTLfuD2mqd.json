@@ -2,7 +2,7 @@
   "handle": "mastern0de3",
   "wallet": "Hi5yNvPSfagdja5xjYMTYWnnjSE3ze5KsezTLfuD2mqd",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -34,10 +34,10 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "grade": "C",
-    "title": "Coinflip",
+    "grade": "B",
+    "title": "Fair",
     "confidence": "medium",
-    "verdict": "4 dumps, 4 rugs in 18 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "4 dumps, 4 rugs in 18 calls. 0 of 18 calls lost, 5 of 18 doubled.",
     "coverage": {
       "scored": 22,
       "incomplete": 0,
@@ -45,8 +45,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1.0520243852736386,
-    "karma_score": 41,
-    "model": "trust-v3",
+    "karma_score": 47,
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 3.6,
@@ -1399,10 +1399,11 @@
     }
   ],
   "trust": {
-    "karma": 41,
-    "grade": "C",
-    "title": "Coinflip",
+    "karma": 47,
+    "grade": "B",
+    "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 18,
     "dump_rate": 0.21119955511483934,
     "rug_rate": 0.2395625302483005,
@@ -1410,8 +1411,14 @@
     "rug_rate_observed": 0.2222222222222222,
     "dump_vs_market": 1.0613042970594941,
     "rug_vs_market": 0.9544323914274919,
-    "karma_low": 24,
-    "karma_high": 58,
+    "loss_rate": 0.04792749525726387,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.26189888118723426,
+    "win_rate": 0.2635587733190728,
+    "win_vs_market": 1.029526458277628,
+    "typical_return": -0.6760301440225984,
+    "karma_low": 27,
+    "karma_high": 67,
     "evidence_weight": 0.5253396939404498,
     "confidence": "medium",
     "opportunity": {
@@ -1419,9 +1426,9 @@
       "vs_market": 1.0850694444444444,
       "reliability": 0.2
     },
-    "verdict": "4 dumps, 4 rugs in 18 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "4 dumps, 4 rugs in 18 calls. 0 of 18 calls lost, 5 of 18 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789560228
   },
   "identity": {

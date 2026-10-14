@@ -2,7 +2,7 @@
   "handle": "sprayche",
   "wallet": "BN73buQDU4WLMmRkRSjV4qKkEvFVYNC8g1YNfuPe95Aj",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 3,
@@ -38,11 +38,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 47,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 32,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "low",
-    "verdict": "0 dumps, 0 rugs in 3 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 3 calls, and 3 of 3 calls lost.",
     "coverage": {
       "scored": 3,
       "incomplete": 0,
@@ -56,7 +56,7 @@
       "title": null,
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -227,10 +227,11 @@
     }
   ],
   "trust": {
-    "karma": 47,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 32,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "grade_floored": false,
+    "floor": null,
     "n": 3,
     "dump_rate": 0.1680088187625131,
     "rug_rate": 0.22614009469678817,
@@ -238,8 +239,14 @@
     "rug_rate_observed": 0,
     "dump_vs_market": 0.8442654209171513,
     "rug_vs_market": 0.9009565525768453,
-    "karma_low": 22,
-    "karma_high": 72,
+    "loss_rate": 0.44410849739234903,
+    "loss_rate_observed": 1,
+    "loss_vs_market": 2.4268223901221257,
+    "win_rate": 0.23516455659572005,
+    "win_vs_market": 0.9186115492020315,
+    "typical_return": -0.32986696209881183,
+    "karma_low": 13,
+    "karma_high": 51,
     "evidence_weight": 0.15573457908284874,
     "confidence": "low",
     "opportunity": {
@@ -247,9 +254,9 @@
       "vs_market": 0,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 0 rugs in 3 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 3 calls, and 3 of 3 calls lost.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

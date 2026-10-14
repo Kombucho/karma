@@ -2,7 +2,7 @@
   "handle": "AltcoinSherpa",
   "wallet": "9bp5HxehjiPfNdVAfGeST3CUifhWCC7j6tjNVq8B4KGE",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 15,
@@ -38,11 +38,11 @@
       "0xeb24a2663af4ee979dcbfe39cb95b5f12d369c4b"
     ],
     "unproven": false,
-    "karma_score": 63,
-    "grade": "A",
-    "title": "Solid",
+    "karma_score": 45,
+    "grade": "C",
+    "title": "Coinflip",
     "confidence": "medium",
-    "verdict": "0 dumps, 0 rugs in 16 calls. Cleaner than the trenches on both counts.",
+    "verdict": "Honest record: 0 dumps and 0 rugs. 7 of 16 calls lost, 1 of 16 doubled.",
     "coverage": {
       "scored": 16,
       "incomplete": 0,
@@ -56,7 +56,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -1245,10 +1245,11 @@
     }
   ],
   "trust": {
-    "karma": 63,
-    "grade": "A",
-    "title": "Solid",
+    "karma": 45,
+    "grade": "C",
+    "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 16,
     "dump_rate": 0.10031276504909635,
     "rug_rate": 0.1582297441847208,
@@ -1256,8 +1257,14 @@
     "rug_rate_observed": 0,
     "dump_vs_market": 0.5040842464778711,
     "rug_vs_market": 0.6303973871901227,
-    "karma_low": 39,
-    "karma_high": 87,
+    "loss_rate": 0.3648920685805879,
+    "loss_rate_observed": 0.4375,
+    "loss_vs_market": 1.993945729948568,
+    "win_rate": 0.19390646927947972,
+    "win_vs_market": 0.7574471456229677,
+    "typical_return": -0.05576628897697322,
+    "karma_low": 25,
+    "karma_high": 65,
     "evidence_weight": 0.4959157535221289,
     "confidence": "medium",
     "opportunity": {
@@ -1265,9 +1272,9 @@
       "vs_market": 0.244140625,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 0 rugs in 16 calls. Cleaner than the trenches on both counts.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Honest record: 0 dumps and 0 rugs. 7 of 16 calls lost, 1 of 16 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

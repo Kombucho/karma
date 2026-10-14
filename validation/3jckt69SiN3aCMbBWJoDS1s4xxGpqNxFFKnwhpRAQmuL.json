@@ -2,7 +2,7 @@
   "handle": "pavelbtc",
   "wallet": "3jckt69SiN3aCMbBWJoDS1s4xxGpqNxFFKnwhpRAQmuL",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 20,
@@ -37,7 +37,7 @@
     "grade": "C",
     "title": "Coinflip",
     "confidence": "low",
-    "verdict": "1 dump, 2 rugs in 4 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "1 dump, 2 rugs in 4 calls. 0 of 4 calls lost, 0 of 4 doubled.",
     "coverage": {
       "scored": 20,
       "incomplete": 0,
@@ -45,8 +45,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1,
-    "karma_score": 38,
-    "model": "trust-v3",
+    "karma_score": 44,
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -291,10 +291,11 @@
     }
   ],
   "trust": {
-    "karma": 38,
+    "karma": 44,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 4,
     "dump_rate": 0.20906734037250194,
     "rug_rate": 0.28283152327712185,
@@ -302,8 +303,14 @@
     "rug_rate_observed": 0.5,
     "dump_vs_market": 1.050589650113075,
     "rug_vs_market": 1.1268188178371388,
-    "karma_low": 17,
-    "karma_high": 59,
+    "loss_rate": 0.11252663203740948,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.6148996286197239,
+    "win_rate": 0.22895317518453823,
+    "win_vs_market": 0.8943483405646024,
+    "typical_return": -0.7828266188950892,
+    "karma_low": 18,
+    "karma_high": 70,
     "evidence_weight": 0.19739883083337115,
     "confidence": "low",
     "opportunity": {
@@ -311,9 +318,9 @@
       "vs_market": 0,
       "reliability": 0.2
     },
-    "verdict": "1 dump, 2 rugs in 4 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "1 dump, 2 rugs in 4 calls. 0 of 4 calls lost, 0 of 4 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789560228
   },
   "identity": {

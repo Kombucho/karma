@@ -2,7 +2,7 @@
   "handle": "pockethitlers",
   "wallet": "9RrKUhRpbPDNxR7x88ZsCgdtqPHUfwYPjj4JdpV4FBj9",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -41,11 +41,11 @@
       "0xc6a8f89ffb04bf8c9a9f15f1fbbf4a169e5dca3d"
     ],
     "unproven": false,
-    "karma_score": 64,
-    "grade": "A",
-    "title": "Solid",
+    "karma_score": 68,
+    "grade": "S",
+    "title": "Chad",
     "confidence": "high",
-    "verdict": "0 dumps, 6 rugs in 39 calls. Cleaner than the trenches on both counts.",
+    "verdict": "Honest, and the picks landed: 0 dumps, 15 of 39 doubled.",
     "coverage": {
       "scored": 39,
       "incomplete": 3,
@@ -59,7 +59,7 @@
       "title": "Fair",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3281,10 +3281,11 @@
     }
   ],
   "trust": {
-    "karma": 64,
-    "grade": "A",
-    "title": "Solid",
+    "karma": 68,
+    "grade": "S",
+    "title": "Chad",
     "grade_floored": false,
+    "floor": null,
     "n": 39,
     "dump_rate": 0.05856383968628493,
     "rug_rate": 0.19384183108152495,
@@ -3292,8 +3293,14 @@
     "rug_rate_observed": 0.15384615384615385,
     "dump_vs_market": 0.294290651689874,
     "rug_vs_market": 0.772278211480179,
-    "karma_low": 45,
-    "karma_high": 83,
+    "loss_rate": 0.17998150804452298,
+    "loss_rate_observed": 0.1794871794871795,
+    "loss_vs_market": 0.9835055084400163,
+    "win_rate": 0.3248441070761933,
+    "win_vs_market": 1.2689222932663802,
+    "typical_return": -0.2103876170000406,
+    "karma_low": 41,
+    "karma_high": 95,
     "evidence_weight": 0.705709348310126,
     "confidence": "high",
     "opportunity": {
@@ -3301,9 +3308,9 @@
       "vs_market": 1.5024038461538463,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 6 rugs in 39 calls. Cleaner than the trenches on both counts.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Honest, and the picks landed: 0 dumps, 15 of 39 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

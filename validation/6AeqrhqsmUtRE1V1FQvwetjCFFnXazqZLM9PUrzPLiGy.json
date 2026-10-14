@@ -2,7 +2,7 @@
   "handle": "bobdotjpg",
   "wallet": "6AeqrhqsmUtRE1V1FQvwetjCFFnXazqZLM9PUrzPLiGy",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 5,
@@ -38,11 +38,11 @@
       "8t5C4AWDg4CroMChxdo7rG2e8nJM31QG2GG7Czx9X7x2"
     ],
     "unproven": false,
-    "karma_score": 50,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 38,
+    "grade": "C",
+    "title": "Coinflip",
     "confidence": "low",
-    "verdict": "0 dumps, 0 rugs in 5 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 5 calls, and 3 of 5 calls lost.",
     "coverage": {
       "scored": 5,
       "incomplete": 0,
@@ -56,7 +56,7 @@
       "title": null,
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -336,10 +336,11 @@
     }
   ],
   "trust": {
-    "karma": 50,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 38,
+    "grade": "C",
+    "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 5,
     "dump_rate": 0.1522062964242529,
     "rug_rate": 0.21213316160471848,
@@ -347,8 +348,14 @@
     "rug_rate_observed": 0,
     "dump_vs_market": 0.7648557609258939,
     "rug_vs_market": 0.8451520382658106,
-    "karma_low": 25,
-    "karma_high": 75,
+    "loss_rate": 0.36610510736955837,
+    "loss_rate_observed": 0.6,
+    "loss_vs_market": 2.0005743572107013,
+    "win_rate": 0.24879469689691613,
+    "win_vs_market": 0.9718542847535786,
+    "typical_return": -0.5825819399103365,
+    "karma_low": 17,
+    "karma_high": 59,
     "evidence_weight": 0.23514423907410606,
     "confidence": "low",
     "opportunity": {
@@ -356,9 +363,9 @@
       "vs_market": 0.78125,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 0 rugs in 5 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 5 calls, and 3 of 5 calls lost.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

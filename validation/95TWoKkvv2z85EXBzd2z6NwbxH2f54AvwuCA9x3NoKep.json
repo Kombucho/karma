@@ -2,7 +2,7 @@
   "handle": "cryptokillua99",
   "wallet": "95TWoKkvv2z85EXBzd2z6NwbxH2f54AvwuCA9x3NoKep",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -37,7 +37,7 @@
     "grade": "C",
     "title": "Coinflip",
     "confidence": "low",
-    "verdict": "2 dumps, 0 rugs in 3 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "2 dumps, 0 rugs in 3 calls. 0 of 3 calls lost, 0 of 3 doubled.",
     "coverage": {
       "scored": 15,
       "incomplete": 0,
@@ -45,8 +45,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1.1696171247858256,
-    "karma_score": 36,
-    "model": "trust-v3",
+    "karma_score": 41,
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -382,10 +382,11 @@
     }
   ],
   "trust": {
-    "karma": 36,
+    "karma": 41,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 3,
     "dump_rate": 0.27183187148441224,
     "rug_rate": 0.22614009469678817,
@@ -393,8 +394,14 @@
     "rug_rate_observed": 0,
     "dump_vs_market": 1.3659893039417699,
     "rug_vs_market": 0.9009565525768453,
-    "karma_low": 15,
-    "karma_high": 57,
+    "loss_rate": 0.12451425333806623,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.6804057559457172,
+    "win_rate": 0.23516455659572005,
+    "win_vs_market": 0.9186115492020315,
+    "typical_return": -0.5488712481530862,
+    "karma_low": 14,
+    "karma_high": 68,
     "evidence_weight": 0.15573457908284874,
     "confidence": "low",
     "opportunity": {
@@ -402,9 +409,9 @@
       "vs_market": 0,
       "reliability": 0.2
     },
-    "verdict": "2 dumps, 0 rugs in 3 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "2 dumps, 0 rugs in 3 calls. 0 of 3 calls lost, 0 of 3 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789560228
   },
   "identity": {

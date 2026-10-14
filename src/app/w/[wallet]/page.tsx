@@ -117,7 +117,8 @@ export default async function CardPage({
   const gs = GRADE_STYLE[grade];
   const shareText =
     `${handle ? `@${handle}` : shortWallet(wallet)} is a Karma ${grade} — ${gs.title}, ${t.karma}/100.\n\n` +
-    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the trench average, over ${t.n} ${fomo ? "Fomo calls" : apes ? "apes (buys graded as calls)" : "calls"}.\n\n` +
+    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the usual rate` +
+    `${t.loss_vs_market != null ? `, and settled calls lost at ${vsMarket(t.loss_vs_market)} that rate` : ""}, over ${t.n} ${fomo ? "Fomo calls" : apes ? "apes (buys graded as calls)" : "calls"}.\n\n` +
     `receipts, not vibes:`;
 
   const card = callerCard({ handle, wallet, trust: t, tokens: report.tokens, basis: fomo ? "fomo" : apes ? "apes" : "calls" });
@@ -135,8 +136,8 @@ export default async function CardPage({
       <V2Card card={card} />
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
       <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-400" style={{ borderColor: "#2a2823" }}>
-        1.00× is the trench average: {rate(TRUST_PRIORS.dump.p)} of calls sold into, {rate(TRUST_PRIORS.rug.p)} that rug.
-        The 2× rate is shown and never scored.{" "}
+        1.00× is the usual rate: {rate(TRUST_PRIORS.dump.p)} of calls sold into, {rate(TRUST_PRIORS.rug.p)} that die on holders, {rate(TRUST_PRIORS.loss.p)} that settle as a loss.
+        The letter uses integrity and how the settled calls turned out.{" "}
         <Link href="/methodology" className="underline hover:text-foreground">How the grade is built</Link>
         {" · "}
         <a href={`/api/card/caller/${wallet}`} className="underline hover:text-foreground">card image</a>

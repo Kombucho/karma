@@ -2,7 +2,7 @@
   "handle": "PUNISHEDJINGTAO",
   "wallet": "7yuqR9JAgohMibPrB8rpryCzTrQSU9Fprrsuj2Z5VRf7",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -43,11 +43,11 @@
       "0x6a77e39240da69ea788e4cf93663d2c41ea4b12b"
     ],
     "unproven": false,
-    "karma_score": 31,
+    "karma_score": 36,
     "grade": "D",
     "title": "Exit Liquidity",
     "confidence": "high",
-    "verdict": "13 dumps, 12 rugs in 40 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "13 dumps, 12 rugs in 40 calls. 1 of 40 calls lost, 17 of 40 doubled.",
     "coverage": {
       "scored": 40,
       "incomplete": 13,
@@ -61,7 +61,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3558,10 +3558,11 @@
     }
   ],
   "trust": {
-    "karma": 31,
+    "karma": 36,
     "grade": "D",
     "title": "Exit Liquidity",
-    "grade_floored": false,
+    "grade_floored": true,
+    "floor": "integrity",
     "n": 40,
     "dump_rate": 0.28857843025248486,
     "rug_rate": 0.28012777014360635,
@@ -3569,8 +3570,14 @@
     "rug_rate_observed": 0.3,
     "dump_vs_market": 1.450142865590376,
     "rug_vs_market": 1.1160468930024157,
-    "karma_low": 20,
-    "karma_high": 42,
+    "loss_rate": 0.0467546448887575,
+    "loss_rate_observed": 0.025,
+    "loss_vs_market": 0.25548986278009567,
+    "win_rate": 0.3475241753798163,
+    "win_vs_market": 1.3575163100774073,
+    "typical_return": -0.7483185172024016,
+    "karma_low": 23,
+    "karma_high": 49,
     "evidence_weight": 0.7109399226387688,
     "confidence": "high",
     "opportunity": {
@@ -3578,9 +3585,9 @@
       "vs_market": 1.66015625,
       "reliability": 0.2
     },
-    "verdict": "13 dumps, 12 rugs in 40 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "13 dumps, 12 rugs in 40 calls. 1 of 40 calls lost, 17 of 40 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

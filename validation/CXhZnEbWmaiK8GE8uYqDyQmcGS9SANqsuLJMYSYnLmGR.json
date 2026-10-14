@@ -2,7 +2,7 @@
   "handle": "CoinSmuggling",
   "wallet": "CXhZnEbWmaiK8GE8uYqDyQmcGS9SANqsuLJMYSYnLmGR",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -56,7 +56,7 @@
     "grade": "B",
     "title": "Fair",
     "confidence": "high",
-    "verdict": "5 dumps, 6 rugs in 40 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "5 dumps, 6 rugs in 40 calls. 7 of 40 calls lost, 8 of 40 doubled.",
     "coverage": {
       "scored": 40,
       "incomplete": 0,
@@ -70,7 +70,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -2966,6 +2966,7 @@
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 40,
     "dump_rate": 0.14639044572473112,
     "rug_rate": 0.1909611268468523,
@@ -2973,8 +2974,14 @@
     "rug_rate_observed": 0.15,
     "dump_vs_market": 0.7356303805262869,
     "rug_vs_market": 0.7608013021786943,
-    "karma_low": 37,
-    "karma_high": 69,
+    "loss_rate": 0.17610150100702568,
+    "loss_rate_observed": 0.175,
+    "loss_vs_market": 0.9623032841913972,
+    "win_rate": 0.2256724625960372,
+    "win_vs_market": 0.8815330570157703,
+    "typical_return": -0.17466424782035006,
+    "karma_low": 31,
+    "karma_high": 75,
     "evidence_weight": 0.7109399226387688,
     "confidence": "high",
     "opportunity": {
@@ -2982,9 +2989,9 @@
       "vs_market": 0.78125,
       "reliability": 0.2
     },
-    "verdict": "5 dumps, 6 rugs in 40 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "5 dumps, 6 rugs in 40 calls. 7 of 40 calls lost, 8 of 40 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

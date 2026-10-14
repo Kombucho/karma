@@ -2,7 +2,7 @@
   "handle": "0xsolomon",
   "wallet": "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 6,
@@ -37,10 +37,10 @@
       "2NYqgQ9tQjbMAXSSJyXAN7xa87oBDUEFHtpyJWKmLxdr"
     ],
     "unproven": false,
-    "grade": "B",
-    "title": "Fair",
+    "grade": "A",
+    "title": "Solid",
     "confidence": "low",
-    "verdict": "0 dumps, 0 rugs in 4 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "0 dumps, 0 rugs in 4 calls. 0 of 4 calls lost, 1 of 4 doubled.",
     "coverage": {
       "scored": 4,
       "incomplete": 0,
@@ -48,8 +48,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1.473870900514865,
-    "karma_score": 49,
-    "model": "trust-v3",
+    "karma_score": 56,
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -392,10 +392,11 @@
     }
   ],
   "trust": {
-    "karma": 49,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 56,
+    "grade": "A",
+    "title": "Solid",
     "grade_floored": false,
+    "floor": null,
     "n": 4,
     "dump_rate": 0.15971763266415914,
     "rug_rate": 0.21891280183711814,
@@ -403,8 +404,14 @@
     "rug_rate_observed": 0,
     "dump_vs_market": 0.8026011691666288,
     "rug_vs_market": 0.8721625571199926,
-    "karma_low": 24,
-    "karma_high": 74,
+    "loss_rate": 0.11252663203740948,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.6148996286197239,
+    "win_rate": 0.2553660900433876,
+    "win_vs_market": 0.9975237892319828,
+    "typical_return": 0.27577454802536905,
+    "karma_low": 25,
+    "karma_high": 87,
     "evidence_weight": 0.19739883083337115,
     "confidence": "low",
     "opportunity": {
@@ -412,9 +419,9 @@
       "vs_market": 0.9765625,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 0 rugs in 4 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "0 dumps, 0 rugs in 4 calls. 0 of 4 calls lost, 1 of 4 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789560228
   },
   "identity": {

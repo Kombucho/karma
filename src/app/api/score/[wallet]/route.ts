@@ -32,7 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ wallet:
 
   const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
-  const market = { dump: TRUST_PRIORS.dump.p, rug: TRUST_PRIORS.rug.p, two_x: TRUST_PRIORS.win.p };
+  const market = { dump: TRUST_PRIORS.dump.p, rug: TRUST_PRIORS.rug.p, two_x: TRUST_PRIORS.win.p, loss: TRUST_PRIORS.loss.p };
 
   if (!report) {
     return Response.json(
@@ -97,8 +97,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ wallet:
         observed: { dump_rate: t.dump_rate_observed, rug_rate: t.rug_rate_observed },
       },
 
-      /** Reported, never scored — reliability 0.20 means it does not predict. See /methodology. */
+      /** Observed 2× rate. The shrunk rate is in `outcomes` and it moves the letter. */
       opportunity: t.opportunity,
+      outcomes: {
+        loss_rate: t.loss_rate ?? null,
+        loss_rate_observed: t.loss_rate_observed ?? null,
+        loss_vs_market: t.loss_vs_market ?? null,
+        win_rate: t.win_rate ?? null,
+        win_vs_market: t.win_vs_market ?? null,
+        typical_return: t.typical_return ?? null,
+      },
 
       market,
       model: t.model,

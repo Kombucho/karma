@@ -73,7 +73,7 @@ async function main() {
   console.log(`\n  Scored: ${scored.length}  ·  no callout record: ${norecord.length}  ·  total files: ${rows.length}`);
   console.log(`  behaviour buckets: ${[...buckets.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(" · ")}`);
   console.log(`  Reference — market rates: dump ${(TRUST_PRIORS.dump.p * 100).toFixed(1)}%  rug ${(TRUST_PRIORS.rug.p * 100).toFixed(1)}%  2x ${(TRUST_PRIORS.win.p * 100).toFixed(1)}%`);
-  console.log(`  "!" after a grade = capped by an integrity floor.  KARMA shows the point estimate and its 95% band.`);
+  console.log(`  "!" after a grade = capped by a floor.  KARMA shows the point estimate and its 95% band.`);
 
   await writeFile(
     OUT_JSON,

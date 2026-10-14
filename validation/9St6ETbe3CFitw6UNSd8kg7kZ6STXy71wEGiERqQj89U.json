@@ -2,7 +2,7 @@
   "handle": "trenchguerilla",
   "wallet": "9St6ETbe3CFitw6UNSd8kg7kZ6STXy71wEGiERqQj89U",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -40,11 +40,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 24,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "karma_score": 22,
+    "grade": "F",
+    "title": "Larper",
     "confidence": "medium",
-    "verdict": "16 of 32 calls round-tripped to zero on whoever held. 1.5× the trench rug rate.",
+    "verdict": "16 of 32 calls died on holders.",
     "coverage": {
       "scored": 32,
       "incomplete": 25,
@@ -58,7 +58,7 @@
       "title": "Larper",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3677,10 +3677,11 @@
     }
   ],
   "trust": {
-    "karma": 24,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "karma": 22,
+    "grade": "F",
+    "title": "Larper",
     "grade_floored": false,
+    "floor": null,
     "n": 32,
     "dump_rate": 0.2949730588481516,
     "rug_rate": 0.38539088057936527,
@@ -3688,8 +3689,14 @@
     "rug_rate_observed": 0.5,
     "dump_vs_market": 1.4822766776289025,
     "rug_vs_market": 1.5354218349775508,
-    "karma_low": 14,
-    "karma_high": 34,
+    "loss_rate": 0.21280183151772927,
+    "loss_rate_observed": 0.21875,
+    "loss_vs_market": 1.1628515383482474,
+    "win_rate": 0.2530847369784918,
+    "win_vs_market": 0.9886122538222336,
+    "typical_return": -0.8225125656228983,
+    "karma_low": 11,
+    "karma_high": 33,
     "evidence_weight": 0.6630263132860215,
     "confidence": "medium",
     "opportunity": {
@@ -3697,9 +3704,9 @@
       "vs_market": 0.9765625,
       "reliability": 0.2
     },
-    "verdict": "16 of 32 calls round-tripped to zero on whoever held. 1.5× the trench rug rate.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "16 of 32 calls died on holders.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

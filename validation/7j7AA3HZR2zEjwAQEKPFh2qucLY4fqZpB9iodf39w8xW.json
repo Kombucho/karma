@@ -2,7 +2,7 @@
   "handle": "MazeCCC",
   "wallet": "7j7AA3HZR2zEjwAQEKPFh2qucLY4fqZpB9iodf39w8xW",
   "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -36,11 +36,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 31,
+    "karma_score": 36,
     "grade": "D",
     "title": "Exit Liquidity",
     "confidence": "medium",
-    "verdict": "13 of 23 calls round-tripped to zero on whoever held. 1.6× the trench rug rate.",
+    "verdict": "13 of 23 calls died on holders.",
     "coverage": {
       "scored": 23,
       "incomplete": 0,
@@ -48,7 +48,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.1126824479566855,
-    "model": "trust-v3",
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 2.4,
@@ -1749,10 +1749,11 @@
     }
   ],
   "trust": {
-    "karma": 31,
+    "karma": 36,
     "grade": "D",
     "title": "Exit Liquidity",
-    "grade_floored": false,
+    "grade_floored": true,
+    "floor": "integrity",
     "n": 23,
     "dump_rate": 0.18430443425791665,
     "rug_rate": 0.3947072530784018,
@@ -1760,8 +1761,14 @@
     "rug_rate_observed": 0.5652173913043478,
     "dump_vs_market": 0.9261529359694304,
     "rug_vs_market": 1.572538856886063,
-    "karma_low": 18,
-    "karma_high": 44,
+    "loss_rate": 0.03977292787803199,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.21733840370509283,
+    "win_rate": 0.2755567144719687,
+    "win_vs_market": 1.0763934159061277,
+    "typical_return": -0.8306832661006799,
+    "karma_low": 21,
+    "karma_high": 51,
     "evidence_weight": 0.5857851162355583,
     "confidence": "medium",
     "opportunity": {
@@ -1769,9 +1776,9 @@
       "vs_market": 1.188858695652174,
       "reliability": 0.2
     },
-    "verdict": "13 of 23 calls round-tripped to zero on whoever held. 1.6× the trench rug rate.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "13 of 23 calls died on holders.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789719811
   },
   "identity": {

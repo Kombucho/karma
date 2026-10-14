@@ -2,7 +2,7 @@
   "handle": "TLowNFTs",
   "wallet": "GFHyYGrvQ2dTTRyTAi9dgKyEP5rgegCAduPnS3nAHJ8t",
   "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -37,11 +37,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 68,
+    "karma_score": 78,
     "grade": "S",
     "title": "Chad",
     "confidence": "medium",
-    "verdict": "0 dumps, 0 rugs in 23 calls. Cleaner than the trenches on both counts.",
+    "verdict": "Honest record: 0 dumps and 0 rugs. 0 of 23 calls lost, 9 of 23 doubled.",
     "coverage": {
       "scored": 23,
       "incomplete": 0,
@@ -49,7 +49,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.474565786584623,
-    "model": "trust-v3",
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 7.8,
@@ -1720,10 +1720,11 @@
     }
   ],
   "trust": {
-    "karma": 68,
+    "karma": 78,
     "grade": "S",
     "title": "Chad",
     "grade_floored": false,
+    "floor": null,
     "n": 23,
     "dump_rate": 0.0824287618691239,
     "rug_rate": 0.13620520658342136,
@@ -1731,8 +1732,14 @@
     "rug_rate_observed": 0,
     "dump_vs_market": 0.4142148837644417,
     "rug_vs_market": 0.5426502254319576,
-    "karma_low": 45,
-    "karma_high": 91,
+    "loss_rate": 0.03977292787803199,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.21733840370509283,
+    "win_rate": 0.3107306613639988,
+    "win_vs_market": 1.2137916459531202,
+    "typical_return": -0.014328413214781732,
+    "karma_low": 51,
+    "karma_high": 100,
     "evidence_weight": 0.5857851162355583,
     "confidence": "medium",
     "opportunity": {
@@ -1740,9 +1747,9 @@
       "vs_market": 1.528532608695652,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 0 rugs in 23 calls. Cleaner than the trenches on both counts.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Honest record: 0 dumps and 0 rugs. 0 of 23 calls lost, 9 of 23 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789719811
   },
   "identity": {

@@ -2,7 +2,7 @@
   "handle": "UniswapVillain",
   "wallet": "AusMtCwzrPnPoJUSHYUH9iogVwpWh2ESHC6xWU75tBDo",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -63,11 +63,11 @@
       "5gDnzAC4EEFmTjFzFjHUXS7wx5Cdvi2NTKGZT61meta"
     ],
     "unproven": false,
-    "karma_score": 60,
+    "karma_score": 58,
     "grade": "A",
     "title": "Solid",
     "confidence": "high",
-    "verdict": "3 dumps, 4 rugs in 39 calls. Cleaner than the trenches on both counts.",
+    "verdict": "Honest record: 3 dumps and 4 rugs. 8 of 39 calls lost, 10 of 39 doubled.",
     "coverage": {
       "scored": 39,
       "incomplete": 10,
@@ -81,7 +81,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3475,10 +3475,11 @@
     }
   ],
   "trust": {
-    "karma": 60,
+    "karma": 58,
     "grade": "A",
     "title": "Solid",
     "grade_floored": false,
+    "floor": null,
     "n": 39,
     "dump_rate": 0.11284917417167925,
     "rug_rate": 0.16367124838504826,
@@ -3486,8 +3487,14 @@
     "rug_rate_observed": 0.10256410256410256,
     "dump_vs_market": 0.5670812772446193,
     "rug_vs_market": 0.652076686793021,
-    "karma_low": 42,
-    "karma_high": 78,
+    "loss_rate": 0.20201429604070545,
+    "loss_rate_observed": 0.20512820512820512,
+    "loss_vs_market": 1.1039032570530352,
+    "win_rate": 0.2562195984276752,
+    "win_vs_market": 1.0008578063581064,
+    "typical_return": -0.20864965639049615,
+    "karma_low": 36,
+    "karma_high": 80,
     "evidence_weight": 0.705709348310126,
     "confidence": "high",
     "opportunity": {
@@ -3495,9 +3502,9 @@
       "vs_market": 1.001602564102564,
       "reliability": 0.2
     },
-    "verdict": "3 dumps, 4 rugs in 39 calls. Cleaner than the trenches on both counts.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Honest record: 3 dumps and 4 rugs. 8 of 39 calls lost, 10 of 39 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {
