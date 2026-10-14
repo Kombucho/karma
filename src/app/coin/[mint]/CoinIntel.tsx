@@ -91,8 +91,18 @@ const VERDICT_STYLE: Record<Level | "reading" | "unknown", { word: string; tone:
  * reasons behind it. Each signal is something a scanner can't see from holders alone. One danger signal or two
  * careful ones make DANGER. "No red flags" is the best it says: Karma grades conduct, it doesn't pick winners.
  */
-function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch | null, list: Caller[], callersPending: boolean) {
+interface HolderRecordSummary { available: boolean; scanned_at?: number; bad_pct?: number; good_pct?: number; bad?: Array<{ wallet: string; pct: number; tags: string[]; handle: string | null }> }
+
+const DAY_S = 86_400;
+
+/**
+ * Past a day, the launch is history: who holds the supply now decides the risk. So for a coin older than a day the
+ * creation-block flags drop one level (and say "at launch"), and the current holder record counts in full.
+ */
+function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch | null, list: Caller[], callersPending: boolean, holders: HolderRecordSummary | null) {
   const flags: Array<{ level: Level; text: string }> = [];
+  const launchedAt = launch?.creation?.block_time ?? null;
+  const old = launchedAt !== null && Date.now() / 1000 - launchedAt > DAY_S;
   const t = dev?.is_dev ? dev.trust : null;
   const why = (v: string) => v.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
   if (t?.grade === "F") flags.push({ level: "danger", text: `dev graded F: ${why(t.verdict)}` });
@@ -102,9 +112,19 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   const sc = launch?.available ? launch.score : undefined;
   const insiders = launch?.others_pct ?? 0;
   // DANGER on the launch alone takes a bundle by the Dev Karma bar: other wallets ending block 0 with ≥20%.
-  if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: "danger", text: `${insiders.toFixed(0)}% held by other wallets out of the creation block` });
-  else if (sc && sc.points >= 25) flags.push({ level: "careful", text: `launch block scores ${sc.points}/${sc.evaluated_max} on bundle signals${insiders ? ` (${insiders.toFixed(0)}% to other wallets)` : ""}` });
+  const atLaunch = old ? "at launch, " : "";
+  if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: old ? "careful" : "danger", text: `${atLaunch}${insiders.toFixed(0)}% held by other wallets out of the creation block` });
+  else if (sc && sc.points >= 25) flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}launch block scores ${sc.points}/${sc.evaluated_max} on bundle signals${insiders ? ` (${insiders.toFixed(0)}% to other wallets)` : ""}` });
   else if (sc) flags.push({ level: "ok", text: "clean launch block" });
+
+  // Who holds it now, from the coin's last holder scan (Karma's memory on each top holder).
+  if (holders?.available && holders.bad_pct !== undefined) {
+    const worst = (holders.bad ?? []).slice().sort((a, b) => b.pct - a.pct)[0];
+    const who = worst ? ` (biggest: ${worst.handle ? `@${worst.handle}` : `${worst.wallet.slice(0, 4)}…`} ${worst.pct.toFixed(1)}%, ${worst.tags[0]})` : "";
+    if (holders.bad_pct >= 20) flags.push({ level: "danger", text: `${holders.bad_pct.toFixed(0)}% of supply sits with wallets that have a bad record${who}` });
+    else if (holders.bad_pct >= 8) flags.push({ level: "careful", text: `${holders.bad_pct.toFixed(0)}% of supply sits with wallets that have a bad record${who}` });
+    else if ((holders.good_pct ?? 0) >= 10) flags.push({ level: "ok", text: `${(holders.good_pct ?? 0).toFixed(0)}% of supply with graded-clean wallets, ${holders.bad_pct.toFixed(0)}% with bad ones` });
+  }
 
   // Wallet memory: block-0 buyers that bundled other launches before are a recycled crew, not a crowd.
   const crew = launch?.crew ?? [];
@@ -119,7 +139,7 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
 
   const danger = flags.filter((f) => f.level === "danger").length;
   const careful = flags.filter((f) => f.level === "careful").length;
-  const pending = devPending || launch === null || callersPending;
+  const pending = devPending || launch === null || callersPending || holders === null;
   const level: keyof typeof VERDICT_STYLE =
     danger || careful >= 2 ? "danger" : careful ? "careful" : flags.length ? (pending ? "reading" : "ok") : pending ? "reading" : "unknown";
   // Worst first, so the line leads with the reason.
@@ -132,6 +152,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
   const [launch, setLaunch] = useState<Launch | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [dev, setDev] = useState<DevSummary | null>(null);
+  const [holders, setHolders] = useState<HolderRecordSummary | null>(null);
   const scoring = useRef(false);
   const [inFlight, setInFlight] = useState<Set<string>>(new Set());
 
@@ -146,6 +167,10 @@ export default function CoinIntel({ mint }: { mint: string }) {
 
   useEffect(() => {
     loadCallers();
+    fetch(`/api/coin/${mint}/holders`)
+      .then((r) => r.json())
+      .then((j: HolderRecordSummary) => setHolders(j))
+      .catch(() => setHolders({ available: false }));
     fetch(`/api/coin/${mint}/launch`)
       .then((r) => r.json())
       .then((j: Launch) => setLaunch(j))
@@ -191,7 +216,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
   const launchTone = sc ? (sc.points >= 50 ? "bad" : sc.points >= 25 ? "warn" : undefined) : undefined;
 
   const devPending = !!devWallet && dev === null;
-  const v = verdictOf(dev, devPending || (launch === null), launch, list, callers === null);
+  const v = verdictOf(dev, devPending || (launch === null), launch, list, callers === null, holders);
   const vs = VERDICT_STYLE[v.level];
 
   return (
