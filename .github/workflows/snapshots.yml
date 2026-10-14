@@ -1,0 +1,29 @@
+# Hourly light holder snapshots (top holders of every coin looked at this week), so the coin page's
+# "since last look" diff builds without visitors. Vercel Hobby crons are daily only (vercel.json keeps a
+# daily run as a backstop); this adds the hourly beat. A non-200 is echoed, never fails the job.
+name: snapshots
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: snapshots
+  cancel-in-progress: false
+
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Run the snapshots cron
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          code=$(curl -sS -o body.json -w "%{http_code}" --max-time 300 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            https://karmawtf.vercel.app/api/cron/snapshots) || code="curl-error"
+          echo "HTTP $code"
+          cat body.json 2>/dev/null || true
+          echo

@@ -1,0 +1,83 @@
+import { db } from "@/lib/karma/db";
+import { snapshotTopHolders } from "@/lib/karma/holders-now";
+import { serverRpc } from "@/lib/karma/registry";
+
+/**
+ * Holder-history snapshotter: a light top-holder snapshot (four RPC calls, no full scan) for every Solana coin
+ * looked at in the last week, so the coin page's "since last look" diff has history even when nobody visits.
+ * Coins: mints scanned in the last 7 days plus mints whose snapshot row moved in the last 7 days, newest first.
+ * The hourly gate lives in the write itself, so running this more often than hourly just skips.
+ *
+ * Self-bounding like the warm cron: a wall-clock deadline stops the loop before Vercel's 300s limit.
+ * Secured by CRON_SECRET when set.
+ */
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+const DEADLINE_MS = 260_000; // stop well before the 300s ceiling
+const WINDOW_DAYS = 7;
+const MAX_COINS = 1000;
+/** Coins snapshotted at once: the RPC client rate-limits underneath, this just keeps the pipe full. */
+const PARALLEL = 4;
+const SOLANA_MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+async function coinsToSnapshot(): Promise<string[]> {
+  const c = db();
+  if (!c) return [];
+  const since = new Date(Date.now() - WINDOW_DAYS * 86_400_000).toISOString();
+  const [scans, snaps] = await Promise.all([
+    c.from("coin_scans").select("mint, updated_at").gte("updated_at", since).order("updated_at", { ascending: false }).limit(MAX_COINS),
+    c.from("wallet_facts").select("key, updated_at").like("key", "snap:%").gte("updated_at", since).order("updated_at", { ascending: false }).limit(MAX_COINS),
+  ]);
+  const rows: Array<{ mint: string; t: number }> = [
+    ...(scans.data ?? []).map((r) => ({ mint: String(r.mint), t: Date.parse(String(r.updated_at)) })),
+    ...(snaps.data ?? []).map((r) => ({ mint: String(r.key).slice("snap:".length), t: Date.parse(String(r.updated_at)) })),
+  ];
+  rows.sort((a, b) => b.t - a.t);
+  const seen = new Set<string>();
+  for (const r of rows) if (SOLANA_MINT.test(r.mint)) seen.add(r.mint);
+  return [...seen];
+}
+
+export async function GET(req: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const started = Date.now();
+  const deadline = started + DEADLINE_MS;
+  const mints = await coinsToSnapshot();
+  let snapped = 0;
+  let skipped = 0;
+  let failed = 0;
+  let reached = 0;
+
+  for (let i = 0; i < mints.length; i += PARALLEL) {
+    if (Date.now() > deadline) break;
+    const batch = mints.slice(i, i + PARALLEL);
+    reached += batch.length;
+    await Promise.all(
+      batch.map(async (mint) => {
+        try {
+          const { status } = await snapshotTopHolders(serverRpc, mint, Math.floor(Date.now() / 1000));
+          if (status === "written") snapped++;
+          else if (status === "skipped") skipped++;
+          else failed++;
+        } catch {
+          failed++;
+        }
+      }),
+    );
+  }
+
+  return Response.json({
+    snapped,
+    skipped,
+    failed,
+    coins_considered: mints.length,
+    not_reached: mints.length - reached,
+    deadline_hit: Date.now() > deadline,
+    seconds: Math.round((Date.now() - started) / 1000),
+  });
+}

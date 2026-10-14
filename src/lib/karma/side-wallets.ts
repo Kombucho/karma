@@ -2,6 +2,7 @@ import type { KV } from "./cache";
 import { RateLimiter } from "./http";
 import type { SolanaRpc } from "./sources/solana";
 import { walletFunder } from "./engine/coin";
+import { txBalances } from "./sources/wallet-history";
 
 /**
  * Side wallets: the lazy larper's other hands. A caller posts a call; the people who believe it buy; someone sells
@@ -253,6 +254,19 @@ export async function proveLink(rpc: SolanaRpc, candidate: string, caller: strin
   }
   const [a, b] = await Promise.all([rpc.getSignatures(candidate, undefined, 1000).catch(() => []), rpc.getSignatures(caller, undefined, 1000).catch(() => [])]);
   const mine = new Set(a.map((s) => s.signature));
-  const shared = b.find((s) => mine.has(s.signature));
-  return shared ? { kind: "shared_tx", sig: shared.signature } : { kind: null, sig: null };
+  // Appearing in the same transaction isn't a link by itself: a launchpad payout or an airdrop pays dozens of
+  // strangers at once (measured: a pump.fun payout put a D-graded caller and a front-runner in one tx). A link is
+  // a direct transfer: one of the two pays the fee, SOL leaves one and lands on the other, and few others move.
+  for (const s of b.filter((x) => mine.has(x.signature)).slice(0, 8)) {
+    const tx = await txBalances(rpc, s.signature, cache).catch(() => null);
+    if (!tx) continue;
+    const ia = tx.keys.indexOf(candidate);
+    const ib = tx.keys.indexOf(caller);
+    if (ia < 0 || ib < 0 || (tx.keys[0] !== candidate && tx.keys[0] !== caller)) continue;
+    const delta = (i: number) => tx.post[i] - tx.pre[i];
+    const gainers = tx.keys.filter((_, i) => delta(i) > 5_000).length; // ignore rent dust
+    const direct = (delta(ia) < 0 && delta(ib) > 0) || (delta(ib) < 0 && delta(ia) > 0);
+    if (direct && gainers <= 2) return { kind: "shared_tx", sig: s.signature };
+  }
+  return { kind: null, sig: null };
 }

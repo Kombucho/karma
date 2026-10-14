@@ -1,4 +1,6 @@
 import { db } from "./db";
+import { INFRA_OWNERS } from "./constants";
+import type { SolanaRpc } from "./sources/solana";
 import { sybilFor, tradesOnFomo } from "./data";
 import type { CoinHolder } from "./engine/coin";
 import type { Sighting } from "./wallet-memory";
@@ -107,15 +109,75 @@ async function snapshots(mint: string): Promise<Snap[]> {
   return ((data?.v as { snaps?: Snap[] } | undefined)?.snaps ?? []).sort((a, b) => b.t - a.t);
 }
 
+/** The one write path for snapshots: hourly gate, newest first, SNAP_KEEP kept. "skipped" = a snapshot under an hour old exists. */
+async function writeSnapshot(mint: string, h: Array<[string, number]>, at: number): Promise<"written" | "skipped" | "no_db"> {
+  const c = db();
+  if (!c) return "no_db";
+  const snaps = await snapshots(mint).catch(() => []);
+  if (snaps[0] && at - snaps[0].t < SNAP_EVERY_S) return "skipped";
+  const v = { mint, snaps: [{ t: at, h }, ...snaps].slice(0, SNAP_KEEP) };
+  const { error } = await c.from("wallet_facts").upsert({ key: SNAP_KEY(mint), v, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  if (error) throw new Error(`snapshot write failed: ${error.message}`);
+  return "written";
+}
+
 /** Keep this scan's top holders as a dated snapshot (at most one an hour, newest SNAP_KEEP kept). */
 export async function recordSnapshot(mint: string, holders: CoinHolder[], at: number): Promise<void> {
-  const c = db();
-  if (!c) return;
-  const snaps = await snapshots(mint).catch(() => []);
-  if (snaps[0] && at - snaps[0].t < SNAP_EVERY_S) return;
   const h = holders.filter((x) => !SKIP_KINDS.has(x.kind)).slice(0, 30).map((x) => [x.wallet, Math.round(x.pct_supply * 100) / 100] as [string, number]);
-  const v = { mint, snaps: [{ t: at, h }, ...snaps].slice(0, SNAP_KEEP) };
-  await c.from("wallet_facts").upsert({ key: SNAP_KEY(mint), v, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  await writeSnapshot(mint, h, at).catch(() => {});
+}
+
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+
+/**
+ * Light snapshot for the scheduled snapshotter: no full scan, four RPC calls. Top 20 token accounts and the
+ * supply, then each account's owner, then each owner's program. Infra is dropped the way the full scan drops it
+ * (INFRA_OWNERS, any owner that isn't a plain System-Program wallet) plus any single owner on half the supply
+ * (a curve or vault). Writes through the same storage as recordSnapshot; the computed pairs come back either way.
+ */
+export async function snapshotTopHolders(
+  rpc: SolanaRpc,
+  mint: string,
+  at: number,
+): Promise<{ status: "written" | "skipped" | "no_db" | "empty"; pairs: Array<[string, number]>; rpc_calls: number }> {
+  type Largest = { value: Array<{ address: string; amount: string }> };
+  type Supply = { value: { amount: string } };
+  type Parsed = { value: Array<{ data?: { parsed?: { info?: { owner?: string } } } } | null> };
+  type Owners = { value: Array<{ owner: string } | null> };
+  const [largest, supply] = await Promise.all([
+    rpc.call<Largest>("getTokenLargestAccounts", [mint, { commitment: "confirmed" }]),
+    rpc.call<Supply>("getTokenSupply", [mint, { commitment: "confirmed" }]),
+  ]);
+  let rpcCalls = 2;
+  const supplyRaw = BigInt(supply.value.amount || "0");
+  const accounts = largest.value.filter((a) => BigInt(a.amount || "0") > 0n);
+  if (!accounts.length || supplyRaw <= 0n) return { status: "empty", pairs: [], rpc_calls: rpcCalls };
+
+  const parsed = await rpc.call<Parsed>("getMultipleAccounts", [accounts.map((a) => a.address), { encoding: "jsonParsed" }]);
+  rpcCalls++;
+  const byOwner = new Map<string, bigint>();
+  accounts.forEach((a, i) => {
+    const owner = parsed.value[i]?.data?.parsed?.info?.owner;
+    if (owner) byOwner.set(owner, (byOwner.get(owner) ?? 0n) + BigInt(a.amount));
+  });
+
+  const owners = [...byOwner.keys()];
+  const programs = new Map<string, string>();
+  if (owners.length) {
+    const infos = await rpc.call<Owners>("getMultipleAccounts", [owners, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }]);
+    rpcCalls++;
+    infos.value.forEach((info, j) => programs.set(owners[j], info?.owner ?? SYSTEM_PROGRAM));
+  }
+
+  const pct = (amt: bigint) => Number((amt * 1_000_000n) / supplyRaw) / 10_000;
+  const pairs = owners
+    .filter((o) => !INFRA_OWNERS.has(o) && programs.get(o) === SYSTEM_PROGRAM && byOwner.get(o)! * 2n < supplyRaw)
+    .map((o) => [o, Math.round(pct(byOwner.get(o)!) * 100) / 100] as [string, number])
+    .sort((a, b) => b[1] - a[1]);
+  // Nothing but infra (or an unreadable book): an empty snapshot would read as "everyone left", so don't write one.
+  if (!pairs.length) return { status: "empty", pairs, rpc_calls: rpcCalls };
+  const status = await writeSnapshot(mint, pairs, at);
+  return { status, pairs, rpc_calls: rpcCalls };
 }
 
 function diff(prev: Snap, now: Array<[string, number]>): NonNullable<HoldersNow["since"]> {
