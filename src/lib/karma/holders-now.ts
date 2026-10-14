@@ -21,6 +21,8 @@ export interface HolderRecord {
   /** Short, worst first: "caller F", "dev D", "bundled 7 launches", "side wallet of 9z33…". */
   tags: string[];
   handle: string | null;
+  /** Karma has never graded this wallet (no caller/trader report, no dev check): worth a look. */
+  unchecked: boolean;
 }
 export interface HoldersNow {
   rows: HolderRecord[];
@@ -89,6 +91,7 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
     verdict: bad.length ? "bad" : good.length ? "good" : "unknown",
     tags,
     handle: f?.callrep?.identity?.x_username ?? f?.callrep?.handle ?? h.handle ?? null,
+    unchecked: !f?.callrep || !f?.devrep,
   };
 }
 

@@ -22,6 +22,7 @@ import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
 import { holdersNow, recordSnapshot, type HoldersNow } from "@/lib/karma/holders-now";
 import HolderFlow from "./HolderFlow";
+import ScoreHolders from "./ScoreHolders";
 import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
@@ -564,6 +565,7 @@ function HoldersNowPanel({ mint, hn, now }: { mint: string; hn: HoldersNow | nul
       ) : (
         <p className="mt-2 text-xs text-zinc-600">first snapshot of this coin&apos;s holders: the next look shows who moved.</p>
       )}
+      {BASE58_ADDRESS.test(mint) ? <ScoreHolders wallets={hn.rows.filter((r) => r.unchecked).map((r) => r.wallet)} /> : null}
       {BASE58_ADDRESS.test(mint) ? <HolderFlow mint={mint} holders={hn.rows.map((r) => ({ wallet: r.wallet, pct: r.pct }))} /> : null}
     </Panel>
   );
