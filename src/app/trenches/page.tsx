@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readFileSync } from "node:fs";
+import { db } from "@/lib/karma/db";
+
+// Re-read the live snapshot every five minutes while the grading run fills it.
+export const revalidate = 300;
 import path from "node:path";
 import { GRADE_STYLE } from "@/lib/karma/grade-ui";
 import TrenchesBubbles from "./TrenchesBubbles";
@@ -14,10 +18,16 @@ export const metadata: Metadata = {
 
 /**
  * The trenchers snapshot: pump.fun's top PnL boards as a field of bubbles, each one a trader,
- * coloured by their Karma grade. Read from seed/trenches.json; until that file exists the page
- * renders the dev fixture seed/trenches.sample.json and says so.
+ * coloured by their Karma grade. Read live from the store (`trenches:latest`, written by npm run trenches as it
+ * grades), else seed/trenches.json, else the dev fixture seed/trenches.sample.json (and the page says so).
  */
-function load(): { snap: TrenchesSnapshot; sample: boolean } | null {
+async function load(): Promise<{ snap: TrenchesSnapshot; sample: boolean } | null> {
+  const c = db();
+  if (c) {
+    const { data } = await c.from("wallet_facts").select("v").eq("key", "trenches:latest").maybeSingle().then((r) => r, () => ({ data: null }));
+    const snap = data?.v as TrenchesSnapshot | undefined;
+    if (snap && Array.isArray(snap.people) && snap.people.length) return { snap, sample: false };
+  }
   for (const [file, sample] of [["trenches.json", false], ["trenches.sample.json", true]] as const) {
     try {
       const snap = JSON.parse(readFileSync(path.join(process.cwd(), "seed", file), "utf8")) as TrenchesSnapshot;
@@ -33,8 +43,8 @@ const usd = (x: number) =>
   x >= 1e6 ? `$${(x / 1e6).toFixed(1)}M` : x >= 1e3 ? `$${Math.round(x / 1e3)}k` : `$${Math.round(x)}`;
 const share = (x: number, of: number) => `${Math.round((100 * x) / Math.max(of, 1e-9))}%`;
 
-export default function TrenchesPage() {
-  const loaded = load();
+export default async function TrenchesPage() {
+  const loaded = await load();
   if (!loaded || loaded.snap.people.length === 0)
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10">
