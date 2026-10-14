@@ -13,7 +13,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { FileCache } from "../src/lib/karma/cache";
 import { SolanaRpc } from "../src/lib/karma/sources/solana";
-import { POST_S, PRE_S, candidatesFor, focusOn, frontRunsOf, isBot, proveLink, tradesAroundCall, type FrontRun, type SideWalletCandidate } from "../src/lib/karma/side-wallets";
+import { POST_S, PRE_S, candidatesFor, crewsOf, focusOn, frontRunsOf, isBot, proveLink, tierOf, tradesAroundCall, type FrontRun, type SideWalletCandidate } from "../src/lib/karma/side-wallets";
 import { recordSightings } from "../src/lib/karma/wallet-memory";
 
 for (const f of [".env.local", ".env"]) {
@@ -23,7 +23,8 @@ for (const f of [".env.local", ".env"]) {
 const DIR = path.join(process.cwd(), "validation");
 const OUT = path.join(process.cwd(), "seed", "side_wallets.json");
 const MAX_CALLERS = Number(process.env.SIDE_CALLERS ?? 40);
-const MAX_CALLS = Number(process.env.SIDE_CALLS ?? 20);
+// A pattern needs 10+ of the caller's calls over 2+ weeks, so read every call on file (up to pump.fun's 30 + kept history).
+const MAX_CALLS = Number(process.env.SIDE_CALLS ?? 30);
 const PROVE_TOP = 5;
 /** SOL sold into the calls, in total: dust doesn't hurt anyone. */
 const MIN_SOL_OUT = 1;
@@ -76,7 +77,7 @@ async function main() {
   const callersHit = new Map<string, Set<string>>();
   for (const [caller, { runs }] of runsBy) for (const r of runs) callersHit.set(r.wallet, (callersHit.get(r.wallet) ?? new Set()).add(caller));
 
-  const results: Array<{ caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: SideWalletCandidate[] }> = [];
+  const results: Array<{ caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: SideWalletCandidate[]; crews: string[][] }> = [];
   const sightings: Parameters<typeof recordSightings>[0] = [];
   for (const [caller, { report, runs, read }] of runsBy) {
     const elsewhere = new Map([...callersHit].map(([w, s]) => [w, [...s].filter((c) => c !== caller).length]));
@@ -91,17 +92,21 @@ async function main() {
       cands.push({ ...c, focus });
     }
     for (const c of cands.slice(0, PROVE_TOP)) c.proof = await proveLink(rpc, c.wallet, caller, cache);
+    for (const c of cands) c.tier = tierOf(c);
+    const crews = crewsOf(cands.filter((c) => c.tier !== "seen"));
     for (const c of cands) {
       for (const run of c.runs) {
         sightings.push({ wallet: c.wallet, s: { kind: "front_run", mint: run.mint, symbol: run.symbol, at: run.call_at, with: caller, sol: run.sol_out, sig: run.sell_sig } });
       }
-      if (c.proof.kind) sightings.push({ wallet: c.wallet, s: { kind: "side_wallet", mint: c.runs[0].mint, at: c.runs[0].call_at, with: caller, sig: c.proof.sig } });
+      // Named only past the pattern bar: "side wallet of @caller" is a claim, "seen" is a note in memory.
+      if (c.tier !== "seen") sightings.push({ wallet: c.wallet, s: { kind: "side_wallet", mint: c.runs[0].mint, at: c.runs[0].call_at, with: caller, sig: c.proof.sig } });
     }
     if (cands.length) {
       console.log(`\n  @${report.identity?.x_username ?? report.handle ?? caller.slice(0, 6)} (${report.trust?.grade ?? "–"}): ${cands.length} candidate side wallet${cands.length === 1 ? "" : "s"}`);
-      for (const c of cands.slice(0, 5)) console.log(`    ${c.wallet}  ${c.hits}/${c.of} calls  ${c.sol_out.toFixed(1)} SOL out  ${c.proof.kind ?? "pattern only"}`);
+      for (const c of cands.slice(0, 5)) console.log(`    ${c.wallet}  ${c.hits}/${c.of} calls  ${c.sol_out.toFixed(1)} SOL out  ${c.tier}${c.proof.kind ? ` (${c.proof.kind})` : ""}`);
+      for (const g of crews) console.log(`    crew of ${g.length}: ${g.map((w) => w.slice(0, 6)).join(", ")}`);
     }
-    results.push({ caller, handle: report.identity?.x_username ?? report.handle, followers: report.identity?.followers ?? null, grade: report.trust?.grade ?? null, calls_read: read, candidates: cands });
+    results.push({ caller, handle: report.identity?.x_username ?? report.handle, followers: report.identity?.followers ?? null, grade: report.trust?.grade ?? null, calls_read: read, candidates: cands, crews });
   }
 
   // SIDE_DRY=1: score what's cached and print, write nothing (a peek while a long run is still going).

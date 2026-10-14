@@ -43,8 +43,10 @@ export default async function SeenBefore({ wallet }: { wallet: string }) {
       <p className="mt-1 text-sm text-zinc-200">
         {[
           bundles.length >= 2 ? `Bought the creation block of ${bundles.length} launches${fast ? ` (out within seconds on ${fast})` : ""}` : null,
-          fronts.length ? `front-ran ${fronts.length} call${fronts.length === 1 ? "" : "s"} by ${callers.length} caller${callers.length === 1 ? "" : "s"}` : null,
-          sides.length ? `proven side wallet of ${sides.map((s) => short(s.with ?? "")).join(", ")}` : null,
+          fronts.length ? `bought before and sold into ${fronts.length} call${fronts.length === 1 ? "" : "s"} by ${callers.length} caller${callers.length === 1 ? "" : "s"}` : null,
+          sides.length
+            ? `side wallet of ${sides.map((s) => `${short(s.with ?? "")} (${s.sig ? "proven" : "pattern: 10+ calls over 2+ weeks"})`).join(", ")}`
+            : null,
         ]
           .filter(Boolean)
           .join("; ")}

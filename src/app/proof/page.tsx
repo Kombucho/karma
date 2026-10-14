@@ -23,8 +23,8 @@ interface CrewLaunch {
 }
 interface Crew { wallets: string[]; launches: CrewLaunch[]; devs: number; devs_in_crew?: string[]; avg_pct?: number; fast_exit_share: number }
 interface Run { mint: string; symbol: string | null; call_at: number; buy_at: number; buy_sig: string; sell_sig: string; sol_in: number; sol_out: number }
-interface Candidate { wallet: string; hits: number; of: number; sol_out: number; proof: { kind: "funded_by_caller" | "shared_tx" | null; sig: string | null }; runs: Run[] }
-interface SideCaller { caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: Candidate[] }
+interface Candidate { wallet: string; hits: number; of: number; sol_out: number; tier?: "seen" | "pattern" | "proven"; proof: { kind: "funded_by_caller" | "shared_tx" | null; sig: string | null }; runs: Run[] }
+interface SideCaller { caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: Candidate[]; crews?: string[][] }
 interface Purse { funder: string; wallets_seeded: number; launches: Array<{ mint: string; symbol: string | null; at: number; slot: number | null; buyers: Array<{ wallet: string; sol: number | null }> }> }
 interface Proof {
   generated_at: string;
@@ -195,8 +195,11 @@ export default function ProofPage() {
         <p className="silk mb-3 text-[10px] tracking-[0.08em]">{p.purses?.length ? "3" : "2"} · CALLERS&apos; OTHER HANDS</p>
         <p className="text-xs text-zinc-500">
           a side wallet buys a coin before its caller posts the call, then sells into the people the call brings in.
-          shown when it&apos;s <b className="text-zinc-300">proven</b> (the caller funded it, or the two signed the same
-          transaction) or when the pattern repeats on at least {p.thresholds.side_min_calls} calls. copy-trade bots that
+          evidence comes in layers. <b className="text-zinc-300">pattern</b>: the same wallet front-ran at least{" "}
+          {p.thresholds.side_min_calls} of the caller&apos;s calls, spread over two weeks or more (a trader holding by luck
+          gets there about once in a million). <b className="text-zinc-300">proven</b>: a pattern plus a hard link, the
+          caller funded it or the two signed the same transaction. <b className="text-zinc-300">crew</b>: side wallets
+          working the same calls together, named after the caller they work for. copy-trade bots that
           follow the caller&apos;s own buy by seconds, and bots that do this to every caller, are filtered out.
         </p>
         {p.side_wallets.length === 0 ? (
@@ -216,6 +219,11 @@ export default function ProofPage() {
                     {c.followers ? ` · ${c.followers.toLocaleString()} followers` : ""} · <Acct w={c.caller} label="caller wallet" />
                   </span>
                 </p>
+                {c.crews?.length ? (
+                  <p className="mt-1 text-xs text-red-300">
+                    {c.crews.map((g) => `${c.handle ? `@${c.handle}` : short(c.caller)}'s crew: ${g.length} wallets on the same calls`).join(" · ")}
+                  </p>
+                ) : null}
                 {c.candidates.map((x) => (
                   <div key={x.wallet} className="mt-2 text-xs text-zinc-400">
                     <p>
@@ -231,7 +239,7 @@ export default function ProofPage() {
                           ) : null}
                         </b>
                       ) : (
-                        <b className="text-amber-400">pattern only</b>
+                        <b className="text-amber-400">pattern</b>
                       )}{" "}
                       · front-ran {x.hits} of {x.of} calls · {x.sol_out.toFixed(1)} SOL sold into them
                     </p>
