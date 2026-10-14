@@ -21,6 +21,7 @@ import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/k
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
 import { holdersNow, recordSnapshot, type HoldersNow } from "@/lib/karma/holders-now";
+import HolderFlow from "./HolderFlow";
 import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
@@ -254,7 +255,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           .slice(0, 4)}
       </BigRow>
 
-      <HoldersNowPanel hn={await holdersNow(mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} />
+      <HoldersNowPanel mint={mint} hn={await holdersNow(mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} />
       {ts && ts.severity !== "clean" ? <TokenSafetyPanel ts={ts} /> : null}
       {clusters.length ? <ConnectedPanel clusters={clusters} /> : null}
       {en && en.cohort_count > 0 && en.cohort_pct >= 3 ? <EntryPanel en={en} bad={insiders} /> : null}
@@ -520,7 +521,7 @@ function HolderRow({ h }: { h: CoinHolder }) {
  * WHO HOLDS IT NOW: the top holders as they stand, each against everything Karma remembers about the wallet.
  * The launch lenses describe minute one; by day two the risk is who's sitting on supply today.
  */
-function HoldersNowPanel({ hn, now }: { hn: HoldersNow | null; now: number }) {
+function HoldersNowPanel({ mint, hn, now }: { mint: string; hn: HoldersNow | null; now: number }) {
   if (!hn || !hn.rows.length) return null;
   const tone = hn.bad_pct >= 20 ? "bad" : hn.bad_pct >= 8 ? "warn" : undefined;
   const sh = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
@@ -563,6 +564,7 @@ function HoldersNowPanel({ hn, now }: { hn: HoldersNow | null; now: number }) {
       ) : (
         <p className="mt-2 text-xs text-zinc-600">first snapshot of this coin&apos;s holders: the next look shows who moved.</p>
       )}
+      {BASE58_ADDRESS.test(mint) ? <HolderFlow mint={mint} holders={hn.rows.map((r) => ({ wallet: r.wallet, pct: r.pct }))} /> : null}
     </Panel>
   );
 }
