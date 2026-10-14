@@ -55,7 +55,11 @@ interface DevSummary {
   trust?: { grade: string; title: string; karma: number; graduation_rate: number; verdict: string } | null;
 }
 
-const BACKGROUND_SCORES = 3;
+/** The earliest callers decide the read: grade every unscored one among the first ten while the page is open. */
+const BACKGROUND_SCORES = 10;
+/** The grading route allows 8 calls a minute per visitor; holders queue behind callers (ScoreHolders). */
+const SCORE_GAP_MS = 8000;
+export const CALLERS_SCORED_EVENT = "karma:callers-scored";
 const GRADE_TONE: Record<string, string> = {
   S: "text-emerald-300", A: "text-emerald-300", B: "text-lime-300", C: "text-amber-300", D: "text-orange-400", F: "text-red-400",
 };
@@ -190,17 +194,28 @@ export default function CoinIntel({ mint }: { mint: string }) {
   // Score the earliest unscored callers in the background, then refresh: the panel fills in as people use it.
   useEffect(() => {
     if (scoring.current || !callers || callers === "error") return;
-    const todo = callers.callers.filter((c) => !c.scored).slice(0, BACKGROUND_SCORES);
-    if (!todo.length) return;
+    const todo = callers.callers.slice(0, BACKGROUND_SCORES).filter((c) => !c.scored);
     scoring.current = true;
+    if (!todo.length) {
+      (window as unknown as { karmaCallersScored?: boolean }).karmaCallersScored = true;
+      window.dispatchEvent(new Event(CALLERS_SCORED_EVENT));
+      return;
+    }
     (async () => {
       await Promise.resolve(); // state updates belong in the async callback, not the effect body
-      setInFlight(new Set(todo.map((c) => c.wallet)));
-      for (const c of todo) {
-        await fetch(`/api/callouts/${c.wallet}`, { method: "POST" }).catch(() => null);
+      // One at a time, refreshing the list after each, so grades appear as they land.
+      for (const [i, c] of todo.entries()) {
+        if (i) await new Promise((r) => setTimeout(r, SCORE_GAP_MS));
+        setInFlight(new Set([c.wallet]));
+        for (let round = 0; round < 2; round++) {
+          const r = await fetch(`/api/callouts/${c.wallet}`, { method: "POST" }).then((x) => x.json(), () => null);
+          if (!r || r.done || r.status === "fresh" || r.status === "error" || r.status === "gated") break;
+        }
+        await loadCallers();
       }
-      await loadCallers();
       setInFlight(new Set());
+      (window as unknown as { karmaCallersScored?: boolean }).karmaCallersScored = true;
+      window.dispatchEvent(new Event(CALLERS_SCORED_EVENT));
     })();
   }, [callers, loadCallers]);
 
