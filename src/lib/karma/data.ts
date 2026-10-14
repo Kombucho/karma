@@ -263,6 +263,21 @@ export interface TerminalsSeed {
   classified: number;
   terminals: Array<{ id: string; name: string | null; label: string; traders: number; callers: number; fee_pct: number | null; kind: string; fingerprint: string[] }>;
   callers: Array<{ caller: string; handle: string | null; traders: number; top: { id: string; label: string; share: number; traders: number } | null; unclassified: number }>;
+  /** Buys that call pump.fun / an AMM directly, no platform fee: own-built bots, grouped by transaction shape. */
+  direct?: { traders: number; share: number; groups: Array<{ label: string; traders: number }> };
+  /** Share of sampled buys that match no platform and aren't direct. */
+  unclassified?: number;
+}
+
+export interface TerminalsHistoryRow { at: string; sample: number; classified: number; direct?: number; unclassified?: number; shares: Record<string, number> }
+/** Dated platform shares, one row per study run (seed/terminals_history.json), oldest first. */
+export function terminalsHistory(): TerminalsHistoryRow[] {
+  try {
+    const rows = JSON.parse(readFileSync(path.join(ROOT, "seed", "terminals_history.json"), "utf8")) as TerminalsHistoryRow[] | { rows: TerminalsHistoryRow[] };
+    return (Array.isArray(rows) ? rows : rows.rows ?? []).slice().sort((a, b) => a.at.localeCompare(b.at));
+  } catch {
+    return [];
+  }
 }
 let _terminals: TerminalsSeed | null | undefined;
 /** The platform study (seed/terminals.json, npm run terminals-seed): which trading platforms front-run whose calls. */

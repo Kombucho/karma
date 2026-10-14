@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { readFileSync } from "node:fs";
-import { terminalsSeed } from "@/lib/karma/data";
+import { terminalsHistory, terminalsSeed } from "@/lib/karma/data";
 import path from "node:path";
 
 export const metadata: Metadata = {
@@ -285,7 +285,16 @@ export default function ProofPage() {
 function Platforms() {
   const t = terminalsSeed();
   if (!t || !t.terminals.length) return null;
-  const top = t.terminals.slice(0, 6);
+  const top = t.terminals.slice(0, 8);
+  const history = terminalsHistory();
+  // A small trend per platform: its share of front-runners across the study runs, oldest → newest.
+  const BARS = "▁▂▃▄▅▆▇█";
+  const trend = (id: string) => {
+    const xs = history.map((h) => h.shares[id]).filter((x): x is number => typeof x === "number");
+    if (xs.length < 2) return null;
+    const max = Math.max(...xs, 0.01);
+    return xs.slice(-12).map((x) => BARS[Math.min(7, Math.floor((x / max) * 7.99))]).join("");
+  };
   const leaning = t.callers.filter((c) => c.top && c.top.share >= 0.4).sort((a, b) => (b.top?.share ?? 0) - (a.top?.share ?? 0)).slice(0, 8);
   return (
     <section className="mt-6 ink-box px-4 py-4">
@@ -304,6 +313,7 @@ function Platforms() {
             <th className="pl-3 text-right font-normal">TRADERS</th>
             <th className="pl-3 text-right font-normal">CALLERS</th>
             <th className="pl-3 text-right font-normal">FEE</th>
+            {history.length >= 2 ? <th className="pl-3 text-right font-normal">TREND</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -317,11 +327,43 @@ function Platforms() {
               </td>
               <td className="pl-3 text-right">{p.traders}</td>
               <td className="pl-3 text-right">{p.callers}</td>
-              <td className="pl-3 text-right text-zinc-500">{p.fee_pct !== null ? `${p.fee_pct}%` : "gas only"}</td>
+              <td className="pl-3 text-right text-zinc-500">{p.fee_pct !== null ? `${p.fee_pct}%` : p.kind === "relayer" ? "gas only" : "–"}</td>
+              {history.length >= 2 ? <td className="pl-3 text-right font-mono text-zinc-500">{trend(p.id) ?? ""}</td> : null}
             </tr>
           ))}
+          {t.direct ? (
+            <tr className="border-t border-foreground/15">
+              <td className="py-1.5">
+                <span className="text-zinc-300">own-built bots</span>{" "}
+                <span className="text-zinc-600">call pump.fun or an AMM directly, no platform fee</span>
+              </td>
+              <td className="pl-3 text-right">{t.direct.traders}</td>
+              <td className="pl-3 text-right text-zinc-600">–</td>
+              <td className="pl-3 text-right text-zinc-500">none</td>
+              {history.length >= 2 ? <td className="pl-3 text-right font-mono text-zinc-500">{trend("direct") ?? ""}</td> : null}
+            </tr>
+          ) : null}
+          {typeof t.unclassified === "number" ? (
+            <tr className="border-t border-foreground/15">
+              <td className="py-1.5 text-zinc-500">untraced: no fingerprint we can tie to a platform yet</td>
+              <td className="pl-3 text-right text-zinc-500">{Math.round(t.unclassified * 100)}%</td>
+              <td className="pl-3 text-right text-zinc-600">–</td>
+              <td className="pl-3 text-right text-zinc-600">–</td>
+              {history.length >= 2 ? <td className="pl-3 text-right font-mono text-zinc-500">{trend("unclassified") ?? ""}</td> : null}
+            </tr>
+          ) : null}
         </tbody>
       </table>
+      {t.direct?.groups.length ? (
+        <p className="mt-3 text-xs text-zinc-500">
+          own-built bots, grouped by the shape of their transactions:{" "}
+          {t.direct.groups.slice(0, 5).map((g) => `${g.label} (${g.traders})`).join(" · ")}
+        </p>
+      ) : null}
+      <p className="mt-2 text-[11px] text-zinc-600">
+        tracked over time: the study re-runs with the daily pipeline on the latest calls{history.length ? `, ${history.length} run${history.length === 1 ? "" : "s"} so far` : ""}. last run{" "}
+        {t.generated_at.slice(0, 10)}.
+      </p>
       {leaning.length ? (
         <>
           <p className="mt-4 text-xs text-zinc-400">callers whose front-runners lean on one platform:</p>
