@@ -133,6 +133,46 @@ export function frontRunsOf(trades: CoinTrade[], caller: string, mint: string, s
   return out;
 }
 
+/**
+ * Evidence layers. A popular caller has ~500 wallets around each call; a trader who happens to hold before 5% of
+ * them hits 4 of 10 by luck about 1 time in 1,000, so ~0.5 false "side wallets" per caller at that bar. Ten of
+ * thirty is ~1 in a million per wallet (~0.0005 per caller), and spread over weeks it can't be one hot streak.
+ *   seen:    3+ hits and a quarter of calls read. Memory only, never published.
+ *   pattern: PATTERN_HITS+ hits spanning PATTERN_SPAN_S+, every bot filter passed.
+ *   proven:  a pattern plus a hard link (funded by the caller, or a transaction both signed).
+ */
+export const PATTERN_HITS = 10;
+export const PATTERN_SPAN_S = 14 * 86400;
+export type SideTier = "seen" | "pattern" | "proven";
+
+export function tierOf(c: { hits: number; runs: { call_at: number }[]; proof: { kind: string | null } }): SideTier {
+  const times = c.runs.map((r) => r.call_at);
+  const span = times.length ? Math.max(...times) - Math.min(...times) : 0;
+  const pattern = c.hits >= PATTERN_HITS && span >= PATTERN_SPAN_S;
+  return pattern && c.proof.kind ? "proven" : pattern ? "pattern" : "seen";
+}
+
+/**
+ * A caller's crew: pattern-or-better wallets that work the SAME calls. Two side wallets that front-ran three or
+ * more of the same calls are one operation; connected ones are named together as "@caller's crew".
+ */
+export function crewsOf(cands: Array<{ wallet: string; runs: { mint: string }[] }>, minShared = 3): string[][] {
+  const mints = new Map(cands.map((c) => [c.wallet, new Set(c.runs.map((r) => r.mint))]));
+  const parent = new Map(cands.map((c) => [c.wallet, c.wallet]));
+  const find = (w: string): string => (parent.get(w) === w ? w : (parent.set(w, find(parent.get(w)!)), parent.get(w)!));
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i + 1; j < cands.length; j++) {
+      const a = mints.get(cands[i].wallet)!, b = mints.get(cands[j].wallet)!;
+      let shared = 0;
+      for (const m of a) if (b.has(m)) shared++;
+      if (shared >= minShared) parent.set(find(cands[i].wallet), find(cands[j].wallet));
+    }
+  }
+  const groups = new Map<string, string[]>();
+  for (const c of cands) groups.set(find(c.wallet), [...(groups.get(find(c.wallet)) ?? []), c.wallet]);
+  return [...groups.values()].filter((g) => g.length >= 2);
+}
+
 export interface SideWalletCandidate {
   wallet: string;
   caller: string;
@@ -145,6 +185,7 @@ export interface SideWalletCandidate {
   copy_bot: boolean;
   /** Share of its recent coins that are this caller's calls (null: unreadable). */
   focus?: number | null;
+  tier?: SideTier;
   proof: { kind: "funded_by_caller" | "shared_tx" | null; sig: string | null };
   runs: FrontRun[];
 }

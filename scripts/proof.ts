@@ -7,7 +7,7 @@
  * launches is linked; linked wallets form a crew. One wallet in many launches is often a public sniper bot; the
  * same wallets arriving TOGETHER, launch after launch, is a crew that travels.
  * SIDE WALLETS: a caller's other hands (src/lib/karma/side-wallets.ts). Shown when proven (funded by the caller,
- * or a transaction both wallets signed) or when the pattern repeats on ≥ SIDE_MIN calls.
+ * or a transaction both wallets signed) or when the pattern holds on 10+ calls over 2+ weeks (side-wallets.ts tierOf).
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -17,7 +17,7 @@ import { SolanaRpc } from "../src/lib/karma/sources/solana";
 import { SCORING } from "../src/lib/karma/scoring.config";
 import { pumpFetch } from "../src/lib/karma/callouts";
 import { listSightings, type Sighting } from "../src/lib/karma/wallet-memory";
-import type { SideWalletCandidate } from "../src/lib/karma/side-wallets";
+import { PATTERN_HITS, tierOf, type SideWalletCandidate } from "../src/lib/karma/side-wallets";
 
 for (const f of [".env.local", ".env"]) {
   try { process.loadEnvFile(f); } catch {}
@@ -30,7 +30,7 @@ const CREW_MIN = 3;
 const CREW_FAST_EXIT = 0.5;
 /** Average share of supply the crew takes per launch. Dust buys can't move a price, so they're no crew. */
 const CREW_MIN_PCT = 3;
-const SIDE_MIN = 4;
+const SIDE_MIN = PATTERN_HITS;
 /** A purse: one wallet first-funded creation-block buyers on at least this many launches… */
 const PURSE_MIN = 3;
 /** …through at least this many different wallets (one wallet buying many launches is a repeat buyer, not a purse). */
@@ -150,14 +150,15 @@ async function purses() {
 }
 
 function sideWallets() {
-  let file: { callers: Array<{ caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: SideWalletCandidate[] }> };
+  let file: { callers: Array<{ caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: SideWalletCandidate[]; crews?: string[][] }> };
   try {
     file = JSON.parse(readFileSync(path.join(process.cwd(), "seed", "side_wallets.json"), "utf8"));
   } catch {
     return [];
   }
   return file.callers
-    .map((c) => ({ ...c, candidates: c.candidates.filter((x) => x.proof.kind || x.hits >= SIDE_MIN) }))
+    // Published only past the pattern bar (10+ calls over 2+ weeks), proven or not; "seen" stays in memory.
+    .map((c) => ({ ...c, candidates: c.candidates.map((x) => ({ ...x, tier: tierOf(x) })).filter((x) => x.tier !== "seen") }))
     .filter((c) => c.candidates.length)
     .sort((a, b) => Number(b.candidates.some((x) => x.proof.kind)) - Number(a.candidates.some((x) => x.proof.kind)) || (b.followers ?? 0) - (a.followers ?? 0));
 }
