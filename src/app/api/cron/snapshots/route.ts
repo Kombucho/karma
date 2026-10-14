@@ -51,6 +51,7 @@ export async function GET(req: Request) {
   let snapped = 0;
   let skipped = 0;
   let failed = 0;
+  let noHolders = 0; // dead or tiny coins: every top account is a pool or vault, nobody to record
   let reached = 0;
 
   for (let i = 0; i < mints.length; i += PARALLEL) {
@@ -63,6 +64,7 @@ export async function GET(req: Request) {
           const { status } = await snapshotTopHolders(serverRpc, mint, Math.floor(Date.now() / 1000));
           if (status === "written") snapped++;
           else if (status === "skipped") skipped++;
+          else if (status === "empty") noHolders++;
           else failed++;
         } catch {
           failed++;
@@ -75,6 +77,7 @@ export async function GET(req: Request) {
     snapped,
     skipped,
     failed,
+    no_holders: noHolders,
     coins_considered: mints.length,
     not_reached: mints.length - reached,
     deadline_hit: Date.now() > deadline,
