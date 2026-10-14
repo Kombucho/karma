@@ -34,7 +34,7 @@ const limiter = new RateLimiter(Number(process.env.SIDE_PACE_MS ?? 1500));
 
 export interface CoinTrade { wallet: string; buy: boolean; at: number; sol: number; sig: string }
 
-async function swapPage(mint: string, cursor: string | null): Promise<{ trades: CoinTrade[]; next: string | null } | null> {
+export async function swapPage(mint: string, cursor: string | null): Promise<{ trades: CoinTrade[]; next: string | null } | null> {
   for (let attempt = 0; attempt < 4; attempt++) {
     await limiter.take();
     const url = `https://swap-api.pump.fun/v2/coins/${mint}/trades?limit=100${cursor ? `&cursor=${cursor}` : ""}`;
