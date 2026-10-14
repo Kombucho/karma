@@ -1,3 +1,4 @@
+import { rollupPlatforms } from "@/lib/karma/platform-memory";
 import { db } from "@/lib/karma/db";
 import { snapshotTopHolders } from "@/lib/karma/holders-now";
 import { serverRpc } from "@/lib/karma/registry";
@@ -73,7 +74,11 @@ export async function GET(req: Request) {
     );
   }
 
+  // Roll every wallet's platform tally into today's row (platform memory → /proof).
+  const platforms = await rollupPlatforms().catch(() => null);
+
   return Response.json({
+    platform_wallets: platforms?.wallets ?? null,
     snapped,
     skipped,
     failed,

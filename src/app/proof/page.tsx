@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { readFileSync } from "node:fs";
 import { terminalsHistory, terminalsSeed } from "@/lib/karma/data";
+import { platformLabel, platformStats } from "@/lib/karma/platform-memory";
 import path from "node:path";
 
 export const metadata: Metadata = {
@@ -282,9 +283,11 @@ export default function ProofPage() {
  * run on trading platforms that leave a fingerprint (a fee wallet taking ~1% of every trade, a gas relayer, a
  * router program). Named only where it's proven; the rest by fingerprint.
  */
-function Platforms() {
+async function Platforms() {
   const t = terminalsSeed();
   if (!t || !t.terminals.length) return null;
+  // Live: every trade Karma has read anywhere (launch blocks, graded buys, top holders' sells, hunts), rolled up hourly.
+  const live = await platformStats(30).catch(() => ({ latest: null, daily: [] }));
   const top = t.terminals.slice(0, 8);
   const history = terminalsHistory();
   // A small trend per platform: its share of front-runners across the study runs, oldest → newest.
@@ -359,6 +362,25 @@ function Platforms() {
           own-built bots, grouped by the shape of their transactions:{" "}
           {t.direct.groups.slice(0, 5).map((g) => `${g.label} (${g.traders})`).join(" · ")}
         </p>
+      ) : null}
+      {live.latest && live.latest.wallets ? (
+        <div className="mt-3 border-t border-foreground/15 pt-2 text-xs text-zinc-400">
+          <p>
+            <span className="silk mr-2 text-[9px] tracking-[0.1em] text-zinc-500">LIVE</span>
+            every trade Karma reads is classified as it&apos;s read: {live.latest.trades.toLocaleString()} trades from{" "}
+            {live.latest.wallets.toLocaleString()} wallets so far ({Object.entries(live.latest.by_context)
+              .map(([k, n]) => `${n} ${k === "launch" ? "launch-block buys" : k === "buy" ? "graded buys" : k === "sell" ? "top-holder sells" : "front-runs"}`)
+              .join(", ")}).
+          </p>
+          <p className="mt-1">
+            wallets by the platform they mostly use:{" "}
+            {Object.entries(live.latest.by_wallets)
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 6)
+              .map(([id, n]) => `${platformLabel(id, live.latest!.names[id] ?? null)} ${Math.round((n / live.latest!.wallets) * 100)}%`)
+              .join(" · ")}
+          </p>
+        </div>
       ) : null}
       <p className="mt-2 text-[11px] text-zinc-600">
         tracked over time: the study re-runs with the daily pipeline on the latest calls{history.length ? `, ${history.length} run${history.length === 1 ? "" : "s"} so far` : ""}. last run{" "}

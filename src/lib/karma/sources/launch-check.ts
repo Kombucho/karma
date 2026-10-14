@@ -1,6 +1,7 @@
 import type { KV } from "../cache";
 import { bundleCount, getSightings, recordSightings } from "../wallet-memory";
 import { db } from "../db";
+import { trackPlatforms } from "../platform-memory";
 import { INFRA_OWNERS } from "../constants";
 import { LAUNCHPAD_PROGRAMS, findCreationAnywhere } from "./creation";
 import type { SolanaRpc } from "./solana";
@@ -436,6 +437,12 @@ export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): P
   if (settled && c) {
     await c.from("wallet_facts").upsert({ key: KEY(mint), v: check, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
     await rememberLaunch(check);
+    // Which platforms the creation-block buyers trade through: snipers and bundlers have their tools too.
+    await trackPlatforms(
+      rpc,
+      cache,
+      check.slot_buyers.filter((b) => !b.is_dev && b.buy_sig).map((b) => ({ wallet: b.wallet, sig: b.buy_sig, at: check.creation!.block_time, context: "launch" as const })),
+    ).catch(() => 0);
   }
   return check;
 }

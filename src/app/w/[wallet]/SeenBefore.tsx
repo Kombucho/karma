@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSightings, type Sighting } from "@/lib/karma/wallet-memory";
+import { dominantPlatform, platformLabel, platformsOf } from "@/lib/karma/platform-memory";
 
 /**
  * What wallet memory holds on this wallet: launches it bundled, calls it front-ran, callers it's a proven side
@@ -8,15 +9,27 @@ import { getSightings, type Sighting } from "@/lib/karma/wallet-memory";
 const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
 
 export default async function SeenBefore({ wallet }: { wallet: string }) {
-  const list = (await getSightings([wallet])).get(wallet) ?? [];
-  if (!list.length) return null;
+  const [list, plat] = await Promise.all([
+    getSightings([wallet]).then((m) => m.get(wallet) ?? []),
+    platformsOf([wallet]).then((m) => m.get(wallet)),
+  ]);
+  const p = dominantPlatform(plat);
+  const platformLine = p ? (
+    <p className="mb-3 text-[11px] text-zinc-500">
+      <span className="silk mr-2 text-[9px] tracking-[0.1em]">TRADES VIA</span>
+      {platformLabel(p.id, p.name)} on {Math.round(p.share * 100)}% of the {p.n} trade{p.n === 1 ? "" : "s"} Karma has read
+      {Object.keys(plat!.counts).length > 1 ? ` (${Object.entries(plat!.counts).sort((a, b) => b[1] - a[1]).slice(1, 3).map(([id, n]) => `${platformLabel(id, plat!.names[id] ?? null)} ×${n}`).join(", ")})` : ""}.{" "}
+      <Link href="/proof" className="underline">the platforms</Link>
+    </p>
+  ) : null;
+  if (!list.length) return platformLine;
   const bundles = list.filter((s) => s.kind === "bundle" || s.kind === "fast_exit");
   const fast = bundles.filter((s) => s.kind === "fast_exit").length;
   const fronts = list.filter((s) => s.kind === "front_run");
   const sides = list.filter((s) => s.kind === "side_wallet");
   const callers = [...new Set(fronts.map((s) => s.with).filter(Boolean))] as string[];
   // A single creation-block buy isn't a record; show memory once there's a pattern or a proven link.
-  if (bundles.length < 2 && !fronts.length && !sides.length) return null;
+  if (bundles.length < 2 && !fronts.length && !sides.length) return platformLine;
 
   const row = (s: Sighting) => (
     <li key={`${s.kind}${s.mint}${s.with}`} className="flex flex-wrap items-baseline gap-x-2">
@@ -38,6 +51,8 @@ export default async function SeenBefore({ wallet }: { wallet: string }) {
   );
 
   return (
+    <>
+    {platformLine}
     <div className="mb-3 border-2 border-amber-500/50 bg-amber-500/10 px-4 py-3">
       <p className="silk text-[10px] tracking-[0.1em] text-amber-500">↻ SEEN BEFORE · WALLET MEMORY, SEPARATE FROM THE GRADE</p>
       <p className="mt-1 text-sm text-zinc-200">
@@ -58,5 +73,6 @@ export default async function SeenBefore({ wallet }: { wallet: string }) {
         cleared the evidence bar.
       </p>
     </div>
+    </>
   );
 }
