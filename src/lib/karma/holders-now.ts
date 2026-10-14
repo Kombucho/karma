@@ -3,6 +3,7 @@ import { INFRA_OWNERS } from "./constants";
 import type { SolanaRpc } from "./sources/solana";
 import { sybilFor, tradesOnFomo } from "./data";
 import type { CoinHolder } from "./engine/coin";
+import { xFromBio } from "./sources/pump-profile";
 import type { Sighting } from "./wallet-memory";
 import { dominantPlatform, platformLabel, type PlatformTally } from "./platform-memory";
 
@@ -62,7 +63,7 @@ const STYLE_TAG: Record<string, { tag: string; bad: boolean }> = {
 };
 
 interface Facts {
-  callrep?: { kind?: string; trust?: { grade?: string } | null; handle?: string | null; identity?: { x_username?: string | null } | null };
+  callrep?: { kind?: string; trust?: { grade?: string } | null; handle?: string | null; identity?: { x_username?: string | null; x_in_bio?: string | null; bio?: string | null; username?: string | null } | null };
   devrep?: { is_dev?: boolean | null; dumps?: number; launches?: number; trust?: { grade?: string } | null };
   seen?: { sightings?: Sighting[] };
   style?: StyleFact;
@@ -120,7 +121,7 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
     pct: h.pct_supply,
     verdict: bad.length ? "bad" : good.length ? "good" : "unknown",
     tags,
-    handle: f?.callrep?.identity?.x_username ?? f?.callrep?.handle ?? h.handle ?? null,
+    handle: f?.callrep?.identity?.x_username ?? f?.callrep?.identity?.x_in_bio ?? xFromBio(f?.callrep?.identity?.bio) ?? f?.callrep?.handle ?? h.handle ?? f?.callrep?.identity?.username ?? null,
     unchecked: !f?.callrep || !f?.devrep || !f?.style,
   };
 }
