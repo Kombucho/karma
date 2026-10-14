@@ -31,7 +31,7 @@ function chainFromDexId(dexChain: string): EvmChain | null {
   const byKey: Record<string, number> = { bsc: 56, base: 8453, ethereum: 1, hyperevm: 999, hyperliquid: 999 };
   if (byKey[k]) return evmChain(byKey[k]);
   if (k.includes("robinhood")) return evmChain(4663);
-  return null;
+  return evmChains().find((c) => (c.dex ?? c.key) === k) ?? null;
 }
 
 interface DexPair {

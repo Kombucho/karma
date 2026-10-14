@@ -1,3 +1,4 @@
+import { evmChains } from "../sources/evm";
 import { sleep } from "../http";
 import { pickTopPool, type Candle, type GtPool } from "../sources/ta";
 import { gtFetch, gtKeyed } from "../sources/geckoterminal";
@@ -57,7 +58,9 @@ export interface DexNow {
 export function dexChain(network: string): string | null {
   // GeckoTerminal slugs double as DexScreener chain ids, except Ethereum.
   const ids: Record<string, string> = { solana: "solana", bsc: "bsc", base: "base", eth: "ethereum", robinhood: "robinhood", hyperevm: "hyperevm" };
-  return ids[network] ?? null;
+  if (ids[network]) return ids[network];
+  const chain = evmChains().find((c) => c.gt === network);
+  return chain ? chain.dex ?? chain.key : null;
 }
 
 interface DexPair {
