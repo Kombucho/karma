@@ -2,7 +2,7 @@
   "handle": "RoaringKitty",
   "wallet": "HVaeUPbAwFhZnY8T3MrUzTWqpHiAbTU1NACmCQdJrqZp",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -59,11 +59,11 @@
       "0x88432b4130df938808d677a35794868fa995086a"
     ],
     "unproven": false,
-    "karma_score": 37,
+    "karma_score": 43,
     "grade": "C",
     "title": "Coinflip",
     "confidence": "high",
-    "verdict": "19 of 45 calls round-tripped to zero on whoever held. 1.4× the trench rug rate.",
+    "verdict": "19 of 45 calls died on holders.",
     "coverage": {
       "scored": 45,
       "incomplete": 4,
@@ -77,7 +77,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3426,10 +3426,11 @@
     }
   ],
   "trust": {
-    "karma": 37,
+    "karma": 43,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 45,
     "dump_rate": 0.15076576833143474,
     "rug_rate": 0.35758497722909854,
@@ -3437,8 +3438,14 @@
     "rug_rate_observed": 0.4222222222222222,
     "dump_vs_market": 0.7576169262886168,
     "rug_vs_market": 1.4246413435422254,
-    "karma_low": 25,
-    "karma_high": 49,
+    "loss_rate": 0.08112579182586314,
+    "loss_rate_observed": 0.06666666666666667,
+    "loss_vs_market": 0.4433103378462467,
+    "win_rate": 0.27476737250021976,
+    "win_vs_market": 1.0733100488289835,
+    "typical_return": -0.8440670337728498,
+    "karma_low": 29,
+    "karma_high": 57,
     "evidence_weight": 0.7345314467294203,
     "confidence": "high",
     "opportunity": {
@@ -3446,9 +3453,9 @@
       "vs_market": 1.128472222222222,
       "reliability": 0.2
     },
-    "verdict": "19 of 45 calls round-tripped to zero on whoever held. 1.4× the trench rug rate.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "19 of 45 calls died on holders.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

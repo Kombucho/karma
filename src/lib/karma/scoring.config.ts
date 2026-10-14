@@ -72,6 +72,16 @@ export const SCORING = {
    */
   integrityFloor: { dumpVsMarket: 1.4, rugVsMarket: 1.5, cappedGrade: "D" as const },
 
+  /**
+   * Outcome floor, applied after the formula and after the integrity floors.
+   *
+   * Integrity can be spotless while almost every settled call loses. Shrinkage already pulls
+   * that record down; this cap is the backstop so a wipeout cannot wear S, A, or B once we
+   * believe the loss rate (shrunk losses at least 3× the corpus). It caps, it never promotes,
+   * and an integrity floor (D) still wins when both would apply.
+   */
+  outcomeFloor: { lossVsMarket: 3, cappedGrade: "C" as const },
+
   // A token counts as "active now" if the wallet swapped it within this window
   activeWindowSeconds: 48 * 3600,
   // Tx cap for the live probe (/api/activity): bot wallets return partial=true instead of blowing the budget.
@@ -203,24 +213,46 @@ export type ScoringConfig = typeof SCORING;
  * Source: 733 wallets · 5,667 scored calls · 3,890 distinct coins · 2026-09-22.
  */
 export const TRUST_PRIORS = {
-  version: "trust-v3-fairwindow-2026-09",
+  version: "trust-v4-outcomes-2026-10",
+  /** Dump and rug priors. Frozen from the fair-window measurement; not retuned in v4. */
   corpus: { wallets: 733, calls: 5667, coins: 3890, as_of: "2026-09-24" },
+  /**
+   * Outcome measurement for the loss prior and the displayed typical return.
+   * 874 wallet files, 11,858 deduped scored calls, 533 wallets with ≥3 calls,
+   * 422 with ≥12 for the split-half. 2026-10-14.
+   */
+  outcomeCorpus: { wallets: 533, calls: 11858, splitHalfWallets: 422, as_of: "2026-10-14" },
 
-  /** The coin collapsed ≥80% from its 24h peak. Persistent trait — scored. */
+  /** The coin collapsed ≥80% from its 24h peak and never gave a fair exit. Persistent — scored. */
   rug: { p: 0.251, tau: 0.083, reliability: 0.69 },
   /** The caller exited profitably into the collapse. Most persistent trait — scored heaviest. */
   dump: { p: 0.199, tau: 0.099, reliability: 0.67 },
   /**
-   * A 2× was reachable within 24h. reliability 0.20 — this does NOT persist. Callers have
-   * essentially no repeatable picking skill: sort them by last period's 2× rate and the top
-   * third hits 26.1% next period against the bottom third's 22.0%, on a 25.6% base rate.
-   * Kept as a DISPLAYED statistic with its reliability shown, and deliberately excluded from
-   * the trust score — putting weight on it measurably widened nothing and diluted the signal.
+   * A 2× was reachable within 24h. p and tau stay frozen from the September measurement so the
+   * shrinkage anchor does not drift. Re-measured 2026-10-14: p 0.251, tau 0.063, split-half
+   * Spearman-Brown 0.38. Weaker than the loss rate, so the outcome term weights it less.
    */
   win: { p: 0.256, tau: 0.075, reliability: 0.2 },
+  /**
+   * Settled LOSS that is not also a dump or a rug — the same calls the card paints as lost.
+   * p 0.183 (measured 0.1827), tau 0.153, split-half r 0.42, Spearman-Brown 0.59.
+   * Persistent enough to score. Separate from dumps and rugs, so a loss is not counted twice.
+   */
+  loss: { p: 0.183, tau: 0.153, reliability: 0.59 },
+  /**
+   * Call-level median of copy_return_24h (−48.3%). Shown on the card, never an input.
+   * A caller can lose almost every call and still sit above this, because the middle call
+   * in the corpus is already a large loss. Scoring it would undo the loss rate.
+   */
+  typicalReturn: { median: -0.483 },
 
-  /** Karma shape: dump squared (predatory, the cardinal sin), rug to the 1.5 (reckless/complicit). */
-  weights: { dumpExp: 2, rugExp: 1.5 },
+  /**
+   * Integrity: dump squared, rug to the 1.5. Unchanged from v3.
+   * Outcome: clamp( (win/pWin)^winExp / (loss/pLoss)^lossExp , outcomeMin, outcomeMax ).
+   * At the corpus rates the factor is 1, so the market-rate karma anchor stays put.
+   * The clamp stops a hot streak minting a 100 and stops one wipeout zeroing an honest record.
+   */
+  weights: { dumpExp: 2, rugExp: 1.5, lossExp: 0.4, winExp: 0.2, outcomeMin: 0.5, outcomeMax: 1.15 },
 } as const;
 
 export type TrustPrior = { p: number; tau: number; reliability: number };
@@ -230,7 +262,7 @@ export type TrustPrior = { p: number; tau: number; reliability: number };
  * (shrunk rates, multiplied, same grade cuts and floors), different axes:
  *   dump:   the dev bought, sold ≥80% of the bag in profit, and the coin now sits ≥80% under its high
  *   bundle: other wallets ended the creation block holding ≥20% of supply (the launch check)
- * Graduation is displayed, never scored, the way the 2× rate is for callers. Set by `npm run dev-calibrate`.
+ * Graduation is displayed, never scored. Set by `npm run dev-calibrate`.
  */
 export const DEV_PRIORS = {
   // Measured 2026-10-13 (`npm run dev-calibrate` + `dev-calibrate-bundles`, seed/dev_sample.json). Dump axis:

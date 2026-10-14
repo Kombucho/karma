@@ -2,7 +2,7 @@
   "handle": "atlascandle",
   "wallet": "GXcAHhvutpa6gmwUVHtxg7KbYghsjNWQshKq4SinHRtQ",
   "computed_at": 1791807957,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 16,
@@ -40,7 +40,7 @@
     "grade": "B",
     "title": "Fair",
     "confidence": "low",
-    "verdict": "0 dumps, 2 rugs in 10 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "0 dumps, 2 rugs in 10 calls. 2 of 10 calls lost, 4 of 10 doubled.",
     "coverage": {
       "scored": 10,
       "incomplete": 1,
@@ -54,7 +54,7 @@
       "title": "Larper",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -922,6 +922,7 @@
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 10,
     "dump_rate": 0.12322957239257368,
     "rug_rate": 0.23732331473905072,
@@ -929,8 +930,14 @@
     "rug_rate_observed": 0.2,
     "dump_vs_market": 0.619244082374742,
     "rug_vs_market": 0.9455112140998037,
-    "karma_low": 28,
-    "karma_high": 74,
+    "loss_rate": 0.1933741387535486,
+    "loss_rate_observed": 0.2,
+    "loss_vs_market": 1.0566892828062766,
+    "win_rate": 0.28883153773194875,
+    "win_vs_market": 1.1282481942654248,
+    "typical_return": -0.47011532742327766,
+    "karma_low": 20,
+    "karma_high": 82,
     "evidence_weight": 0.3807559176252579,
     "confidence": "low",
     "opportunity": {
@@ -938,9 +945,9 @@
       "vs_market": 1.5625,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 2 rugs in 10 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "0 dumps, 2 rugs in 10 calls. 2 of 10 calls lost, 4 of 10 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791807957
   },
   "identity": {

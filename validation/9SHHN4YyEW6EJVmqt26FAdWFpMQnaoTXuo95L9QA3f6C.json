@@ -2,7 +2,7 @@
   "handle": "kevdotsol",
   "wallet": "9SHHN4YyEW6EJVmqt26FAdWFpMQnaoTXuo95L9QA3f6C",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 28,
@@ -41,11 +41,11 @@
       "Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump"
     ],
     "unproven": false,
-    "karma_score": 39,
+    "karma_score": 37,
     "grade": "C",
     "title": "Coinflip",
     "confidence": "medium",
-    "verdict": "6 dumps, 2 rugs in 18 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "6 dumps, 2 rugs in 18 calls. 4 of 18 calls lost, 6 of 18 doubled.",
     "coverage": {
       "scored": 18,
       "incomplete": 1,
@@ -59,7 +59,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -1554,10 +1554,11 @@
     }
   ],
   "trust": {
-    "karma": 39,
+    "karma": 37,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 18,
     "dump_rate": 0.26957063221933375,
     "rug_rate": 0.19540241537687378,
@@ -1565,8 +1566,14 @@
     "rug_rate_observed": 0.1111111111111111,
     "dump_vs_market": 1.354626292559466,
     "rug_vs_market": 0.7784956787923258,
-    "karma_low": 22,
-    "karma_high": 56,
+    "loss_rate": 0.21194996610454514,
+    "loss_rate_observed": 0.2222222222222222,
+    "loss_vs_market": 1.1581965360904107,
+    "win_rate": 0.2828413583167074,
+    "win_vs_market": 1.1048490559246384,
+    "typical_return": -0.13932999626115267,
+    "karma_low": 17,
+    "karma_high": 57,
     "evidence_weight": 0.5253396939404498,
     "confidence": "medium",
     "opportunity": {
@@ -1574,9 +1581,9 @@
       "vs_market": 1.3020833333333333,
       "reliability": 0.2
     },
-    "verdict": "6 dumps, 2 rugs in 18 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "6 dumps, 2 rugs in 18 calls. 4 of 18 calls lost, 6 of 18 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

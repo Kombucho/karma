@@ -11,7 +11,7 @@
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { trustBreakdown, isRuggedForTrust, isRugged, isDumped, hadTwoXShot } from "../src/lib/karma/engine/rules";
+import { trustBreakdown, isCallerLoss, isRuggedForTrust, isRugged, isDumped, hadTwoXShot } from "../src/lib/karma/engine/rules";
 
 const DIR = path.join(process.cwd(), "validation");
 const OUT = path.join(process.cwd(), "seed", "receipts.json");
@@ -55,6 +55,7 @@ for (const f of readdirSync(DIR)) {
     dumps: early.filter(isDumped).length,
     rugs: early.filter(isRuggedForTrust).length,
     twoX: early.filter(hadTwoXShot).length,
+    losses: early.filter(isCallerLoss).length,
     n: early.length,
   });
   const b = bucketOf(t.grade);

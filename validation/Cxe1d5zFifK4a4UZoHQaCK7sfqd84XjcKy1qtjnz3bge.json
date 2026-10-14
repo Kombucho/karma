@@ -2,7 +2,7 @@
   "handle": "thisisdjen",
   "wallet": "Cxe1d5zFifK4a4UZoHQaCK7sfqd84XjcKy1qtjnz3bge",
   "computed_at": 1791807957,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 7,
@@ -45,7 +45,7 @@
     "grade": "B",
     "title": "Fair",
     "confidence": "low",
-    "verdict": "0 dumps, 2 rugs in 6 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "0 dumps, 2 rugs in 6 calls. 1 of 6 calls lost, 1 of 6 doubled.",
     "coverage": {
       "scored": 6,
       "incomplete": 0,
@@ -59,7 +59,7 @@
       "title": null,
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -456,6 +456,7 @@
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 6,
     "dump_rate": 0.14536972571664258,
     "rug_rate": 0.26583940819681423,
@@ -463,8 +464,14 @@
     "rug_rate_observed": 0.3333333333333333,
     "dump_vs_market": 0.7305011342544853,
     "rug_vs_market": 1.0591211481944791,
-    "karma_low": 23,
-    "karma_high": 69,
+    "loss_rate": 0.1750884175676375,
+    "loss_rate_observed": 0.16666666666666666,
+    "loss_vs_market": 0.9567673091127732,
+    "win_rate": 0.2425530252348203,
+    "win_vs_market": 0.9474727548235168,
+    "typical_return": -0.036917310008733106,
+    "karma_low": 14,
+    "karma_high": 78,
     "evidence_weight": 0.26949886574551457,
     "confidence": "low",
     "opportunity": {
@@ -472,9 +479,9 @@
       "vs_market": 0.6510416666666666,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 2 rugs in 6 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "0 dumps, 2 rugs in 6 calls. 1 of 6 calls lost, 1 of 6 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791807957
   },
   "identity": {

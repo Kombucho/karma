@@ -1,5 +1,5 @@
 import { shortWallet } from "../grade-ui";
-import { hadTwoXShot, isDumped, isRugged } from "../engine/rules";
+import { hadTwoXShot, isCallerLoss, isDumped, isRugged, scoredTrust } from "../engine/rules";
 import { DEV_PRIORS, TRUST_PRIORS } from "../scoring.config";
 import type { Grade } from "../types";
 import type { TokenReceipt, Trust } from "../data";
@@ -153,6 +153,12 @@ export function aboutOneIn(p: number): string {
   return `about 1 in ${Math.max(2, Math.round(1 / p))}`;
 }
 
+function signedPct(x: number): string {
+  const n = Math.round(x * 100);
+  if (n === 0) return "0%";
+  return `${n > 0 ? "+" : "−"}${Math.abs(n)}%`;
+}
+
 function sampleWord(confidence: string): string {
   if (confidence === "high") return "a solid sample";
   if (confidence === "low") return "a thin sample";
@@ -195,11 +201,13 @@ function countedLegend(tones: string[], names: Record<string, string>, order: st
  * - each square: callerTone → isDumped / isRugged / the settled label. Not dump_rate_observed,
  *   and not a prior substituted for a missing count.
  * - "most callers: about 1 in N": TRUST_PRIORS, the measured base rate. Comparison only.
- * - the letter: trust.grade. The plain line and the sample line are counted from the tokens.
- * - confidence word: trust.confidence (evidence weight). The karma band is not reprinted.
+ * - the letter and the follow line: scoredTrust on these tokens (dumps, rugs, settled
+ *   losses, settled 2×). A stored letter from an older model is not reused.
+ * - confidence word: evidence weight on the dump axis. The karma band is not reprinted.
  */
 export function callerCard(input: { handle: string | null; wallet: string; trust: Trust; tokens: TokenReceipt[]; basis?: CallerBasis }): CardView {
-  const t = input.trust;
+  const stored = input.trust;
+  const read = scoredTrust(input.tokens);
   const rows = onePerMint(input.tokens);
   const tape = callerOutcomes(input.tokens);
   const settled = rows.filter((row) => row.status === "scored");
@@ -207,29 +215,33 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
   const dumps = settled.filter((row) => isDumped(row)).length;
   const rugs = settled.filter((row) => isRugged(row)).length;
   const wins = settled.filter((row) => hadTwoXShot(row)).length;
-  // A dump can also be a rug. The follow line counts calls, so the two bars are not added.
-  const bad = settled.filter((row) => isDumped(row) || isRugged(row)).length;
+  const losses = settled.filter((row) => isCallerLoss(row)).length;
   const rugAlsoDump = settled.filter((row) => isDumped(row) && isRugged(row)).length;
   const peakElsewhere = settled.filter((row) => hadTwoXShot(row) && callerTone(row) !== "win");
   const peakOnBad = peakElsewhere.filter((row) => callerTone(row) === "dump" || callerTone(row) === "rug").length;
   const pending = tape.filter((tone) => tone === "pending").length;
   const openDoubles = rows.filter((row) => row.status !== "scored" && hadTwoXShot(row)).length;
-  const grade = t.grade;
+  const grade = read?.grade ?? stored.grade;
+  const confidence = read?.confidence ?? stored.confidence;
   const basis = input.basis ?? "calls";
   const unit = BASIS_UNIT[basis];
   const who = unitWord(n, unit);
   const openWho = unitWord(pending, unit);
-  const follow = n
-    ? bad === 0
-      ? `Safe to follow: 0 of ${n} ${who} dumped or rugged.`
-      : `Not safe to follow: ${bad} of ${n} ${who} dumped or rugged.`
-    : "Nothing has settled yet, so there is no follow read.";
+  const follow = read?.verdict
+    ?? (n
+      ? `Not enough settled calls for a grade: ${dumps} dumps, ${rugs} rugs, ${losses} of ${n} ${who} lost.`
+      : "Nothing has settled yet, so there is no follow read.");
   const stillOpen = pending ? `${pending} ${openWho} ${pending === 1 ? "is" : "are"} still open.` : "";
   const sample = n
-    ? `Based on ${n} settled ${who}, ${sampleWord(t.confidence)}.${stillOpen ? ` ${stillOpen}` : ""}`
+    ? `Based on ${n} settled ${who}, ${sampleWord(confidence)}.${stillOpen ? ` ${stillOpen}` : ""}`
     : stillOpen;
   const lines: string[] = [];
-  if (t.grade_floored) lines.push("The letter is capped: they sold into followers more often than most callers.");
+  const floor = read?.floor ?? stored.floor ?? null;
+  if (floor === "outcome") lines.push("The letter is capped: too many settled calls lost for a higher grade.");
+  else if (read?.grade_floored || stored.grade_floored) lines.push("The letter is capped: they sold into followers more often than most callers.");
+  if (read?.typical_return != null) {
+    lines.push(`Typical settled return ${signedPct(read.typical_return)}. Across settled calls, the middle is ${signedPct(TRUST_PRIORS.typicalReturn.median)}.`);
+  }
   const sellQ = basis === "apes" ? "Sold into later buyers?" : "Sold into their followers?";
   return {
     kind: "caller",

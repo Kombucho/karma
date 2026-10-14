@@ -98,25 +98,21 @@ export function karmaOpportunity(m: { winRate: number; dumpRate: number; rugRate
   return Math.round(Math.max(0, Math.min(10, k)) * 10) / 10;
 }
 
-// ── Trust model (v3) ────────────────────────────────────────────────────────────
+// ── Trust model (v4) ────────────────────────────────────────────────────────────
 //
-// What changed and why, in one paragraph: we measured whether each axis is a persistent
-// trait or a coin flip (split-half correlation over 245 callers with ≥12 calls each, same
-// samples for every metric). Integrity persists — dumping r=0.50, rugging r=0.53. Picking
-// does not — the 2×-shot rate comes back at r=0.11, and sorting callers by last period's
-// picking record predicts next period's picking record barely better than alphabetical order.
-// The v2 karma put 40% of its weight on that axis. Removing it did not cost accuracy, it
-// BOUGHT accuracy: on the same split-half test, integrity-only separated the worst quartile
-// from the best by 1.84× on future dump rate against the blend's 1.64×. So the part came out.
+// Integrity and outcome are separate.
+//   INTEGRITY  dumps and rugs. These persist (the v3 measurement) and stay the heavy penalties.
+//              A coin that first ran to 1.5× is not a scored rug. That fairness rule is unchanged.
+//   OUTCOME    did the settled calls lose, and did a 2× show up, each against its corpus rate.
+//              The loss rate persists (split-half Spearman-Brown 0.59 on 422 wallets, 2026-10-14).
+//              The 2× rate persists less (0.38 on the same split), so it weighs less. A caller
+//              at every corpus rate gets an outcome factor of 1: the old market-rate anchor holds.
+//              Typical return is shown and not scored. The corpus median is already a large loss,
+//              so a string of small losses can look "better than average" while almost every call lost.
 //
-// Two further corrections make the remaining number mean something:
-//   BASE RATE  45% of KOL-called coins collapse ≥80% from peak within 24h. That is the asset
-//              class, not the caller. We report every rate against the market rate, so "1.4×
-//              the market" is legible where a bare "63% rug rate" is not.
-//   SHRINKAGE  a 10-call record is mostly noise. Empirical Bayes pulls each rate toward the
-//              population mean by exactly how much noise the sample size implies, which is the
-//              principled version of the old UNPROVEN cliff — and it lets us honestly score the
-//              451 wallets the cliff was hiding instead of showing them "Not scored yet".
+//   SHRINKAGE  same empirical-Bayes pull as v3, now on four rates. A thin record falls back to
+//              the corpus rate in proportion to how thin it is. The karma band is the delta-method
+//              width of that posterior, so a short sample stays visibly uncertain.
 
 /** The coin collapsed ≥80% from its 24h peak: followers got wrecked, whoever pocketed it. */
 export function isRugged(t: { rugged?: boolean; label?: string | null; max_drop_from_peak_24h?: number | null }): boolean {
@@ -166,9 +162,18 @@ export function provisionalRead(t: {
   return { read: ret <= -0.5 ? "collapsing" : ret >= 1 ? "running" : "flat", ageHours: age / 3600 };
 }
 
-/** A 2× was reachable within 24h for a follower with any exit discipline. Displayed, not scored. */
+/** A 2× was reachable within 24h. Counted in the outcome term, at a lower weight than losses. */
 export function hadTwoXShot(t: { copy_peak_multiple?: number | null }): boolean {
   return (t.copy_peak_multiple ?? 0) >= SCORING.win.minPeakMultiple;
+}
+
+/**
+ * A settled call the card paints as lost: the label is LOSS, and it is not also a dump or a rug.
+ * Dumps and rugs already move the integrity term. Counting them again as losses would punish
+ * the same call twice.
+ */
+export function isCallerLoss(t: { label?: string | null; dumped?: boolean; rugged?: boolean; max_drop_from_peak_24h?: number | null }): boolean {
+  return t.label === "LOSS" && !isDumped(t) && !isRugged(t);
 }
 
 /**
@@ -217,23 +222,35 @@ export function posteriorSd(n: number, prior: TrustPrior): number {
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
-/** The score shape, on already-final rates. Separated so tests can hit it without shrinkage. */
-function trustShape(dumpRate: number, rugRate: number): number {
+/** Outcome factor. 1 when both rates sit on their priors. Clamped so neither axis can run away. */
+function outcomeFactor(winRate: number, lossRate: number): number {
+  const { winExp, lossExp, outcomeMin, outcomeMax } = TRUST_PRIORS.weights;
+  const ratio =
+    (Math.max(winRate, 1e-6) / TRUST_PRIORS.win.p) ** winExp /
+    (Math.max(lossRate, 1e-6) / TRUST_PRIORS.loss.p) ** lossExp;
+  return Math.min(outcomeMax, Math.max(outcomeMin, ratio));
+}
+
+/** The score shape, on already-shrunk rates. Separated so tests can hit it without shrinkage. */
+function trustShape(dumpRate: number, rugRate: number, winRate: number, lossRate: number): number {
   const { dumpExp, rugExp } = TRUST_PRIORS.weights;
-  return 100 * (1 - clamp01(dumpRate)) ** dumpExp * (1 - clamp01(rugRate)) ** rugExp;
+  const integrity = (1 - clamp01(dumpRate)) ** dumpExp * (1 - clamp01(rugRate)) ** rugExp;
+  return 100 * integrity * outcomeFactor(winRate, lossRate);
 }
 
 /**
- * Karma, 0–100. Higher = less likely to hurt you. Integrity only — this number makes no claim
- * about whether the caller picks winners, because we measured that and they don't.
+ * Karma, 0–100. Higher = less likely to hurt a follower.
  *
- * Deliberately harsh at the top: a caller at the market's own rug and dump rates scores ~26,
- * because following the average Solana caller is genuinely a bad idea. Nobody earns a 90.
+ * Integrity (dumps, rugs) multiplies an outcome factor (settled 2× rate over the loss rate,
+ * each shrunk toward its corpus prior). Omit winRate or lossRate and that axis stays on the
+ * prior, so a caller at the market's own rates still scores ~42.
  */
-export function karmaTrust(m: { dumpRate: number; rugRate: number; n: number }): number {
+export function karmaTrust(m: { dumpRate: number; rugRate: number; n: number; winRate?: number; lossRate?: number }): number {
   const d = shrink(m.dumpRate, m.n, TRUST_PRIORS.dump);
   const r = shrink(m.rugRate, m.n, TRUST_PRIORS.rug);
-  return Math.round(trustShape(d, r));
+  const w = shrink(m.winRate ?? TRUST_PRIORS.win.p, m.n, TRUST_PRIORS.win);
+  const l = shrink(m.lossRate ?? TRUST_PRIORS.loss.p, m.n, TRUST_PRIORS.loss);
+  return Math.round(Math.max(0, Math.min(100, trustShape(d, r, w, l))));
 }
 
 /** Grade from the trust score alone, using the frozen absolute cut points. */
@@ -249,21 +266,39 @@ export function gradeFromKarma(karma: number): Grade {
 
 const GRADE_ORDER: Grade[] = ["S", "A", "B", "C", "D", "F"];
 
+export type GradeFloor = "integrity" | "outcome" | null;
+
 /**
- * The published grade: the karma band, then the integrity floors.
+ * The published grade: the karma band, then the floors.
  *
- * Because karma multiplies two axes, an exceptional record on one can carry a bad record on
- * the other into a passing grade. The floors say the quiet part out loud: a caller who cashes
- * out into the crash well above the market rate is capped at D no matter what the formula
- * produced. Rates passed here must already be shrunk.
+ * Integrity first. A caller who cashes out into the crash well above the market rate is capped
+ * at D no matter what the formula produced. Then outcome: a shrunk loss rate at least 3× the
+ * corpus cannot wear S, A, or B. Rates passed here must already be shrunk. Omit lossRate and
+ * only the integrity floors apply. Floors only cap, they never promote, and integrity wins
+ * when both would apply.
  */
-export function gradeWithFloor(karma: number, dumpRate: number, rugRate: number): { grade: Grade; floored: boolean } {
-  const raw = gradeFromKarma(karma);
+export function gradeWithFloor(
+  karma: number,
+  dumpRate: number,
+  rugRate: number,
+  lossRate?: number,
+): { grade: Grade; floored: boolean; floor: GradeFloor } {
+  let grade = gradeFromKarma(karma);
+  const cap = (next: Grade, kind: GradeFloor) => {
+    if (GRADE_ORDER.indexOf(grade) < GRADE_ORDER.indexOf(next)) grade = next;
+    return grade === next ? kind : null;
+  };
   const f = SCORING.integrityFloor;
-  const breached = dumpRate / TRUST_PRIORS.dump.p >= f.dumpVsMarket || rugRate / TRUST_PRIORS.rug.p >= f.rugVsMarket;
-  if (!breached) return { grade: raw, floored: false };
-  const capped = GRADE_ORDER.indexOf(raw) < GRADE_ORDER.indexOf(f.cappedGrade) ? f.cappedGrade : raw;
-  return { grade: capped, floored: capped !== raw };
+  const integrity = dumpRate / TRUST_PRIORS.dump.p >= f.dumpVsMarket || rugRate / TRUST_PRIORS.rug.p >= f.rugVsMarket;
+  let floor: GradeFloor = null;
+  if (integrity) floor = cap(f.cappedGrade, "integrity");
+  const o = SCORING.outcomeFloor;
+  if (floor !== "integrity" && lossRate != null && lossRate / TRUST_PRIORS.loss.p >= o.lossVsMarket) {
+    const applied = cap(o.cappedGrade, "outcome");
+    if (applied) floor = applied;
+  }
+  const raw = gradeFromKarma(karma);
+  return { grade, floored: grade !== raw, floor: grade !== raw ? floor : null };
 }
 
 export interface TrustBreakdown {
@@ -286,52 +321,84 @@ export interface TrustBreakdown {
   /** How much of the score is the caller's own record vs the population prior, 0–1. */
   evidence_weight: number;
   confidence: Confidence;
-  /** The karma band would have graded higher; an integrity floor capped it. Shown on the card. */
+  /** The karma band would have graded higher; a floor capped it. Shown on the card. */
   grade_floored: boolean;
-  /** Displayed, never scored: reliability 0.20 means this does not predict. */
+  /** Which floor capped the letter. Null when the formula's own band was published. */
+  floor: GradeFloor;
+  /** Shrunk settled-loss rate, the raw rate, and the raw rate as a multiple of the corpus. */
+  loss_rate: number;
+  loss_rate_observed: number;
+  loss_vs_market: number;
+  /** Shrunk 2× rate and that rate against the corpus. The observed rate stays on `opportunity`. */
+  win_rate: number;
+  win_vs_market: number;
+  /** Median settled copy return. Shown, not scored. Null when no return was measured. */
+  typical_return: number | null;
+  /** Observed 2× rate, for the card bar. The shrunk rate is `win_rate` and it does move karma. */
   opportunity: { two_x_rate: number; vs_market: number; reliability: number };
   verdict: string;
 }
 
 /**
- * Everything the card needs, in one honest object: the score, the band around it, how much of
- * it is evidence vs prior, and the un-scored opportunity stat with its reliability attached.
+ * Everything the card needs, in one object: integrity, outcome, the band around the score,
+ * and a verdict that says those two things separately.
+ *
+ * `losses` omitted means "not measured", and the loss rate stays on the prior. Pass 0 when
+ * the record really has no settled losses.
  */
-export function trustBreakdown(m: { dumps: number; rugs: number; twoX: number; n: number }): TrustBreakdown {
+export function trustBreakdown(m: {
+  dumps: number;
+  rugs: number;
+  twoX: number;
+  losses?: number;
+  n: number;
+  returns?: number[];
+}): TrustBreakdown {
   const { n } = m;
   const dObs = n ? m.dumps / n : TRUST_PRIORS.dump.p;
   const rObs = n ? m.rugs / n : TRUST_PRIORS.rug.p;
   const wObs = n ? m.twoX / n : TRUST_PRIORS.win.p;
+  const lObs = m.losses == null ? TRUST_PRIORS.loss.p : n ? m.losses / n : TRUST_PRIORS.loss.p;
 
   const d = shrink(dObs, n, TRUST_PRIORS.dump);
   const r = shrink(rObs, n, TRUST_PRIORS.rug);
-  const karma = Math.round(trustShape(d, r));
+  const w = shrink(wObs, n, TRUST_PRIORS.win);
+  const l = shrink(lObs, n, TRUST_PRIORS.loss);
+  const point = trustShape(d, r, w, l);
+  const karma = Math.round(Math.max(0, Math.min(100, point)));
 
-  // Band on karma, by the delta method. Pushing BOTH rates to their 2.5% tail at once would be
-  // a joint ~0.1% corner, not a 95% interval — it produced bands like "33–100" that said
-  // nothing. Instead propagate each rate's posterior variance through the score's own slope:
-  //   ∂k/∂d = −200(1−d)(1−r)^1.5     ∂k/∂r = −150(1−d)²(1−r)^0.5
-  //   Var(k) ≈ (∂k/∂d)²σ_d² + (∂k/∂r)²σ_r²      (the two axes are estimated independently)
-  const { dumpExp, rugExp } = TRUST_PRIORS.weights;
+  // Band on karma, by the delta method. Pushing every rate to its 2.5% tail at once would be
+  // a joint corner, not a 95% interval. Propagate each posterior through the score's own slope.
+  // Slopes are numerical because the outcome factor is clamped.
   const sdD = posteriorSd(n, TRUST_PRIORS.dump);
   const sdR = posteriorSd(n, TRUST_PRIORS.rug);
-  const cd = clamp01(d), cr = clamp01(r);
-  const dk_dd = -100 * dumpExp * (1 - cd) ** (dumpExp - 1) * (1 - cr) ** rugExp;
-  const dk_dr = -100 * rugExp * (1 - cd) ** dumpExp * (1 - cr) ** (rugExp - 1);
-  const sdK = Math.sqrt((dk_dd * sdD) ** 2 + (dk_dr * sdR) ** 2);
+  const sdW = posteriorSd(n, TRUST_PRIORS.win);
+  const sdL = posteriorSd(n, TRUST_PRIORS.loss);
+  const slope = (at: number, sd: number, vary: (x: number) => number) => {
+    const eps = Math.max(Math.abs(sd) * 0.5, 1e-4);
+    return (vary(at + eps) - vary(at - eps)) / (2 * eps);
+  };
+  const sdK = Math.hypot(
+    slope(d, sdD, (x) => trustShape(x, r, w, l)) * sdD,
+    slope(r, sdR, (x) => trustShape(d, x, w, l)) * sdR,
+    slope(w, sdW, (x) => trustShape(d, r, x, l)) * sdW,
+    slope(l, sdL, (x) => trustShape(d, r, w, x)) * sdL,
+  );
   const karmaHigh = Math.round(Math.min(100, karma + 1.96 * sdK));
   const karmaLow = Math.round(Math.max(0, karma - 1.96 * sdK));
 
-  // Evidence weight: the dump axis's shrinkage weight, the tightest of the two.
+  // Evidence weight: the dump axis's shrinkage weight. Integrity is what a thin sample
+  // is least sure about, and the word on the card ("thin" / "decent" / "solid") follows it.
   const noise = (TRUST_PRIORS.dump.p * (1 - TRUST_PRIORS.dump.p)) / Math.max(n, 1);
   const evidence = n ? TRUST_PRIORS.dump.tau ** 2 / (TRUST_PRIORS.dump.tau ** 2 + noise) : 0;
 
-  const { grade, floored } = gradeWithFloor(karma, d, r);
+  const { grade, floored, floor } = gradeWithFloor(karma, d, r, m.losses == null ? undefined : l);
   return {
     karma,
     grade,
     title: GRADE_TITLES[grade],
     grade_floored: floored,
+    floor,
     n,
     dump_rate: d,
     rug_rate: r,
@@ -339,32 +406,106 @@ export function trustBreakdown(m: { dumps: number; rugs: number; twoX: number; n
     rug_rate_observed: rObs,
     dump_vs_market: d / TRUST_PRIORS.dump.p,
     rug_vs_market: r / TRUST_PRIORS.rug.p,
+    loss_rate: l,
+    loss_rate_observed: lObs,
+    loss_vs_market: l / TRUST_PRIORS.loss.p,
+    win_rate: w,
+    win_vs_market: w / TRUST_PRIORS.win.p,
+    typical_return: median(m.returns ?? []),
     karma_low: karmaLow,
     karma_high: karmaHigh,
     evidence_weight: evidence,
     confidence: evidence >= 0.7 ? "high" : evidence >= 0.45 ? "medium" : "low",
     opportunity: { two_x_rate: wObs, vs_market: wObs / TRUST_PRIORS.win.p, reliability: TRUST_PRIORS.win.reliability },
-    verdict: trustVerdict(m.dumps, m.rugs, n, d, r),
+    verdict: trustVerdict({ dumps: m.dumps, rugs: m.rugs, losses: m.losses, wins: m.twoX, n, d, r, lossRate: l, winRate: w }),
   };
 }
 
+function countWord(k: number, one: string, many: string): string {
+  return `${k} ${k === 1 ? one : many}`;
+}
+
 /**
- * The verdict line. This is the single most-read sentence Karma produces: it headlines the
- * card and gets baked into the share image, so it speaks the reader's language (trenches, not
- * finance desk) while every number behind it stays the measured one. Always phrased against
- * the trench average rather than against zero — 45% of called coins rug on their own, so a
- * bare percentage would be a claim about Solana, not about this caller.
+ * Two clauses: what they did to followers, then how the settled calls turned out.
+ * A clean integrity record with a losing book says so. It never calls that record safe.
  */
-function trustVerdict(dumps: number, rugs: number, n: number, d: number, r: number): string {
+function trustVerdict(m: {
+  dumps: number;
+  rugs: number;
+  losses?: number;
+  wins: number;
+  n: number;
+  d: number;
+  r: number;
+  lossRate: number;
+  winRate: number;
+}): string {
+  const { dumps, rugs, losses, wins, n, d, r, lossRate, winRate } = m;
   if (!n) return "No settled calls on record. Nothing to read.";
   const dx = d / TRUST_PRIORS.dump.p;
   const rx = r / TRUST_PRIORS.rug.p;
-  if (dx >= 1.5) return `Dumped into their own buyers on ${dumps} of ${n} calls. ${dx.toFixed(1)}× the trench average.`;
-  if (rx >= 1.4) return `${rugs} of ${n} calls round-tripped to zero on whoever held. ${rx.toFixed(1)}× the trench rug rate.`;
-  const plural = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
-  if (dx <= 0.6 && rx <= 0.8)
-    return `${plural(dumps, "dump", "dumps")}, ${plural(rugs, "rug", "rugs")} in ${n} calls. Cleaner than the trenches on both counts.`;
-  return `${plural(dumps, "dump", "dumps")}, ${plural(rugs, "rug", "rugs")} in ${n} calls. Trench average on both — you're gambling, not following.`;
+  const known = losses != null;
+  const lossObs = known ? losses / n : TRUST_PRIORS.loss.p;
+  const poor = known && (lossObs >= 0.5 || (lossRate / TRUST_PRIORS.loss.p >= 2.5 && wins / n < TRUST_PRIORS.win.p));
+  const strong = known && winRate / TRUST_PRIORS.win.p >= 1.25 && lossRate / TRUST_PRIORS.loss.p <= 1.1 && lossObs < 0.35;
+  const clean = dx <= 0.6 && rx <= 0.8;
+  const lost = `${losses ?? 0} of ${n} calls lost`;
+  const doubled = `${wins} of ${n} doubled`;
+  if (!known) {
+    if (dx >= 1.5) return `Dumped into their own buyers on ${dumps} of ${n} calls.`;
+    if (rx >= 1.4) return `${rugs} of ${n} calls died on holders.`;
+    if (clean) return `Honest record: ${countWord(dumps, "dump", "dumps")} and ${countWord(rugs, "rug", "rugs")} in ${n} calls.`;
+    return `${countWord(dumps, "dump", "dumps")}, ${countWord(rugs, "rug", "rugs")} in ${n} calls.`;
+  }
+
+  if (dx >= 1.5) {
+    const picks = poor ? ` The picks lost too: ${lost}.` : wins ? ` ${doubled}.` : "";
+    return `Dumped into their own buyers on ${dumps} of ${n} calls.${picks}`;
+  }
+  if (rx >= 1.4) {
+    const picks = poor ? ` The picks lost too: ${lost}.` : "";
+    return `${rugs} of ${n} calls died on holders.${picks}`;
+  }
+  if (clean && poor) return `Honest but poor picks: ${countWord(dumps, "dump", "dumps")}, but ${lost}.`;
+  if (clean && strong) return `Honest, and the picks landed: ${countWord(dumps, "dump", "dumps")}, ${doubled}.`;
+  if (clean) return `Honest record: ${countWord(dumps, "dump", "dumps")} and ${countWord(rugs, "rug", "rugs")}. ${lost}, ${doubled}.`;
+  if (poor) return `Not a standout dumper, but poor picks: ${countWord(dumps, "dump", "dumps")} in ${n} calls, and ${lost}.`;
+  return `${countWord(dumps, "dump", "dumps")}, ${countWord(rugs, "rug", "rugs")} in ${n} calls. ${lost}, ${doubled}.`;
+}
+
+type TrustToken = {
+  mint: string;
+  status: string;
+  entry_time?: number | null;
+  label?: string | null;
+  dumped?: boolean;
+  rugged?: boolean;
+  max_drop_from_peak_24h?: number | null;
+  copy_peak_multiple?: number | null;
+  copy_return_24h?: number | null;
+};
+
+function dedupeScored<T extends { mint: string; entry_time?: number | null }>(toks: T[]): T[] {
+  const m = new Map<string, T>();
+  for (const t of toks) {
+    const prev = m.get(t.mint);
+    if (!prev || (t.entry_time ?? 0) < (prev.entry_time ?? 0)) m.set(t.mint, t);
+  }
+  return [...m.values()];
+}
+
+/** The grade for a wallet's own tokens. Null below the call floor. Same counts the card uses. */
+export function scoredTrust(tokens: TrustToken[]): TrustBreakdown | null {
+  const toks = dedupeScored(tokens.filter((t) => t.status === "scored"));
+  if (toks.length < SCORING.minCallsToScore) return null;
+  return trustBreakdown({
+    dumps: toks.filter(isDumped).length,
+    rugs: toks.filter(isRuggedForTrust).length,
+    twoX: toks.filter(hadTwoXShot).length,
+    losses: toks.filter(isCallerLoss).length,
+    n: toks.length,
+    returns: toks.map((t) => t.copy_return_24h).filter((x): x is number => typeof x === "number"),
+  });
 }
 
 function verdictFor(n: number, wins: number, dumps: number, rugs: number): string {

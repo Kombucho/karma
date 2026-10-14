@@ -2,7 +2,7 @@
   "handle": "theonomix",
   "wallet": "Bi4rd5FH5bYEN8scZ7wevxNZyNmKHdaBcvewdPFxYdLt",
   "computed_at": 1791797668,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 11,
@@ -34,11 +34,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 46,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 36,
+    "grade": "C",
+    "title": "Coinflip",
     "confidence": "low",
-    "verdict": "0 dumps, 1 rug in 4 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 4 calls, and 2 of 4 calls lost.",
     "coverage": {
       "scored": 4,
       "incomplete": 0,
@@ -52,7 +52,7 @@
       "title": null,
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -623,10 +623,11 @@
     }
   ],
   "trust": {
-    "karma": 46,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 36,
+    "grade": "C",
+    "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 4,
     "dump_rate": 0.15971763266415914,
     "rug_rate": 0.25087216255712,
@@ -634,8 +635,14 @@
     "rug_rate_observed": 0.25,
     "dump_vs_market": 0.8026011691666288,
     "rug_vs_market": 0.9994906874785658,
-    "karma_low": 22,
-    "karma_high": 70,
+    "loss_rate": 0.3050768177275476,
+    "loss_rate_observed": 0.5,
+    "loss_vs_market": 1.6670864356696589,
+    "win_rate": 0.22895317518453823,
+    "win_vs_market": 0.8943483405646024,
+    "typical_return": -0.47873305311135167,
+    "karma_low": 14,
+    "karma_high": 58,
     "evidence_weight": 0.19739883083337115,
     "confidence": "low",
     "opportunity": {
@@ -643,9 +650,9 @@
       "vs_market": 0,
       "reliability": 0.2
     },
-    "verdict": "0 dumps, 1 rug in 4 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 4 calls, and 2 of 4 calls lost.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791797668
   },
   "identity": {

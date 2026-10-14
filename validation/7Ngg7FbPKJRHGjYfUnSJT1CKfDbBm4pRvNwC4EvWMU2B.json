@@ -18,11 +18,11 @@
     "wins": 0,
     "dumps": 5,
     "grade": "D",
-    "model": "trust-v3",
+    "model": "trust-v4",
     "title": "Exit Liquidity",
     "losses": 4,
     "wallet": "7Ngg7FbPKJRHGjYfUnSJT1CKfDbBm4pRvNwC4EvWMU2B",
-    "verdict": "5 dumps, 4 rugs in 13 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "5 dumps, 4 rugs in 13 calls. 4 of 13 calls lost, 3 of 13 doubled.",
     "coverage": {
       "scored": 13,
       "pending": 0,
@@ -43,7 +43,7 @@
     },
     "active_now": [],
     "confidence": "low",
-    "karma_score": 32,
+    "karma_score": 28,
     "selling_now": [],
     "diamond_hands": [],
     "open_positions": 0,
@@ -53,30 +53,37 @@
     "wallet_realized_pnl_sol": -0.026891704065310197
   },
   "trust": {
-    "n": 13,
-    "as_of": 1791900635,
+    "karma": 28,
     "grade": "D",
-    "karma": 32,
-    "model": "trust-v3",
     "title": "Exit Liquidity",
-    "verdict": "5 dumps, 4 rugs in 13 calls. Trench average on both — you're gambling, not following.",
-    "rug_rate": 0.26929249953162604,
+    "grade_floored": false,
+    "floor": null,
+    "n": 13,
     "dump_rate": 0.28145754361742187,
-    "karma_low": 16,
+    "rug_rate": 0.26929249953162604,
+    "dump_rate_observed": 0.38461538461538464,
+    "rug_rate_observed": 0.3076923076923077,
+    "dump_vs_market": 1.4143595156654365,
+    "rug_vs_market": 1.0728784841897452,
+    "loss_rate": 0.26661315079721837,
+    "loss_rate_observed": 0.3076923076923077,
+    "loss_vs_market": 1.456902463372778,
+    "win_rate": 0.24900046663555764,
+    "win_vs_market": 0.972658072795147,
+    "typical_return": -0.6253315028340998,
+    "karma_low": 12,
+    "karma_high": 44,
+    "evidence_weight": 0.44423873478097153,
     "confidence": "low",
-    "karma_high": 48,
     "opportunity": {
-      "vs_market": 0.9014423076923077,
       "two_x_rate": 0.23076923076923078,
+      "vs_market": 0.9014423076923077,
       "reliability": 0.2
     },
-    "grade_floored": false,
-    "rug_vs_market": 1.0728784841897452,
-    "dump_vs_market": 1.4143595156654365,
-    "priors_version": "trust-v3-fairwindow-2026-09",
-    "evidence_weight": 0.44423873478097153,
-    "rug_rate_observed": 0.3076923076923077,
-    "dump_rate_observed": 0.38461538461538464
+    "verdict": "5 dumps, 4 rugs in 13 calls. 4 of 13 calls lost, 3 of 13 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
+    "as_of": 1791900635
   },
   "handle": null,
   "tokens": [
@@ -1647,5 +1654,5 @@
     "is_pump_user": true
   },
   "computed_at": 1791900635,
-  "config_version": "v1-defaults-callout-24h-trust-v3"
+  "config_version": "v1-defaults-callout-24h-trust-v4"
 }

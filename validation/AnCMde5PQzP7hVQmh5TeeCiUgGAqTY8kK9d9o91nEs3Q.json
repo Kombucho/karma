@@ -19,11 +19,11 @@
     "wins": 7,
     "dumps": 2,
     "grade": "B",
-    "model": "trust-v3",
+    "model": "trust-v4",
     "title": "Fair",
     "losses": 6,
     "wallet": "AnCMde5PQzP7hVQmh5TeeCiUgGAqTY8kK9d9o91nEs3Q",
-    "verdict": "2 dumps, 2 rugs in 19 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "2 dumps, 2 rugs in 19 calls. 6 of 19 calls lost, 7 of 19 doubled.",
     "coverage": {
       "scored": 19,
       "pending": 0,
@@ -46,7 +46,7 @@
       "BDbS4nVYqHfbc3XiWbToF39fojHfKMZBVihUscqTTd6M"
     ],
     "confidence": "medium",
-    "karma_score": 53,
+    "karma_score": 46,
     "selling_now": [],
     "diamond_hands": [
       "8nnaeWCw8mUypcGAgbmSuzAT85uWx4UN12adDrMhXrGF",
@@ -59,30 +59,37 @@
     "wallet_realized_pnl_sol": -288.6496861521184
   },
   "trust": {
-    "n": 19,
-    "as_of": 1791898184,
+    "karma": 46,
     "grade": "B",
-    "karma": 53,
-    "model": "trust-v3",
     "title": "Fair",
-    "verdict": "2 dumps, 2 rugs in 19 calls. Trench average on both — you're gambling, not following.",
-    "rug_rate": 0.19118112515287403,
+    "grade_floored": false,
+    "floor": null,
+    "n": 19,
     "dump_rate": 0.1484945836154367,
-    "karma_low": 33,
+    "rug_rate": 0.19118112515287403,
+    "dump_rate_observed": 0.10526315789473684,
+    "rug_rate_observed": 0.10526315789473684,
+    "dump_vs_market": 0.7462039377660135,
+    "rug_vs_market": 0.7616777894536814,
+    "loss_rate": 0.2823819550314497,
+    "loss_rate_observed": 0.3157894736842105,
+    "loss_vs_market": 1.543070792521583,
+    "win_rate": 0.2964084227094327,
+    "win_vs_market": 1.1578454012087214,
+    "typical_return": -0.053852644376777614,
+    "karma_low": 25,
+    "karma_high": 67,
+    "evidence_weight": 0.5388000624967451,
     "confidence": "medium",
-    "karma_high": 73,
     "opportunity": {
-      "vs_market": 1.439144736842105,
       "two_x_rate": 0.3684210526315789,
+      "vs_market": 1.439144736842105,
       "reliability": 0.2
     },
-    "grade_floored": false,
-    "rug_vs_market": 0.7616777894536814,
-    "dump_vs_market": 0.7462039377660135,
-    "priors_version": "trust-v3-fairwindow-2026-09",
-    "evidence_weight": 0.5388000624967451,
-    "rug_rate_observed": 0.10526315789473684,
-    "dump_rate_observed": 0.10526315789473684
+    "verdict": "2 dumps, 2 rugs in 19 calls. 6 of 19 calls lost, 7 of 19 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
+    "as_of": 1791898184
   },
   "venue": "fomo",
   "handle": null,
@@ -1714,5 +1721,5 @@
   ],
   "wallet": "AnCMde5PQzP7hVQmh5TeeCiUgGAqTY8kK9d9o91nEs3Q",
   "computed_at": 1791898184,
-  "config_version": "v1-defaults-callout-24h-trust-v3"
+  "config_version": "v1-defaults-callout-24h-trust-v4"
 }

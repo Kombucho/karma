@@ -2,7 +2,7 @@
   "handle": "solanashaka",
   "wallet": "4S8YBCt6hhi7Nr1NnKF6jF856LLN8JJFzD1a8nF5UuHA",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -46,11 +46,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 29,
+    "karma_score": 26,
     "grade": "D",
     "title": "Exit Liquidity",
     "confidence": "medium",
-    "verdict": "Dumped into their own buyers on 12 of 28 calls. 1.7× the trench average.",
+    "verdict": "Dumped into their own buyers on 12 of 28 calls. 8 of 28 doubled.",
     "coverage": {
       "scored": 28,
       "incomplete": 26,
@@ -64,7 +64,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3205,10 +3205,11 @@
     }
   ],
   "trust": {
-    "karma": 29,
+    "karma": 26,
     "grade": "D",
     "title": "Exit Liquidity",
     "grade_floored": false,
+    "floor": null,
     "n": 28,
     "dump_rate": 0.34422108582453376,
     "rug_rate": 0.23240703770895083,
@@ -3216,8 +3217,14 @@
     "rug_rate_observed": 0.21428571428571427,
     "dump_vs_market": 1.729754200123285,
     "rug_vs_market": 0.9259244530237085,
-    "karma_low": 17,
-    "karma_high": 41,
+    "loss_rate": 0.2375556553531032,
+    "loss_rate_observed": 0.25,
+    "loss_vs_market": 1.298118335262859,
+    "win_rate": 0.26944966720695246,
+    "win_vs_market": 1.052537762527158,
+    "typical_return": -0.6330272738367766,
+    "karma_low": 13,
+    "karma_high": 39,
     "evidence_weight": 0.6325747360122814,
     "confidence": "medium",
     "opportunity": {
@@ -3225,9 +3232,9 @@
       "vs_market": 1.1160714285714284,
       "reliability": 0.2
     },
-    "verdict": "Dumped into their own buyers on 12 of 28 calls. 1.7× the trench average.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Dumped into their own buyers on 12 of 28 calls. 8 of 28 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

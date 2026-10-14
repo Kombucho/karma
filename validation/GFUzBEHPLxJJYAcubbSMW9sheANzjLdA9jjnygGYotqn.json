@@ -18,11 +18,11 @@
     "wins": 3,
     "dumps": 6,
     "grade": "D",
-    "model": "trust-v3",
+    "model": "trust-v4",
     "title": "Exit Liquidity",
     "losses": 3,
     "wallet": "GFUzBEHPLxJJYAcubbSMW9sheANzjLdA9jjnygGYotqn",
-    "verdict": "6 dumps, 3 rugs in 15 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "6 dumps, 3 rugs in 15 calls. 3 of 15 calls lost, 5 of 15 doubled.",
     "coverage": {
       "scored": 15,
       "pending": 0,
@@ -72,30 +72,37 @@
     "wallet_realized_pnl_sol": 0.04030094640608484
   },
   "trust": {
-    "n": 15,
-    "as_of": 1791900622,
-    "grade": "D",
     "karma": 33,
-    "model": "trust-v3",
+    "grade": "D",
     "title": "Exit Liquidity",
-    "verdict": "6 dumps, 3 rugs in 15 calls. Trench average on both — you're gambling, not following.",
-    "rug_rate": 0.2329105047814536,
+    "grade_floored": false,
+    "floor": null,
+    "n": 15,
     "dump_rate": 0.2954382012571228,
-    "karma_low": 17,
+    "rug_rate": 0.2329105047814536,
+    "dump_rate_observed": 0.4,
+    "rug_rate_observed": 0.2,
+    "dump_vs_market": 1.4846140766689586,
+    "rug_vs_market": 0.927930297934078,
+    "loss_rate": 0.1949231852446639,
+    "loss_rate_observed": 0.2,
+    "loss_vs_market": 1.0651540177304037,
+    "win_rate": 0.27974117210439564,
+    "win_vs_market": 1.0927389535327954,
+    "typical_return": -0.7593815814659011,
+    "karma_low": 13,
+    "karma_high": 53,
+    "evidence_weight": 0.479792046055337,
     "confidence": "medium",
-    "karma_high": 49,
     "opportunity": {
-      "vs_market": 1.3020833333333333,
       "two_x_rate": 0.3333333333333333,
+      "vs_market": 1.3020833333333333,
       "reliability": 0.2
     },
-    "grade_floored": false,
-    "rug_vs_market": 0.927930297934078,
-    "dump_vs_market": 1.4846140766689586,
-    "priors_version": "trust-v3-fairwindow-2026-09",
-    "evidence_weight": 0.479792046055337,
-    "rug_rate_observed": 0.2,
-    "dump_rate_observed": 0.4
+    "verdict": "6 dumps, 3 rugs in 15 calls. 3 of 15 calls lost, 5 of 15 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
+    "as_of": 1791900622
   },
   "handle": null,
   "tokens": [
@@ -1675,5 +1682,5 @@
     "is_pump_user": true
   },
   "computed_at": 1791900622,
-  "config_version": "v1-defaults-callout-24h-trust-v3"
+  "config_version": "v1-defaults-callout-24h-trust-v4"
 }

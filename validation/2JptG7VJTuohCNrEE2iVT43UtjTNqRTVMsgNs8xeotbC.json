@@ -2,7 +2,7 @@
   "handle": "KriptoHako99",
   "wallet": "2JptG7VJTuohCNrEE2iVT43UtjTNqRTVMsgNs8xeotbC",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -34,11 +34,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 33,
+    "karma_score": 37,
     "grade": "D",
     "title": "Exit Liquidity",
     "confidence": "medium",
-    "verdict": "Dumped into their own buyers on 7 of 17 calls. 1.5× the trench average.",
+    "verdict": "Dumped into their own buyers on 7 of 17 calls. 4 of 17 doubled.",
     "coverage": {
       "scored": 17,
       "incomplete": 14,
@@ -52,7 +52,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3146,10 +3146,11 @@
     }
   ],
   "trust": {
-    "karma": 33,
+    "karma": 37,
     "grade": "D",
     "title": "Exit Liquidity",
-    "grade_floored": false,
+    "grade_floored": true,
+    "floor": "integrity",
     "n": 17,
     "dump_rate": 0.30773766011484105,
     "rug_rate": 0.2223929212879205,
@@ -3157,8 +3158,14 @@
     "rug_rate_observed": 0.17647058823529413,
     "dump_vs_market": 1.5464204025871409,
     "rug_vs_market": 0.8860275748522729,
-    "karma_low": 18,
-    "karma_high": 48,
+    "loss_rate": 0.13549477773881022,
+    "loss_rate_observed": 0.11764705882352941,
+    "loss_vs_market": 0.7404086215235531,
+    "win_rate": 0.2490790767907889,
+    "win_vs_market": 0.9729651437140191,
+    "typical_return": -0.5420772774980488,
+    "karma_low": 17,
+    "karma_high": 57,
     "evidence_weight": 0.5110700088339224,
     "confidence": "medium",
     "opportunity": {
@@ -3166,9 +3173,9 @@
       "vs_market": 0.9191176470588235,
       "reliability": 0.2
     },
-    "verdict": "Dumped into their own buyers on 7 of 17 calls. 1.5× the trench average.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Dumped into their own buyers on 7 of 17 calls. 4 of 17 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {

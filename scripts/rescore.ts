@@ -18,7 +18,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SCORING, TRUST_PRIORS } from "../src/lib/karma/scoring.config";
-import { trustBreakdown, isRuggedForTrust, isDumped, hadTwoXShot } from "../src/lib/karma/engine/rules";
+import { scoredTrust } from "../src/lib/karma/engine/rules";
 
 const ROOT = process.cwd();
 const VALIDATION_DIR = path.join(ROOT, "validation");
@@ -58,12 +58,8 @@ async function main() {
     const n = toks.length;
     if (n < SCORING.minCallsToScore) { skipped++; continue; }
 
-    const t = trustBreakdown({
-      dumps: toks.filter(isDumped).length,
-      rugs: toks.filter(isRuggedForTrust).length,
-      twoX: toks.filter(hadTwoXShot).length,
-      n,
-    });
+    const t = scoredTrust(d.tokens ?? []);
+    if (!t) { skipped++; continue; }
 
     moves.push({
       handle: d.handle ?? d.wallet.slice(0, 8),
@@ -84,7 +80,7 @@ async function main() {
         title: d.score?.title ?? null,
         config_version: d.config_version,
       };
-      d.trust = { ...t, model: "trust-v3", priors_version: TRUST_PRIORS.version, as_of: d.computed_at };
+      d.trust = { ...t, model: "trust-v4", priors_version: TRUST_PRIORS.version, as_of: d.computed_at };
       d.score = {
         ...d.score,
         legacy_v2: legacy,
@@ -94,20 +90,25 @@ async function main() {
         unproven: false,
         confidence: t.confidence,
         verdict: t.verdict,
-        model: "trust-v3",
+        model: "trust-v4",
       };
-      d.config_version = String(d.config_version).replace(/-trust-v3$/, "") + "-trust-v3";
+      d.config_version = String(d.config_version ?? "v1-defaults").replace(/-trust-v\d+$/, "") + "-trust-v4";
       await writeFile(full, JSON.stringify(d, null, 2));
     }
   }
 
   const counts = new Map<string, number>();
-  for (const m of moves) counts.set(m.newG, (counts.get(m.newG) ?? 0) + 1);
+  const before = new Map<string, number>();
+  for (const m of moves) {
+    counts.set(m.newG, (counts.get(m.newG) ?? 0) + 1);
+    if (m.oldG) before.set(m.oldG, (before.get(m.oldG) ?? 0) + 1);
+  }
   const order = ["S", "A", "B", "C", "D", "F"];
 
   console.log(`\n  ${moves.length} scoreable · ${skipped} below the ${SCORING.minCallsToScore}-call floor · ${files.length} files\n`);
-  console.log(`  grade distribution: ${order.map((g) => `${g}=${counts.get(g) ?? 0}`).join("  ")}`);
-  console.log(`  capped by an integrity floor: ${moves.filter((m) => m.floored).length}`);
+  console.log(`  before: ${order.map((g) => `${g}=${before.get(g) ?? 0}`).join("  ")}`);
+  console.log(`  after:  ${order.map((g) => `${g}=${counts.get(g) ?? 0}`).join("  ")}`);
+  console.log(`  capped by a floor: ${moves.filter((m) => m.floored).length}`);
 
   const graded = moves.filter((m) => m.oldG);
   console.log(`\n  movement (${graded.filter((m) => m.oldG !== m.newG).length} of ${graded.length} changed grade):`);
@@ -122,7 +123,7 @@ async function main() {
     console.log(`  @${m.handle.slice(0, 17).padEnd(17)} ${String(m.n).padStart(3)} ${String(m.newK).padStart(6)} ${m.newG.padStart(6)}   ${m.oldG ?? "–"} / ${m.oldK ?? "–"}`);
   }
 
-  console.log(write ? `\n  ✓ written (config_version → …-trust-v3, pre-v3 values kept in score.legacy_v2)\n` : `\n  (dry-run — pass --write to apply)\n`);
+  console.log(write ? `\n  ✓ written (config_version → …-trust-v4, pre-v3 values kept in score.legacy_v2)\n` : `\n  (dry-run — pass --write to apply)\n`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

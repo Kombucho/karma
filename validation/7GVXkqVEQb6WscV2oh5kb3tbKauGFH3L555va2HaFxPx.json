@@ -17,12 +17,12 @@
     "rugs": 1,
     "wins": 1,
     "dumps": 2,
-    "grade": "C",
-    "model": "trust-v3",
-    "title": "Coinflip",
+    "grade": "D",
+    "model": "trust-v4",
+    "title": "Exit Liquidity",
     "losses": 5,
     "wallet": "7GVXkqVEQb6WscV2oh5kb3tbKauGFH3L555va2HaFxPx",
-    "verdict": "2 dumps, 2 rugs in 9 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "Not a standout dumper, but poor picks: 2 dumps in 9 calls, and 5 of 9 calls lost.",
     "coverage": {
       "scored": 9,
       "pending": 0,
@@ -55,7 +55,7 @@
       "EpYYDtfxSzUFmRQsjCEwgGxUdVhtRUT3E1mLug5Qpump"
     ],
     "confidence": "low",
-    "karma_score": 41,
+    "karma_score": 30,
     "selling_now": [],
     "diamond_hands": [],
     "open_positions": 0,
@@ -65,30 +65,37 @@
     "wallet_realized_pnl_sol": 0.0009462955484412922
   },
   "trust": {
+    "karma": 30,
+    "grade": "D",
+    "title": "Exit Liquidity",
+    "grade_floored": false,
+    "floor": null,
     "n": 9,
-    "as_of": 1791900371,
-    "grade": "C",
-    "karma": 41,
-    "model": "trust-v3",
-    "title": "Coinflip",
-    "verdict": "2 dumps, 2 rugs in 9 calls. Trench average on both — you're gambling, not following.",
-    "rug_rate": 0.243862996,
     "dump_rate": 0.20727279005524862,
-    "karma_low": 21,
+    "rug_rate": 0.243862996,
+    "dump_rate_observed": 0.2222222222222222,
+    "rug_rate_observed": 0.2222222222222222,
+    "dump_vs_market": 1.0415718093228574,
+    "rug_vs_market": 0.9715657211155379,
+    "loss_rate": 0.4009126049440299,
+    "loss_rate_observed": 0.5555555555555556,
+    "loss_vs_market": 2.1907792619892343,
+    "win_rate": 0.24890718365416922,
+    "win_vs_market": 0.9722936861490985,
+    "typical_return": -0.49831911205833823,
+    "karma_low": 14,
+    "karma_high": 46,
+    "evidence_weight": 0.35624454783367265,
     "confidence": "low",
-    "karma_high": 61,
     "opportunity": {
-      "vs_market": 0.8680555555555555,
       "two_x_rate": 0.2222222222222222,
+      "vs_market": 0.8680555555555555,
       "reliability": 0.2
     },
-    "grade_floored": false,
-    "rug_vs_market": 0.9715657211155379,
-    "dump_vs_market": 1.0415718093228574,
-    "priors_version": "trust-v3-fairwindow-2026-09",
-    "evidence_weight": 0.35624454783367265,
-    "rug_rate_observed": 0.2222222222222222,
-    "dump_rate_observed": 0.2222222222222222
+    "verdict": "Not a standout dumper, but poor picks: 2 dumps in 9 calls, and 5 of 9 calls lost.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
+    "as_of": 1791900371
   },
   "handle": "ArthurTaggart3",
   "tokens": [
@@ -1631,5 +1638,5 @@
     "is_pump_user": true
   },
   "computed_at": 1791900371,
-  "config_version": "v1-defaults-callout-24h-trust-v3"
+  "config_version": "v1-defaults-callout-24h-trust-v4"
 }

@@ -2,7 +2,7 @@
   "handle": "69d",
   "wallet": "BNahnx13rLru9zxuWNGBD7vVv1pGQXB11Q7qeTyupdWf",
   "computed_at": 1789994595,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v3",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -44,11 +44,11 @@
       "BPU2zBgHYauu2t8ypQceWr4TTKr2tANiBsSma3iUf9Kn"
     ],
     "unproven": false,
-    "karma_score": 47,
+    "karma_score": 54,
     "grade": "B",
     "title": "Fair",
     "confidence": "low",
-    "verdict": "2 dumps, 0 rugs in 10 calls. Trench average on both — you're gambling, not following.",
+    "verdict": "2 dumps, 0 rugs in 10 calls. 0 of 10 calls lost, 4 of 10 doubled.",
     "coverage": {
       "scored": 10,
       "incomplete": 0,
@@ -56,7 +56,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.394152212588903,
-    "model": "trust-v3",
+    "model": "trust-v4",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 5.9,
@@ -1640,10 +1640,11 @@
     }
   ],
   "trust": {
-    "karma": 47,
+    "karma": 54,
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
+    "floor": null,
     "n": 10,
     "dump_rate": 0.19938075591762527,
     "rug_rate": 0.1836892548921908,
@@ -1651,8 +1652,14 @@
     "rug_rate_observed": 0,
     "dump_vs_market": 1.001913346319725,
     "rug_vs_market": 0.7318297007657003,
-    "karma_low": 25,
-    "karma_high": 69,
+    "loss_rate": 0.07132544753532966,
+    "loss_rate_observed": 0,
+    "loss_vs_market": 0.38975654390890524,
+    "win_rate": 0.28883153773194875,
+    "win_vs_market": 1.1282481942654248,
+    "typical_return": -0.17671433554533533,
+    "karma_low": 29,
+    "karma_high": 79,
     "evidence_weight": 0.3807559176252579,
     "confidence": "low",
     "opportunity": {
@@ -1660,9 +1667,9 @@
       "vs_market": 1.5625,
       "reliability": 0.2
     },
-    "verdict": "2 dumps, 0 rugs in 10 calls. Trench average on both — you're gambling, not following.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "2 dumps, 0 rugs in 10 calls. 0 of 10 calls lost, 4 of 10 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1789994595
   },
   "identity": {

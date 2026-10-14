@@ -3,7 +3,7 @@ import { DeadlineError, RateLimiter, HttpError } from "./http";
 import { MINUTE_15, getCandles, gtJson } from "./sources/geckoterminal";
 import { getTokenMeta } from "./sources/dexscreener";
 import { PriceSeries } from "./engine/prices";
-import { aggregate, labelFor, trustBreakdown, isRuggedForTrust, isDumped, hadTwoXShot } from "./engine/rules";
+import { aggregate, labelFor, scoredTrust, type TrustBreakdown } from "./engine/rules";
 import { SCORING, TRUST_PRIORS } from "./scoring.config";
 import type { Candle, TokenResult } from "./types";
 import { pumpFrontFetch } from "./sources/pump-http";
@@ -549,7 +549,7 @@ export interface CallerReport {
   scan: Record<string, number | string>;
   score: ReturnType<typeof aggregate>;
   tokens: Scored[];
-  trust?: ReturnType<typeof trustBreakdown> & { model: string; priors_version: string; as_of: number };
+  trust?: TrustBreakdown & { model: string; priors_version: string; as_of: number };
   [k: string]: unknown;
 }
 
@@ -675,36 +675,19 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   return applyTrust(report);
 }
 
-/** One entry per coin (earliest call): pump.fun's paging bug duplicates callouts. */
-function dedupeByMint<T extends { mint: string; entry_time?: number | null }>(toks: T[]): T[] {
-  const m = new Map<string, T>();
-  for (const t of toks) {
-    const prev = m.get(t.mint);
-    if (!prev || (t.entry_time ?? 0) < (prev.entry_time ?? 0)) m.set(t.mint, t);
-  }
-  return [...m.values()];
-}
-
 /**
- * The v3 trust model on top of a report, in place. Below the call floor there is nothing honest to grade,
+ * The trust model on top of a report, in place. Below the call floor there is nothing honest to grade,
  * so the report carries no trust block. The pre-v3 score is kept once under score.legacy_v2 (audit trail).
  */
-type TrustTok = { mint: string; status: string; entry_time?: number | null; label?: string | null; dumped?: boolean; rugged?: boolean; max_drop_from_peak_24h?: number | null; copy_peak_multiple?: number | null };
+type TrustTok = { mint: string; status: string; entry_time?: number | null; label?: string | null; dumped?: boolean; rugged?: boolean; max_drop_from_peak_24h?: number | null; copy_peak_multiple?: number | null; copy_return_24h?: number | null };
 
 export function applyTrust<T extends object>(report: T): T {
   const d = report as unknown as { computed_at: number; config_version: string; tokens: TrustTok[]; score?: Record<string, unknown>; trust?: unknown };
-  const toks = dedupeByMint(d.tokens.filter((t) => t.status === "scored"));
-  const n = toks.length;
-  if (n < SCORING.minCallsToScore) {
+  const t = scoredTrust(d.tokens ?? []);
+  if (!t) {
     delete d.trust;
     return report;
   }
-  const t = trustBreakdown({
-    dumps: toks.filter(isDumped).length,
-    rugs: toks.filter(isRuggedForTrust).length,
-    twoX: toks.filter(hadTwoXShot).length,
-    n,
-  });
   const s = (d.score ?? {}) as Record<string, unknown>;
   const legacy = s.legacy_v2 ?? {
     model: s.model ?? "callout-v1",
@@ -713,7 +696,7 @@ export function applyTrust<T extends object>(report: T): T {
     title: s.title ?? null,
     config_version: d.config_version,
   };
-  d.trust = { ...t, model: "trust-v3", priors_version: TRUST_PRIORS.version, as_of: d.computed_at };
+  d.trust = { ...t, model: "trust-v4", priors_version: TRUST_PRIORS.version, as_of: d.computed_at };
   d.score = {
     ...s,
     legacy_v2: legacy,
@@ -723,9 +706,9 @@ export function applyTrust<T extends object>(report: T): T {
     unproven: false,
     confidence: t.confidence,
     verdict: t.verdict,
-    model: "trust-v3",
+    model: "trust-v4",
   };
-  d.config_version = String(d.config_version).replace(/-trust-v3$/, "") + "-trust-v3";
+  d.config_version = String(d.config_version ?? "v1-defaults").replace(/-trust-v\d+$/, "") + "-trust-v4";
   return report;
 }
 

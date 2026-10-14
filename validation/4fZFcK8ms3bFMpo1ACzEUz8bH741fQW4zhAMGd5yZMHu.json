@@ -2,7 +2,7 @@
   "handle": "CryptoRilsio",
   "wallet": "4fZFcK8ms3bFMpo1ACzEUz8bH741fQW4zhAMGd5yZMHu",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v3",
+  "config_version": "v1-defaults-callout-24h-trust-v4",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -39,11 +39,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 57,
-    "grade": "A",
-    "title": "Solid",
+    "karma_score": 42,
+    "grade": "C",
+    "title": "Coinflip",
     "confidence": "high",
-    "verdict": "4 dumps, 7 rugs in 46 calls. Cleaner than the trenches on both counts.",
+    "verdict": "Honest record: 4 dumps and 7 rugs. 15 of 46 calls lost, 4 of 46 doubled.",
     "coverage": {
       "scored": 46,
       "incomplete": 10,
@@ -57,7 +57,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v3"
+    "model": "trust-v4"
   },
   "tokens": [
     {
@@ -3394,10 +3394,11 @@
     }
   ],
   "trust": {
-    "karma": 57,
-    "grade": "A",
-    "title": "Solid",
+    "karma": 42,
+    "grade": "C",
+    "title": "Coinflip",
     "grade_floored": false,
+    "floor": null,
     "n": 46,
     "dump_rate": 0.11622283017476587,
     "rug_rate": 0.1889722158952491,
@@ -3405,8 +3406,14 @@
     "rug_rate_observed": 0.15217391304347827,
     "dump_vs_market": 0.5840343224862606,
     "rug_vs_market": 0.752877354164339,
-    "karma_low": 40,
-    "karma_high": 74,
+    "loss_rate": 0.30864209161519174,
+    "loss_rate_observed": 0.32608695652173914,
+    "loss_vs_market": 1.686568806640392,
+    "win_rate": 0.15862992693905353,
+    "win_vs_market": 0.6196481521056778,
+    "typical_return": -0.4965231223119176,
+    "karma_low": 28,
+    "karma_high": 56,
     "evidence_weight": 0.738795074109579,
     "confidence": "high",
     "opportunity": {
@@ -3414,9 +3421,9 @@
       "vs_market": 0.33967391304347827,
       "reliability": 0.2
     },
-    "verdict": "4 dumps, 7 rugs in 46 calls. Cleaner than the trenches on both counts.",
-    "model": "trust-v3",
-    "priors_version": "trust-v3-fairwindow-2026-09",
+    "verdict": "Honest record: 4 dumps and 7 rugs. 15 of 46 calls lost, 4 of 46 doubled.",
+    "model": "trust-v4",
+    "priors_version": "trust-v4-outcomes-2026-10",
     "as_of": 1791887041
   },
   "identity": {
