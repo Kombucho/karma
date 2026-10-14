@@ -55,11 +55,11 @@ interface DevSummary {
   trust?: { grade: string; title: string; karma: number; graduation_rate: number; verdict: string } | null;
 }
 
-/** The earliest callers decide the read: grade every unscored one among the first ten while the page is open. */
-const BACKGROUND_SCORES = 10;
-/** The grading route allows 8 calls a minute per visitor; holders queue behind callers (ScoreHolders). */
+/** A famous coin has hundreds of callers; the top holders are graded first (ScoreHolders), then a few callers. */
+const BACKGROUND_SCORES = 3;
+/** The grading route allows 8 calls a minute per visitor. */
 const SCORE_GAP_MS = 8000;
-export const CALLERS_SCORED_EVENT = "karma:callers-scored";
+const HOLDERS_SCORED_EVENT = "karma:holders-scored";
 const GRADE_TONE: Record<string, string> = {
   S: "text-emerald-300", A: "text-emerald-300", B: "text-lime-300", C: "text-amber-300", D: "text-orange-400", F: "text-red-400",
 };
@@ -194,15 +194,16 @@ export default function CoinIntel({ mint }: { mint: string }) {
   // Score the earliest unscored callers in the background, then refresh: the panel fills in as people use it.
   useEffect(() => {
     if (scoring.current || !callers || callers === "error") return;
-    const todo = callers.callers.slice(0, BACKGROUND_SCORES).filter((c) => !c.scored);
+    const todo = callers.callers.slice(0, 10).filter((c) => !c.scored).slice(0, BACKGROUND_SCORES);
     scoring.current = true;
-    if (!todo.length) {
-      (window as unknown as { karmaCallersScored?: boolean }).karmaCallersScored = true;
-      window.dispatchEvent(new Event(CALLERS_SCORED_EVENT));
-      return;
-    }
+    if (!todo.length) return;
     (async () => {
-      await Promise.resolve(); // state updates belong in the async callback, not the effect body
+      // Top holders first: wait until they're graded (or two minutes, if the holder scan never arrives).
+      await new Promise<void>((resolve) => {
+        if ((window as unknown as { karmaHoldersScored?: boolean }).karmaHoldersScored) return resolve();
+        const t = setTimeout(resolve, 120_000);
+        window.addEventListener(HOLDERS_SCORED_EVENT, () => { clearTimeout(t); resolve(); }, { once: true });
+      });
       // One at a time, refreshing the list after each, so grades appear as they land.
       for (const [i, c] of todo.entries()) {
         if (i) await new Promise((r) => setTimeout(r, SCORE_GAP_MS));
@@ -214,8 +215,6 @@ export default function CoinIntel({ mint }: { mint: string }) {
         await loadCallers();
       }
       setInFlight(new Set());
-      (window as unknown as { karmaCallersScored?: boolean }).karmaCallersScored = true;
-      window.dispatchEvent(new Event(CALLERS_SCORED_EVENT));
     })();
   }, [callers, loadCallers]);
 

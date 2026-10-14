@@ -40,17 +40,38 @@ const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
 const BAD = new Set(["D", "F"]);
 const GOOD = new Set(["S", "A", "B"]);
 
+/** A wallet's trading style (engine/fingerprint.ts), kept under `style:<wallet>` for the holder panel. */
+export interface StyleFact { klass: string; verdict: string; one_shot_share: number | null; checked_at: number }
+
+export async function rememberStyle(read: { wallet: string; klass: string; verdict: string; one_shot_share: number | null; checked_at: number }): Promise<void> {
+  const c = db();
+  if (!c || read.klass === "no-data") return;
+  const v: StyleFact = { klass: read.klass, verdict: read.verdict, one_shot_share: read.one_shot_share, checked_at: read.checked_at };
+  await c.from("wallet_facts").upsert({ key: `style:${read.wallet}`, v, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+}
+
+const STYLE_TAG: Record<string, { tag: string; bad: boolean }> = {
+  dumper: { tag: "dumps whole bag at once", bad: true },
+  sniper: { tag: "sniper", bad: true },
+  "bot/scalper": { tag: "scalper", bad: false },
+  "paper-hands": { tag: "paper hands", bad: false },
+  "bag-whale": { tag: "diamond hands", bad: false },
+  "patient-trader": { tag: "position trader", bad: false },
+  mixed: { tag: "mixed trader", bad: false },
+};
+
 interface Facts {
   callrep?: { kind?: string; trust?: { grade?: string } | null; handle?: string | null; identity?: { x_username?: string | null } | null };
   devrep?: { is_dev?: boolean | null; dumps?: number; launches?: number; trust?: { grade?: string } | null };
   seen?: { sightings?: Sighting[] };
+  style?: StyleFact;
 }
 
 async function factsFor(wallets: string[]): Promise<Map<string, Facts>> {
   const out = new Map<string, Facts>();
   const c = db();
   if (!c || !wallets.length) return out;
-  const keys = wallets.flatMap((w) => [`callrep:${w}`, `devrep:${w}`, `seen:${w}`]);
+  const keys = wallets.flatMap((w) => [`callrep:${w}`, `devrep:${w}`, `seen:${w}`, `style:${w}`]);
   try {
     for (let i = 0; i < keys.length; i += 150) {
       const { data } = await c.from("wallet_facts").select("key, v").in("key", keys.slice(i, i + 150));
@@ -83,6 +104,9 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
   const side = s.find((x) => x.kind === "side_wallet");
   if (side?.with) bad.push(`side wallet of ${short(side.with)}`);
   if (s.some((x) => x.kind === "seeded")) bad.push("funds bundle wallets");
+  // Trading style: a dumper or a sniper is a bad record; the rest describe how they trade.
+  const st = f?.style ? STYLE_TAG[f.style.klass] : undefined;
+  if (st) (st.bad ? bad : neutral).push(st.tag);
   const sybil = sybilFor(h.wallet);
   if (sybil) bad.push(`sybil ${sybil.role}`);
   const tags = [...bad, ...neutral, ...good];
@@ -93,7 +117,7 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
     verdict: bad.length ? "bad" : good.length ? "good" : "unknown",
     tags,
     handle: f?.callrep?.identity?.x_username ?? f?.callrep?.handle ?? h.handle ?? null,
-    unchecked: !f?.callrep || !f?.devrep,
+    unchecked: !f?.callrep || !f?.devrep || !f?.style,
   };
 }
 
