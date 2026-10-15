@@ -89,3 +89,21 @@ export function callerExit(
  * out_first stays recorded on the call, unscored.
  */
 export const dumpedOnYou = (act: CallerAct) => act === "sold_into";
+
+/**
+ * Traders (apes, Fomo): what copying them in AND out did, per coin. Buy when they buy, sell when they sell; what
+ * they still hold is marked at the call's 24h price (`mark` = 24h price ÷ entry). USD out plus that mark, over USD
+ * in. Null when there are no buys, or most of the bag is still held and there is no mark to value it.
+ */
+export function tradeCopy(trades: WalletTrade[], mark: number | null): number | null {
+  const buys = trades.filter((t) => t.isBuy);
+  const bought = buys.reduce((a, t) => a + Number(t.baseAmount ?? 0), 0);
+  const cost = buys.reduce((a, t) => a + Number(t.amountUsd ?? 0), 0);
+  if (bought <= 0 || cost <= 0) return null;
+  const sells = trades.filter((t) => !t.isBuy);
+  const sold = Math.min(bought, sells.reduce((a, t) => a + Number(t.baseAmount ?? 0), 0));
+  const out = sells.reduce((a, t) => a + Number(t.amountUsd ?? 0), 0);
+  const held = (bought - sold) / bought;
+  if (held > 0.1 && mark == null) return null;
+  return Math.round(((out + held * cost * (mark ?? 0)) / cost) * 1000) / 1000;
+}

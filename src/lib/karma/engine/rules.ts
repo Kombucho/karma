@@ -1,4 +1,7 @@
-import { GRADE_TITLES, SCORING, TRUST_PRIORS, TRUST_V5, type ScoringConfig, type TrustPrior } from "../scoring.config";
+import { GRADE_TITLES, SCORING, TRUST_PRIORS, TRUST_TRADER, TRUST_V5, type ScoringConfig, type TrustPrior } from "../scoring.config";
+
+/** The v5 shape's numbers: callers (TRUST_V5) or traders graded on their own buys (TRUST_TRADER). */
+type TrustSet = Omit<typeof TRUST_V5, "version" | "corpus" | "sold" | "bad" | "win" | "quiet"> & { sold: TrustPrior & { reliability: number }; bad: TrustPrior & { reliability: number }; win: TrustPrior & { reliability: number } };
 import type { Confidence, Grade, Label, TokenResult, WalletScore } from "../types";
 
 export function median(xs: number[]): number | null {
@@ -378,18 +381,18 @@ export interface TrustBreakdown {
 // Neither rescues the other: honesty multiplies money, and selling into followers floors the letter on its own.
 
 /** v5 money factor on shrunk rates: the bad-call rate and the 2× rate, each against the norm. 1 = a typical caller. */
-export function moneyFactor(badRate: number, winRate: number): number {
-  const { badExp, winExp, moneyMin, moneyMax } = TRUST_V5.weights;
-  const bad = TRUST_V5.bad.p / Math.max(badRate, 1e-6);
-  const win = Math.max(winRate, 1e-6) / TRUST_V5.win.p;
+export function moneyFactor(badRate: number, winRate: number, T: TrustSet = TRUST_V5): number {
+  const { badExp, winExp, moneyMin, moneyMax } = T.weights;
+  const bad = T.bad.p / Math.max(badRate, 1e-6);
+  const win = Math.max(winRate, 1e-6) / T.win.p;
   return Math.min(moneyMax, Math.max(moneyMin, bad ** badExp * win ** winExp));
 }
 
-const V5_ANCHOR = TRUST_V5.normKarma / 100 / (1 - TRUST_V5.sold.p) ** TRUST_V5.weights.soldExp;
+const anchorOf = (T: TrustSet) => T.normKarma / 100 / (1 - T.sold.p) ** T.weights.soldExp;
 
-/** v5 karma on already-shrunk rates. A caller at every norm scores TRUST_V5.normKarma. */
-export function trustShapeV5(soldRate: number, badRate: number, winRate: number): number {
-  return 100 * V5_ANCHOR * (1 - clamp01(soldRate)) ** TRUST_V5.weights.soldExp * moneyFactor(badRate, winRate);
+/** v5 karma on already-shrunk rates. A caller at every norm scores T.normKarma. */
+export function trustShapeV5(soldRate: number, badRate: number, winRate: number, T: TrustSet = TRUST_V5): number {
+  return 100 * anchorOf(T) * (1 - clamp01(soldRate)) ** T.weights.soldExp * moneyFactor(badRate, winRate, T);
 }
 
 /**
@@ -397,10 +400,10 @@ export function trustShapeV5(soldRate: number, badRate: number, winRate: number)
  * better money, A needs above-norm money, B can't be below the norm on money. Then the floors: honesty (selling
  * into followers), wipeout (no 2× at all), record size.
  */
-export function gradeV5(karma: number, soldRate: number, n: number, wins: number, money: number): { grade: Grade; floored: boolean; floor: GradeFloor } {
-  const g = TRUST_V5.grades;
-  const gate = TRUST_V5.gates;
-  const sx0 = soldRate / TRUST_V5.sold.p;
+export function gradeV5(karma: number, soldRate: number, n: number, wins: number, money: number, T: TrustSet = TRUST_V5): { grade: Grade; floored: boolean; floor: GradeFloor } {
+  const g = T.grades;
+  const gate = T.gates;
+  const sx0 = soldRate / T.sold.p;
   let raw: Grade = karma >= g.S ? "S" : karma >= g.A ? "A" : karma >= g.B ? "B" : karma >= g.C ? "C" : karma >= g.D ? "D" : "F";
   if (raw === "S" && !(sx0 <= gate.S.soldMax && money >= gate.S.moneyMin)) raw = "A";
   if (raw === "A" && !(money >= gate.A.moneyMin)) raw = "B";
@@ -413,12 +416,12 @@ export function gradeV5(karma: number, soldRate: number, n: number, wins: number
       floor = kind;
     }
   };
-  const sx = soldRate / TRUST_V5.sold.p;
-  if (sx >= TRUST_V5.soldFloor.f) cap("F", "integrity");
-  else if (sx >= TRUST_V5.soldFloor.d) cap("D", "integrity");
-  if (wins === 0 && n >= TRUST_V5.wipeoutCalls) cap("C", "wipeout");
-  if (n < TRUST_V5.minCalls.A) cap("B", "record");
-  else if (n < TRUST_V5.minCalls.S) cap("A", "record");
+  const sx = soldRate / T.sold.p;
+  if (sx >= T.soldFloor.f) cap("F", "integrity");
+  else if (sx >= T.soldFloor.d) cap("D", "integrity");
+  if (wins === 0 && n >= T.wipeoutCalls) cap("C", "wipeout");
+  if (n < T.minCalls.A) cap("B", "record");
+  else if (n < T.minCalls.S) cap("A", "record");
   return { grade, floored: grade !== raw, floor };
 }
 
@@ -432,21 +435,24 @@ export function trustBreakdown(m: {
   quiet?: number;
   n: number;
   returns?: number[];
+  /** Graded on their own trades (apes, Fomo): trader priors and trader words. */
+  trader?: boolean;
 }): TrustBreakdown {
   const { n } = m;
+  const T: TrustSet = m.trader ? TRUST_TRADER : TRUST_V5;
   const obs = (k: number | undefined, p: number) => (k == null || !n ? p : k / n);
-  const sObs = obs(m.dumps, TRUST_V5.sold.p);
+  const sObs = obs(m.dumps, T.sold.p);
   const rObs = obs(m.rugs, TRUST_PRIORS.rug.p);
-  const wObs = obs(m.twoX, TRUST_V5.win.p);
+  const wObs = obs(m.twoX, T.win.p);
   const lObs = obs(m.losses, TRUST_PRIORS.loss.p);
-  const bObs = obs(m.bads, TRUST_V5.bad.p);
+  const bObs = obs(m.bads, T.bad.p);
 
-  const s = shrink(sObs, n, TRUST_V5.sold);
-  const b = shrink(bObs, n, TRUST_V5.bad);
-  const w = shrink(wObs, n, TRUST_V5.win);
+  const s = shrink(sObs, n, T.sold);
+  const b = shrink(bObs, n, T.bad);
+  const w = shrink(wObs, n, T.win);
   const r = shrink(rObs, n, TRUST_PRIORS.rug);
   const l = shrink(lObs, n, TRUST_PRIORS.loss);
-  const karma = Math.round(Math.max(0, Math.min(100, trustShapeV5(s, b, w))));
+  const karma = Math.round(Math.max(0, Math.min(100, trustShapeV5(s, b, w, T))));
 
   // Band by the delta method on the three scored rates (see v4 note: not a joint corner).
   const sd = (p: TrustPrior) => posteriorSd(n, p);
@@ -455,13 +461,13 @@ export function trustBreakdown(m: {
     return (vary(at + eps) - vary(at - eps)) / (2 * eps);
   };
   const sdK = Math.hypot(
-    slope(s, sd(TRUST_V5.sold), (x) => trustShapeV5(x, b, w)) * sd(TRUST_V5.sold),
-    slope(b, sd(TRUST_V5.bad), (x) => trustShapeV5(s, x, w)) * sd(TRUST_V5.bad),
-    slope(w, sd(TRUST_V5.win), (x) => trustShapeV5(s, b, x)) * sd(TRUST_V5.win),
+    slope(s, sd(T.sold), (x) => trustShapeV5(x, b, w, T)) * sd(T.sold),
+    slope(b, sd(T.bad), (x) => trustShapeV5(s, x, w, T)) * sd(T.bad),
+    slope(w, sd(T.win), (x) => trustShapeV5(s, b, x, T)) * sd(T.win),
   );
-  const noise = (TRUST_V5.sold.p * (1 - TRUST_V5.sold.p)) / Math.max(n, 1);
-  const evidence = n ? TRUST_V5.sold.tau ** 2 / (TRUST_V5.sold.tau ** 2 + noise) : 0;
-  const { grade, floored, floor } = gradeV5(karma, s, n, m.twoX, moneyFactor(b, w));
+  const noise = (T.sold.p * (1 - T.sold.p)) / Math.max(n, 1);
+  const evidence = n ? T.sold.tau ** 2 / (T.sold.tau ** 2 + noise) : 0;
+  const { grade, floored, floor } = gradeV5(karma, s, n, m.twoX, moneyFactor(b, w, T), T);
   return {
     karma,
     grade,
@@ -473,40 +479,51 @@ export function trustBreakdown(m: {
     rug_rate: r,
     dump_rate_observed: sObs,
     rug_rate_observed: rObs,
-    dump_vs_market: s / TRUST_V5.sold.p,
+    dump_vs_market: s / T.sold.p,
     rug_vs_market: r / TRUST_PRIORS.rug.p,
     loss_rate: l,
     loss_rate_observed: lObs,
     loss_vs_market: l / TRUST_PRIORS.loss.p,
     bad_rate: b,
     bad_rate_observed: bObs,
-    bad_vs_market: b / TRUST_V5.bad.p,
+    bad_vs_market: b / T.bad.p,
     quiet: m.quiet ?? 0,
     win_rate: w,
-    win_vs_market: w / TRUST_V5.win.p,
+    win_vs_market: w / T.win.p,
     typical_return: median(m.returns ?? []),
     karma_low: Math.round(Math.max(0, karma - 1.96 * sdK)),
     karma_high: Math.round(Math.min(100, karma + 1.96 * sdK)),
     evidence_weight: evidence,
     confidence: evidence >= 0.7 ? "high" : evidence >= 0.45 ? "medium" : "low",
-    opportunity: { two_x_rate: wObs, vs_market: wObs / TRUST_V5.win.p, reliability: TRUST_V5.win.reliability },
-    verdict: verdictV5({ sold: m.dumps, bads: m.bads, rugs: m.rugs, quiet: m.quiet ?? 0, wins: m.twoX, n, sx: s / TRUST_V5.sold.p, bx: b / TRUST_V5.bad.p, grade }),
+    opportunity: { two_x_rate: wObs, vs_market: wObs / T.win.p, reliability: T.win.reliability },
+    verdict: verdictV5({ sold: m.dumps, bads: m.bads, rugs: m.rugs, quiet: m.quiet ?? 0, wins: m.twoX, n, sx: s / T.sold.p, bx: b / T.bad.p, grade, trader: !!m.trader, T }),
   };
 }
 
 /** One plain sentence per letter, honesty first, then what following them did to your money. Counts, no multiples. */
-function verdictV5(m: { sold: number; bads?: number; rugs: number; quiet: number; wins: number; n: number; sx: number; bx: number; grade: Grade }): string {
+function verdictV5(m: { sold: number; bads?: number; rugs: number; quiet: number; wins: number; n: number; sx: number; bx: number; grade: Grade; trader?: boolean; T?: TrustSet }): string {
   const { sold, rugs, quiet, wins, n, sx } = m;
+  const T = m.T ?? TRUST_V5;
   if (!n) return "No settled calls on record. Nothing to read.";
   const bads = m.bads ?? 0;
   const honesty =
-    sx >= TRUST_V5.soldFloor.d
+    sx >= T.soldFloor.d
       ? `Sold into you on ${sold} of ${n} calls.`
       : sold === 0
         ? `Never sold into you in ${n} calls.`
         : sx <= 0.6
           ? `Rarely sold into you: ${sold} of ${n} calls.`
           : `Sold into you on ${sold} of ${n} calls, about the norm.`;
+  if (m.trader) {
+    const bads = m.bads ?? 0;
+    const flips =
+      sx >= T.soldFloor.d
+        ? `Flipped into their copiers on ${sold} of ${n} buys.`
+        : sold === 0
+          ? `Never flipped into their copiers in ${n} buys.`
+          : `Flipped into their copiers on ${sold} of ${n} buys.`;
+    return `${flips} Copying them in and out lost money on ${bads} of ${n}${wins ? `, made 1.5× or more on ${wins}` : ", never made 1.5×"}.`;
+  }
   const money =
     wins === 0
       ? `None of ${n} could have doubled${rugs ? `, ${rugs} died` : ""}${quiet ? `, ${quiet} went quiet` : ""}.`
@@ -514,7 +531,15 @@ function verdictV5(m: { sold: number; bads?: number; rugs: number; quiet: number
   return `${honesty} ${money}`;
 }
 
+/** A record graded on the wallet's own trades: most settled rows carry an in-and-out copy return. */
+export function isTraderRecord(toks: Array<{ trade_copy?: number | null }>): boolean {
+  const k = toks.filter((t) => t.trade_copy != null).length;
+  return k >= SCORING.minCallsToScore && k >= toks.length / 2;
+}
+
 type TrustToken = {
+  trade_copy?: number | null;
+  caller_exit?: { act: string } | null;
   mint: string;
   status: string;
   entry_time?: number | null;
@@ -541,6 +566,19 @@ function dedupeScored<T extends { mint: string; entry_time?: number | null }>(to
 export function scoredTrust(tokens: TrustToken[]): TrustBreakdown | null {
   const toks = dedupeScored(tokens.filter((t) => t.status === "scored"));
   if (toks.length < SCORING.minCallsToScore) return null;
+  // Traders (graded on their own buys): the money axis is what copying them in and out did.
+  if (isTraderRecord(toks)) {
+    const tr = toks.filter((t) => t.trade_copy != null);
+    return trustBreakdown({
+      trader: true,
+      dumps: tr.filter((t) => (t.caller_exit ? t.caller_exit.act === "sold_into" : isDumped(t))).length,
+      rugs: 0,
+      twoX: tr.filter((t) => t.trade_copy! >= TRUST_TRADER.winMultiple).length,
+      bads: tr.filter((t) => t.trade_copy! < 1).length,
+      n: tr.length,
+      returns: tr.map((t) => t.trade_copy! - 1),
+    });
+  }
   return trustBreakdown({
     dumps: toks.filter(isDumped).length,
     rugs: toks.filter(isRuggedForTrust).length,

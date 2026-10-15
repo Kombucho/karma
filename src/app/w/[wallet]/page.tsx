@@ -21,12 +21,12 @@ import {
   type SybilMembership,
   type TokenReceipt,
 } from "@/lib/karma/data";
-import { provisionalRead } from "@/lib/karma/engine/rules";
+import { isTraderRecord, provisionalRead } from "@/lib/karma/engine/rules";
 import { needsRescore } from "@/lib/karma/callouts";
 import { GRADE_STYLE, avatarUrlFor, mult, pct, rate, shortWallet, tokenOutcome } from "@/lib/karma/grade-ui";
 import { callerCard } from "@/lib/karma/cards/model";
 import { callerShareText } from "@/lib/karma/cards/share-text";
-import { TRUST_V5 } from "@/lib/karma/scoring.config";
+import { TRUST_TRADER, TRUST_V5 } from "@/lib/karma/scoring.config";
 import V2Card from "@/components/V2Card";
 
 export async function generateMetadata({
@@ -83,6 +83,8 @@ export default async function CardPage({
   const apes = report.kind === "apes";
   const fomo = apes && report.venue === "fomo";
   const onFomo = Number(report.scan?.on_fomo ?? 0);
+  // Graded as a trader (what copying their buys and sells did), not on a 24h hold.
+  const trader = isTraderRecord(scored);
 
   // ── No score. v3 has no UNPROVEN cliff — shrinkage lets a thin record be scored honestly
   // with a wide band — so the only wallets without a grade are ones with essentially no
@@ -139,16 +141,25 @@ export default async function CardPage({
       {apes ? (
         <p className="silk border-b-2 bg-white/[0.04] px-6 py-2 text-[10px] tracking-[0.1em] text-zinc-400" style={{ borderColor: "#2a2823" }}>
           {fomo
-            ? `GRADED ON THEIR FOMO CALLS · ${onFomo} OF ${report.tokens.length} BUYS PLACED ON FOMO, WHERE EVERY BUY GOES OUT TO FOLLOWERS WHO COPY IT`
-            : "GRADED ON THEIR APES · NO PUBLIC CALLOUTS, SO EVERY COIN THEY BOUGHT COUNTS AS A CALL TO WHOEVER COPIES THEM"}
+            ? `GRADED ON HOW THEY TRADE · ${onFomo} OF ${report.tokens.length} BUYS PLACED ON FOMO, WHERE EVERY BUY AND SELL GOES OUT TO PEOPLE WHO COPY IT`
+            : "GRADED ON HOW THEY TRADE · NO PUBLIC CALLOUTS, SO THE READ IS WHAT COPYING THEIR BUYS AND SELLS DID"}
         </p>
       ) : null}
       {/* v2 caller card: grade, grouped tape, trench bars. Same trust block as the rest of the page. */}
       <V2Card card={card} />
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
       <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-400" style={{ borderColor: "#2a2823" }}>
-        Most callers sell into their followers on {rate(TRUST_V5.sold.p)} of calls, and {rate(TRUST_V5.bad.p)} of calls cost followers money.
-        The letter weighs both, and neither rescues the other: did they sell into you, and what did following them do to your money.{" "}
+        {trader ? (
+          <>
+            Most traders flip into their copiers on {rate(TRUST_TRADER.sold.p)} of buys, and copying them in and out loses money on {rate(TRUST_TRADER.bad.p)}.
+            The letter weighs both, and neither rescues the other: did they flip into you, and what did copying their buys and sells do to your money.{" "}
+          </>
+        ) : (
+          <>
+            Most callers sell into their followers on {rate(TRUST_V5.sold.p)} of calls, and {rate(TRUST_V5.bad.p)} of calls cost followers money.
+            The letter weighs both, and neither rescues the other: did they sell into you, and what did following them do to your money.{" "}
+          </>
+        )}
         <Link href="/methodology" className="underline hover:text-foreground">How the grade is built</Link>
         {" · "}
         <a href={`/api/card/caller/${wallet}`} className="underline hover:text-foreground">card image</a>

@@ -302,6 +302,30 @@ export const TRUST_V5 = {
 } as const;
 
 /**
+ * Trader priors: wallets graded on their own buys (apes, Fomo). Nobody posts these calls; on Fomo every buy AND
+ * every sell goes out to the people copying them, so a 24h hold is the wrong ruler. What copying them did is: buy
+ * when they buy, sell when they sell (what's still held marked at the 24h price), per coin, from their trades.
+ *   sold  half the bag out within 30 min of the buy, at a profit (the same timed read as callers)
+ *   bad   copying them in and out lost money
+ *   win   copying them in and out made 1.5× or more (2× in and out is rare for traders and barely a trait:
+ *         split-half 0.30; 1.5× holds at 0.60)
+ * Measured 2026-10-15 (scripts/measure-traders.ts): 369 wallets, 3,604 coins, priors from 188 wallets with 5+.
+ * Same shape as TRUST_V5 (shrunk rates, honesty × money, same cuts, gates and floors).
+ */
+export const TRUST_TRADER = {
+  ...TRUST_V5,
+  version: "trust-trader-2026-10-15",
+  corpus: { wallets: 369, calls: 3604, timedWallets: 188, as_of: "2026-10-15" },
+  sold: { p: 0.085, tau: 0.12, reliability: 0.88 },
+  bad: { p: 0.691, tau: 0.113, reliability: 0.56 },
+  win: { p: 0.108, tau: 0.094, reliability: 0.6 },
+  /** In-and-out copy return that counts as a win. */
+  winMultiple: 1.5,
+  /** Median in-and-out copy return across all 3,604 coins (0.82×). Shown, not scored. */
+  typicalCopy: -0.18,
+} as const;
+
+/**
  * Dev Karma priors: how pump.fun devs treat the people who buy their launches. Same shape as TRUST_PRIORS
  * (shrunk rates, multiplied, same grade cuts and floors), different axes:
  *   dump:   the dev bought, sold ≥80% of the bag in profit, and the coin now sits ≥80% under its high

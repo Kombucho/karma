@@ -1,6 +1,6 @@
 import { shortWallet } from "../grade-ui";
-import { hadTwoXShot, isBadForFollower, isCallerLoss, isDumped, isQuiet, isRugged, scoredTrust } from "../engine/rules";
-import { DEV_PRIORS, TRUST_PRIORS, TRUST_V5 } from "../scoring.config";
+import { hadTwoXShot, isBadForFollower, isCallerLoss, isDumped, isQuiet, isRugged, isTraderRecord, scoredTrust } from "../engine/rules";
+import { DEV_PRIORS, TRUST_PRIORS, TRUST_TRADER, TRUST_V5 } from "../scoring.config";
 import type { Grade } from "../types";
 import type { TokenReceipt, Trust } from "../data";
 
@@ -115,6 +115,17 @@ export type CallerTone = "dump" | "rug" | "win" | "loss" | "quiet" | "flat" | "p
 
 const TONE_ORDER: CallerTone[] = ["dump", "rug", "win", "loss", "quiet", "flat", "pending"];
 
+/** Trader squares: the same tones, read as what copying them in and out did. */
+const TRADER_TONE_WORD: Record<CallerTone, string> = {
+  dump: "flipped into copiers",
+  rug: "rugged",
+  win: "copy made 1.5×+",
+  loss: "copy lost",
+  quiet: "went quiet",
+  flat: "copy made a little",
+  pending: "pending",
+};
+
 const TONE_WORD: Record<CallerTone, string> = {
   dump: "sold into you",
   rug: "rugged",
@@ -131,8 +142,13 @@ const TONE_WORD: Record<CallerTone, string> = {
  * has not closed is not a win. A scored loss is not "held". Anything without a settled
  * label is pending, never held.
  */
-export function callerTone(t: Pick<TokenReceipt, "status" | "label" | "dumped" | "rugged" | "max_drop_from_peak_24h" | "copy_peak_multiple" | "price_1h" | "price_24h">): CallerTone {
+export function callerTone(t: Pick<TokenReceipt, "status" | "label" | "dumped" | "rugged" | "max_drop_from_peak_24h" | "copy_peak_multiple" | "price_1h" | "price_24h" | "trade_copy" | "caller_exit">): CallerTone {
   if (t.status !== "scored") return "pending";
+  // A trader's coin: what copying them in and out did. Flipped into copiers first, then the copy result.
+  if (t.trade_copy != null) {
+    if (t.caller_exit?.act === "sold_into") return "dump";
+    return t.trade_copy >= TRUST_TRADER.winMultiple ? "win" : t.trade_copy < 1 ? "loss" : "flat";
+  }
   if (isDumped(t)) return "dump";
   if (isRugged(t)) return "rug";
   // A settled WIN is the scorer's 2×. A loss stays a loss even if the price spiked.
@@ -283,6 +299,86 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
   const bads = settled.filter((row) => isBadForFollower(row)).length;
   const quiet = settled.filter((row) => isQuiet(row)).length;
   const badRugs = settled.filter((row) => isBadForFollower(row) && isRugged(row)).length;
+  // Traders (apes, Fomo): nobody posts these calls, and their sell goes out to copiers too. The card asks what
+  // copying them in and out did, against other traders, not what a 24h hold did against callers.
+  if (isTraderRecord(settled)) {
+    const tr = settled.filter((row) => row.trade_copy != null);
+    const tn = tr.length;
+    const flips = tr.filter((row) => row.caller_exit?.act === "sold_into").length;
+    const lost = tr.filter((row) => row.trade_copy! < 1).length;
+    const made = tr.filter((row) => row.trade_copy! >= TRUST_TRADER.winMultiple).length;
+    const typical = median(tr.map((row) => row.trade_copy! - 1));
+    const tWho = unitWord(tn, unit);
+    const tLines: string[] = [];
+    if (floor === "integrity") tLines.push("The letter is capped: they flipped into their copiers far more often than most traders.");
+    else if (floor === "wipeout") tLines.push(`The letter is capped at C: copying them never made 1.5× in ${tn} ${tWho}.`);
+    else if (floor === "record") tLines.push(`Stars need a record: an S takes ${TRUST_TRADER.minCalls.S} settled ${unit}, an A takes ${TRUST_TRADER.minCalls.A}.`);
+    if (typical != null) tLines.push(`Copying them in and out, the typical ${basis === "fomo" ? "Fomo call" : "ape"} returned ${signedPct(typical)}. Across traders, the middle is ${signedPct(TRUST_TRADER.typicalCopy)}.`);
+    const traderTape = tr.map((row) => callerTone(row));
+    return {
+      kind: "caller",
+      accent: grade === "S" || grade === "A" ? "good" : "warn",
+      tier: "TRADER",
+      kicker: "KARMA",
+      hero: grade,
+      phrase: "",
+      score: [follow, tn ? `Based on ${tn} settled ${tWho}, ${sampleWord(confidence)}.${stillOpen ? ` ${stillOpen}` : ""}` : stillOpen].filter(Boolean).join(" "),
+      name: input.handle ? `@${input.handle}` : basis === "fomo" ? "Fomo wallet" : shortWallet(input.wallet),
+      sub: `${basis === "fomo" ? "Fomo trader" : "trader"} · ${shortWallet(input.wallet)} · ${tn} settled`,
+      cardLabel: "TRADER CARD",
+      frame: "A READ, NOT A PROMISE",
+      tapeTitle: pending ? `${tn} settled · ${pending} still open` : `${tn} ${tWho}`,
+      tapeNote: "one square per coin they traded",
+      cells: traderTape.map((tone) => ({ tone })),
+      legend: countedLegend(traderTape, TRADER_TONE_WORD, TONE_ORDER),
+      bars: [
+        {
+          label: "Flipped into the people copying them?",
+          countLabel: `${flips} of ${tn}`,
+          fill: tn ? flips / tn : 0,
+          tick: TRUST_TRADER.sold.p,
+          tickLabel: `most traders: ${aboutOneIn(TRUST_TRADER.sold.p)}`,
+          note: "Half their bag sold within 30 minutes of their buy, at a profit: the copiers' buying was their exit.",
+        },
+        {
+          label: "Did copying them in and out lose money?",
+          countLabel: `${lost} of ${tn}`,
+          fill: tn ? lost / tn : 0,
+          tick: TRUST_TRADER.bad.p,
+          tickLabel: `most traders: ${aboutShare(TRUST_TRADER.bad.p)}`,
+          note: "Bought when they bought, sold when they sold. Whatever they still hold is marked a day after the buy.",
+        },
+        {
+          label: "Did copying them make 1.5× or more?",
+          countLabel: `${made} of ${tn}`,
+          fill: tn ? made / tn : 0,
+          tick: TRUST_TRADER.win.p,
+          tickLabel: `most traders: ${aboutOneIn(TRUST_TRADER.win.p)}`,
+        },
+      ],
+      lines: tLines,
+      quote: "",
+      counts: {
+        n: tn,
+        dumps: flips,
+        rugs: 0,
+        losses: lost,
+        wins: made,
+        tones: {
+          dump: traderTape.filter((x) => x === "dump").length,
+          rug: 0,
+          win: traderTape.filter((x) => x === "win").length,
+          loss: traderTape.filter((x) => x === "loss").length,
+          quiet: 0,
+          flat: traderTape.filter((x) => x === "flat").length,
+        },
+        bads: lost,
+        quiet: 0,
+        typicalReturn: typical,
+        topReturn: median(tr.map((row) => row.trade_copy! - 1)),
+      },
+    };
+  }
   return {
     kind: "caller",
     accent: grade === "S" || grade === "A" ? "good" : "warn",

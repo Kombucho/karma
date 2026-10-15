@@ -139,6 +139,8 @@ export interface TokenReceipt {
   price_24h?: number | null;
   /** The caller's own exit timed against the call (engine/exit.ts). Absent when their trades couldn't be read. */
   caller_exit?: { act: string; first_buy_s: number | null; half_out_s: number | null; sell_vs_buy: number | null };
+  /** Traders only: copying them in and out, from their own trades. */
+  trade_copy?: number | null;
 }
 
 export interface WalletReport {
