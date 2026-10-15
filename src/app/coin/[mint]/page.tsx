@@ -21,8 +21,8 @@ import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/k
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
 import { holdersNow, recordSnapshot, type HoldersNow } from "@/lib/karma/holders-now";
-import HolderFlow from "./HolderFlow";
 import ScoreHolders from "./ScoreHolders";
+import CoinNow from "./CoinNow";
 import ScanTimer from "./ScanTimer";
 import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import Avatar from "../../Avatar";
@@ -258,9 +258,11 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           .slice(0, 4)}
       </BigRow>
 
+      {BASE58_ADDRESS.test(mint) ? <CoinNow mint={mint} /> : null}
       <HoldersNowPanel mint={mint} hn={await holdersNow(mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} />
       {ts && ts.severity !== "clean" ? <TokenSafetyPanel ts={ts} /> : null}
       {clusters.length ? <ConnectedPanel clusters={clusters} /> : null}
+      <LaunchFold old={scan.age_seconds != null && scan.age_seconds > 86400}>
       {en && en.cohort_count > 0 && en.cohort_pct >= 3 ? <EntryPanel en={en} bad={insiders} /> : null}
       <LensPanel
         rows={[
@@ -343,6 +345,8 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           </p>
         </Panel>
       ) : null}
+
+      </LaunchFold>
 
       {dev ? <DevCard wallet={dev.wallet} seed={devSeed(dev)} /> : null}
       {hs ? <CrowdPanel s={hs} /> : null}
@@ -435,6 +439,23 @@ function BigRow({ children }: { children: React.ReactNode }) {
 }
 
 /** Section shell. Neutral by default; a warning adds one coloured rule on the left, never a wash under text. */
+/**
+ * Launch history: open on a fresh coin, where the launch is the story; folded on a coin older than a day, where
+ * what matters is who holds it now (CoinNow). Insider groups that still hold are in CoinNow either way.
+ */
+function LaunchFold({ old, children }: { old: boolean; children: React.ReactNode }) {
+  if (!old) return <>{children}</>;
+  return (
+    <details className="group border-b border-white/15">
+      <summary className="silk cursor-pointer list-none px-6 py-3 text-[10px] tracking-[0.1em] text-zinc-500 hover:text-zinc-100">
+        <span className="group-open:hidden">▸</span>
+        <span className="hidden group-open:inline">▾</span> WHAT HAPPENED AT LAUNCH · BUNDLES, EARLY BUYERS, THE DEPLOYER&apos;S WALLETS
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 function Panel({ title, aside, tone, children }: { title: string; aside?: string; tone?: "bad" | "warn"; children: React.ReactNode }) {
   const rule = tone === "bad" ? "border-l-4 border-l-red-500" : tone === "warn" ? "border-l-4 border-l-amber-500" : "";
   const head = tone === "bad" ? "text-red-400" : tone === "warn" ? "text-amber-400" : "text-zinc-500";
@@ -531,25 +552,12 @@ function HoldersNowPanel({ mint, hn, now }: { mint: string; hn: HoldersNow | nul
   const since = hn.since;
   const moves = since ? since.entered.length + since.left.length + since.up.length + since.down.length : 0;
   return (
-    <Panel title="WHO HOLDS IT NOW" tone={tone} aside={`TOP ${hn.rows.length} · RECORDS FROM KARMA'S MEMORY`}>
+    <Panel title="HOLDER RECORDS" tone={tone} aside={`TOP ${hn.rows.length} · RECORDS FROM KARMA'S MEMORY`}>
       <p className="text-sm text-zinc-300">
         <b className={hn.bad_pct >= 8 ? "text-red-400" : "text-zinc-100"}>{hn.bad_pct.toFixed(1)}%</b> of supply sits with wallets that have a
         bad record · <b className="text-lime-400">{hn.good_pct.toFixed(1)}%</b> with a clean one ·{" "}
         <span className="text-zinc-400">{hn.unknown_pct.toFixed(1)}% no clear record</span>
       </p>
-      <ul className="mt-2 divide-y divide-white/10 text-xs">
-        {hn.rows.map((r) => (
-          <li key={r.wallet} className="flex items-baseline gap-3 py-1.5">
-            <span className="w-12 shrink-0 tnum text-zinc-400">{r.pct.toFixed(1)}%</span>
-            <a href={`/w/${r.wallet}`} className="min-w-0 flex-1 truncate font-mono text-zinc-200 hover:underline">
-              {r.handle ? `@${r.handle}` : sh(r.wallet)}
-            </a>
-            <span className={`shrink-0 text-right ${r.verdict === "bad" ? "text-red-400" : r.verdict === "good" ? "text-lime-400" : "text-zinc-600"}`}>
-              {r.tags.length ? r.tags.join(" · ") : "no record"}
-            </span>
-          </li>
-        ))}
-      </ul>
       {since && moves ? (
         <p className="mt-2 text-xs text-zinc-400">
           since {ago(since.at, now)} ago:{" "}
@@ -568,7 +576,6 @@ function HoldersNowPanel({ mint, hn, now }: { mint: string; hn: HoldersNow | nul
         <p className="mt-2 text-xs text-zinc-600">first snapshot of this coin&apos;s holders: the next look shows who moved.</p>
       )}
       {BASE58_ADDRESS.test(mint) ? <ScoreHolders wallets={hn.rows.filter((r) => r.unchecked).map((r) => r.wallet)} withRecord={hn.rows.filter((r) => r.tags.length).length} /> : null}
-      {BASE58_ADDRESS.test(mint) ? <HolderFlow mint={mint} holders={hn.rows.map((r) => ({ wallet: r.wallet, pct: r.pct }))} /> : null}
     </Panel>
   );
 }

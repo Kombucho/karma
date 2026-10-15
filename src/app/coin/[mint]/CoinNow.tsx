@@ -1,0 +1,205 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { CoinNow as Now } from "@/lib/karma/coin-now";
+
+/**
+ * The coin, now (lib/karma/coin-now.ts): the bins a trader needs once the launch is history. Age and stage; which
+ * insider groups still hold; who holds it now, when they got in and at what market cap, and their last day; the
+ * last day's big moves and the wallets that drove them; identical-amount buy groups; whether the buying is broad.
+ * Loaded after the page: the trade read takes a while on a busy coin.
+ */
+
+const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
+const usd = (n: number | null | undefined) =>
+  n == null ? "–" : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${Math.round(n)}`;
+const dur = (s: number | null) =>
+  s == null ? "–" : s < 3600 ? `${Math.max(1, Math.round(s / 60))}m` : s < 86400 ? `${Math.round(s / 3600)}h` : `${Math.round(s / 86400)}d`;
+const hhmm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
+const sol = (n: number) => `${n >= 10 ? Math.round(n) : n.toFixed(1)} SOL`;
+const GRADE_TONE: Record<string, string> = { S: "text-emerald-400", A: "text-green-400", B: "text-lime-400", C: "text-amber-400", D: "text-orange-400", F: "text-red-400" };
+
+export default function CoinNow({ mint }: { mint: string }) {
+  const [d, setD] = useState<(Now & { available: true; read_at?: number }) | { available: false } | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/coin/${mint}/now`)
+      .then((r) => r.json())
+      .then((j) => live && setD({ ...j, read_at: Math.floor(Date.now() / 1000) }))
+      .catch(() => live && setD({ available: false }));
+    return () => {
+      live = false;
+    };
+  }, [mint]);
+
+  if (d === null)
+    return (
+      <Box title="THE COIN, NOW">
+        <p className="text-xs text-zinc-500">reading the last day of trades and who holds it now…</p>
+      </Box>
+    );
+  if (!d.available) return null;
+  const dis = d.dissection;
+  const g = (w: string) => d.graded[w];
+  const who = (w: string) => {
+    const x = g(w);
+    return (
+      <>
+      <Link href={`/w/${w}`} className="hover:underline">
+        {x?.handle ? `@${x.handle}` : short(w)}
+        {x?.grade ? <span className={`ml-1 font-bold ${GRADE_TONE[x.grade] ?? ""}`}>{x.grade}</span> : null}
+      </Link>
+      {d.linked[w]?.length ? <span className="ml-1 text-[10px] text-amber-400">{d.linked[w].join(" · ")}</span> : null}
+      </>
+    );
+  };
+
+  return (
+    <>
+      <Box title="THE COIN, NOW" aside={d.read_at ? `HOLDERS SCANNED ${dur(d.read_at - d.scanned_at)} AGO` : undefined}>
+        <p className="text-sm text-zinc-100">
+          <b>{dur(d.age_s)} old</b>
+          {dis?.mcap_now ? <> · {usd(dis.mcap_now)} market cap</> : null}
+          {dis?.change_24h != null ? <span className={dis.change_24h >= 0 ? "text-green-400" : "text-red-400"}> ({dis.change_24h >= 0 ? "+" : ""}{Math.round(dis.change_24h * 100)}% over the trades read)</span> : null}
+          {d.holders_n ? <> · {d.holders_n.toLocaleString()} holders</> : null}
+        </p>
+        {dis ? (
+          <p className="mt-1 text-xs text-zinc-400">
+            {dis.flow.buyers} wallets bought, {dis.flow.sellers} sold ({sol(dis.flow.buy_sol)} in, {sol(dis.flow.sell_sol)} out) since {hhmm(dis.from)} UTC.{" "}
+            {dis.flow.top5_buy_share >= 0.5 ? (
+              <span className="text-amber-400">The top 5 buyers did {Math.round(dis.flow.top5_buy_share * 100)}% of the buying: a few wallets, not a crowd.</span>
+            ) : (
+              <span>The top 5 buyers did {Math.round(dis.flow.top5_buy_share * 100)}% of the buying: broad.</span>
+            )}{" "}
+            {dis.flow.new_holders} wallets only bought.
+            {!dis.complete ? <span className="text-zinc-600"> Busy coin: read back to {hhmm(dis.from)} UTC.</span> : null}
+          </p>
+        ) : null}
+      </Box>
+
+      {d.insiders.length ? (
+        <Box title="INSIDERS STILL IN" aside="WHAT THEY HOLD TODAY">
+          <ul className="space-y-1 text-sm">
+            {d.insiders.map((x) => (
+              <li key={x.label} className="flex flex-wrap items-baseline gap-x-2">
+                <span className={`w-16 shrink-0 text-right font-bold tnum ${x.pct >= 5 ? "text-red-400" : x.pct >= 1 ? "text-amber-400" : "text-zinc-400"}`}>{x.pct.toFixed(1)}%</span>
+                <span className="text-zinc-100">{x.label}</span>
+                <span className="text-xs text-zinc-500">{x.wallets ? `${x.wallets} still in the top holders` : "none left in the top holders"} · {x.note}</span>
+              </li>
+            ))}
+          </ul>
+        </Box>
+      ) : null}
+
+      <Box title="WHO HOLDS IT NOW" aside={`TOP ${d.holders.length} · WHEN THEY GOT IN · THEIR LAST DAY`}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] text-xs tnum">
+            <thead>
+              <tr className="silk text-left text-[9px] tracking-[0.08em] text-zinc-500">
+                <th className="py-1 font-normal">HOLDER</th>
+                <th className="text-right font-normal">HOLDS</th>
+                <th className="pl-3 text-right font-normal">GOT IN</th>
+                <th className="pl-3 text-right font-normal">AT</th>
+                <th className="pl-3 text-right font-normal">LAST DAY</th>
+                <th className="pl-3 font-normal">KARMA</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.holders.map((h) => {
+                const net = h.day ? h.day.buy_sol - h.day.sell_sol : 0;
+                return (
+                  <tr key={h.wallet} className="border-t border-white/10 align-top">
+                    <td className="py-1.5 pr-2">
+                      <Link href={`/w/${h.wallet}`} className="text-zinc-100 hover:underline">{h.handle ? `@${h.handle}` : short(h.wallet)}</Link>
+                      {h.links.length ? <span className="ml-1 text-[10px] text-amber-400">{h.links.join(" · ")}</span> : null}
+                    </td>
+                    <td className="text-right text-zinc-100">{h.pct.toFixed(2)}%</td>
+                    <td className="pl-3 text-right text-zinc-400">{h.in_after_s != null ? `${dur(h.in_after_s)} in` : "–"}{h.via === "transfer" ? <span className="text-amber-400"> · sent in</span> : null}</td>
+                    <td className="pl-3 text-right text-zinc-400">{h.entry_mcap ? `≈${usd(h.entry_mcap)}` : "–"}</td>
+                    <td className={`pl-3 text-right ${!h.day ? "text-zinc-600" : net < -0.5 ? "text-red-400" : net > 0.5 ? "text-green-400" : "text-zinc-400"}`}>
+                      {!h.day ? "quiet" : net < -0.5 ? `sold ${sol(h.day.sell_sol - h.day.buy_sol)}` : net > 0.5 ? `added ${sol(net)}` : "traded flat"}
+                    </td>
+                    <td className={`pl-3 ${h.verdict === "bad" ? "text-red-400" : h.verdict === "good" ? "text-green-400" : "text-zinc-500"}`}>{h.tags.slice(0, 2).join(" · ") || "no record"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-[11px] text-zinc-600">Got in: time after launch of their first buy or transfer in. At: the market cap then (≈, from candles). Last day: what they did in the trades read.</p>
+      </Box>
+
+      {dis && dis.moves.length ? (
+        <Box title="THE MOVES · WHO DROVE THEM" aside={`SWINGS OF 20%+ INSIDE AN HOUR · SINCE ${hhmm(dis.from)} UTC`}>
+          <ul className="space-y-3 text-sm">
+            {dis.moves.map((m) => (
+              <li key={m.from}>
+                <p className={m.kind === "dip" ? "text-red-400" : "text-green-400"}>
+                  {m.kind === "dip" ? "▼ dip" : "▲ pump"} {m.change >= 0 ? "+" : ""}{Math.round(m.change * 100)}% · {hhmm(m.from)}–{hhmm(m.to)} UTC · {usd(m.mcap_from)} → {usd(m.mcap_to)}
+                </p>
+                <p className="text-xs text-zinc-300">
+                  {sol(m.volume_sol)} {m.kind === "dip" ? "sold" : "bought"} in the move.{" "}
+                  {m.top_share >= 0.4 ? (
+                    <span className="text-amber-400">One wallet did {Math.round(m.top_share * 100)}% of it: </span>
+                  ) : (
+                    <span className="text-zinc-500">Spread out, the biggest wallet did {Math.round(m.top_share * 100)}%: </span>
+                  )}
+                </p>
+                <ul className="mt-0.5 space-y-0.5 text-xs text-zinc-400">
+                  {m.actors.slice(0, 4).map((a) => (
+                    <li key={a.wallet}>
+                      {who(a.wallet)} {m.kind === "dip" ? "sold" : "bought"} {sol(a.sol)}
+                      {a.pct_supply ? ` (${a.pct_supply.toFixed(2)}% of supply)` : ""}
+                      {a.sig ? (
+                        <a href={`https://solscan.io/tx/${a.sig}`} target="_blank" rel="noopener noreferrer" className="ml-1 underline decoration-dotted">tx</a>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </Box>
+      ) : dis ? (
+        <Box title="THE MOVES · WHO DROVE THEM">
+          <p className="text-xs text-zinc-500">No swing of 20% or more inside an hour since {hhmm(dis.from)} UTC.</p>
+        </Box>
+      ) : null}
+
+      {dis && dis.clusters.length ? (
+        <Box title="⚑ IDENTICAL BUYS" tone="warn" aside="SAME ODD AMOUNT, DIFFERENT WALLETS, MINUTES APART">
+          <ul className="space-y-1.5 text-sm">
+            {dis.clusters.map((c) => (
+              <li key={`${c.sol}${c.first}`}>
+                <p className="text-zinc-100">
+                  <b>{c.wallets.length} wallets</b> bought exactly {c.sol} SOL each within {dur(c.last - c.first)} at {hhmm(c.first)} UTC
+                  {c.pct_supply != null ? ` · ${c.pct_supply.toFixed(2)}% of supply` : ""}
+                  {c.still_pct != null ? <span className={c.still_pct > 0 ? "text-amber-400" : "text-zinc-500"}> · {c.still_pct > 0 ? `still ${c.still_pct.toFixed(2)}%` : "since sold"}</span> : null}
+                </p>
+                <p className="text-xs text-zinc-500">
+                  {c.wallets.slice(0, 8).map((w, i) => (
+                    <span key={w}>{i ? ", " : ""}{who(w)}</span>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px] text-zinc-600">Round amounts (0.1, 0.5, 1 SOL) are app presets and don&apos;t count. A group shows itself in an odd amount repeated exactly.</p>
+        </Box>
+      ) : null}
+    </>
+  );
+}
+
+function Box({ title, aside, tone, children }: { title: string; aside?: string; tone?: "warn"; children: React.ReactNode }) {
+  return (
+    <div className={`border-b border-white/15 px-6 py-3.5 ${tone === "warn" ? "border-l-4 border-l-amber-500" : ""}`}>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <p className={`silk text-[10px] tracking-[0.1em] ${tone === "warn" ? "text-amber-400" : "text-zinc-500"}`}>{title}</p>
+        {aside ? <span className="silk text-right text-[9px] tracking-[0.08em] text-zinc-500">{aside}</span> : null}
+      </div>
+      {children}
+    </div>
+  );
+}
