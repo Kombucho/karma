@@ -49,19 +49,26 @@ const quiet = (t: Row) =>
 /** Follower's position: green at 2×, light when up, grey around flat, dark when down, hatched when dead. */
 function shade(r: number | null): { bg: string; dead?: boolean } {
   if (r === null) return { bg: "transparent" };
-  if (r >= 2) return { bg: TONE_FILL.win };
-  if (r >= 1.2) return { bg: CARD.body };
-  if (r >= 0.9) return { bg: "#8a8478" };
-  if (r >= 0.5) return { bg: "#57524a" };
-  if (r >= 0.2) return { bg: "#3a3832" };
+  if (r >= 2) return { bg: PRICE.x2 };
+  if (r >= 1.2) return { bg: PRICE.up };
+  if (r >= 0.9) return { bg: PRICE.flat };
+  if (r >= 0.5) return { bg: PRICE.down };
+  if (r >= 0.2) return { bg: PRICE.deep };
   return { bg: "#2a2420", dead: true };
 }
 
+/**
+ * Your position from the call, one hue per step so no two read alike on the dark ground:
+ * green 2×+, pale green up, grey flat, amber down, rust down half or more, red hatching dead.
+ */
+const PRICE = { x2: TONE_FILL.win, up: "#b9d48c", flat: "#8a8478", down: "#d08a3c", deep: "#8e3f24" } as const;
+
+/** Caller exit markers. Took profit is ink white so it never reads as a 2× block; a loss is hollow. */
 const EXIT_COLOR: Record<string, string> = {
   sold_into: TONE_FILL.dump,
   out_first: TONE_FILL.rug,
-  took_profit: TONE_FILL.win,
-  rode: "#8a8478",
+  took_profit: CARD.ink,
+  rode: "transparent",
 };
 
 function dur(s: number): string {
@@ -195,14 +202,14 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
                       ) : null}
                       {ex?.half_out_s != null ? (
                         ex.half_out_s > TO ? (
-                          <span title={`half their bag out ${dur(ex.half_out_s)}`} className="absolute right-0 top-1/2 -translate-y-1/2 text-[10px] font-bold" style={{ color: EXIT_COLOR[ex.act] ?? CARD.muted }}>
+                          <span title={`half their bag out ${dur(ex.half_out_s)}`} className="absolute right-0 top-1/2 -translate-y-1/2 text-[10px] font-bold" style={{ color: ex.act === "rode" ? CARD.muted : EXIT_COLOR[ex.act] ?? CARD.muted }}>
                             →
                           </span>
                         ) : (
                           <span
                             title={`half their bag out ${dur(ex.half_out_s)}`}
                             className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border"
-                            style={{ left: `${x(ex.half_out_s)}%`, background: EXIT_COLOR[ex.act] ?? CARD.muted, borderColor: CARD.ground }}
+                            style={{ left: `${x(ex.half_out_s)}%`, background: EXIT_COLOR[ex.act] ?? CARD.muted, borderColor: ex.act === "rode" ? CARD.ink : CARD.ground, borderWidth: ex.act === "rode" ? 2 : 1 }}
                           />
                         )
                       ) : null}
@@ -228,15 +235,15 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]" style={{ color: CARD.dim }}>
         <span>You, from the call:</span>
-        {[[TONE_FILL.win, "2×+"], [CARD.body, "up"], ["#8a8478", "flat"], ["#57524a", "down"], ["#3a3832", "down 50%+"]].map(([c, l]) => (
+        {[[PRICE.x2, "2×+"], [PRICE.up, "up"], [PRICE.flat, "flat"], [PRICE.down, "down"], [PRICE.deep, "down 50%+"]].map(([c, l]) => (
           <span key={l} className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5" style={{ background: c }} />{l}</span>
         ))}
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5" style={{ background: "#2a2420", backgroundImage: `repeating-linear-gradient(135deg, transparent 0 2px, ${TONE_FILL.dump}88 2px 4px)` }} />dead</span>
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 border border-dashed" style={{ borderColor: CARD.dim }} />quiet or open</span>
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-[2px]" style={{ background: CARD.ink }} />their buy</span>
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: TONE_FILL.dump }} />half out, sold into you</span>
-        <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: TONE_FILL.win }} />took profit later</span>
-        <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#8a8478" }} />out at a loss</span>
+        <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: CARD.ink }} />took profit later</span>
+        <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: CARD.ink }} />out at a loss</span>
         <span className="flex items-center gap-1"><span className="text-[11px] font-bold">→</span>half out after the first hour</span>
         {shown.some((t) => !t.path_1m) ? <span>faint rows: minute prices not loaded yet, drawn from the 1h price</span> : null}
       </div>
@@ -282,7 +289,7 @@ function Detail({ t }: { t: Row }) {
           {peak > 1.05 ? <text x={W} y={10} textAnchor="end" fontSize="9" fill={CARD.dim}>your best exit {times(peak)}</text> : null}
           <path d={path} fill="none" stroke={CARD.ink} strokeWidth={1.5} />
           {ex?.half_out_s != null && ex.half_out_s >= FROM && ex.half_out_s <= TO ? (
-            <circle cx={px(ex.half_out_s)} cy={y(ratioAt(t, Math.max(0, ex.half_out_s)) ?? 1)} r={4} fill={EXIT_COLOR[ex.act] ?? CARD.muted} stroke={CARD.ground} />
+            <circle cx={px(ex.half_out_s)} cy={y(ratioAt(t, Math.max(0, ex.half_out_s)) ?? 1)} r={4} fill={ex.act === "rode" ? CARD.ground : EXIT_COLOR[ex.act] ?? CARD.muted} stroke={ex.act === "rode" ? CARD.ink : CARD.ground} strokeWidth={ex.act === "rode" ? 1.5 : 1} />
           ) : null}
         </svg>
       ) : (
