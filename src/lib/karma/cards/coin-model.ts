@@ -3,6 +3,7 @@ import { SCORING } from "../scoring.config";
 import type { CoinHolder, CoinScan } from "../engine/coin";
 import { evmVerdict, solanaChips, solanaVerdict, type Verdict } from "../engine/verdict";
 import type { CardAccent, CardCell, CardView } from "./model";
+import { LIFE_GOOD, LIFE_WORD, type CoinLife } from "../coin-life";
 
 /**
  * Coin card. The hero is the existing verdict word (clean / caution / coordinated / danger).
@@ -97,12 +98,14 @@ export function holderTone(h: CoinHolder, scan: CoinScan): HolderTone {
   return "none";
 }
 
-export function coinCard(scan: CoinScan): CardView | null {
+/** Past its first day the launch is history: the card leads with where the coin is in its life, risk second. */
+export function coinCard(scan: CoinScan, life?: CoinLife | null): CardView | null {
   if (!scan.eligible || !scan.summary) return null;
   const s = scan.summary;
   const evm = scan.chain === "evm" && scan.market;
   const verdict: Verdict = evm ? evmVerdict(scan, s, scan.market!).verdict : solanaVerdict(scan, s).verdict;
-  const accent: CardAccent = verdict === "clean" ? "good" : "warn";
+  const old = life != null && scan.age_seconds != null && scan.age_seconds > 86400;
+  const accent: CardAccent = old ? (LIFE_GOOD[life.stage] ? "good" : "warn") : verdict === "clean" ? "good" : "warn";
 
   const chips = (evm ? evmFlagLines(scan) : solanaChips(scan, s, solanaVerdict(scan, s)).map((c) => c.text)).map(plainChip);
 
@@ -129,11 +132,13 @@ export function coinCard(scan: CoinScan): CardView | null {
     kind: "coin",
     accent,
     tier: "COIN",
-    kicker: "COIN CHECK",
-    hero: VERDICT_WORD[verdict],
+    kicker: old ? `RISK · ${VERDICT_WORD[verdict]}` : "COIN CHECK",
+    hero: old ? LIFE_WORD[life.stage] : VERDICT_WORD[verdict],
     phrase: "",
     // Not clean: say why first. The two numbers alone can read fine while another flag set the verdict.
-    score: [verdict !== "clean" && chips.length ? `${chips[0][0].toUpperCase()}${chips[0].slice(1)}.` : "", topSentence, earlySentence].filter(Boolean).join(" "),
+    score: old
+      ? [`${life.line[0].toUpperCase()}${life.line.slice(1)}.`, verdict !== "clean" && chips.length ? `Risk: ${chips[0]}.` : topSentence].join(" ")
+      : [verdict !== "clean" && chips.length ? `${chips[0][0].toUpperCase()}${chips[0].slice(1)}.` : "", topSentence, earlySentence].filter(Boolean).join(" "),
     name: scan.symbol ? `$${scan.symbol}` : shortWallet(scan.mint),
     sub: [
       scan.name,

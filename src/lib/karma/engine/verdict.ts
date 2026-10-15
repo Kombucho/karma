@@ -45,12 +45,18 @@ export function solanaVerdict(scan: CoinScan, s: Summary) {
   const lensRed = ecoRed || rewardRed || ms?.severity === "danger" || ff?.severity === "alert" || sib?.verdict === "cabal";
   const lensAmber = ecoAmber || ms?.severity === "caution" || ff?.severity === "warn" || sib?.verdict === "linked";
 
+  // Proportional: linked wallets make a coin COORDINATED only when they hold a material share of it. A small linked
+  // pair (2 wallets on 1.2%) is real but minor: a caution flag, not the coin's verdict. Past its first day, a coin's
+  // launch history (a serial-launcher dev) stops deciding the verdict on its own.
+  const old = (scan.age_seconds ?? 0) > 86400;
+  const linked = clusters.length > 0 || bundles.size > 0;
+  const material = connectedPct >= SCORING.coin.coordinatedMinPct;
   const verdict: Verdict =
     ts?.severity === "danger" || lpPull
       ? "danger"
-      : clusters.length || bundles.size || farm || serialLauncher || insiders || lensRed
+      : (linked && material) || farm || (serialLauncher && !old) || insiders || lensRed
         ? "coordinated"
-        : lensAmber || ts?.severity === "caution" || badKols.length || devBag || crowdFake || s.top10_pct > 60 || s.pct_fresh > 10
+        : linked || (serialLauncher && old) || lensAmber || ts?.severity === "caution" || badKols.length || devBag || crowdFake || s.top10_pct > 60 || s.pct_fresh > 10
           ? "caution"
           : "clean";
 

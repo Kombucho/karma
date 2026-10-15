@@ -2,6 +2,8 @@ import { ImageResponse } from "next/og";
 import { getStoredScan } from "@/lib/karma/db";
 import { shortWallet } from "@/lib/karma/grade-ui";
 import { coinCard } from "@/lib/karma/cards/coin-model";
+import { coinLife } from "@/lib/karma/coin-life";
+import { serverCache } from "@/lib/karma/registry";
 import { cardImage } from "@/components/CardImage";
 import { CARD } from "@/lib/karma/cards/palette";
 import type { CoinScan } from "@/lib/karma/engine/coin";
@@ -14,7 +16,8 @@ export const contentType = "image/png";
 export default async function Image({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
   const scan = (await getStoredScan<CoinScan>(mint))?.scan;
-  const view = scan && !scan.partial ? coinCard(scan) : null;
+  const life = scan && scan.age_seconds != null && scan.age_seconds > 86400 ? await coinLife(mint, serverCache).catch(() => null) : null;
+  const view = scan && !scan.partial ? coinCard(scan, life) : null;
   if (!view) {
     return new ImageResponse(
       (
