@@ -13,7 +13,7 @@
     "pull-live": "tsx scripts/pull-live-reports.ts",
     "dev-calibrate": "tsx scripts/dev-calibrate.ts",
     "dev-calibrate-bundles": "tsx scripts/dev-calibrate-bundles.ts",
-    "daily": "npm run harvest-pnl && npm run score-callouts -- --new && npm run pull-live -- --write && npm run leaderboard && npm run receipts && npm run proof",
+    "daily": "npm run harvest-pnl && npm run score-callouts -- --new && npm run pull-live -- --write && npm run leaderboard && npm run coin-calls && npm run receipts && npm run proof",
     "harvest-pnl": "tsx scripts/harvest-pnl-leaderboard.ts",
     "fingerprint": "tsx scripts/trade-fingerprint.ts",
     "scan-coins": "tsx scripts/scan-top-coins.ts",
@@ -38,7 +38,8 @@
     "proof": "tsx scripts/proof.ts",
     "terminals-study": "tsx scripts/terminals-study.ts",
     "terminals-seed": "tsx scripts/terminals-seed.ts",
-    "trenches": "tsx scripts/trenches.ts"
+    "trenches": "tsx scripts/trenches.ts",
+    "coin-calls": "tsx scripts/coin-calls.ts"
   },
   "dependencies": {
     "@solana/kit": "^8.3.0",

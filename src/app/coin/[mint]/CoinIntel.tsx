@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * The fast half of a coin page, shown while the holder scan (a minute of RPC) is still running:
- *   WHO CALLED IT: every pump.fun caller of the coin, earliest first, with their Karma
+ *   WHO CALLED IT: every pump.fun caller of the coin, newest first, with their Karma
  *   THE LAUNCH:    what happened in the creation block (Kombucho/check-skills, read-only)
  * Callers we've never scored get scored in the background (a few per visit), so the panel fills in with use.
  */
@@ -63,6 +63,14 @@ const HOLDERS_SCORED_EVENT = "karma:holders-scored";
 const GRADE_TONE: Record<string, string> = {
   S: "text-emerald-300", A: "text-emerald-300", B: "text-lime-300", C: "text-amber-300", D: "text-orange-400", F: "text-red-400",
 };
+/** Fresh coin: minutes after launch. Older than a day: how long ago, since who is calling it now is the point. */
+function when(at: number, launchedAt: number | null): string {
+  const now = Date.now() / 1000;
+  if (launchedAt && now - launchedAt < 86400) return `+${Math.max(0, Math.round((at - launchedAt) / 60))}m`;
+  const ago = Math.max(0, now - at);
+  return ago < 3600 ? `${Math.round(ago / 60)}m ago` : ago < 86400 ? `${Math.round(ago / 3600)}h ago` : `${Math.round(ago / 86400)}d ago`;
+}
+
 const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
 const usdK = (n: number | null) => (n === null ? "" : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}k`);
 const mult = (x: number | null) => (x === null ? "–" : `${x.toFixed(x >= 10 ? 0 : 1)}×`);
@@ -134,12 +142,13 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   const crew = launch?.crew ?? [];
   if (crew.length) flags.push({ level: "danger", text: `${crew[0].shared.length} block-0 buyers bundled ${crew.length} other launch${crew.length === 1 ? "" : "es"} together before: a recycled crew` });
 
-  const firstTen = list.slice(0, 10);
-  const earlyBad = firstTen.filter((c) => c.grade === "D" || c.grade === "F").length;
-  const earlyGraded = firstTen.filter((c) => c.grade).length;
-  if (earlyBad >= 2) flags.push({ level: "danger", text: `${earlyBad} of the first ${firstTen.length} callers grade D or F` });
-  else if (earlyBad === 1) flags.push({ level: "careful", text: `1 of the first ${firstTen.length} callers grades D or F` });
-  else if (earlyGraded) flags.push({ level: "ok", text: `${earlyGraded} early caller${earlyGraded === 1 ? "" : "s"} graded, none D or F` });
+  // Newest first: who is pushing the coin now. On a fresh coin these are also the first callers.
+  const lastTen = list.slice(0, 10);
+  const lateBad = lastTen.filter((c) => c.grade === "D" || c.grade === "F").length;
+  const lateGraded = lastTen.filter((c) => c.grade).length;
+  if (lateBad >= 2) flags.push({ level: "danger", text: `${lateBad} of the latest ${lastTen.length} callers grade D or F` });
+  else if (lateBad === 1) flags.push({ level: "careful", text: `1 of the latest ${lastTen.length} callers grades D or F` });
+  else if (lateGraded) flags.push({ level: "ok", text: `${lateGraded} recent caller${lateGraded === 1 ? "" : "s"} graded, none D or F` });
 
   const danger = flags.filter((f) => f.level === "danger").length;
   const careful = flags.filter((f) => f.level === "careful").length;
@@ -152,7 +161,7 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
 }
 
 export default function CoinIntel({ mint }: { mint: string }) {
-  const [callers, setCallers] = useState<{ total: number; callers: Caller[] } | null | "error">(null);
+  const [callers, setCallers] = useState<{ total: number; callers: Caller[]; capped?: boolean } | null | "error">(null);
   const [launch, setLaunch] = useState<Launch | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [dev, setDev] = useState<DevSummary | null>(null);
@@ -191,7 +200,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
       .catch(() => setDev({ is_dev: null, wallet: devWallet }));
   }, [devWallet]);
 
-  // Score the earliest unscored callers in the background, then refresh: the panel fills in as people use it.
+  // Score the latest unscored callers in the background, then refresh: the panel fills in as people use it.
   useEffect(() => {
     if (scoring.current || !callers || callers === "error") return;
     const todo = callers.callers.slice(0, 10).filter((c) => !c.scored).slice(0, BACKGROUND_SCORES);
@@ -221,8 +230,8 @@ export default function CoinIntel({ mint }: { mint: string }) {
   const list = callers && callers !== "error" ? callers.callers : [];
   const graded = list.filter((c) => c.grade);
   const bad = graded.filter((c) => c.grade === "D" || c.grade === "F");
-  const firstTen = list.slice(0, 10);
-  const earlyBad = firstTen.filter((c) => c.grade === "D" || c.grade === "F");
+  const lastTen = list.slice(0, 10);
+  const earlyBad = lastTen.filter((c) => c.grade === "D" || c.grade === "F");
   const shown = showAll ? list : list.slice(0, 8);
 
   const sc = launch?.available ? launch.score : undefined;
@@ -265,11 +274,11 @@ export default function CoinIntel({ mint }: { mint: string }) {
           <>
             {earlyBad.length ? (
               <p className="mb-2 text-sm text-red-300">
-                {earlyBad.length} of the first {firstTen.length} callers grade D or F: they have a record of dumping on the people who follow them.
+                {earlyBad.length} of the latest {lastTen.length} callers grade D or F: they have a record of dumping on the people who follow them.
               </p>
             ) : graded.length ? (
               <p className="mb-2 text-sm text-zinc-300">
-                {bad.length ? `${bad.length} graded caller${bad.length === 1 ? "" : "s"} below C, none among the first ten.` : "No D or F caller among the ones we've graded."}
+                {bad.length ? `${bad.length} graded caller${bad.length === 1 ? "" : "s"} below C, none among the latest ten.` : "No D or F caller among the ones we've graded."}
               </p>
             ) : null}
             <ul className="divide-y divide-white/10">
@@ -286,7 +295,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
                     </span>
                   </Link>
                   <span className="shrink-0 whitespace-nowrap tnum text-zinc-500">
-                    {launchedAt ? `+${Math.max(0, Math.round((c.at - launchedAt) / 60))}m` : ""} {usdK(c.mcap_usd)}
+                    {when(c.at, launchedAt)} {usdK(c.mcap_usd)}
                   </span>
                   <span className="w-28 shrink-0 whitespace-nowrap text-right tnum text-zinc-400">
                     {mult(c.multiple)} <span className="text-zinc-600">pk {mult(c.max_multiple)}</span>
@@ -300,7 +309,8 @@ export default function CoinIntel({ mint }: { mint: string }) {
               </button>
             ) : null}
             <p className="mt-2 text-[11px] text-zinc-600">
-              Earliest first. Minutes after launch and market cap at the call; now and peak as a multiple of the call price.
+              Newest first. When they called (after launch on a fresh coin, how long ago on an older one) and market cap at the
+              call; now and peak as a multiple of the call price.{callers.capped ? " pump.fun lists only a coin's first 100 callouts; later callers come from the callers Karma has on file." : ""}
             </p>
           </>
         )}
