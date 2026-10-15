@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { KV } from "./cache";
 import { getLeaderboard, identityFor, type BoardRow } from "./data";
 import { getStoredBoardReportsFor } from "./caller-store";
@@ -12,7 +14,23 @@ import { PUMP_HEADERS } from "./sources/pumpfun";
  * newest record we hold (the committed board, overlaid with live-scored lookups). Callers we have never scored
  * come back `scored: false`, and the page scores a few of them in the background, so the panel fills in as
  * people use it.
+ *
+ * pump.fun only ever returns a coin's first 100 callouts (limit capped at 100, paging ignored), so on a busy
+ * older coin the latest callers are missing. seed/coin-calls.json (every call by every caller on file) fills
+ * them in. The list is newest first: on an old coin, who is calling it now is the question.
  */
+
+let _index: Record<string, Array<[string, number]>> | null = null;
+function knownCalls(mint: string): Array<[string, number]> {
+  if (!_index) {
+    try {
+      _index = (JSON.parse(readFileSync(path.join(process.cwd(), "seed", "coin-calls.json"), "utf8")) as { calls: Record<string, Array<[string, number]>> }).calls;
+    } catch {
+      _index = {};
+    }
+  }
+  return _index[mint] ?? [];
+}
 
 export interface CoinCaller {
   wallet: string;
@@ -59,9 +77,9 @@ async function fetchCoinCallouts(mint: string): Promise<PumpCoinCallout[] | null
   return all;
 }
 
-export async function coinCallers(mint: string, cache: KV): Promise<{ total: number; callers: CoinCaller[] } | null> {
-  const key = `coincallers:${mint}`;
-  const hit = await cache.get<{ total: number; callers: CoinCaller[] }>(key);
+export async function coinCallers(mint: string, cache: KV): Promise<{ total: number; callers: CoinCaller[]; capped: boolean } | null> {
+  const key = `coincallers:v2:${mint}`;
+  const hit = await cache.get<{ total: number; callers: CoinCaller[]; capped: boolean }>(key);
   if (hit) return hit;
 
   const raw = await fetchCoinCallouts(mint);
@@ -73,6 +91,10 @@ export async function coinCallers(mint: string, cache: KV): Promise<{ total: num
     if (!c.userId) continue;
     const prev = first.get(c.userId);
     if (!prev || c.createdAt < prev.createdAt) first.set(c.userId, c);
+  }
+  // Callers on file whose call pump.fun's capped list left out.
+  for (const [w, at] of knownCalls(mint)) {
+    if (!first.has(w)) first.set(w, { userId: w, createdAt: at * 1000 });
   }
   const wallets = [...first.keys()];
 
@@ -100,9 +122,9 @@ export async function coinCallers(mint: string, cache: KV): Promise<{ total: num
       calls: row?.n ?? 0,
     };
   });
-  callers.sort((a, b) => a.at - b.at);
+  callers.sort((a, b) => b.at - a.at);
 
-  const result = { total: callers.length, callers };
+  const result = { total: callers.length, callers, capped: raw.length >= PAGE };
   await cache.set(key, result, 60);
   return result;
 }
