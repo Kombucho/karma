@@ -2,7 +2,7 @@
   "handle": "getrekttoshi",
   "wallet": "8uK71GZntrMfbQMUDcgZgZieMM7V6KXkYpALBH2ninFS",
   "computed_at": 1790064736,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 16,
@@ -13,7 +13,8 @@
     "no_price_data": 7,
     "caller_book": 9,
     "dumped_before_rug": 0,
-    "held_through_rug": 4
+    "held_through_rug": 4,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "8uK71GZntrMfbQMUDcgZgZieMM7V6KXkYpALBH2ninFS",
@@ -40,11 +41,11 @@
       "0x3b4a0048a00787a644932cd648faa043410c163e"
     ],
     "unproven": false,
-    "karma_score": 57,
-    "grade": "A",
-    "title": "Solid",
-    "confidence": "low",
-    "verdict": "0 dumps, 2 rugs in 9 calls. 0 of 9 calls lost, 2 of 9 doubled.",
+    "karma_score": 72,
+    "grade": "B",
+    "title": "Fair",
+    "confidence": "medium",
+    "verdict": "Never sold into you in 9 calls. 5 of 9 cost followers money, 2 could have doubled.",
     "coverage": {
       "scored": 9,
       "incomplete": 0,
@@ -52,7 +53,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.2059492118083002,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -496,7 +497,7 @@
       "name": "NotInEmploymentEducationTraining",
       "logo_url": "https://cdn.dexscreener.com/cms/images/d5d7bfff13c5cc762c020b4414e4493a8eb19d4bdcfb51957da58e9c471d43dd?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -546,7 +547,13 @@
       "caller_pnl_usd": -7286.200413716075,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -198,
+        "half_out_s": 252590,
+        "sell_vs_buy": 0.8740624513032422
+      }
     },
     {
       "mint": "0x8ff92566f2e81bdd68edfaa8cde73942a723796b",
@@ -917,36 +924,40 @@
     }
   ],
   "trust": {
-    "karma": 57,
-    "grade": "A",
-    "title": "Solid",
-    "grade_floored": false,
-    "floor": null,
+    "karma": 72,
+    "grade": "B",
+    "title": "Fair",
+    "grade_floored": true,
+    "floor": "record",
     "n": 9,
-    "dump_rate": 0.12810733498109914,
+    "dump_rate": 0.1035732120760943,
     "rug_rate": 0.243862996,
     "dump_rate_observed": 0,
     "rug_rate_observed": 0.2222222222222222,
-    "dump_vs_market": 0.6437554521663272,
+    "dump_vs_market": 0.528434755490277,
     "rug_vs_market": 0.9715657211155379,
-    "loss_rate": 0.0759609125133262,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.41508695362473336,
-    "win_rate": 0.24890718365416922,
-    "win_vs_market": 0.9722936861490985,
+    "loss_rate": 0.14095125099946693,
+    "loss_rate_observed": 0.1111111111111111,
+    "loss_vs_market": 0.7702254152976334,
+    "bad_rate": 0.6788780460352299,
+    "bad_rate_observed": 0.5555555555555556,
+    "bad_vs_market": 0.9223886495043885,
+    "quiet": 0,
+    "win_rate": 0.24628217625843293,
+    "win_vs_market": 0.9812038894758284,
     "typical_return": -0.03985933258773178,
-    "karma_low": 31,
-    "karma_high": 83,
-    "evidence_weight": 0.35624454783367265,
-    "confidence": "low",
+    "karma_low": 24,
+    "karma_high": 100,
+    "evidence_weight": 0.47156524450972304,
+    "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0.2222222222222222,
-      "vs_market": 0.8680555555555555,
-      "reliability": 0.2
+      "vs_market": 0.8853474988933155,
+      "reliability": 0.34
     },
-    "verdict": "0 dumps, 2 rugs in 9 calls. 0 of 9 calls lost, 2 of 9 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Never sold into you in 9 calls. 5 of 9 cost followers money, 2 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1790064736
   },
   "identity": {

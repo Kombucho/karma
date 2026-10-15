@@ -2,7 +2,7 @@
   "handle": "stngzx",
   "wallet": "7TNYdvwDzuRKvquzn24grcGwvrtpsYK58GAWdRBnm3UT",
   "computed_at": 1789994595,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 4,
     "caller_book": 26,
     "dumped_before_rug": 5,
-    "held_through_rug": 5
+    "held_through_rug": 5,
+    "exit_timed": 4
   },
   "score": {
     "wallet": "7TNYdvwDzuRKvquzn24grcGwvrtpsYK58GAWdRBnm3UT",
@@ -41,11 +42,11 @@
       "QE2h38jHGbPu5f5C8whu12LWqyrWr7kisRSsH1hpump"
     ],
     "unproven": false,
-    "karma_score": 55,
-    "grade": "B",
-    "title": "Fair",
-    "confidence": "medium",
-    "verdict": "5 dumps, 3 rugs in 26 calls. 0 of 26 calls lost, 8 of 26 doubled.",
+    "karma_score": 73,
+    "grade": "A",
+    "title": "Solid",
+    "confidence": "high",
+    "verdict": "Sold into you on 3 of 26 calls, about the norm. 16 of 26 cost followers money, 8 could have doubled.",
     "coverage": {
       "scored": 26,
       "incomplete": 0,
@@ -53,7 +54,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.3873751767869265,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 4.5,
@@ -117,8 +118,14 @@
       "caller_exited": true,
       "caller_pnl_usd": 48.967903787978315,
       "caller_likely_lost": false,
-      "dumped": true,
-      "rugged": false
+      "dumped": false,
+      "rugged": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -1909,
+        "half_out_s": 86750,
+        "sell_vs_buy": 1.1339551085191022
+      }
     },
     {
       "mint": "F5PYCFQdD7EWfwBabtxiKTmRAJBCH4AxDZApt4fZpump",
@@ -126,7 +133,7 @@
       "name": "The Lindsay Stare",
       "logo_url": "https://cdn.dexscreener.com/cms/images/VYvYBWK0mpfYvD65?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal",
         "caller held/lost through the rug — victim, not dumper"
@@ -178,7 +185,13 @@
       "caller_likely_lost": false,
       "held_through_rug": true,
       "dumped": false,
-      "rugged": true
+      "rugged": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -2150,
+        "half_out_s": 517202,
+        "sell_vs_buy": 0.11349248286692043
+      }
     },
     {
       "mint": "CbyTNf7UPzvewHh4Zp6umogM2RWahhmGRJWLJnPwpump",
@@ -235,8 +248,14 @@
       "caller_exited": true,
       "caller_pnl_usd": 2321.941045622418,
       "caller_likely_lost": false,
-      "dumped": true,
-      "rugged": false
+      "dumped": false,
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -112,
+        "half_out_s": null,
+        "sell_vs_buy": null
+      }
     },
     {
       "mint": "6FWKoFmHtsds8TC9dQtNK4TJaD2fpPcay44tqiuR8Rz",
@@ -244,7 +263,7 @@
       "name": "I'll Be Rich Later",
       "logo_url": "https://cdn.dexscreener.com/cms/images/3o5yy4tAas2ixgdc?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -293,7 +312,13 @@
       "caller_pnl_usd": -2398.846070533287,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -876,
+        "half_out_s": 1287510,
+        "sell_vs_buy": 0.07170500158712396
+      }
     },
     {
       "mint": "43uJZGxfZcsiL29k1vpwd7H6up5qgMAoU1aMb5Rmpump",
@@ -1778,36 +1803,40 @@
     }
   ],
   "trust": {
-    "karma": 55,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 73,
+    "grade": "A",
+    "title": "Solid",
     "grade_floored": false,
     "floor": null,
     "n": 26,
-    "dump_rate": 0.19488297664312876,
+    "dump_rate": 0.13791552832926002,
     "rug_rate": 0.18483341369006273,
-    "dump_rate_observed": 0.19230769230769232,
+    "dump_rate_observed": 0.11538461538461539,
     "rug_rate_observed": 0.11538461538461539,
-    "dump_vs_market": 0.9793114404177324,
+    "dump_vs_market": 0.7036506547411225,
     "rug_vs_market": 0.7363881023508475,
-    "loss_rate": 0.036088760065686634,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.19720633915675756,
-    "win_rate": 0.27845228888611695,
-    "win_vs_market": 1.0877042534613943,
+    "loss_rate": 0.06696543932888827,
+    "loss_rate_observed": 0.038461538461538464,
+    "loss_vs_market": 0.36593136245294133,
+    "bad_rate": 0.6669713319715433,
+    "bad_rate_observed": 0.6153846153846154,
+    "bad_vs_market": 0.9062110488743795,
+    "quiet": 1,
+    "win_rate": 0.2715012105468684,
+    "win_vs_market": 1.0816781296687983,
     "typical_return": -0.1755006033207832,
     "karma_low": 35,
-    "karma_high": 75,
-    "evidence_weight": 0.6151873981531777,
-    "confidence": "medium",
+    "karma_high": 100,
+    "evidence_weight": 0.720513484465286,
+    "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.3076923076923077,
-      "vs_market": 1.2019230769230769,
-      "reliability": 0.2
+      "vs_market": 1.225865767698437,
+      "reliability": 0.34
     },
-    "verdict": "5 dumps, 3 rugs in 26 calls. 0 of 26 calls lost, 8 of 26 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 3 of 26 calls, about the norm. 16 of 26 cost followers money, 8 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789994595
   },
   "identity": {

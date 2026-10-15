@@ -2,7 +2,7 @@
   "handle": "Log100x",
   "wallet": "2pUUZYtokRgDV2YzL6M5pjb1jyoHE367yU1sdQ7ac3ea",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 20,
@@ -13,7 +13,8 @@
     "no_price_data": 0,
     "caller_book": 15,
     "dumped_before_rug": 10,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 0
   },
   "score": {
     "wallet": "2pUUZYtokRgDV2YzL6M5pjb1jyoHE367yU1sdQ7ac3ea",
@@ -34,10 +35,10 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "grade": "C",
-    "title": "Coinflip",
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "low",
-    "verdict": "2 dumps, 2 rugs in 4 calls. 0 of 4 calls lost, 0 of 4 doubled.",
+    "verdict": "Sold into you on 2 of 4 calls. None of 4 could have doubled, 2 died, 2 went quiet.",
     "coverage": {
       "scored": 20,
       "incomplete": 0,
@@ -45,8 +46,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1.0527222017210973,
-    "karma_score": 38,
-    "model": "trust-v4",
+    "karma_score": 34,
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -285,36 +286,40 @@
     }
   ],
   "trust": {
-    "karma": 38,
-    "grade": "C",
-    "title": "Coinflip",
+    "karma": 34,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "grade_floored": false,
     "floor": null,
     "n": 4,
-    "dump_rate": 0.2584170480808447,
+    "dump_rate": 0.2823306737427528,
     "rug_rate": 0.28283152327712185,
     "dump_rate_observed": 0.5,
     "rug_rate_observed": 0.5,
-    "dump_vs_market": 1.298578131059521,
+    "dump_vs_market": 1.4404626211364937,
     "rug_vs_market": 1.1268188178371388,
     "loss_rate": 0.11252663203740948,
     "loss_rate_observed": 0,
     "loss_vs_market": 0.6148996286197239,
-    "win_rate": 0.22895317518453823,
-    "win_vs_market": 0.8943483405646024,
+    "bad_rate": 0.7810696531002458,
+    "bad_rate_observed": 1,
+    "bad_vs_market": 1.0612359417122905,
+    "quiet": 2,
+    "win_rate": 0.2308790310348708,
+    "win_vs_market": 0.9198367770313578,
     "typical_return": -0.43369258760667634,
-    "karma_low": 14,
-    "karma_high": 62,
-    "evidence_weight": 0.19739883083337115,
+    "karma_low": 7,
+    "karma_high": 61,
+    "evidence_weight": 0.2839824794169499,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0,
       "vs_market": 0,
-      "reliability": 0.2
+      "reliability": 0.34
     },
-    "verdict": "2 dumps, 2 rugs in 4 calls. 0 of 4 calls lost, 0 of 4 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 2 of 4 calls. None of 4 could have doubled, 2 died, 2 went quiet.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789560228
   },
   "identity": {

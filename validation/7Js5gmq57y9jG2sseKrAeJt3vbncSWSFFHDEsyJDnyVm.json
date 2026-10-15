@@ -2,7 +2,7 @@
   "handle": "YamiPNL",
   "wallet": "7Js5gmq57y9jG2sseKrAeJt3vbncSWSFFHDEsyJDnyVm",
   "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 10,
@@ -13,7 +13,8 @@
     "no_price_data": 2,
     "caller_book": 8,
     "dumped_before_rug": 0,
-    "held_through_rug": 4
+    "held_through_rug": 4,
+    "exit_timed": 0
   },
   "score": {
     "wallet": "7Js5gmq57y9jG2sseKrAeJt3vbncSWSFFHDEsyJDnyVm",
@@ -34,11 +35,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 53,
+    "karma_score": 58,
     "grade": "B",
     "title": "Fair",
     "confidence": "low",
-    "verdict": "0 dumps, 3 rugs in 8 calls. 0 of 8 calls lost, 1 of 8 doubled.",
+    "verdict": "Never sold into you in 8 calls. 6 of 8 cost followers money, 1 could have doubled.",
     "coverage": {
       "scored": 8,
       "incomplete": 0,
@@ -46,7 +47,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.3214758339029598,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -614,36 +615,40 @@
     }
   ],
   "trust": {
-    "karma": 53,
+    "karma": 58,
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
     "floor": null,
     "n": 8,
-    "dump_rate": 0.1333871626991636,
+    "dump_rate": 0.10930011607168134,
     "rug_rate": 0.2791101554433983,
     "dump_rate_observed": 0,
     "rug_rate_observed": 0.375,
-    "dump_vs_market": 0.6702872497445407,
+    "dump_vs_market": 0.5576536534269456,
     "rug_vs_market": 1.1119926511689175,
     "loss_rate": 0.0812407781865474,
     "loss_rate_observed": 0,
     "loss_vs_market": 0.4439386786150131,
-    "win_rate": 0.2309643257568036,
-    "win_vs_market": 0.902204397487514,
+    "bad_rate": 0.7400830611292581,
+    "bad_rate_observed": 0.75,
+    "bad_vs_market": 1.0055476374038834,
+    "quiet": 0,
+    "win_rate": 0.23229807444047346,
+    "win_vs_market": 0.9254903364162289,
     "typical_return": -0.4115283500421921,
-    "karma_low": 28,
-    "karma_high": 78,
-    "evidence_weight": 0.3297127502554593,
+    "karma_low": 20,
+    "karma_high": 96,
+    "evidence_weight": 0.4423463465730544,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0.125,
-      "vs_market": 0.48828125,
-      "reliability": 0.2
+      "vs_market": 0.49800796812749004,
+      "reliability": 0.34
     },
-    "verdict": "0 dumps, 3 rugs in 8 calls. 0 of 8 calls lost, 1 of 8 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Never sold into you in 8 calls. 6 of 8 cost followers money, 1 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789719811
   },
   "identity": {

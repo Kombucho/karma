@@ -1,6 +1,6 @@
 import { shortWallet } from "../grade-ui";
-import { hadTwoXShot, isCallerLoss, isDumped, isRugged, scoredTrust } from "../engine/rules";
-import { DEV_PRIORS, TRUST_PRIORS } from "../scoring.config";
+import { hadTwoXShot, isBadForFollower, isCallerLoss, isDumped, isQuiet, isRugged, scoredTrust } from "../engine/rules";
+import { DEV_PRIORS, TRUST_PRIORS, TRUST_V5 } from "../scoring.config";
 import type { Grade } from "../types";
 import type { TokenReceipt, Trust } from "../data";
 
@@ -68,7 +68,10 @@ export interface CallerCounts {
   rugs: number;
   losses: number;
   wins: number;
-  tones: { dump: number; rug: number; win: number; loss: number; flat: number };
+  tones: { dump: number; rug: number; win: number; loss: number; quiet: number; flat: number };
+  /** v5 money axis: calls that cost the follower or went nowhere; and how many of them went quiet. */
+  bads: number;
+  quiet: number;
   /** Median 24h return for a follower who bought on the call. */
   typicalReturn: number | null;
   /** Median return had they sold at the very top after buying. */
@@ -108,15 +111,16 @@ export const DEV_TIERS = {
   noList: "NO LAUNCH LIST",
 } as const;
 
-export type CallerTone = "dump" | "rug" | "win" | "loss" | "flat" | "pending";
+export type CallerTone = "dump" | "rug" | "win" | "loss" | "quiet" | "flat" | "pending";
 
-const TONE_ORDER: CallerTone[] = ["dump", "rug", "win", "loss", "flat", "pending"];
+const TONE_ORDER: CallerTone[] = ["dump", "rug", "win", "loss", "quiet", "flat", "pending"];
 
 const TONE_WORD: Record<CallerTone, string> = {
-  dump: "dumped",
+  dump: "sold into you",
   rug: "rugged",
   win: "hit 2×",
   loss: "lost",
+  quiet: "went quiet",
   flat: "held",
   pending: "pending",
 };
@@ -127,7 +131,7 @@ const TONE_WORD: Record<CallerTone, string> = {
  * has not closed is not a win. A scored loss is not "held". Anything without a settled
  * label is pending, never held.
  */
-export function callerTone(t: Pick<TokenReceipt, "status" | "label" | "dumped" | "rugged" | "max_drop_from_peak_24h" | "copy_peak_multiple">): CallerTone {
+export function callerTone(t: Pick<TokenReceipt, "status" | "label" | "dumped" | "rugged" | "max_drop_from_peak_24h" | "copy_peak_multiple" | "price_1h" | "price_24h">): CallerTone {
   if (t.status !== "scored") return "pending";
   if (isDumped(t)) return "dump";
   if (isRugged(t)) return "rug";
@@ -135,7 +139,8 @@ export function callerTone(t: Pick<TokenReceipt, "status" | "label" | "dumped" |
   // No label at all is missing data, not a hold.
   if (t.label === "WIN") return "win";
   if (t.label === "LOSS") return "loss";
-  if (t.label === "NEUTRAL") return "flat";
+  // Nobody traded after the call: a miss, not a hold (engine/rules isQuiet).
+  if (t.label === "NEUTRAL") return isQuiet(t) ? "quiet" : "flat";
   return "pending";
 }
 
@@ -159,7 +164,7 @@ function onePerMint(tokens: TokenReceipt[]): TokenReceipt[] {
 /** Every call, including ones that have not settled. Grouped so the legend can count them. */
 export function callerOutcomes(tokens: TokenReceipt[]): CallerTone[] {
   const rows = onePerMint(tokens);
-  const counts: Record<CallerTone, number> = { dump: 0, rug: 0, win: 0, loss: 0, flat: 0, pending: 0 };
+  const counts: Record<CallerTone, number> = { dump: 0, rug: 0, win: 0, loss: 0, quiet: 0, flat: 0, pending: 0 };
   for (const t of rows) counts[callerTone(t)]++;
   const cells: CallerTone[] = [];
   for (const tone of TONE_ORDER) for (let i = 0; i < counts[tone]; i++) cells.push(tone);
@@ -171,6 +176,12 @@ export function callerTape(tokens: TokenReceipt[]): CallerTone[] {
 }
 
 /** "about 1 in 5" from a measured base rate. Never a stand-in for this caller's own count. */
+/** "about 3 in 4" for common rates, where "1 in N" stops reading well. */
+export function aboutShare(p: number): string {
+  if (p < 0.5) return aboutOneIn(p);
+  return `about ${Math.round(p * 4)} in 4`;
+}
+
 export function aboutOneIn(p: number): string {
   if (!Number.isFinite(p) || p <= 0) return "uncommon";
   return `about 1 in ${Math.max(2, Math.round(1 / p))}`;
@@ -239,7 +250,6 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
   const rugs = settled.filter((row) => isRugged(row)).length;
   const wins = settled.filter((row) => hadTwoXShot(row)).length;
   const losses = settled.filter((row) => isCallerLoss(row)).length;
-  const rugAlsoDump = settled.filter((row) => isDumped(row) && isRugged(row)).length;
   const peakElsewhere = settled.filter((row) => hadTwoXShot(row) && callerTone(row) !== "win");
   const peakOnBad = peakElsewhere.filter((row) => callerTone(row) === "dump" || callerTone(row) === "rug").length;
   const pending = tape.filter((tone) => tone === "pending").length;
@@ -260,12 +270,19 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
     : stillOpen;
   const lines: string[] = [];
   const floor = read?.floor ?? stored.floor ?? null;
-  if (floor === "outcome") lines.push("The letter is capped: too many settled calls lost for a higher grade.");
-  else if (read?.grade_floored || stored.grade_floored) lines.push("The letter is capped: they sold into followers more often than most callers.");
+  if (floor === "integrity") lines.push("The letter is capped: they sold into followers far more often than most callers.");
+  else if (floor === "wipeout") lines.push(`The letter is capped at C: none of ${n} settled calls could have doubled.`);
+  else if (floor === "record") lines.push(`Stars need a record: an S takes ${TRUST_V5.minCalls.S} settled calls, an A takes ${TRUST_V5.minCalls.A}.`);
+  else if (floor === "outcome") lines.push("The letter is capped: too many settled calls lost for a higher grade.");
   if (read?.typical_return != null) {
     lines.push(`Typical settled return ${signedPct(read.typical_return)}. Across settled calls, the middle is ${signedPct(TRUST_PRIORS.typicalReturn.median)}.`);
   }
-  const sellQ = basis === "apes" ? "Sold into later buyers?" : "Sold into their followers?";
+  const sellQ = basis === "apes" ? "Sold into the people who copied them?" : "Sold into their followers?";
+  // The honesty bar is timed where the caller's trades were readable: half the bag out within 30 min of the call.
+  const timed = settled.filter((row) => row.caller_exit).length;
+  const bads = settled.filter((row) => isBadForFollower(row)).length;
+  const quiet = settled.filter((row) => isQuiet(row)).length;
+  const badRugs = settled.filter((row) => isBadForFollower(row) && isRugged(row)).length;
   return {
     kind: "caller",
     accent: grade === "S" || grade === "A" ? "good" : "warn",
@@ -287,29 +304,39 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
         label: sellQ,
         countLabel: `${dumps} of ${n}`,
         fill: n ? dumps / n : 0,
-        tick: TRUST_PRIORS.dump.p,
-        tickLabel: `most callers: ${aboutOneIn(TRUST_PRIORS.dump.p)}`,
+        tick: TRUST_V5.sold.p,
+        tickLabel: `most callers: ${aboutOneIn(TRUST_V5.sold.p)}`,
+        note:
+          timed === n
+            ? "Timed from their own trades: half their bag sold within 30 minutes of the call, at a profit."
+            : timed
+              ? `${timed} of ${n} timed from their own trades (half the bag sold within 30 minutes of the call, at a profit); the rest read from their position.`
+              : "Read from their position: their trades on these coins weren't readable to time.",
       },
       {
-        label: "Did the coin die on holders?",
-        countLabel: `${rugs} of ${n}`,
-        fill: n ? rugs / n : 0,
-        tick: TRUST_PRIORS.rug.p,
-        tickLabel: `most callers: ${aboutOneIn(TRUST_PRIORS.rug.p)}`,
-        note: rugAlsoDump
-          ? `${rugAlsoDump} of these were also dumps, so the square is red.`
-          : undefined,
+        label: "Did following them cost you money?",
+        countLabel: `${bads} of ${n}`,
+        fill: n ? bads / n : 0,
+        tick: TRUST_V5.bad.p,
+        tickLabel: `most callers: ${aboutShare(TRUST_V5.bad.p)}`,
+        note: [
+          `Lost money a day later, died with no chance to get out${quiet ? ", or went quiet" : ""}.`,
+          badRugs ? `${badRugs} died.` : "",
+          quiet ? `${quiet} went quiet: nobody traded after the call.` : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
       },
       {
         label: "Could followers have doubled?",
         countLabel: `${wins} of ${n}`,
         fill: n ? wins / n : 0,
-        tick: TRUST_PRIORS.win.p,
-        tickLabel: `most callers: ${aboutOneIn(TRUST_PRIORS.win.p)}`,
+        tick: TRUST_V5.win.p,
+        tickLabel: `most callers: ${aboutOneIn(TRUST_V5.win.p)}`,
         note: [
           peakElsewhere.length
             ? peakOnBad === peakElsewhere.length
-              ? `${peakElsewhere.length} of these are dumps or rugs, so those squares stay red or orange.`
+              ? `${peakElsewhere.length} of these were sold into or rugged later, so those squares stay red or orange.`
               : `${peakElsewhere.length} of these already have another outcome, so the square is not green.`
             : "",
           openDoubles
@@ -333,8 +360,11 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
         rug: settled.filter((row) => callerTone(row) === "rug").length,
         win: settled.filter((row) => callerTone(row) === "win").length,
         loss: settled.filter((row) => callerTone(row) === "loss").length,
+        quiet: settled.filter((row) => callerTone(row) === "quiet").length,
         flat: settled.filter((row) => callerTone(row) === "flat").length,
       },
+      bads,
+      quiet,
       typicalReturn: median(settled.flatMap((row) => (row.copy_return_24h == null ? [] : [row.copy_return_24h]))),
       topReturn: median(settled.flatMap((row) => (row.copy_peak_multiple == null ? [] : [row.copy_peak_multiple - 1]))),
     },

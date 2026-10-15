@@ -2,7 +2,7 @@
   "handle": "Setuhx",
   "wallet": "62N1K57D37AUDGp68tnDYKPjGDsaAAtmo357nBtEtuR",
   "computed_at": 1789719811,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 5,
     "caller_book": 25,
     "dumped_before_rug": 11,
-    "held_through_rug": 4
+    "held_through_rug": 4,
+    "exit_timed": 0
   },
   "score": {
     "wallet": "62N1K57D37AUDGp68tnDYKPjGDsaAAtmo357nBtEtuR",
@@ -34,11 +35,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 29,
+    "karma_score": 27,
     "grade": "D",
     "title": "Exit Liquidity",
-    "confidence": "medium",
-    "verdict": "Dumped into their own buyers on 11 of 25 calls. 5 of 25 doubled.",
+    "confidence": "high",
+    "verdict": "Sold into you on 11 of 25 calls. 20 of 25 cost followers money, 5 could have doubled.",
     "coverage": {
       "scored": 25,
       "incomplete": 0,
@@ -46,7 +47,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.1093063435447124,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 2,
@@ -1743,36 +1744,40 @@
     }
   ],
   "trust": {
-    "karma": 29,
+    "karma": 27,
     "grade": "D",
     "title": "Exit Liquidity",
     "grade_floored": false,
     "floor": null,
     "n": 25,
-    "dump_rate": 0.3450126624532669,
+    "dump_rate": 0.36986161117384064,
     "rug_rate": 0.30311347661455096,
     "dump_rate_observed": 0.44,
     "rug_rate_observed": 0.36,
-    "dump_vs_market": 1.7337319721269693,
+    "dump_vs_market": 1.8870490366012278,
     "rug_vs_market": 1.2076234128069758,
     "loss_rate": 0.03723856323904096,
     "loss_rate_observed": 0,
     "loss_vs_market": 0.20348941660678121,
-    "win_rate": 0.2322148546161304,
-    "win_vs_market": 0.9070892758442594,
+    "bad_rate": 0.7720113795959523,
+    "bad_rate_observed": 0.8,
+    "bad_vs_market": 1.0489285048858048,
+    "quiet": 3,
+    "win_rate": 0.2330164669988533,
+    "win_vs_market": 0.9283524581627622,
     "typical_return": -0.6646807149678571,
-    "karma_low": 16,
-    "karma_high": 42,
-    "evidence_weight": 0.6058616699305679,
-    "confidence": "medium",
+    "karma_low": 11,
+    "karma_high": 43,
+    "evidence_weight": 0.7125475867780353,
+    "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.2,
-      "vs_market": 0.78125,
-      "reliability": 0.2
+      "vs_market": 0.7968127490039841,
+      "reliability": 0.34
     },
-    "verdict": "Dumped into their own buyers on 11 of 25 calls. 5 of 25 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 11 of 25 calls. 20 of 25 cost followers money, 5 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789719811
   },
   "identity": {

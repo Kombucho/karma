@@ -13,7 +13,8 @@
     "no_price_data": 1,
     "caller_book": 2,
     "dumped_before_rug": 0,
-    "held_through_rug": 2
+    "held_through_rug": 2,
+    "exit_timed": 2
   },
   "score": {
     "wallet": "2DG4vs36XHf3V9czMopZufUn8ton4tuf6atuRpP4Kowr",
@@ -153,7 +154,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -8.66744215725,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -98,
+        "half_out_s": 51844,
+        "sell_vs_buy": 0.25307799310526424
+      },
+      "dumped": false
     },
     {
       "mint": "FaKnSu727DbTLsr3nWvKNdHJJJAmrgu8xJA1nU7CyX9B",
@@ -210,7 +218,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -385.4413054126086,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -20,
+        "half_out_s": 95314,
+        "sell_vs_buy": 0.15479744888291183
+      },
+      "dumped": false
     }
   ],
   "identity": {

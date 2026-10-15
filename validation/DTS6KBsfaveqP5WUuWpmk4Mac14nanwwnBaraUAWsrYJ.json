@@ -2,7 +2,7 @@
   "handle": "Peenutslmao",
   "wallet": "DTS6KBsfaveqP5WUuWpmk4Mac14nanwwnBaraUAWsrYJ",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 19,
     "caller_book": 24,
     "dumped_before_rug": 0,
-    "held_through_rug": 6
+    "held_through_rug": 6,
+    "exit_timed": 3
   },
   "score": {
     "wallet": "DTS6KBsfaveqP5WUuWpmk4Mac14nanwwnBaraUAWsrYJ",
@@ -36,11 +37,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 47,
-    "grade": "B",
-    "title": "Fair",
-    "confidence": "medium",
-    "verdict": "Honest record: 1 dump and 3 rugs. 8 of 24 calls lost, 5 of 24 doubled.",
+    "karma_score": 58,
+    "grade": "C",
+    "title": "Coinflip",
+    "confidence": "high",
+    "verdict": "Rarely sold into you: 1 of 24 calls. 19 of 24 cost followers money, 5 could have doubled.",
     "coverage": {
       "scored": 24,
       "incomplete": 1,
@@ -54,7 +55,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v4"
+    "model": "trust-v5"
   },
   "tokens": [
     {
@@ -159,7 +160,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -44.086574710920004,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -23,
+        "half_out_s": 65,
+        "sell_vs_buy": 0.46768382440870765
+      },
+      "dumped": false
     },
     {
       "mint": "fggPMbAX1E1hDfD8W9gVRM4JNWb2Dkp9pVJdo4hpump",
@@ -214,7 +222,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -32.62142417431358,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -319,
+        "half_out_s": null,
+        "sell_vs_buy": null
+      },
+      "dumped": false
     },
     {
       "mint": "3xAHeNPfp4c81x4tTnr2X2w6VFjpNwxNc1QQWyLTpump",
@@ -269,7 +284,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 92.8096565598726,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -44,
+        "half_out_s": null,
+        "sell_vs_buy": null
+      },
+      "dumped": false
     },
     {
       "mint": "6iJqSEHgZXq6zNzq9qFsW7KpBypwNBVaitRKpb5LqmSt",
@@ -2406,36 +2428,40 @@
     }
   ],
   "trust": {
-    "karma": 47,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 58,
+    "grade": "C",
+    "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 24,
-    "dump_rate": 0.10521789404064132,
+    "dump_rate": 0.08733169603292626,
     "rug_rate": 0.19204083659982735,
     "dump_rate_observed": 0.041666666666666664,
     "rug_rate_observed": 0.125,
-    "dump_vs_market": 0.5287331358826196,
+    "dump_vs_market": 0.4455698777190115,
     "rug_vs_market": 0.7651029346606667,
     "loss_rate": 0.30173536643484644,
     "loss_rate_observed": 0.3333333333333333,
     "loss_vs_market": 1.6488271389882319,
-    "win_rate": 0.23622822800678417,
-    "win_vs_market": 0.9227665156515006,
+    "bad_rate": 0.7667618626584143,
+    "bad_rate_observed": 0.7916666666666666,
+    "bad_vs_market": 1.0417960090467586,
+    "quiet": 0,
+    "win_rate": 0.23635012207346762,
+    "win_vs_market": 0.9416339524839348,
     "typical_return": -0.4632008466418446,
-    "karma_low": 28,
-    "karma_high": 66,
-    "evidence_weight": 0.5960727073688052,
-    "confidence": "medium",
+    "karma_low": 29,
+    "karma_high": 87,
+    "evidence_weight": 0.7041142805641927,
+    "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.20833333333333334,
-      "vs_market": 0.8138020833333334,
-      "reliability": 0.2
+      "vs_market": 0.8300132802124834,
+      "reliability": 0.34
     },
-    "verdict": "Honest record: 1 dump and 3 rugs. 8 of 24 calls lost, 5 of 24 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Rarely sold into you: 1 of 24 calls. 19 of 24 cost followers money, 5 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791887041
   },
   "identity": {

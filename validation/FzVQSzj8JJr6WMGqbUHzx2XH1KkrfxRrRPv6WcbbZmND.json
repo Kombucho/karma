@@ -2,7 +2,7 @@
   "handle": "DustNukes",
   "wallet": "FzVQSzj8JJr6WMGqbUHzx2XH1KkrfxRrRPv6WcbbZmND",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 33,
     "caller_book": 15,
     "dumped_before_rug": 5,
-    "held_through_rug": 2
+    "held_through_rug": 2,
+    "exit_timed": 3
   },
   "score": {
     "wallet": "FzVQSzj8JJr6WMGqbUHzx2XH1KkrfxRrRPv6WcbbZmND",
@@ -34,11 +35,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 24,
+    "karma_score": 26,
     "grade": "D",
     "title": "Exit Liquidity",
     "confidence": "medium",
-    "verdict": "Not a standout dumper, but poor picks: 5 dumps in 15 calls, and 8 of 15 calls lost.",
+    "verdict": "Sold into you on 6 of 15 calls. 15 of 15 cost followers money, 3 could have doubled.",
     "coverage": {
       "scored": 15,
       "incomplete": 12,
@@ -52,7 +53,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v4"
+    "model": "trust-v5"
   },
   "tokens": [
     {
@@ -256,7 +257,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 98.25092784892041,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -314,
+        "half_out_s": 248,
+        "sell_vs_buy": 1.4544611994706222
+      },
+      "dumped": true
     },
     {
       "mint": "DMHNhNnt9xmwFqzdeUG8h5K8UisbwDEaxTjy9D4zXsPD",
@@ -556,7 +564,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -22.65117314284003,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -33,
+        "half_out_s": 80,
+        "sell_vs_buy": 0.8786119970326999
+      },
+      "dumped": false
     },
     {
       "mint": "9bbfR7Vje3YPBJMiRaj7oq9wivPWfXSpF5BdJHWopump",
@@ -564,7 +579,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "LOSS",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -611,7 +626,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 2.816493481280444,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -28,
+        "half_out_s": 62,
+        "sell_vs_buy": 1.017241587336783
+      },
+      "dumped": true
     },
     {
       "mint": "GZstxAoqBRhCoVUmMoWCPJ2Jv4MAamRL4DTZ9nLKghcT",
@@ -3094,36 +3116,40 @@
     }
   ],
   "trust": {
-    "karma": 24,
+    "karma": 26,
     "grade": "D",
     "title": "Exit Liquidity",
     "grade_floored": false,
     "floor": null,
     "n": 15,
-    "dump_rate": 0.2634520648534336,
+    "dump_rate": 0.3179834217354366,
     "rug_rate": 0.2565569037599456,
-    "dump_rate_observed": 0.3333333333333333,
+    "dump_rate_observed": 0.4,
     "rug_rate_observed": 0.26666666666666666,
-    "dump_vs_market": 1.3238797228815757,
+    "dump_vs_market": 1.6223643966093704,
     "rug_vs_market": 1.0221390588045642,
-    "loss_rate": 0.4287111312184657,
-    "loss_rate_observed": 0.5333333333333333,
-    "loss_vs_market": 2.342683777150086,
-    "win_rate": 0.23880811675198937,
-    "win_vs_market": 0.9328442060624584,
+    "loss_rate": 0.38195354202370535,
+    "loss_rate_observed": 0.4666666666666667,
+    "loss_vs_market": 2.0871778252661497,
+    "bad_rate": 0.8510146382266833,
+    "bad_rate_observed": 1,
+    "bad_vs_market": 1.1562698888949503,
+    "quiet": 0,
+    "win_rate": 0.23843805098641352,
+    "win_vs_market": 0.9499523943681814,
     "typical_return": -0.587188017664567,
-    "karma_low": 12,
-    "karma_high": 36,
-    "evidence_weight": 0.479792046055337,
+    "karma_low": 10,
+    "karma_high": 42,
+    "evidence_weight": 0.5979579496835128,
     "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0.2,
-      "vs_market": 0.78125,
-      "reliability": 0.2
+      "vs_market": 0.7968127490039841,
+      "reliability": 0.34
     },
-    "verdict": "Not a standout dumper, but poor picks: 5 dumps in 15 calls, and 8 of 15 calls lost.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 6 of 15 calls. 15 of 15 cost followers money, 3 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791887041
   },
   "identity": {

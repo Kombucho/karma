@@ -13,7 +13,8 @@
     "no_price_data": 0,
     "caller_book": 2,
     "dumped_before_rug": 0,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "FSAmbD6jm6SZZQadSJeC1paX3oTtAiY9hTx1UYzVoXqj",
@@ -53,7 +54,7 @@
       "name": "Valueless",
       "logo_url": "https://cdn.dexscreener.com/cms/images/9Q2U5H7dalQKbtEJ?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "LOSS",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -101,7 +102,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -369.40701694859354,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -106,
+        "half_out_s": 1068,
+        "sell_vs_buy": 1.1362405607188244
+      },
+      "dumped": true
     },
     {
       "mint": "FYPcU7HrfVUhWS1F4MsfvqFoUZa3U2cUnGduyUaTpump",

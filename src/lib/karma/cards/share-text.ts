@@ -1,11 +1,11 @@
-import { TRUST_PRIORS, GRADE_TITLES } from "@/lib/karma/scoring.config";
+import { TRUST_PRIORS, TRUST_V5, GRADE_TITLES } from "@/lib/karma/scoring.config";
 import type { CallerCounts } from "./model";
 
 /**
  * The post that goes with a shared caller card. Not one template: every fact the record has is a
  * candidate, scored by how far it sits from the trenches' norm, and only the loud ones make the post.
  * Counts are the card's squares (one tone per call), so the post and the image say the same thing.
- * The × rates show up only when one is far enough off to be the story.
+ * No × multiples: the counts say it, and the multiples live on the methodology page.
  *
  * X counts any link as 23 and an emoji as 2, so the text is kept under 280 − 24 with room to spare.
  */
@@ -16,8 +16,6 @@ export function callerShareText(m: {
   /** "calls", "buys", "Fomo calls" */
   unit: string;
   counts: CallerCounts;
-  dumpVsMarket: number;
-  rugVsMarket: number;
 }): string {
   const { n, tones, typicalReturn, topReturn } = m.counts;
   const good = m.grade === "S" || m.grade === "A";
@@ -41,12 +39,12 @@ export function callerShareText(m: {
     text:
       w === 0
         ? "not one gave you a 2× shot"
-        : wr < TRUST_PRIORS.win.p / 2
+        : wr < TRUST_V5.win.p / 2
           ? `only ${w} gave you a 2× shot`
-          : wr > TRUST_PRIORS.win.p * 1.5
+          : wr > TRUST_V5.win.p * 1.5
             ? `${w} gave you a 2× shot${ratio(w, n)}`
             : `${w} gave you a 2× shot`,
-    loud: off(w, TRUST_PRIORS.win.p, true),
+    loud: off(w, TRUST_V5.win.p, true),
   });
 
   const d = tones.dump;
@@ -55,10 +53,10 @@ export function callerShareText(m: {
     text:
       d === 0
         ? "not once did they sell into you"
-        : dr > TRUST_PRIORS.dump.p * 1.3
-          ? `${d} sold into you the moment you bought${ratio(d, n)}`
+        : dr > TRUST_V5.sold.p * 1.3
+          ? `${d} sold into you within 30 min of the call${ratio(d, n)}`
           : `${d} sold into you`,
-    loud: off(d, TRUST_PRIORS.dump.p, false),
+    loud: off(d, TRUST_V5.sold.p, false),
   });
 
   const r = tones.rug;
@@ -70,6 +68,8 @@ export function callerShareText(m: {
 
   const l = tones.loss;
   if (l) facts.push({ text: `${l} just bled out${ratio(l, n)}`, loud: off(l, TRUST_PRIORS.loss.p, false) });
+  const q = tones.quiet;
+  if (q) facts.push({ text: `${q} went quiet: nobody bought after the call${ratio(q, n)}`, loud: off(q, TRUST_V5.quiet.p, false) });
 
   // Loudest first; keep the ones that clear the bar, never fewer than two.
   facts.sort((a, b) => b.loud - a.loud);
@@ -80,16 +80,6 @@ export function callerShareText(m: {
     picked.pop();
     picked.splice(1, 0, doubles);
   }
-
-  // One × line, only when a rate is way off the norm (that's the headline people quote).
-  const rate =
-    m.rugVsMarket >= 1.4 && m.rugVsMarket >= m.dumpVsMarket
-      ? `Rugs at ${x(m.rugVsMarket)} the trenches' norm.`
-      : m.dumpVsMarket >= 1.4
-        ? `Dumps on you at ${x(m.dumpVsMarket)} the trenches' norm.`
-        : good && m.dumpVsMarket <= 0.6
-          ? `Sells into followers at ${x(m.dumpVsMarket)} the trenches' norm.`
-          : "";
 
   // What following actually did to your money: the typical call a day later, then the best case.
   let money = "";
@@ -106,10 +96,10 @@ export function callerShareText(m: {
     }
   }
 
-  const build = (facts: Fact[], withRate: boolean, withMoney: boolean) =>
+  const build = (facts: Fact[], withMoney: boolean) =>
     [
       head,
-      [withRate && rate ? rate : "", `Over their last ${n} ${m.unit}:`, ...facts.map((f) => `- ${f.text}`)]
+      [`Over their last ${n} ${m.unit}:`, ...facts.map((f) => `- ${f.text}`)]
         .filter(Boolean)
         .join("\n"),
       withMoney ? money : "",
@@ -118,17 +108,15 @@ export function callerShareText(m: {
       .filter(Boolean)
       .join("\n\n");
 
-  // Fit X: drop the quietest fact, then the × line. The money line is the punch, it goes last.
+  // Fit X: drop the quietest fact first. The money line is the punch, it goes last.
   let f = picked;
-  let withRate = true;
   let withMoney = true;
-  let out = build(f, withRate, withMoney);
+  let out = build(f, withMoney);
   while (xLength(out) > 254) {
     if (f.length > 2) f = f.slice(0, -1);
-    else if (withRate && rate) withRate = false;
     else if (withMoney && money) withMoney = false;
     else break;
-    out = build(f, withRate, withMoney);
+    out = build(f, withMoney);
   }
   return out;
 }
@@ -143,7 +131,6 @@ function ratio(k: number, n: number): string {
   return "";
 }
 
-const x = (v: number) => `${v.toFixed(1)}×`;
 const pct = (v: number) => {
   const p = Math.round(v * 100);
   return p > 0 ? `+${p}%` : p < 0 ? `−${Math.abs(p)}%` : "0%";

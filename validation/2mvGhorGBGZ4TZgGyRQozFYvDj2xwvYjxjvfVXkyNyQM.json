@@ -2,7 +2,7 @@
   "handle": "kmoney",
   "wallet": "2mvGhorGBGZ4TZgGyRQozFYvDj2xwvYjxjvfVXkyNyQM",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 16,
     "caller_book": 13,
     "dumped_before_rug": 3,
-    "held_through_rug": 3
+    "held_through_rug": 3,
+    "exit_timed": 2
   },
   "score": {
     "wallet": "2mvGhorGBGZ4TZgGyRQozFYvDj2xwvYjxjvfVXkyNyQM",
@@ -39,11 +40,11 @@
       "0x14F6A94909C407854390Aa2d2462a3095D317777"
     ],
     "unproven": false,
-    "karma_score": 47,
-    "grade": "B",
-    "title": "Fair",
-    "confidence": "low",
-    "verdict": "3 dumps, 0 rugs in 13 calls. 3 of 13 calls lost, 8 of 13 doubled.",
+    "karma_score": 69,
+    "grade": "A",
+    "title": "Solid",
+    "confidence": "medium",
+    "verdict": "Sold into you on 3 of 13 calls, about the norm. 7 of 13 cost followers money, 8 could have doubled.",
     "coverage": {
       "scored": 13,
       "incomplete": 1,
@@ -57,7 +58,7 @@
       "title": "Coinflip",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v4"
+    "model": "trust-v5"
   },
   "tokens": [
     {
@@ -313,7 +314,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -198.24244546282003,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -30,
+        "half_out_s": 3972,
+        "sell_vs_buy": 0.5881375322946601
+      },
+      "dumped": false
     },
     {
       "mint": "64oAuE88tNP7KsSyaiJTKGP4sWmLMFGWLUs9eBTLYgCp",
@@ -368,7 +376,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 1770.439328939791,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -18,
+        "half_out_s": 13231,
+        "sell_vs_buy": 4.294597155971574
+      },
+      "dumped": false
     },
     {
       "mint": "9bAyGmSUgnpH3akqyNptTX3UPQoVA6Rx2MhJ83yspump",
@@ -1624,36 +1639,40 @@
     }
   ],
   "trust": {
-    "karma": 47,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 69,
+    "grade": "A",
+    "title": "Solid",
     "grade_floored": false,
     "floor": null,
     "n": 13,
-    "dump_rate": 0.2131131228818878,
+    "dump_rate": 0.21557949482824107,
     "rug_rate": 0.17001163368833677,
     "dump_rate_observed": 0.23076923076923078,
     "rug_rate_observed": 0,
-    "dump_vs_market": 1.0709202154868733,
+    "dump_vs_market": 1.09989538177674,
     "rug_vs_market": 0.6773371860093098,
     "loss_rate": 0.21503193500621381,
     "loss_rate_observed": 0.23076923076923078,
     "loss_vs_market": 1.1750378962088186,
-    "win_rate": 0.3557006703618133,
-    "win_vs_market": 1.3894557436008332,
+    "bad_rate": 0.6568150377423652,
+    "bad_rate_observed": 0.5384615384615384,
+    "bad_vs_market": 0.8924117360629962,
+    "quiet": 0,
+    "win_rate": 0.3314269151533491,
+    "win_vs_market": 1.3204259567862513,
     "typical_return": -0.3019793153485687,
-    "karma_low": 21,
-    "karma_high": 73,
-    "evidence_weight": 0.44423873478097153,
-    "confidence": "low",
+    "karma_low": 33,
+    "karma_high": 100,
+    "evidence_weight": 0.5631270636441009,
+    "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0.6153846153846154,
-      "vs_market": 2.4038461538461537,
-      "reliability": 0.2
+      "vs_market": 2.451731535396874,
+      "reliability": 0.34
     },
-    "verdict": "3 dumps, 0 rugs in 13 calls. 3 of 13 calls lost, 8 of 13 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 3 of 13 calls, about the norm. 7 of 13 cost followers money, 8 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791887041
   },
   "identity": {

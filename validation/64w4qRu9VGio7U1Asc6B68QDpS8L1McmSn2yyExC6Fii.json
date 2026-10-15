@@ -2,7 +2,7 @@
   "handle": "lbexplorer",
   "wallet": "64w4qRu9VGio7U1Asc6B68QDpS8L1McmSn2yyExC6Fii",
   "computed_at": 1789994595,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 4,
     "caller_book": 26,
     "dumped_before_rug": 6,
-    "held_through_rug": 3
+    "held_through_rug": 3,
+    "exit_timed": 0
   },
   "score": {
     "wallet": "64w4qRu9VGio7U1Asc6B68QDpS8L1McmSn2yyExC6Fii",
@@ -42,11 +43,11 @@
       "0x39dbed3a2bd333467115de45665cc57f813c4571"
     ],
     "unproven": false,
-    "karma_score": 52,
-    "grade": "B",
-    "title": "Fair",
-    "confidence": "medium",
-    "verdict": "6 dumps, 3 rugs in 26 calls. 0 of 26 calls lost, 7 of 26 doubled.",
+    "karma_score": 70,
+    "grade": "A",
+    "title": "Solid",
+    "confidence": "high",
+    "verdict": "Sold into you on 6 of 26 calls, about the norm. 13 of 26 cost followers money, 7 could have doubled.",
     "coverage": {
       "scored": 26,
       "incomplete": 0,
@@ -54,7 +55,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.5011878242142505,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 4.2,
@@ -1714,36 +1715,40 @@
     }
   ],
   "trust": {
-    "karma": 52,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 70,
+    "grade": "A",
+    "title": "Solid",
     "grade_floored": false,
     "floor": null,
     "n": 26,
-    "dump_rate": 0.218544030418251,
+    "dump_rate": 0.22105169961371612,
     "rug_rate": 0.18483341369006273,
     "dump_rate_observed": 0.23076923076923078,
     "rug_rate_observed": 0.11538461538461539,
-    "dump_vs_market": 1.0982112081319144,
+    "dump_vs_market": 1.1278147939475311,
     "rug_vs_market": 0.7363881023508475,
     "loss_rate": 0.036088760065686634,
     "loss_rate_observed": 0,
     "loss_vs_market": 0.19720633915675756,
-    "win_rate": 0.2617467167982323,
-    "win_vs_market": 1.0224481124930949,
+    "bad_rate": 0.6009362541381982,
+    "bad_rate_observed": 0.5,
+    "bad_vs_market": 0.8164894757312475,
+    "quiet": 0,
+    "win_rate": 0.25759265522334845,
+    "win_vs_market": 1.0262655586587588,
     "typical_return": -0.19318173677410044,
-    "karma_low": 33,
-    "karma_high": 71,
-    "evidence_weight": 0.6151873981531777,
-    "confidence": "medium",
+    "karma_low": 43,
+    "karma_high": 97,
+    "evidence_weight": 0.720513484465286,
+    "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.2692307692307692,
-      "vs_market": 1.0516826923076923,
-      "reliability": 0.2
+      "vs_market": 1.0726325467361324,
+      "reliability": 0.34
     },
-    "verdict": "6 dumps, 3 rugs in 26 calls. 0 of 26 calls lost, 7 of 26 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 6 of 26 calls, about the norm. 13 of 26 cost followers money, 7 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789994595
   },
   "identity": {

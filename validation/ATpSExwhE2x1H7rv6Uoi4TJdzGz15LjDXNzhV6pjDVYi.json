@@ -2,7 +2,7 @@
   "handle": "Merkytrades",
   "wallet": "ATpSExwhE2x1H7rv6Uoi4TJdzGz15LjDXNzhV6pjDVYi",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 5,
     "caller_book": 25,
     "dumped_before_rug": 5,
-    "held_through_rug": 5
+    "held_through_rug": 5,
+    "exit_timed": 5
   },
   "score": {
     "wallet": "ATpSExwhE2x1H7rv6Uoi4TJdzGz15LjDXNzhV6pjDVYi",
@@ -37,7 +38,7 @@
     "grade": "B",
     "title": "Fair",
     "confidence": "low",
-    "verdict": "1 dump, 2 rugs in 5 calls. 0 of 5 calls lost, 0 of 5 doubled.",
+    "verdict": "Sold into you on 1 of 5 calls, about the norm. None of 5 could have doubled, 2 died.",
     "coverage": {
       "scored": 25,
       "incomplete": 0,
@@ -45,8 +46,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1.0229106446863767,
-    "karma_score": 46,
-    "model": "trust-v4",
+    "karma_score": 51,
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -62,7 +63,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -111,7 +112,13 @@
       "caller_pnl_usd": 10.733611349334197,
       "caller_likely_lost": false,
       "dumped": true,
-      "rugged": true
+      "rugged": true,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -710,
+        "half_out_s": 1471,
+        "sell_vs_buy": 1.1537273779756945
+      }
     },
     {
       "mint": "6qrfhN79SNVD5YCuNEFJbx5KDF9b3y7gtN9zoTz7gbPD",
@@ -168,7 +175,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "WIN",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -217,7 +224,13 @@
       "caller_pnl_usd": 0.6562774109755019,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -790,
+        "half_out_s": -686,
+        "sell_vs_buy": 1.0457053198794464
+      }
     },
     {
       "mint": "C6wECNwnrmLc1hc2VhGGnF2EKoUppMocy9qEsB2npump",
@@ -225,7 +238,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -274,7 +287,13 @@
       "caller_pnl_usd": -57.41778561817009,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -68,
+        "half_out_s": 123,
+        "sell_vs_buy": 0.24502898171457727
+      }
     },
     {
       "mint": "GKsbEjJXsLDQ16N6Nvv5Zc9EwrtpGd1Qg9UgucrNpump",
@@ -282,7 +301,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "WIN",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -331,7 +350,13 @@
       "caller_pnl_usd": -24.95637336125541,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -31,
+        "half_out_s": 2437,
+        "sell_vs_buy": 0.09068141977199719
+      }
     },
     {
       "mint": "61b4C97GFJqDzPLU7d8kVDmnG1DQS3bQwpXPdZhGpump",
@@ -339,7 +364,7 @@
       "name": "Trashy",
       "logo_url": "https://cdn.dexscreener.com/cms/images/0Nxmh0URAp5fHSBt?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal",
         "caller held/lost through the rug — victim, not dumper"
@@ -391,40 +416,50 @@
       "caller_likely_lost": false,
       "held_through_rug": true,
       "dumped": false,
-      "rugged": true
+      "rugged": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -2635,
+        "half_out_s": 101,
+        "sell_vs_buy": 0.8537131007034128
+      }
     }
   ],
   "trust": {
-    "karma": 46,
+    "karma": 51,
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
     "floor": null,
     "n": 5,
-    "dump_rate": 0.19923514423907412,
+    "dump_rate": 0.19732578730553352,
     "rug_rate": 0.2740723462983942,
     "dump_rate_observed": 0.2,
     "rug_rate_observed": 0.4,
-    "dump_vs_market": 1.001181629342081,
+    "dump_vs_market": 1.0067642209465995,
     "rug_vs_market": 1.0919216983999769,
-    "loss_rate": 0.10264452122630892,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.5608990230945843,
-    "win_rate": 0.22306147152875946,
-    "win_vs_market": 0.8713338731592166,
+    "loss_rate": 0.19046471660739206,
+    "loss_rate_observed": 0.2,
+    "loss_vs_market": 1.04079080113329,
+    "bad_rate": 0.708165826183771,
+    "bad_rate_observed": 0.6,
+    "bad_vs_market": 0.9621818290540367,
+    "quiet": 0,
+    "win_rate": 0.22634293621899568,
+    "win_vs_market": 0.9017646861314569,
     "typical_return": -0.14151895495150757,
-    "karma_low": 20,
-    "karma_high": 72,
-    "evidence_weight": 0.23514423907410606,
+    "karma_low": 13,
+    "karma_high": 89,
+    "evidence_weight": 0.3314468263833795,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0,
       "vs_market": 0,
-      "reliability": 0.2
+      "reliability": 0.34
     },
-    "verdict": "1 dump, 2 rugs in 5 calls. 0 of 5 calls lost, 0 of 5 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 1 of 5 calls, about the norm. None of 5 could have doubled, 2 died.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789560228
   },
   "identity": {

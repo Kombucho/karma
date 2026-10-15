@@ -25,7 +25,7 @@ import { needsRescore } from "@/lib/karma/callouts";
 import { GRADE_STYLE, avatarUrlFor, mult, pct, rate, shortWallet, tokenOutcome } from "@/lib/karma/grade-ui";
 import { callerCard } from "@/lib/karma/cards/model";
 import { callerShareText } from "@/lib/karma/cards/share-text";
-import { TRUST_PRIORS } from "@/lib/karma/scoring.config";
+import { TRUST_V5 } from "@/lib/karma/scoring.config";
 import V2Card from "@/components/V2Card";
 
 export async function generateMetadata({
@@ -130,8 +130,6 @@ export default async function CardPage({
     karma: t.karma,
     unit: fomo ? "Fomo calls" : apes ? "buys" : "calls",
     counts: card.counts!,
-    dumpVsMarket: t.dump_vs_market,
-    rugVsMarket: t.rug_vs_market,
   });
 
 
@@ -148,8 +146,8 @@ export default async function CardPage({
       <V2Card card={card} />
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
       <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-400" style={{ borderColor: "#2a2823" }}>
-        Most callers sell into followers on {rate(TRUST_PRIORS.dump.p)} of calls, rug {rate(TRUST_PRIORS.rug.p)}, and lose money on {rate(TRUST_PRIORS.loss.p)}.
-        The letter weighs both: did they sell into you, and did the calls pay.{" "}
+        Most callers sell into their followers on {rate(TRUST_V5.sold.p)} of calls, and {rate(TRUST_V5.bad.p)} of calls cost followers money.
+        The letter weighs both, and neither rescues the other: did they sell into you, and what did following them do to your money.{" "}
         <Link href="/methodology" className="underline hover:text-foreground">How the grade is built</Link>
         {" · "}
         <a href={`/api/card/caller/${wallet}`} className="underline hover:text-foreground">card image</a>

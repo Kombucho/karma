@@ -2,7 +2,7 @@
   "handle": "serpinxbt",
   "wallet": "72Ynf335QktDvdFEwNHJqoYmzGQpTzmj6wfZuB4puBGT",
   "computed_at": 1790064736,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 3,
@@ -13,7 +13,8 @@
     "no_price_data": 0,
     "caller_book": 3,
     "dumped_before_rug": 0,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 2
   },
   "score": {
     "wallet": "72Ynf335QktDvdFEwNHJqoYmzGQpTzmj6wfZuB4puBGT",
@@ -37,11 +38,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 54,
+    "karma_score": 55,
     "grade": "B",
     "title": "Fair",
     "confidence": "low",
-    "verdict": "0 dumps, 0 rugs in 3 calls. 0 of 3 calls lost, 0 of 3 doubled.",
+    "verdict": "Never sold into you in 3 calls. None of 3 could have doubled.",
     "coverage": {
       "scored": 3,
       "incomplete": 0,
@@ -49,7 +50,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.1439290225165115,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -65,7 +66,7 @@
       "name": "WoW Gold",
       "logo_url": "https://cdn.dexscreener.com/cms/images/3OHc9cvwt_1SjpPi?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -115,7 +116,13 @@
       "caller_pnl_usd": 10795.152045691117,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "out_first",
+        "first_buy_s": -128832,
+        "half_out_s": 783086,
+        "sell_vs_buy": 1.3555492085542749
+      }
     },
     {
       "mint": "HTmQz7My6MehV7bjhJ6jde8nDND1yvsz68d24LP7YgUQ",
@@ -173,7 +180,13 @@
       "caller_pnl_usd": 15600.39707555867,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -462697,
+        "half_out_s": 249192,
+        "sell_vs_buy": 1.992035782543717
+      }
     },
     {
       "mint": "ApZuxdpzMrbEYTGEzeY9afh5pj9d6qPRJCTgQYiipbKg",
@@ -235,36 +248,40 @@
     }
   ],
   "trust": {
-    "karma": 54,
+    "karma": 55,
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
     "floor": null,
     "n": 3,
-    "dump_rate": 0.1680088187625131,
+    "dump_rate": 0.1510643405279298,
     "rug_rate": 0.22614009469678817,
     "dump_rate_observed": 0,
     "rug_rate_observed": 0,
-    "dump_vs_market": 0.8442654209171513,
+    "dump_vs_market": 0.770736431264948,
     "rug_vs_market": 0.9009565525768453,
-    "loss_rate": 0.12451425333806623,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.6804057559457172,
-    "win_rate": 0.23516455659572005,
-    "win_vs_market": 0.9186115492020315,
+    "loss_rate": 0.23104566802282717,
+    "loss_rate_observed": 0.3333333333333333,
+    "loss_vs_market": 1.26254463400452,
+    "bad_rate": 0.7267268706755118,
+    "bad_rate_observed": 0.6666666666666666,
+    "bad_vs_market": 0.9874006395047714,
+    "quiet": 0,
+    "win_rate": 0.2356006580556901,
+    "win_vs_market": 0.9386480400625103,
     "typical_return": -0.49790666615330303,
-    "karma_low": 21,
-    "karma_high": 87,
-    "evidence_weight": 0.15573457908284874,
+    "karma_low": 13,
+    "karma_high": 97,
+    "evidence_weight": 0.22926356873505205,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0,
       "vs_market": 0,
-      "reliability": 0.2
+      "reliability": 0.34
     },
-    "verdict": "0 dumps, 0 rugs in 3 calls. 0 of 3 calls lost, 0 of 3 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Never sold into you in 3 calls. None of 3 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1790064736
   },
   "identity": {

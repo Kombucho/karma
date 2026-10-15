@@ -9,18 +9,19 @@
     "no_price_data": 0,
     "held_through_rug": 2,
     "dumped_before_rug": 0,
-    "from_geckoterminal": 3
+    "from_geckoterminal": 3,
+    "exit_timed": 3
   },
   "score": {
     "rugs": 2,
     "wins": 0,
     "dumps": 0,
     "grade": "C",
-    "model": "trust-v4",
+    "model": "trust-v5",
     "title": "Coinflip",
     "losses": 1,
     "wallet": "2qr2x2XwEAgL5HbfBegDLyVUvDneXKtMt7bSHMRfi579",
-    "verdict": "0 dumps, 2 rugs in 3 calls. 1 of 3 calls lost, 0 of 3 doubled.",
+    "verdict": "Never sold into you in 3 calls. None of 3 could have doubled, 2 died.",
     "coverage": {
       "scored": 3,
       "pending": 0,
@@ -45,7 +46,7 @@
       "6RGu2y7eNQSmfy6jnHBX5DjQypq8dCgex1GQhPgapump"
     ],
     "confidence": "low",
-    "karma_score": 37,
+    "karma_score": 49,
     "selling_now": [],
     "diamond_hands": [],
     "open_positions": 0,
@@ -55,36 +56,40 @@
     "wallet_realized_pnl_sol": -0.26551157203458114
   },
   "trust": {
-    "karma": 37,
+    "karma": 49,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 3,
-    "dump_rate": 0.1680088187625131,
+    "dump_rate": 0.1510643405279298,
     "rug_rate": 0.29216905964555795,
     "dump_rate_observed": 0,
     "rug_rate_observed": 0.6666666666666666,
-    "dump_vs_market": 0.8442654209171513,
+    "dump_vs_market": 0.770736431264948,
     "rug_vs_market": 1.1640201579504301,
     "loss_rate": 0.23104566802282717,
     "loss_rate_observed": 0.3333333333333333,
     "loss_vs_market": 1.26254463400452,
-    "win_rate": 0.23516455659572005,
-    "win_vs_market": 0.9186115492020315,
+    "bad_rate": 0.7713092231970896,
+    "bad_rate_observed": 1,
+    "bad_vs_market": 1.0479744880395239,
+    "quiet": 0,
+    "win_rate": 0.2356006580556901,
+    "win_vs_market": 0.9386480400625103,
     "typical_return": -0.8280183480787151,
-    "karma_low": 11,
-    "karma_high": 63,
-    "evidence_weight": 0.15573457908284874,
+    "karma_low": 13,
+    "karma_high": 85,
+    "evidence_weight": 0.22926356873505205,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0,
       "vs_market": 0,
-      "reliability": 0.2
+      "reliability": 0.34
     },
-    "verdict": "0 dumps, 2 rugs in 3 calls. 1 of 3 calls lost, 0 of 3 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Never sold into you in 3 calls. None of 3 could have doubled, 2 died.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791893362
   },
   "handle": null,
@@ -1467,7 +1472,14 @@
       "peak_price_after_entry": 2.18773573979648e-7,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -0.11636473262677252
+      "wallet_realized_pnl_sol": -0.11636473262677252,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1,
+        "half_out_s": 68,
+        "sell_vs_buy": 0.7925958673736346
+      },
+      "dumped": false
     },
     {
       "mint": "3AdDTayCnsLEdYvZyLxfBhgfq6RHszEWAKgcZKt1pump",
@@ -1524,7 +1536,14 @@
       "peak_price_after_entry": 2.953098146784219e-7,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -0.06337673862653015
+      "wallet_realized_pnl_sol": -0.06337673862653015,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1,
+        "half_out_s": 34,
+        "sell_vs_buy": 0.9434299349423553
+      },
+      "dumped": false
     },
     {
       "mint": "6RGu2y7eNQSmfy6jnHBX5DjQypq8dCgex1GQhPgapump",
@@ -1579,12 +1598,19 @@
       "peak_price_after_entry": 7.40823224081423e-8,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -0.08577010078127846
+      "wallet_realized_pnl_sol": -0.08577010078127846,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": 0,
+        "half_out_s": 6,
+        "sell_vs_buy": 0.8468799752601545
+      },
+      "dumped": false
     }
   ],
   "wallet": "2qr2x2XwEAgL5HbfBegDLyVUvDneXKtMt7bSHMRfi579",
   "computed_at": 1791893362,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "identity": {
     "username": "PoolSixCobweb",
     "x_username": null,

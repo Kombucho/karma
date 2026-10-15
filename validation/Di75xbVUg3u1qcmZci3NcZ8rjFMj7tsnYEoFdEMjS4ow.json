@@ -13,7 +13,8 @@
     "no_price_data": 0,
     "caller_book": 5,
     "dumped_before_rug": 0,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "Di75xbVUg3u1qcmZci3NcZ8rjFMj7tsnYEoFdEMjS4ow",
@@ -55,7 +56,7 @@
       "name": "The Narcoleptic Pup",
       "logo_url": null,
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -104,7 +105,13 @@
       "caller_pnl_usd": 0,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1610,
+        "half_out_s": 894486,
+        "sell_vs_buy": 0.358125697305575
+      }
     }
   ],
   "behavior": {

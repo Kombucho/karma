@@ -2,7 +2,7 @@
   "handle": "sprayche",
   "wallet": "BN73buQDU4WLMmRkRSjV4qKkEvFVYNC8g1YNfuPe95Aj",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 3,
@@ -13,7 +13,8 @@
     "no_price_data": 0,
     "caller_book": 3,
     "dumped_before_rug": 0,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 3
   },
   "score": {
     "wallet": "BN73buQDU4WLMmRkRSjV4qKkEvFVYNC8g1YNfuPe95Aj",
@@ -38,11 +39,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 32,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "karma_score": 49,
+    "grade": "C",
+    "title": "Coinflip",
     "confidence": "low",
-    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 3 calls, and 3 of 3 calls lost.",
+    "verdict": "Never sold into you in 3 calls. None of 3 could have doubled.",
     "coverage": {
       "scored": 3,
       "incomplete": 0,
@@ -56,7 +57,7 @@
       "title": null,
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v4"
+    "model": "trust-v5"
   },
   "tokens": [
     {
@@ -112,7 +113,14 @@
       "caller_book": true,
       "caller_exited": false,
       "caller_pnl_usd": -102.81603549550957,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -24810,
+        "half_out_s": null,
+        "sell_vs_buy": null
+      },
+      "dumped": false
     },
     {
       "mint": "ACpzkGJV3DDU8HXy8yjab7RL9qNmDGym2GwLkzNppump",
@@ -168,7 +176,14 @@
       "caller_book": true,
       "caller_exited": false,
       "caller_pnl_usd": -70.74542264895591,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -140220,
+        "half_out_s": 168113,
+        "sell_vs_buy": 0.9561196939420922
+      },
+      "dumped": false
     },
     {
       "mint": "9gQSAG4y44LB7XBRmstFg1ZrW9omqr4nVmrSwTjRV5L2",
@@ -223,40 +238,51 @@
       "caller_book": true,
       "caller_exited": false,
       "caller_pnl_usd": -187.03421317418582,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -3010,
+        "half_out_s": 147098,
+        "sell_vs_buy": 0.7526501310550608
+      },
+      "dumped": false
     }
   ],
   "trust": {
-    "karma": 32,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "karma": 49,
+    "grade": "C",
+    "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 3,
-    "dump_rate": 0.1680088187625131,
+    "dump_rate": 0.1510643405279298,
     "rug_rate": 0.22614009469678817,
     "dump_rate_observed": 0,
     "rug_rate_observed": 0,
-    "dump_vs_market": 0.8442654209171513,
+    "dump_vs_market": 0.770736431264948,
     "rug_vs_market": 0.9009565525768453,
     "loss_rate": 0.44410849739234903,
     "loss_rate_observed": 1,
     "loss_vs_market": 2.4268223901221257,
-    "win_rate": 0.23516455659572005,
-    "win_vs_market": 0.9186115492020315,
+    "bad_rate": 0.7713092231970896,
+    "bad_rate_observed": 1,
+    "bad_vs_market": 1.0479744880395239,
+    "quiet": 0,
+    "win_rate": 0.2356006580556901,
+    "win_vs_market": 0.9386480400625103,
     "typical_return": -0.32986696209881183,
     "karma_low": 13,
-    "karma_high": 51,
-    "evidence_weight": 0.15573457908284874,
+    "karma_high": 85,
+    "evidence_weight": 0.22926356873505205,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0,
       "vs_market": 0,
-      "reliability": 0.2
+      "reliability": 0.34
     },
-    "verdict": "Not a standout dumper, but poor picks: 0 dumps in 3 calls, and 3 of 3 calls lost.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Never sold into you in 3 calls. None of 3 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791887041
   },
   "identity": {

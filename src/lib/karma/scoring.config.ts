@@ -258,6 +258,43 @@ export const TRUST_PRIORS = {
 export type TrustPrior = { p: number; tau: number; reliability: number };
 
 /**
+ * v5 caller model: two axes, measured 2026-10-15 (scripts/calibrate-v5.ts) on 533 wallets / 11,779 calls,
+ * after the timed exit backfill (scripts/exit-timing.ts, 591 wallets' trades).
+ *
+ *   HONESTY  sold into you: half the bag out within 30 min of the call, at a profit (engine/exit.ts), or the
+ *            old DUMP label where the caller's trades couldn't be read. p 0.196, tau 0.125, split-half 0.73.
+ *            Held-out (324 callers, timed only): the top third does it again on 33% of later calls, the
+ *            bottom third on 7.5%. The old label: 29% vs 17%.
+ *   MONEY    bad for the follower: a no-window collapse, a negative 24h return, or the call went quiet
+ *            (nobody traded after it). p 0.736, tau 0.100, split-half 0.52. Rugs the caller rode down
+ *            predict later follower losses best (42% → 55% of later calls lose half), so they live here.
+ *            A 2× shot: p 0.251, tau 0.064, split-half 0.34, so it weighs less.
+ *
+ *   karma = 100 · anchor · (1 − sold)² · clamp( (p_bad/bad)^badExp · (win/p_win)^winExp, min, max )
+ * with every rate shrunk toward its prior. A caller at every norm scores `normKarma`.
+ */
+export const TRUST_V5 = {
+  version: "trust-v5-two-axes-2026-10-15",
+  corpus: { wallets: 533, calls: 11779, timedWallets: 591, as_of: "2026-10-15" },
+  sold: { p: 0.196, tau: 0.125, reliability: 0.73 },
+  bad: { p: 0.736, tau: 0.1, reliability: 0.52 },
+  win: { p: 0.251, tau: 0.064, reliability: 0.34 },
+  quiet: { p: 0.043, tau: 0.069, reliability: 0.64 },
+  weights: { soldExp: 2, badExp: 2, winExp: 0.5, moneyMin: 0.5, moneyMax: 1.5 },
+  normKarma: 50,
+  /** Letter cuts on v5 karma. The norm caller (50) is a B: about as good as a typical caller for followers. S/A cuts sit near the 90th/75th percentile; the gates prune them further. */
+  grades: { S: 80, A: 66, B: 50, C: 38, D: 26, F: 0 },
+  /** What each top letter needs besides the number (money = moneyFactor, 1 at the norm; sold = vs the norm). */
+  gates: { S: { soldMax: 0.6, moneyMin: 1.25 }, A: { moneyMin: 1.05 }, B: { moneyMin: 0.92 } },
+  /** Honesty floors: selling into followers at these multiples of the norm caps the letter. Rugs no longer floor. */
+  soldFloor: { d: 1.4, f: 2.0 },
+  /** No 2× shot in this many settled calls or more: the letter is capped at C. */
+  wipeoutCalls: 6,
+  /** Stars need a record: S needs this many settled calls, A this many. */
+  minCalls: { S: 15, A: 10 },
+} as const;
+
+/**
  * Dev Karma priors: how pump.fun devs treat the people who buy their launches. Same shape as TRUST_PRIORS
  * (shrunk rates, multiplied, same grade cuts and floors), different axes:
  *   dump:   the dev bought, sold ≥80% of the bag in profit, and the coin now sits ≥80% under its high
@@ -271,7 +308,11 @@ export const DEV_PRIORS = {
   // Changing `version` re-scores every stored dev report.
   version: "dev-v1-2026-10-13",
   sample: { devs: 93, launches: 10886, as_of: "2026-10-13" },
-  dump: { p: 0.108, tau: 0.134, reliability: 0 },
+  // Dump reliability measured 2026-10-15 on dev_sample.json: split-half Spearman-Brown 0.95 (63 devs with ≥12 launches),
+  // inflated by a few bot-like devs with near-constant rates. The honest number is the held-out one: devs in the
+  // lowest third of early dump rate dump on 1.3% of later launches, the highest third on 22.7%. Not a score input.
+  dump: { p: 0.108, tau: 0.134, reliability: 0.95 },
+  // Bundles stay unmeasured: 509 launches checked, almost no dev has 3+, so no split-half is possible yet.
   bundle: { p: 0.044, tau: 0.153, reliability: 0 },
   /** Displayed only: pump.fun's `complete` flag, across 11,784 settled launches from the sample. */
   graduation: { p: 0.075 },
