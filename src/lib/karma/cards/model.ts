@@ -483,7 +483,7 @@ export function devCard(input: DevCardInput): CardView {
   if (input.holdsPct != null) {
     bars.push({
       label: "How much of this coin do they still hold?",
-      countLabel: `${input.holdsPct.toFixed(1)} of 100`,
+      countLabel: `${input.holdsPct.toFixed(1)}%`,
       fill: clamp01(input.holdsPct / 100),
       tick: 0.05,
       tickLabel: "we flag a bag above 5%",
