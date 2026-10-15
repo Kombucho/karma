@@ -21,7 +21,13 @@ export type SightingKind =
   | "side_wallet"
   /** First funded a wallet that then bought a launch's creation block. `with` = the bundle wallet it seeded.
    *  The fresh-wallet bundle: the buyers are new every launch, the purse behind them isn't. */
-  | "seeded";
+  | "seeded"
+  /** Drove a dip: among the biggest sellers while the price fell 20%+ inside an hour (coin dissection). */
+  | "dip_seller"
+  /** Drove a pump: among the biggest buyers while the price rose 25%+ inside an hour (coin dissection). */
+  | "pump_buyer"
+  /** Bought the same odd SOL amount as 3+ other wallets within minutes. `with` = the group's id (amount@time). */
+  | "buy_cluster";
 
 export interface Sighting {
   kind: SightingKind;
