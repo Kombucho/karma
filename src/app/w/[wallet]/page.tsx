@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Receipts from "./Receipts";
+import CallTimeline from "./CallTimeline";
 import ShareButtons from "./ShareButtons";
 import BehaviorCard from "./BehaviorCard";
 import LiveCallouts from "./LiveCallouts";
@@ -197,6 +198,8 @@ export default async function CardPage({
           </div>
         );
       })()}
+
+      <CallTimeline tokens={report.tokens} />
 
       <Receipts tokens={report.tokens} />
 
