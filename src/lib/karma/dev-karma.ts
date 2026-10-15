@@ -5,6 +5,7 @@ import { gradeFromKarma, posteriorSd, shrink } from "./engine/rules";
 import { DEV_PRIORS, GRADE_TITLES, SCORING } from "./scoring.config";
 import type { Grade } from "./types";
 import { getLaunchCheck } from "./sources/launch-check";
+import { creatorCoins } from "./sources/pumpfun";
 import type { SolanaRpc } from "./sources/solana";
 
 /**
@@ -21,8 +22,8 @@ import type { SolanaRpc } from "./sources/solana";
 const DAY_MS = DEV_PRIORS.settleMs;
 const MODEL = DEV_PRIORS.version;
 const FRESH_S = 6 * 3600;
-const CREATOR_PAGE = 70;
 const BUNDLE_SETTLE_S = 180;
+/** 5 pages of 50: pump.fun serves 250 coins per creator, unordered. */
 const MAX_LAUNCH_PAGES = 5;
 
 interface PumpCoin { mint: string; name?: string; symbol?: string; created_timestamp: number; complete: boolean; usd_market_cap: number | null; ath_market_cap: number | null }
@@ -200,17 +201,10 @@ async function pumpJson<T>(url: string): Promise<T | null> {
  * read: an outage (or a Cloudflare challenge) must never be stored as "not a dev".
  */
 export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs = Date.now()): Promise<DevReport | null> {
-  // pump.fun pages the creator list 70 at a time (whatever `limit` says); serial launchers run to hundreds.
-  const coins: PumpCoin[] = [];
-  for (let page = 0; page < MAX_LAUNCH_PAGES; page++) {
-    const batch = await pumpJson<PumpCoin[]>(`https://frontend-api-v3.pump.fun/coins?creator=${wallet}&limit=100&offset=${coins.length}`);
-    if (!batch) {
-      if (page === 0) throw new Error("pump.fun creator list unavailable");
-      break;
-    }
-    coins.push(...batch);
-    if (batch.length < CREATOR_PAGE) break;
-  }
+  // Every launch, newest first (sources/pumpfun creatorCoins). An unreadable list throws: never "not a dev".
+  const got = await creatorCoins(wallet, pumpFetch, MAX_LAUNCH_PAGES);
+  if (!got) throw new Error("pump.fun creator list unavailable");
+  const coins = got.coins as PumpCoin[];
   if (!coins.length) return null;
 
   const settledCoins = coins.filter((c) => nowMs - c.created_timestamp >= DAY_MS);
@@ -243,7 +237,7 @@ export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs 
     checked: checked.length,
   };
   return {
-    wallet, model: MODEL, computed_at: Math.floor(nowMs / 1000), launches: coins.length, capped: coins.length >= CREATOR_PAGE * MAX_LAUNCH_PAGES,
+    wallet, model: MODEL, computed_at: Math.floor(nowMs / 1000), launches: got.total, capped: got.total > coins.length,
     ...counts, trust: devTrust(counts), recent: launches.slice(0, 12),
   };
 }
