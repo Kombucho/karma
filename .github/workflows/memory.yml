@@ -1,17 +1,18 @@
-# Weekly wallet memory: the side-wallet hunt over the biggest-audience callers, then /proof and the crews across
-# coins rebuilt from memory and every stored scan.
+# Daily wallet memory: today's slice of the side-wallet hunt (4 callers, rotating through a 100-caller priority pool,
+# so the whole pool is read every ~25 days), then /proof and the crews across coins rebuilt from memory and every
+# stored scan. Sized for the free Actions minutes: ~25 min a day.
 # Results are committed to seed/ (a push to main redeploys), and every sighting also lands in Supabase memory.
 # Trade reads are cached between runs (.cache), so each week re-reads only what's new.
 name: memory
 
 on:
   schedule:
-    - cron: "0 3 * * 0"
+    - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
       callers:
-        description: "Callers to hunt (biggest audiences first)"
-        default: "25"
+        description: "Callers to hunt (today's slice of the rotation)"
+        default: "4"
       calls:
         description: "Calls read per caller"
         default: "30"
@@ -26,14 +27,15 @@ permissions:
 jobs:
   memory:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 120
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
       SOLANA_RPC_EXTRA_URLS: ${{ secrets.SOLANA_RPC_EXTRA_URLS }}
       COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
-      SIDE_CALLERS: ${{ github.event.inputs.callers || '25' }}
+      SIDE_CALLERS: ${{ github.event.inputs.callers || '4' }}
+      SIDE_ROTATE: "1"
       SIDE_CALLS: ${{ github.event.inputs.calls || '30' }}
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +69,6 @@ jobs:
           git config user.email "231247607+Kombucho@users.noreply.github.com"
           git add seed/side_wallets.json seed/proof.json seed/co_crews.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "Weekly wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof and crews across coins rebuilt"
+          git commit -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof and crews across coins rebuilt"
           git pull --rebase origin main
           git push origin HEAD:main

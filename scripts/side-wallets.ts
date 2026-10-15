@@ -5,6 +5,7 @@
  *   SIDE_CALLERS=40 SIDE_CALLS=20 npm run side-wallets
  *   npm run side-wallets -- <caller wallet>    # one caller (deep: every call on file)
  *   npm run side-wallets -- --deepen           # every caller with a "seen" wallet on file, all calls each
+ *   SIDE_ROTATE=1 SIDE_CALLERS=4 npm run side-wallets   # the daily job: today's slice of a 100-caller priority pool
  *
  * Callers are taken biggest audience first (reach is where a side wallet does the most damage). Every front-run
  * and every proven link is written to wallet memory with its transaction, so the proof page links to Solscan.
@@ -68,7 +69,13 @@ async function main() {
     .filter((r) => (one ? r.wallet === one : deepen ? deepen.has(r.wallet) : !!r.trust))
     .sort((a, b) => (b.identity?.followers ?? 0) - (a.identity?.followers ?? 0));
   const worst = graded.filter((r) => r.trust?.grade === "D" || r.trust?.grade === "F").slice(0, Math.ceil(MAX_CALLERS / 2));
-  const reports = one ? graded.slice(0, 1) : deepen ? graded : [...new Map([...worst, ...graded].map((r) => [r.wallet, r])).values()].slice(0, MAX_CALLERS);
+  // SIDE_ROTATE=1 (the daily job): a priority pool (worst grades, then biggest audiences) read a different slice each
+  // day, so a small daily run covers the whole pool over a week or two instead of re-reading the same callers.
+  const rotate = process.env.SIDE_ROTATE === "1";
+  const pool = [...new Map([...graded.filter((r) => r.trust?.grade === "D" || r.trust?.grade === "F"), ...graded].map((r) => [r.wallet, r])).values()].slice(0, Number(process.env.SIDE_POOL ?? 100));
+  const day = Math.floor(Date.now() / 86_400_000);
+  const slice = rotate ? Array.from({ length: Math.min(MAX_CALLERS, pool.length) }, (_, i) => pool[(day * MAX_CALLERS + i) % pool.length]) : [];
+  const reports = one ? graded.slice(0, 1) : deepen ? graded : rotate ? slice : [...new Map([...worst, ...graded].map((r) => [r.wallet, r])).values()].slice(0, MAX_CALLERS);
 
   const runsBy = new Map<string, { report: Report; runs: FrontRun[]; read: number }>();
   for (const [i, r] of reports.entries()) {
