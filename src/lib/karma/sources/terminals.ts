@@ -12,7 +12,8 @@ import type { SolanaRpc } from "./solana";
  * A buy with none of these that calls a venue (pump.fun, PumpSwap, an AMM) straight from the trader's own signed tx
  * is "direct": an own-built bot. Those are grouped by the structural shape of the tx (directShapeOf).
  * A fingerprint only counts when many unrelated traders share it (scripts/terminals-study.ts measures that);
- * a name is attached only with evidence that can be checked on-chain, otherwise it stays null ("unnamed terminal").
+ * a name is attached only with evidence anyone can check (on-chain metadata, or a public open-source attribution: see
+ * NAMED), otherwise it stays null ("unnamed terminal").
  */
 
 export interface Terminal {
@@ -459,7 +460,7 @@ export const TERMINALS: Terminal[] = [
   { id: "debot", name: "debot_router", kind: "token_fee", address: "D6q3gbhZEoL3GM6p4ReHWgfKMgMAyrDXNbLMbayYouUc", evidence: `${STUDY}: owner of a wrapped-SOL fee account taking 1.02% of the SOL in from 2 distinct traders, inside debot_router (G7MVcM9Y…) buys.`, traders_seen: 2 },
   // Lone proportional fee wallets: a stable share across unrelated traders, no program or relayer to pair with.
   { id: "term-Af35", name: null, kind: "fee_wallet", address: "Af35pWcCUZkXYpTGpEbakhrhtV1q86LTDF9hNmHiccph", evidence: `${STUDY}: 0.51% (p25–p75 0.50–0.51%) SOL skim from 4 distinct traders, 4 callers; direct venue calls.`, traders_seen: 4 },
-  { id: "term-7sHX", name: null, kind: "fee_wallet", address: "7sHXjs1j7sDJGVSMSPjD1b4v3FD6uRSvRWfhRdfv5BiA", evidence: `${STUDY}: 1.01% SOL skim from 4 distinct traders on direct PumpSwap buys (same rate and tip accounts as term-GMGN, but never seen with its programs).`, traders_seen: 4 },
+  { id: "term-GMGN", name: null, kind: "fee_wallet", address: "7sHXjs1j7sDJGVSMSPjD1b4v3FD6uRSvRWfhRdfv5BiA", evidence: `${STUDY}: 1.01% SOL skim from 4 distinct traders on direct PumpSwap buys (same rate and tip accounts as term-GMGN, but never seen with its programs).`, traders_seen: 4 },
   // Token-fee terminals: a platform fee paid in wrapped SOL to a fee token account, clustered by that account's OWNER.
   // Unnamed terminal "3LoA": one app routing through three public aggregators (Jupiter RouteV2, OKX SwapTob, the
   // swap_orchestrator router), charging 0.1% or 0.5% of the SOL in (two tiers, both seen on the same fee wallet),
@@ -482,14 +483,48 @@ export const TERMINALS: Terminal[] = [
       ["3CgvbiM3op4vjrrjH2zcrQUwsqh5veNVRjFCB9N6sRoD", 3],
       ["GP8StUXNYSZjPikyRsvkTbvRV1GBxMErb59cpeCJnDf1", 2],
     ] as const
-  ).map(([address, n]): Terminal => ({ id: "term-3Cgv", name: null, kind: "token_fee", address, evidence: `${STUDY}: owner of a wrapped-SOL fee account taking 0.10% of the SOL in from ${n} distinct traders via Jupiter RouteV2; the two owners share a random 40-character memo per buy. No on-chain name.`, traders_seen: n })),
+  ).map(([address, n]): Terminal => ({ id: "term-3LoA", name: null, kind: "token_fee", address, evidence: `${STUDY}: owner of a wrapped-SOL fee account taking 0.10% of the SOL in from ${n} distinct traders via Jupiter RouteV2; the two owners share a random 40-character memo per buy. No on-chain name.`, traders_seen: n })),
   // Unnamed terminal "Avea": own top-level program + a 0.6–0.8% wrapped-SOL fee to rotating owners.
   { id: "term-Avea", name: null, kind: "program", address: "AveaiuA1emN71q9mS2QQ9BEWNAAHmp8sHSvwLFHQjufM", evidence: `${STUDY}: top-level program of 5 buys by 4 traders, paying a wrapped-SOL fee (0.61–0.82% of the SOL in) to the owners below. No security.txt / IDL.`, traders_seen: 4 },
   { id: "term-Avea", name: null, kind: "token_fee", address: "2416yFoX5ep69Ae8u4EoWN2b1jRMC8diygQDf4zqNAQG", evidence: `${STUDY}: 0.82% wrapped-SOL fee from 2 distinct traders, always with program AveaiuA1….`, traders_seen: 2 },
   { id: "term-Avea", name: null, kind: "token_fee", address: "7kRfYgbpichh83KfYGubHrNrzNukesSzgD4xvf6CcB5D", evidence: `${STUDY}: 0.61% wrapped-SOL fee from 2 distinct traders, always with program AveaiuA1….`, traders_seen: 2 },
 ];
 
+/**
+ * Names from public, checkable attribution (looked up 2026-10-15). Each source is open source and names the
+ * address itself, so the label can be verified without trusting us; a vanity prefix alone never names anything.
+ *   DefiLlama  github.com/DefiLlama/dimension-adapters (the fee adapters that compute each app's revenue)
+ *   Jupiter    github.com/jup-ag/platform-list (Jupiter's own registry of apps and their programs)
+ *   Dune       github.com/duneanalytics/spellbook (dbt models: per-bot fee receivers)
+ */
+const DL = "github.com/DefiLlama/dimension-adapters";
+const NAMED: Record<string, { name: string; source: string }> = {
+  "term-6Vo3": { name: "pump.fun app", source: `${DL} fees/pumpfun-app.ts: APP_PROGRAM = 6Vo3245e…; the relayer FHpc… pays gas only on its trades (also tagged pumpfun in opendex-ws/ombra)` },
+  "term-FLASH": { name: "Axiom", source: `${DL} fees/axiom.ts: "Axiom's own router" FLASHX8D…; jup-ag/platform-list axiom.ts: Axiom › Trade` },
+  "term-GMGN": { name: "GMGN", source: `${DL} fees/gmgnai.ts: Solana fee wallets ByRR…, HeZV…, DXfk…, 3t9E…, 7sHX…; programs GMgnVFR8… tagged gmgn in opendex-ws/ombra` },
+  "term-term9": { name: "Padre", source: "duneanalytics/spellbook padre_solana_bot_trades.sql: fee_receiver_1 = J5XGHmzr…" },
+  "term-b1oom": { name: "Bloom", source: "duneanalytics/spellbook bloom_solana_bot_trades.sql: fee_receiver_1 = 7HeD6sLL…" },
+  "term-Maestro": { name: "Maestro", source: "duneanalytics/spellbook maestro_solana_bot_trades.sql: fee_receiver_2 = MaestroUL88…" },
+  "term-troy": { name: "Trojan", source: "jup-ag/platform-list trojan.ts: Trojan › Trade = troyXT7T…" },
+  "term-Avea": { name: "Ave.ai", source: `${DL} fees/aveai: program AveaiuA1…, fee wallet 2416yFoX…` },
+  "term-9yj3": { name: "Phantom swap", source: "duneanalytics/spellbook phantom_swapper_solana_fee_addresses.sql lists 9yj3zvLS…; 0.86% matches Phantom's 0.85% swap fee" },
+  "term-3LoA": { name: "Jupiter swap fee", source: `${DL} fees/jupiter.ts JUPITER_FEE_AUTHORITIES ("Jupiter program authorities that accumulate Swap V2 fees") lists 3LoAYHuS…, 7iWnBRRh…, HU23r7Uo…, DSN3j1yk…, HFqp6ErW…, 3CgvbiM3…, GP8StUXN…` },
+};
+for (const t of TERMINALS) {
+  const n = NAMED[t.id];
+  if (n && !t.name) {
+    t.name = n.name;
+    t.evidence += ` Named: ${n.source}.`;
+  }
+}
+
 const BY_ADDRESS = new Map(TERMINALS.map((t) => [t.address, t]));
+
+/** Ids merged into one platform once it was named; memory written before then still carries the old id. */
+const MERGED: Record<string, string> = { "term-7sHX": "term-GMGN", "term-3Cgv": "term-3LoA" };
+const NAME_BY_ID = new Map(TERMINALS.filter((t) => t.name).map((t) => [t.id, t.name!]));
+/** A platform's current name by id, so memory recorded before it was named reads with its name now. */
+export const terminalName = (id: string): string | null => NAME_BY_ID.get(MERGED[id] ?? id) ?? null;
 
 const traderOf = (f: TxFacts, trader?: string) => trader ?? f.signers.find((s) => !BY_ADDRESS.has(s)) ?? f.fee_payer;
 

@@ -35,18 +35,26 @@ for (const t of study.terminals) {
   map.set(t.id, { id: known.id, name: known.name, label });
 }
 
-const terminals = [...new Map(
-  study.terminals.filter((t) => map.has(t.id)).map((t) => {
-    const m = map.get(t.id)!;
-    const fees = t.nodes.map((n) => feeOf.get(n.address)).filter((x): x is number => typeof x === "number");
-    return [m.id, {
-      id: m.id, name: m.name, label: m.label, traders: t.traders, callers: t.callers,
-      fee_pct: fees.length ? Math.round(fees.sort((a, b) => a - b)[Math.floor(fees.length / 2)] * 10000) / 100 : null,
-      kind: t.nodes.some((n) => n.kind === "relayer") ? "relayer" : t.nodes.some((n) => n.kind === "fee_wallet") ? "fee wallet" : t.nodes.some((n) => n.kind === "token_fee") ? "token fee" : "program",
-      fingerprint: t.nodes.slice(0, 3).map((n) => n.address),
-    }];
-  }),
-).values()].sort((a, b) => b.traders - a.traders);
+// One row per platform: study clusters that turn out to be the same named platform (two GMGN fee setups, two
+// Jupiter fee tiers) are summed. Traders add up (a trader is in one cluster); callers take the larger count.
+const rows = new Map<string, { id: string; name: string | null; label: string; traders: number; callers: number; fees: number[]; nodes: Study["terminals"][number]["nodes"] }>();
+for (const t of study.terminals.filter((x) => map.has(x.id))) {
+  const m = map.get(t.id)!;
+  const r = rows.get(m.id) ?? { id: m.id, name: m.name, label: m.label, traders: 0, callers: 0, fees: [], nodes: [] };
+  r.traders += t.traders;
+  r.callers = Math.max(r.callers, t.callers);
+  r.fees.push(...t.nodes.map((n) => feeOf.get(n.address)).filter((x): x is number => typeof x === "number"));
+  r.nodes.push(...t.nodes);
+  rows.set(m.id, r);
+}
+const terminals = [...rows.values()]
+  .map((r) => ({
+    id: r.id, name: r.name, label: r.label, traders: r.traders, callers: r.callers,
+    fee_pct: r.fees.length ? Math.round(r.fees.sort((a, b) => a - b)[Math.floor(r.fees.length / 2)] * 10000) / 100 : null,
+    kind: r.nodes.some((n) => n.kind === "relayer") ? "relayer" : r.nodes.some((n) => n.kind === "fee_wallet") ? "fee wallet" : r.nodes.some((n) => n.kind === "token_fee") ? "token fee" : "program",
+    fingerprint: r.nodes.slice(0, 3).map((n) => n.address),
+  }))
+  .sort((a, b) => b.traders - a.traders);
 
 const callers = study.callers
   .filter((c) => c.traders >= 10)
