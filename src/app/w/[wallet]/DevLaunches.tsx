@@ -38,7 +38,7 @@ const name = (l: Launch) => (l.symbol ? `$${l.symbol}` : l.name ?? `${l.mint.sli
 
 /** What the dev did with their own bag on this launch, in words. */
 function devLine(l: Launch): { text: string; tone: string } {
-  if (!l.dev_bought) return { text: "dev didn't buy", tone: CARD.dim };
+  if (!l.dev_bought) return { text: l.settled ? "dev didn't buy" : "dev's position read after 24h", tone: CARD.dim };
   const sold = l.dev_sold_frac ?? 0;
   const pnl = l.dev_pnl_usd != null ? ` ${l.dev_pnl_usd >= 0 ? "+" : "−"}${usd(Math.abs(l.dev_pnl_usd))}` : "";
   if (l.dumped) return { text: `dev sold ${Math.round(sold * 100)}%${pnl}, then it died`, tone: TONE_FILL.dump };
@@ -66,7 +66,7 @@ export default function DevLaunches({ launches }: { launches: Launch[] }) {
                 <span className="w-36 shrink-0 text-[12px] tnum" style={{ color: CARD.body }}>
                   peak {usd(l.ath_usd)} <span style={{ color: CARD.dim }}>→ {usd(l.mcap_usd)}</span>
                 </span>
-                <span className="w-16 shrink-0 text-[11px] tnum" style={{ color: now != null && now <= 20 ? TONE_FILL.dump : CARD.dim }}>
+                <span className="w-24 shrink-0 whitespace-nowrap text-[11px] tnum" style={{ color: now != null && now <= 20 ? TONE_FILL.dump : CARD.dim }}>
                   {now != null ? `${now}% of high` : ""}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[12px]" style={{ color: d.tone }}>{d.text}</span>
@@ -108,7 +108,12 @@ function LaunchChart({ l, onClose }: { l: Launch; onClose: () => void }) {
     };
   }, [l, onClose]);
 
-  const W = 520, H = 200, D = 86400;
+  const W = 520, H = 200;
+  // The axis fits the coin's age: a 2h-old launch gets 2h, not a 24h axis with everything at the left edge.
+  const span = Math.max(3600, Math.min(86400, (data?.points.at(-1)?.[0] ?? 3600) + 300));
+  const D = span;
+  const ticks = span > 6 * 3600 ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1];
+  const lab = (s: number) => (s >= 3600 ? `+${Math.round(s / 3600)}h` : `+${Math.round(s / 60)}m`);
   const pts = data?.points ?? [];
   const lo = Math.min(...pts.map((p) => p[1]), 1) * 0.9;
   const hi = Math.max(...pts.map((p) => p[1]), 1) * 1.1;
@@ -123,7 +128,7 @@ function LaunchChart({ l, onClose }: { l: Launch; onClose: () => void }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[16px] font-semibold" style={{ color: CARD.ink }}>{name(l)} <span className="text-[12px] font-normal" style={{ color: CARD.dim }}>{l.name ?? ""}</span></p>
-            <p className="text-[11px]" style={{ color: CARD.dim }}>launched {new Date(l.created * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC · its first day</p>
+            <p className="text-[11px]" style={{ color: CARD.dim }}>launched {new Date(l.created * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC · {l.settled ? "its first day" : "so far"}</p>
           </div>
           <button onClick={onClose} className="text-[13px]" style={{ color: CARD.dim }} aria-label="close">✕</button>
         </div>
@@ -135,9 +140,9 @@ function LaunchChart({ l, onClose }: { l: Launch; onClose: () => void }) {
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full" role="img" aria-label="price over the first day">
             <line x1={0} x2={W} y1={y(1)} y2={y(1)} stroke={CARD.dim} strokeDasharray="2 3" />
             <text x={W} y={y(1) - 3} textAnchor="end" fontSize="10" fill={CARD.dim}>first trade</text>
-            {[0, 6, 12, 18, 24].map((h) => (
-              <text key={h} x={x(h * 3600)} y={H - 1} textAnchor={h === 0 ? "start" : h === 24 ? "end" : "middle"} fontSize="10" fill={CARD.dim}>
-                {h === 0 ? "launch" : `+${h}h`}
+            {ticks.map((f) => (
+              <text key={f} x={x(f * D)} y={H - 1} textAnchor={f === 0 ? "start" : f === 1 ? "end" : "middle"} fontSize="10" fill={CARD.dim}>
+                {f === 0 ? "launch" : lab(f * D)}
               </text>
             ))}
             <path d={path} fill="none" stroke={CARD.ink} strokeWidth={1.5} />
