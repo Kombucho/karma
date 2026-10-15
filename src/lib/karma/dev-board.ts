@@ -70,9 +70,14 @@ async function fromStore(): Promise<DevRow[]> {
   });
 }
 
-/** Looked-up devs first (fresher), then sample devs nobody has looked up. */
+let _cache: { at: number; rows: DevRow[] } | null = null;
+
+/** Looked-up devs first (fresher), then sample devs nobody has looked up. Kept 5 minutes per instance. */
 export async function devBoard(): Promise<DevRow[]> {
+  if (_cache && Date.now() - _cache.at < 300_000) return _cache.rows;
   const stored = await fromStore();
   const seen = new Set(stored.map((r) => r.wallet));
-  return [...stored, ...fromSample().filter((r) => !seen.has(r.wallet))];
+  const rows = [...stored, ...fromSample().filter((r) => !seen.has(r.wallet))];
+  _cache = { at: Date.now(), rows };
+  return rows;
 }

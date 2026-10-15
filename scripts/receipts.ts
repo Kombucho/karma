@@ -11,7 +11,7 @@
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { trustBreakdown, isCallerLoss, isRuggedForTrust, isRugged, isDumped, hadTwoXShot } from "../src/lib/karma/engine/rules";
+import { trustBreakdown, isCallerLoss, isRuggedForTrust, isRugged, isDumped, hadTwoXShot, isBadForFollower, isQuiet } from "../src/lib/karma/engine/rules";
 
 const DIR = path.join(process.cwd(), "validation");
 const OUT = path.join(process.cwd(), "seed", "receipts.json");
@@ -35,7 +35,7 @@ const BUCKETS = ["A+", "C", "D", "F"] as const;
 type Bucket = (typeof BUCKETS)[number];
 const bucketOf = (g: string): Bucket => (g === "S" || g === "A" || g === "B" ? "A+" : (g as Bucket));
 
-const rows = Object.fromEntries(BUCKETS.map((b) => [b, { bucket: b, callers: 0, calls: 0, died: 0, unfair: 0, dumped: 0, two_x: 0 }]));
+const rows = Object.fromEntries(BUCKETS.map((b) => [b, { bucket: b, callers: 0, calls: 0, died: 0, unfair: 0, dumped: 0, two_x: 0, cost: 0 }]));
 const bad: Array<Record<string, unknown>> = [];
 const good: Array<Record<string, unknown>> = [];
 
@@ -56,6 +56,8 @@ for (const f of readdirSync(DIR)) {
     rugs: early.filter(isRuggedForTrust).length,
     twoX: early.filter(hadTwoXShot).length,
     losses: early.filter(isCallerLoss).length,
+    bads: early.filter(isBadForFollower).length,
+    quiet: early.filter(isQuiet).length,
     n: early.length,
   });
   const b = bucketOf(t.grade);
@@ -66,6 +68,7 @@ for (const f of readdirSync(DIR)) {
   row.unfair += late.filter(isRuggedForTrust).length;
   row.dumped += late.filter(isDumped).length;
   row.two_x += late.filter(hadTwoXShot).length;
+  row.cost += late.filter(isBadForFollower).length;
 
   const who = {
     wallet: r.wallet,
@@ -111,5 +114,5 @@ writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n");
 
 const pc = (x: number, n: number) => `${Math.round((100 * x) / Math.max(n, 1))}%`;
 console.log(`receipts: ${out.callers} callers, ${out.calls} later calls`);
-for (const r of out.rows) console.log(`  ${r.bucket.padEnd(3)} ${String(r.callers).padStart(4)} callers  died ${pc(r.died, r.calls)}  dumped ${pc(r.dumped, r.calls)}  2× ${pc(r.two_x, r.calls)}`);
+for (const r of out.rows) console.log(`  ${r.bucket.padEnd(3)} ${String(r.callers).padStart(4)} callers  died ${pc(r.died, r.calls)}  dumped ${pc(r.dumped, r.calls)}  2× ${pc(r.two_x, r.calls)}  cost you ${pc(r.cost, r.calls)}`);
 console.log(`  ${out.bad.length} bad receipts, ${out.good.length} good → ${OUT}`);

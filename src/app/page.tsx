@@ -1,3 +1,4 @@
+import { devBoard } from "@/lib/karma/dev-board";
 import Link from "next/link";
 import SearchBox from "./SearchBox";
 import BoardRow from "./BoardRow";
@@ -51,6 +52,9 @@ export default async function Home({
   const board = await getLiveLeaderboard();
   const grades = gradeIndex();
   const stats = coverageStats();
+  // Live counts: every graded caller (committed history + everyone graded on a lookup) and every graded dev.
+  const liveCallers = [...board.highest, ...board.shame].filter((r) => r.grade).length || stats.graded;
+  const liveDevs = (await devBoard().catch(() => [])).length;
 
   const chads = board.highest.slice(0, 3);
   const ruggers = board.shame.slice(0, 3);
@@ -100,14 +104,14 @@ export default async function Home({
             fixed={TRY_FIXED}
           />
           <p className="mt-3 text-xs text-zinc-500">
-            {stats.graded} callers graded · {stats.calls.toLocaleString()} calls · {stats.coins.toLocaleString()}{" "}
+            {liveCallers} callers graded · {stats.calls.toLocaleString()} calls · {stats.coins.toLocaleString()}{" "}
             coins · paste a CA instead and the oracle reads the holders · not financial advice
           </p>
         </div>
       </section>
 
       {/* ── what karma reads: every layer, one tile each, with a live number and a way in ── */}
-      <WhatItReads graded={stats.graded} />
+      <WhatItReads graded={liveCallers} devCount={liveDevs} />
 
       {/* ── boards teaser ── */}
       <div id="ledger" className="mt-3 grid min-w-0 gap-3 scroll-mt-4">
@@ -174,7 +178,7 @@ export default async function Home({
   );
 }
 
-function WhatItReads({ graded }: { graded: number }) {
+function WhatItReads({ graded, devCount }: { graded: number; devCount: number }) {
   const crews = seedCount<{ crews: unknown[] }>("proof.json", (j) => j.crews.length);
   const crewWallets = seedCount<{ crews: Array<{ wallets: string[] }> }>("proof.json", (j) => j.crews.reduce((a, c) => a + c.wallets.length, 0));
   const tested = seedCount<{ calls: number }>("receipts.json", (j) => j.calls);
@@ -182,7 +186,7 @@ function WhatItReads({ graded }: { graded: number }) {
   const fomo = seedCount<{ traders: Array<{ evidence: string | null }> }>("fomo_traders.json", (j) => j.traders.filter((t) => t.evidence).length);
   const tiles: Array<{ k: string; v: string; d: string; href: string; cta: string }> = [
     { k: "CALLERS", v: `${graded}`, d: "graded on whether they sell into the people they call in, and whether their coins die on them.", href: "/leaderboard", cta: "the board" },
-    { k: "DEVS", v: devs ? `${Math.round(devs / 1000)}k` : "dev karma", d: "launches measured for the dev norm. every dev graded on dumping on buyers and bundling their own launches.", href: "/devs", cta: "the devs" },
+    { k: "DEVS", v: devCount ? `${devCount}` : "dev karma", d: `graded on their launches: did they sell into the people who bought, and did they bundle. measured against ${devs ? `${Math.round(devs / 1000)}k` : "thousands of"} launches.`, href: "/devs", cta: "the devs" },
     { k: "TRADERS & FOMO", v: fomo ? `${fomo} on fomo` : "fomo", d: "no public calls? their buys are graded as calls. buys placed on Fomo, where followers copy them, are tagged as Fomo calls.", href: "/w/AnCMde5PQzP7hVQmh5TeeCiUgGAqTY8kK9d9o91nEs3Q", cta: "a fomo wallet" },
     { k: "COINS, TODAY", v: `${evmChains().length + 1} chains`, d: "who holds it now and their record, who sold in the last 24h, the launch block on pump.fun, Meteora or any pool.", href: "/coin/2RSsw9tntE1RmoiPnNFiu93EzQu2eLnCAzvZiqMSoatH", cta: "read a coin" },
     { k: "MEMORY", v: crews !== null ? `${crews} crews` : "crews", d: `wallets that come back: ${crewWallets ?? "the"} wallets bundling launch after launch together, every one linked to the chain.`, href: "/proof", cta: "the proof" },

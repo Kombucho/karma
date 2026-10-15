@@ -9,14 +9,14 @@ import type { Grade } from "@/lib/karma/types";
 export const metadata: Metadata = {
   title: "The Receipts — Karma",
   description:
-    "We graded every caller on their earlier calls only, then checked what their next calls did. Callers we graded D or F saw their next calls die and get dumped on far more often.",
+    "We graded every caller on their earlier calls only, then checked what their next calls did. Callers we graded D or F sold into their followers far more often, and following them cost more.",
 };
 
 /**
  * The Receipts: the grade, tested on calls it never saw. Read from seed/receipts.json (npm run receipts),
  * so nothing here is hand-entered.
  */
-interface Row { bucket: "A+" | "C" | "D" | "F"; callers: number; calls: number; died: number; unfair: number; dumped: number; two_x: number }
+interface Row { bucket: "A+" | "C" | "D" | "F"; callers: number; calls: number; died: number; unfair: number; dumped: number; two_x: number; cost?: number }
 interface Receipt {
   wallet: string;
   handle: string | null;
@@ -58,8 +58,8 @@ export default function ReceiptsPage() {
 
   const top = r.rows.find((x) => x.bucket === "A+")!;
   const low = r.rows.filter((x) => x.bucket === "D" || x.bucket === "F").reduce(
-    (a, x) => ({ callers: a.callers + x.callers, calls: a.calls + x.calls, died: a.died + x.died, dumped: a.dumped + x.dumped }),
-    { callers: 0, calls: 0, died: 0, dumped: 0 },
+    (a, x) => ({ callers: a.callers + x.callers, calls: a.calls + x.calls, died: a.died + x.died, dumped: a.dumped + x.dumped, cost: a.cost + (x.cost ?? 0) }),
+    { callers: 0, calls: 0, died: 0, dumped: 0, cost: 0 },
   );
 
   return (
@@ -75,8 +75,8 @@ export default function ReceiptsPage() {
       <section className="mt-6 ink-box px-4 py-4">
         <p className="silk mb-3 text-[10px] tracking-[0.08em]">THE NEXT CALL, BY THE GRADE WE&apos;D HAVE GIVEN</p>
         <div className="grid grid-cols-2 gap-px bg-foreground/10">
-          <Big v={pc(low.died, low.calls)} vs={pc(top.died, top.calls)} k="of their next calls died within a day" />
           <Big v={pc(low.dumped, low.calls)} vs={pc(top.dumped, top.calls)} k="the caller sold into their own followers" />
+          <Big v={pc(low.cost, low.calls)} vs={pc(top.cost ?? 0, top.calls)} k="of their next calls cost followers money" />
         </div>
         <p className="mt-2 text-xs text-zinc-500">
           big number: callers we&apos;d have graded D or F ({low.callers}). small number: graded B or better ({top.callers}).
@@ -88,8 +88,9 @@ export default function ReceiptsPage() {
               <th className="py-1 font-normal">GRADED</th>
               <th className="pl-3 text-right font-normal">CALLERS</th>
               <th className="hidden pl-3 text-right font-normal sm:table-cell">NEXT CALLS</th>
-              <th className="pl-3 text-right font-normal">DIED</th>
-              <th className="pl-3 text-right font-normal">DUMPED</th>
+              <th className="pl-3 text-right font-normal">SOLD INTO YOU</th>
+              <th className="pl-3 text-right font-normal">COST YOU</th>
+              <th className="hidden pl-3 text-right font-normal sm:table-cell">DIED</th>
               <th className="pl-3 text-right font-normal">2× SHOT</th>
             </tr>
           </thead>
@@ -99,16 +100,18 @@ export default function ReceiptsPage() {
                 <td className={`py-1.5 font-bold ${BUCKET_TONE[x.bucket]}`}>{BUCKET_LABEL[x.bucket]}</td>
                 <td className="text-right">{x.callers}</td>
                 <td className="hidden pl-3 text-right sm:table-cell">{x.calls.toLocaleString()}</td>
-                <td className="pl-3 text-right">{pc(x.died, x.calls)}</td>
                 <td className="pl-3 text-right">{pc(x.dumped, x.calls)}</td>
+                <td className="pl-3 text-right">{pc(x.cost ?? 0, x.calls)}</td>
+                <td className="hidden pl-3 text-right text-zinc-500 sm:table-cell">{pc(x.died, x.calls)}</td>
                 <td className="pl-3 text-right text-zinc-500">{pc(x.two_x, x.calls)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p className="mt-2 text-xs text-zinc-500">
-          read the last column too: the chance of a 2× barely moves with the grade. karma doesn&apos;t find you winners, it
-          finds you the people less likely to make you their exit. the F row is {r.rows.find((x) => x.bucket === "F")?.callers}{" "}
+          read the last columns too: whether the coin died, and the chance of a 2×, barely move with the grade. karma
+          doesn&apos;t find you winners, it finds you the people less likely to make you their exit, and whose calls cost
+          you less. the F row is {r.rows.find((x) => x.bucket === "F")?.callers}{" "}
           callers, so treat its exact numbers as rough.
         </p>
       </section>
