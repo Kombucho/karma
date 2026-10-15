@@ -7,6 +7,7 @@ import { dissect, type Dissection } from "./sources/dissect";
 import { getCandles } from "./sources/geckoterminal";
 import { resolveTopPool } from "./sources/ta";
 import { getTokenMeta } from "./sources/dexscreener";
+import { isFarmFanout } from "./engine/coin";
 
 /**
  * A coin, now: the bins the coin page leads with once the launch is history.
@@ -118,8 +119,16 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
 
   // Insider groups, by what they hold now (the holder book), not what they did at launch.
   const holding = new Map(scan.holders.map((h) => [h.wallet, h.pct_supply]));
-  const fan = (scan.dev as { fanout?: { recipients_sample?: string[] } } | null)?.fanout ?? (scan as { creator_fanout?: { recipients_sample?: string[] } }).creator_fanout ?? null;
+  const fan = scan.creator_fanout ?? (scan.dev as { fanout?: CoinScan["creator_fanout"] } | null)?.fanout ?? null;
   const funded = new Set(fan?.recipients_sample ?? []);
+  // A farm purse drains itself; a rich wallet that barely spent is just active (engine/coin.ts isFarmFanout).
+  const farm = isFarmFanout(fan);
+  const fundedWord = farm ? "funded by the deployer's farm purse" : "got SOL from the deployer's wallet";
+  const fundedNote = !fan
+    ? ""
+    : farm
+      ? `it seeded ${fan.distinct_recipients}+ wallets (${fan.dispensed_sol} SOL out) and holds ${Math.round(fan.balance_sol ?? 0)} SOL: a farm purse`
+      : `it sent ${fan.dispensed_sol} SOL to ${fan.distinct_recipients} wallets and still holds ${Math.round(fan.balance_sol ?? 0)} SOL: an active wallet, not a farm`;
   const firstHour = new Set((en?.entries ?? []).filter((e) => e.after_launch_s != null && e.after_launch_s <= 3600).map((e) => e.wallet));
   const sib = (scan as { sibling_overlap?: { siblings?: Array<{ wallets?: Array<{ wallet: string }> }> } }).sibling_overlap;
   const crew = new Set((sib?.siblings ?? []).flatMap((x) => (x.wallets ?? []).map((w) => w.wallet)));
@@ -128,7 +137,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
     return set.size ? { label, wallets: held.length, pct: Math.round(held.reduce((a, w) => a + (holding.get(w) ?? 0), 0) * 100) / 100, note } : null;
   };
   const insiders = [
-    group("Funded by the deployer's wallet", funded, `${funded.size} wallets it sent SOL to were sampled`),
+    group(fundedWord[0].toUpperCase() + fundedWord.slice(1), funded, fundedNote),
     group("Got in within the first hour", firstHour, "of today's top holders"),
     group("Seen across sibling coins", crew, "the same wallets holding this coin's sibling launches"),
     scan.dev ? { label: "The dev", wallets: scan.dev.holds_pct > 0 ? 1 : 0, pct: Math.round(scan.dev.holds_pct * 100) / 100, note: "the deployer's own bag" } : null,
@@ -142,7 +151,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
   const holders: NowHolder[] = rows.map((r) => {
     const e = entry.get(r.wallet);
     const links = [
-      funded.has(r.wallet) ? "funded by the deployer" : null,
+      funded.has(r.wallet) ? fundedWord : null,
       crew.has(r.wallet) ? "seen across sibling coins" : null,
       firstHour.has(r.wallet) ? "first hour" : null,
     ].filter((x): x is string => !!x);
@@ -162,7 +171,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
   for (const w of actors) {
     const l = [
       rank.has(w) ? `top holder #${rank.get(w)}` : null,
-      funded.has(w) ? "funded by the deployer" : null,
+      funded.has(w) ? fundedWord : null,
       crew.has(w) ? "seen across sibling coins" : null,
       scan.dev?.wallet === w ? "the dev" : null,
     ].filter((x): x is string => !!x);

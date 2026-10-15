@@ -1,5 +1,5 @@
 import { SCORING } from "../scoring.config";
-import type { CoinHolder, CoinScan, EvmMarket } from "./coin";
+import { isFarmFanout, type CoinHolder, type CoinScan, type EvmMarket } from "./coin";
 
 /**
  * The coin page's one-glance verdict, as a pure function of the scan. The page renders it and the
@@ -19,7 +19,7 @@ export function solanaVerdict(scan: CoinScan, s: Summary) {
     if (h.bundle_id !== null) bundles.set(h.bundle_id, [...(bundles.get(h.bundle_id) ?? []), h]);
   }
   // A deployer farm hides in the long tail (pct_bundled stays 0), so it must drive the alarm on its own.
-  const farm = !!scan.creator_fanout && scan.creator_fanout.distinct_recipients >= SCORING.coin.farmRecipients;
+  const farm = isFarmFanout(scan.creator_fanout);
   const dev = scan.dev;
   const serialLauncher = !!dev && dev.launches !== null && dev.launches >= 3 && (dev.graduated ?? 0) === 0;
   const devBag = !!dev && dev.holds_pct >= 5;

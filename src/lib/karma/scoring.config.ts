@@ -152,6 +152,10 @@ export const SCORING = {
     // this many SOL is an exchange, never a bundle purse — reject the cluster even if it isn't yet
     // on the CEX list and even if the seed amounts looked uniform (round withdrawals coincide).
     exchangeFunderMinBalanceSol: 500,
+    // A farm purse drains itself funding its wallets. One still holding this much that has sent out less than
+    // this share of its balance is an active, rich wallet sending small amounts (tips, gas, payments), not a
+    // holder farm: e.g. the $CRAWL deployer, 1,321 SOL held, 15 SOL out to 34 wallets (2026-10-15).
+    farmMaxDispensedShare: 0.1,
     // The live exchange gate (sources/wallet-history.ts funderGate): an exchange must spray farm-scale
     // AND hold at least this much. Binance's hot wallet ~1.23M SOL; the $Brim insider purse ~4.7k SOL
     // while spraying 47 wallets. Fan-out without this balance is a faucet, not an exchange.

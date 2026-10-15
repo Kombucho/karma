@@ -1,7 +1,7 @@
 import type { KV } from "../cache";
 import { lowPriority } from "../http";
 import { INFRA_OWNERS } from "../constants";
-import type { ScoringConfig } from "../scoring.config";
+import { SCORING, type ScoringConfig } from "../scoring.config";
 import { getTokenMeta } from "../sources/dexscreener";
 import { pumpFunCoin, pumpFunCurveAddress, pumpFunDevStats, pumpFunEvmCoin } from "../sources/pumpfun";
 import { findEvmChain, findEvmCoin, type EvmCoinRecord, type EvmCoinSource } from "../sources/evm-lookup";
@@ -458,6 +458,17 @@ async function funderFanout(rpc: SolanaRpc, funder: string, cache: KV, cfg: Scor
       recipients_sample: (g.spray?.recipients ?? []).slice(0, 100),
     },
   };
+}
+
+/**
+ * A fan-out that really is a holder farm: farm-scale recipients, from a purse that isn't sitting on a fortune it
+ * barely touched. Rich and barely spent (500+ SOL held, under 10% of it sent out) is an active wallet, not a farm.
+ */
+export function isFarmFanout(f: FunderFanout | null | undefined, cfg: ScoringConfig = SCORING): boolean {
+  if (!f || f.distinct_recipients < cfg.coin.farmRecipients) return false;
+  const bal = f.balance_sol ?? 0;
+  const richIdle = bal >= cfg.coin.exchangeFunderMinBalanceSol && f.dispensed_sol < bal * cfg.coin.farmMaxDispensedShare;
+  return !richIdle;
 }
 
 /** Coefficient of variation of positive seed amounts — near-0 means a scripted, uniform fan-out. */
@@ -1094,7 +1105,7 @@ export async function scanCoin(
     // spraying farm-scale right now.
     const uniform = coefficientOfVariation(idxs.map((i) => holders[i].funded_sol ?? 0)) <= cfg.coin.bundleUniformCv;
     const funderBurner = funderAge !== null && funderAge * 86400 < cfg.coin.bundleFunderBurnerSeconds;
-    const faucet = !!fan && fan.fo.distinct_recipients >= cfg.coin.farmRecipients;
+    const faucet = !!fan && isFarmFanout(fan.fo, cfg);
     if (!uniform && !funderBurner && !faucet) return;
     bundleId++;
     for (const i of idxs) holders[i].bundle_id = bundleId;
@@ -1242,7 +1253,7 @@ export async function scanCoin(
       // The purse's reach: the most prolific funder among the bundles.
       const reach = bundles
         .map((b) => b.fanout)
-        .filter((f): f is FunderFanout => f !== null && f.distinct_recipients >= cfg.coin.farmRecipients)
+        .filter((f): f is FunderFanout => f !== null && isFarmFanout(f, cfg))
         .sort((a, b) => b.distinct_recipients - a.distinct_recipients)[0];
       if (reach) {
         const count = reach.total_txs > reach.sampled_txs ? `${reach.distinct_recipients}+` : `${reach.distinct_recipients}`;
@@ -1254,8 +1265,8 @@ export async function scanCoin(
     }
   } else if (pctFresh > 0) bits.push(`fresh wallets (<7d old) hold ${pctFresh.toFixed(1)}%`);
   // Deployer fan-out fires independently of the top-N: the dead-holder farm lives in the long tail.
-  if (scan.creator_fanout && scan.creator_fanout.distinct_recipients >= cfg.coin.farmRecipients) {
-    const f = scan.creator_fanout;
+  if (isFarmFanout(scan.creator_fanout, cfg)) {
+    const f = scan.creator_fanout!;
     const count = f.total_txs > f.sampled_txs ? `${f.distinct_recipients}+` : `${f.distinct_recipients}`;
     bits.push(`the deployer wallet has seeded ${count} wallets (${f.total_txs}${f.total_txs_capped ? "+" : ""} txns, ${f.dispensed_sol} SOL out) — a manufactured holder farm, not organic buyers`);
   }
@@ -1286,7 +1297,7 @@ export async function scanCoin(
 
   // The finishing 3-line read: what it is, what's real, what to do. Synthesised from the same facts,
   // rule-based, so the card can close with a verdict instead of leaving the reader to add it up.
-  const farmScale = !!scan.creator_fanout && scan.creator_fanout.distinct_recipients >= cfg.coin.farmRecipients;
+  const farmScale = isFarmFanout(scan.creator_fanout, cfg);
   const funderBundles = bundles.filter((b) => b.funder).length;
   // A connected-wallet cluster among the holders (the $Brim case) is manufactured demand, whatever the
   // wallets' age — this is what turns "12 real traders" into "4 faces, one actor".
