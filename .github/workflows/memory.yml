@@ -1,0 +1,68 @@
+# Weekly wallet memory: the side-wallet hunt over the biggest-audience callers, then /proof rebuilt from memory.
+# Results are committed to seed/ (a push to main redeploys), and every sighting also lands in Supabase memory.
+# Trade reads are cached between runs (.cache), so each week re-reads only what's new.
+name: memory
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      callers:
+        description: "Callers to hunt (biggest audiences first)"
+        default: "25"
+      calls:
+        description: "Calls read per caller"
+        default: "30"
+
+concurrency:
+  group: memory
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+      SOLANA_RPC_EXTRA_URLS: ${{ secrets.SOLANA_RPC_EXTRA_URLS }}
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      SIDE_CALLERS: ${{ github.event.inputs.callers || '25' }}
+      SIDE_CALLS: ${{ github.event.inputs.calls || '30' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: memory-cache-${{ github.run_id }}
+          restore-keys: memory-cache-
+      # Is pump.fun reachable from here? Its Cloudflare has challenged some IPs; say so plainly in the log.
+      - name: Reach check
+        run: |
+          for u in "https://swap-api.pump.fun/v2/coins/BXoHJddsWJLHtAopeiSbKUSELsu8hSFMs8baGMDkpump/trades?limit=1" "https://frontend-api-v3.pump.fun/coins-v2/BXoHJddsWJLHtAopeiSbKUSELsu8hSFMs8baGMDkpump"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -H "Origin: https://pump.fun" -A "Mozilla/5.0 (Macintosh)" "$u")
+            echo "$code $u"
+          done
+      - name: Side-wallet hunt
+        run: npm run side-wallets
+      - name: Rebuild the proof
+        run: npm run proof
+      - name: Commit results
+        run: |
+          git config user.name "Kombucho"
+          git config user.email "231247607+Kombucho@users.noreply.github.com"
+          git add seed/side_wallets.json seed/proof.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Weekly wallet memory: side-wallet hunt (${SIDE_CALLERS} callers) and the proof rebuilt"
+          git pull --rebase origin main
+          git push origin HEAD:main
