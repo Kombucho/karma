@@ -1,0 +1,33 @@
+#!/bin/zsh
+# Daily wallet memory, run on the Mac by launchd (~/Library/LaunchAgents/wtf.karma.memory.plist, 04:00 local), from an
+# installed copy: cp scripts/local/daily-memory.sh "~/Library/Application Support/karma/" after editing.
+# Works in its own worktree (../Karma-memory) so it never touches files being edited in the main checkout; that
+# worktree links node_modules, .env.local and .cache from the main one.
+#   1. side-wallet hunt: today's 25-caller slice of a 100-caller priority pool (SIDE_ROTATE), so ~4 days per pass
+#   2. /proof rebuilt from wallet memory
+#   3. crews across coins rebuilt from every stored scan and memory
+#   4. seed/ results committed and pushed to main (Vercel redeploys)
+# Log: ~/Library/Logs/karma-memory.log. Run by hand: zsh scripts/local/daily-memory.sh
+set -u
+WT="${KARMA_MEMORY_WT:-$HOME/Desktop/03_Code/Karma-memory}"
+NODE_BIN="${KARMA_NODE_BIN:-$HOME/.local/share/fnm/node-versions/v22.22.1/installation/bin}"
+export PATH="$NODE_BIN:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export SIDE_CALLERS="${SIDE_CALLERS:-25}" SIDE_CALLS="${SIDE_CALLS:-30}" SIDE_ROTATE=1
+
+echo "== $(date -u +%FT%TZ) daily memory start"
+cd "$WT" || { echo "no worktree at $WT"; exit 1; }
+git fetch -q origin main && git checkout -q --detach origin/main || { echo "git sync failed"; exit 1; }
+
+# caffeinate: keep the Mac awake for the run (it can take a couple of hours).
+caffeinate -i npm run -s side-wallets || echo "side-wallets failed (continuing)"
+npm run -s proof || echo "proof failed (continuing)"
+npm run -s co-crews || echo "co-crews failed (continuing)"
+
+git add seed/side_wallets.json seed/proof.json seed/co_crews.json
+if git diff --cached --quiet; then
+  echo "no change"
+else
+  git commit -q -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof and crews across coins rebuilt"
+  git pull -q --rebase origin main && git push -q origin HEAD:main && echo "pushed $(git rev-parse --short HEAD)"
+fi
+echo "== $(date -u +%FT%TZ) daily memory done"

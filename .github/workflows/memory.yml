@@ -1,4 +1,4 @@
-# Daily wallet memory: today's slice of the side-wallet hunt (4 callers, rotating through a 100-caller priority pool,
+# Wallet memory (manual backup of the Mac's daily job): today's slice of the side-wallet hunt (4 callers, rotating through a 100-caller priority pool,
 # so the whole pool is read every ~25 days), then /proof and the crews across coins rebuilt from memory and every
 # stored scan. Sized for the free Actions minutes: ~25 min a day.
 # Results are committed to seed/ (a push to main redeploys), and every sighting also lands in Supabase memory.
@@ -6,8 +6,8 @@
 name: memory
 
 on:
-  schedule:
-    - cron: "0 3 * * *"
+  # No schedule: the daily run happens on the Mac (scripts/local/daily-memory.sh via launchd), which costs no
+  # Actions minutes and can do the full 25 callers. This stays as a manual backup (Actions → memory → Run workflow).
   workflow_dispatch:
     inputs:
       callers:
