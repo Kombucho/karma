@@ -32,6 +32,7 @@ if git diff --cached --quiet; then
   echo "no change"
 else
   git commit -q -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof and crews across coins rebuilt"
-  git pull -q --rebase origin main && git push -q origin HEAD:main && echo "pushed $(git rev-parse --short HEAD)"
+  # seed/ files are rebuilt whole from the store each run: on a conflict this run's copy wins (-X theirs in a rebase).
+  git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo "pushed $(git rev-parse --short HEAD)"
 fi
 echo "== $(date -u +%FT%TZ) daily memory done"
