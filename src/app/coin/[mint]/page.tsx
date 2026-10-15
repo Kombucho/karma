@@ -17,6 +17,7 @@ import { migratedLead } from "@/lib/karma/cards/model";
 import V2Card from "@/components/V2Card";
 import DevCard from "../../w/[wallet]/DevCard";
 import JevReadPanel from "./JevRead";
+import { coinLife, LIFE_GOOD, LIFE_WORD, type CoinLife } from "@/lib/karma/coin-life";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
@@ -229,7 +230,9 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
 
   const devValue = !dev ? "—" : dev.launches === null ? `${dev.holds_pct.toFixed(1)}%` : migratedLead(dev.graduated ?? 0, dev.launches, dev.launches_capped);
   const devLabel = !dev ? "dev" : dev.launches === null ? "dev holds" : "migrated";
-  const coinView = coinCard(scan);
+  // Past the first day the launch is history: lead with what the price and the trading are doing now.
+  const life = scan.age_seconds != null && scan.age_seconds > 86400 ? await coinLife(mint, serverCache).catch(() => null) : null;
+  const coinView = coinCard(scan, life);
 
   return (
     <Shell bare={bare} mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
@@ -241,7 +244,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           </p>
         </div>
       ) : null}
-      <VerdictStrip verdict={verdict} chips={[...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)].slice(0, 3)} provisional={scan.provisional} />
+      <VerdictStrip verdict={verdict} chips={[...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)].slice(0, 3)} provisional={scan.provisional} life={life} />
 
       {/* numbers before prose: the figures that answer "is this a trap". A figure we don't have is dropped, not dashed. */}
       <BigRow>
@@ -396,7 +399,7 @@ type Chip = { text: string; bad: boolean };
  * nothing else — red stamp for danger/coordinated, yellow stamp for caution, bare ink when clean —
  * and text always sits on a ground it contrasts with (paper on red, ink on yellow). No tinted washes.
  */
-function VerdictStrip({ verdict, chips, provisional }: { verdict: Verdict; chips: Chip[]; provisional: boolean }) {
+function VerdictStrip({ verdict, chips, provisional, life }: { verdict: Verdict; chips: Chip[]; provisional: boolean; life?: CoinLife | null }) {
   const stamp =
     verdict === "danger" || verdict === "coordinated"
       ? "bg-red-500 text-black"
@@ -404,6 +407,26 @@ function VerdictStrip({ verdict, chips, provisional }: { verdict: Verdict; chips
         ? "bg-amber-500 text-foreground"
         : "bg-background text-foreground";
   const word = verdict === "clean" ? "NO RED FLAGS" : verdict.toUpperCase();
+  // An old coin: its life stage is the headline, the risk read sits beside it as a smaller label.
+  if (life) {
+    const tone = LIFE_GOOD[life.stage] ? "bg-[#b9d48c] text-black" : life.stage === "dead" ? "bg-zinc-700 text-zinc-200" : "bg-[#d08a3c] text-black";
+    return (
+      <div className="px-6 py-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`silk border-2 border-foreground px-3 py-1.5 text-[15px] tracking-[0.08em] ${tone}`} style={{ color: life.stage === "dead" ? "#e4e4e7" : "#0f0e0b" }}>{LIFE_WORD[life.stage]}</span>
+          <span className={`silk border border-foreground px-1.5 py-0.5 text-[10px] tracking-[0.1em] ${stamp}`}>RISK · {word}</span>
+        </div>
+        <p className="mt-2 text-[13px] text-zinc-300">{life.line}</p>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {chips.map((c, i) => (
+            <li key={i} className={`border px-2 py-1 text-[13px] leading-tight ${c.bad ? "border-red-500 text-red-400" : "border-white/25 text-zinc-300"}`}>
+              {c.text}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   return (
     <div className="px-6 py-5">
       <div className="flex flex-wrap items-center gap-2">

@@ -156,6 +156,9 @@ export const SCORING = {
     // this share of its balance is an active, rich wallet sending small amounts (tips, gas, payments), not a
     // holder farm: e.g. the $CRAWL deployer, 1,321 SOL held, 15 SOL out to 34 wallets (2026-10-15).
     farmMaxDispensedShare: 0.1,
+    // Linked wallets (one funder, bundled) must hold at least this % of supply together to call a coin COORDINATED;
+    // below it they're a caution flag. Was any size, which made nearly every coin "coordinated" (2026-10-15).
+    coordinatedMinPct: 5,
     // The live exchange gate (sources/wallet-history.ts funderGate): an exchange must spray farm-scale
     // AND hold at least this much. Binance's hot wallet ~1.23M SOL; the $Brim insider purse ~4.7k SOL
     // while spraying 47 wallets. Fan-out without this balance is a faucet, not an exchange.
