@@ -82,7 +82,10 @@ const times = (r: number) => `${r >= 10 ? Math.round(r) : r.toFixed(1)}×`;
 /** The right-hand verdict for one call, in counts and minutes. */
 function verdict(t: Row): { head: string; tone: string; sub: string } {
   const ex = t.caller_exit;
-  const day = t.copy_return_24h != null ? `Followers a day later: ${signed(t.copy_return_24h)}` : "";
+  // A trader's coin: what copying their buy and their sell did. A caller's: what holding a day did.
+  const day = t.trade_copy != null
+    ? `Copy in and out: ${signed(t.trade_copy - 1)}`
+    : t.copy_return_24h != null ? `Followers a day later: ${signed(t.copy_return_24h)}` : "";
   if (t.status !== "scored") return { head: "Still open", tone: CARD.dim, sub: "Settles 24h after the call" };
   const died = t.max_drop_from_peak_24h != null && t.max_drop_from_peak_24h <= -0.8;
   if (!ex) {
@@ -119,11 +122,16 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
   const timed = rows.filter((t) => t.status === "scored" && t.caller_exit);
   const sold = timed.filter((t) => t.caller_exit!.act === "sold_into");
   const med = sold.map((t) => t.caller_exit!.half_out_s!).sort((a, b) => a - b)[sold.length >> 1];
+  const trader = rows.some((t) => t.trade_copy != null);
   const headline = !timed.length
     ? "When they got out, against when you got in"
-    : sold.length
-      ? `Sold into followers on ${sold.length} of ${timed.length} timed calls, a median ${dur(med).replace("+", "")} after posting`
-      : `Never sold into followers on ${timed.length} timed calls`;
+    : trader
+      ? sold.length
+        ? `Flipped into their copiers on ${sold.length} of ${timed.length} buys, a median ${dur(med).replace("+", "")} after buying`
+        : `Never flipped into their copiers on ${timed.length} buys`
+      : sold.length
+        ? `Sold into followers on ${sold.length} of ${timed.length} timed calls, a median ${dur(med).replace("+", "")} after posting`
+        : `Never sold into followers on ${timed.length} timed calls`;
 
   return (
     <section className="border-b-2 px-6 py-5" style={{ borderColor: CARD.rule, background: CARD.ground }}>

@@ -3,9 +3,9 @@ import { DeadlineError, RateLimiter, HttpError } from "./http";
 import { MINUTE_15, getCandles, gtJson } from "./sources/geckoterminal";
 import { getTokenMeta } from "./sources/dexscreener";
 import { PriceSeries } from "./engine/prices";
-import { aggregate, labelFor, scoredTrust, type TrustBreakdown } from "./engine/rules";
-import { SCORING, TRUST_V5 } from "./scoring.config";
-import { callerExit, dumpedOnYou, type CallerExit, type WalletTrade } from "./engine/exit";
+import { aggregate, isTraderRecord, labelFor, scoredTrust, type TrustBreakdown } from "./engine/rules";
+import { SCORING, TRUST_TRADER, TRUST_V5 } from "./scoring.config";
+import { callerExit, dumpedOnYou, tradeCopy, type CallerExit, type WalletTrade } from "./engine/exit";
 import { firstHourPath } from "./engine/first-hour";
 import type { Candle, TokenResult } from "./types";
 import { pumpFrontFetch } from "./sources/pump-http";
@@ -746,6 +746,15 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   }
   if (carried) log(`  + ${carried} earlier calls carried forward`);
   if (apes) for (const t of tokens) t.venue = apes.venues.get(t.mint) ?? t.venue;
+  // Traders: their buy and their sell both go out to copiers, so grade what copying them in and out did.
+  if (apes) {
+    const by = tradesByMint(apes.trades);
+    for (const t of tokens) {
+      if (t.status !== "scored" || !by.has(t.mint)) continue;
+      const entry = t.market_price_at_entry ?? t.entry_price;
+      t.trade_copy = tradeCopy(by.get(t.mint)!, entry && t.price_24h != null ? t.price_24h / entry : null);
+    }
+  }
   const onFomo = tokens.filter((t) => t.venue === "fomo").length;
 
   const score = aggregate(wallet, tokens, 0, SCORING, now);
@@ -799,7 +808,8 @@ export function applyTrust<T extends object>(report: T): T {
     title: s.title ?? null,
     config_version: d.config_version,
   };
-  d.trust = { ...t, model: "trust-v5", priors_version: TRUST_V5.version, as_of: d.computed_at };
+  const trader = isTraderRecord((d.tokens ?? []).filter((x) => (x as { status?: string }).status === "scored") as Array<{ trade_copy?: number | null }>);
+  d.trust = { ...t, model: trader ? "trust-trader" : "trust-v5", priors_version: trader ? TRUST_TRADER.version : TRUST_V5.version, as_of: d.computed_at };
   d.score = {
     ...s,
     legacy_v2: legacy,
@@ -832,6 +842,8 @@ export function needsRescore(r: { computed_at: number; config_version?: string; 
   if (!r.kind && !(r.tokens?.length)) return true;
   // Apes graded before buys were tagged by app (Fomo): tag them.
   if (r.kind === "apes" && r.scan?.on_fomo === undefined) return true;
+  // Apes graded before the trader read (copying them in and out): read their trades again.
+  if (r.kind === "apes" && (r.tokens ?? []).some((t) => t.status === "scored") && !(r.tokens ?? []).some((t) => (t as { trade_copy?: number | null }).trade_copy != null)) return true;
   const isCaller = Number(r.scan?.callouts ?? 0) > 0 || (r.tokens?.length ?? 0) > 0;
   if (now - r.computed_at > (isCaller ? FRESH_CALLER_S : FRESH_NON_CALLER_S)) return true;
   return (r.tokens ?? []).some(
