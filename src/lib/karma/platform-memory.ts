@@ -1,7 +1,7 @@
 import type { KV } from "./cache";
 import { db } from "./db";
 import type { SolanaRpc } from "./sources/solana";
-import { terminalOf } from "./sources/terminals";
+import { terminalName, terminalOf } from "./sources/terminals";
 
 /**
  * Platform memory: every trade Karma reads, anywhere (a launch block, a wallet graded on its buys, a top holder's
@@ -54,7 +54,7 @@ export function dominantPlatform(t: PlatformTally | undefined): { id: string; na
 
 /** A readable label for a platform id: its proven name, "own-built bot", or the fingerprint prefix. */
 export const platformLabel = (id: string, name: string | null) =>
-  name ?? (id === "direct" ? "own-built bot" : `unnamed (${id.replace(/^term-/, "")}…)`);
+  terminalName(id) ?? name ?? (id === "direct" ? "own-built bot" : `unnamed (${id.replace(/^term-/, "")}…)`);
 
 /**
  * Classify and tally trades. Best effort: a failed read or write never breaks the scan that called it.

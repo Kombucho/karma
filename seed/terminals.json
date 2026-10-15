@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-14T15:32:23.578Z",
+  "generated_at": "2026-10-15T08:19:30.638Z",
   "study_at": "2026-10-14T15:31:51.421Z",
   "frontruns": 15522,
   "sample": 800,
@@ -43,8 +43,8 @@
   "terminals": [
     {
       "id": "term-6Vo3",
-      "name": null,
-      "label": "unnamed (6Vo3…)",
+      "name": "pump.fun app",
+      "label": "pump.fun app",
       "traders": 167,
       "callers": 36,
       "fee_pct": null,
@@ -56,8 +56,8 @@
     },
     {
       "id": "term-FLASH",
-      "name": null,
-      "label": "unnamed (FLASH…)",
+      "name": "Axiom",
+      "label": "Axiom",
       "traders": 142,
       "callers": 36,
       "fee_pct": 1.02,
@@ -82,9 +82,9 @@
     },
     {
       "id": "term-GMGN",
-      "name": null,
-      "label": "unnamed (GMGN…)",
-      "traders": 44,
+      "name": "GMGN",
+      "label": "GMGN",
+      "traders": 48,
       "callers": 30,
       "fee_pct": 1.01,
       "kind": "fee wallet",
@@ -96,11 +96,11 @@
     },
     {
       "id": "term-3LoA",
-      "name": null,
-      "label": "unnamed (3LoA…)",
-      "traders": 21,
+      "name": "Jupiter swap fee",
+      "label": "Jupiter swap fee",
+      "traders": 26,
       "callers": 18,
-      "fee_pct": 0.11,
+      "fee_pct": 0.1,
       "kind": "token fee",
       "fingerprint": [
         "7iWnBRRhBCiNXXPhqiGzvvBkKrvFSWqqmxRyu9VyYBxE",
@@ -110,8 +110,8 @@
     },
     {
       "id": "term-term9",
-      "name": null,
-      "label": "unnamed (term9…)",
+      "name": "Padre",
+      "label": "Padre",
       "traders": 20,
       "callers": 18,
       "fee_pct": 1.02,
@@ -123,8 +123,8 @@
     },
     {
       "id": "term-9yj3",
-      "name": null,
-      "label": "unnamed (9yj3…)",
+      "name": "Phantom swap",
+      "label": "Phantom swap",
       "traders": 5,
       "callers": 5,
       "fee_pct": 0.86,
@@ -134,22 +134,9 @@
       ]
     },
     {
-      "id": "term-3Cgv",
-      "name": null,
-      "label": "unnamed (3Cgv…)",
-      "traders": 5,
-      "callers": 2,
-      "fee_pct": 0.1,
-      "kind": "token fee",
-      "fingerprint": [
-        "3CgvbiM3op4vjrrjH2zcrQUwsqh5veNVRjFCB9N6sRoD",
-        "GP8StUXNYSZjPikyRsvkTbvRV1GBxMErb59cpeCJnDf1"
-      ]
-    },
-    {
       "id": "term-b1oom",
-      "name": null,
-      "label": "unnamed (b1oom…)",
+      "name": "Bloom",
+      "label": "Bloom",
       "traders": 4,
       "callers": 4,
       "fee_pct": 1.01,
@@ -161,8 +148,8 @@
     },
     {
       "id": "term-Avea",
-      "name": null,
-      "label": "unnamed (Avea…)",
+      "name": "Ave.ai",
+      "label": "Ave.ai",
       "traders": 4,
       "callers": 5,
       "fee_pct": 0.82,
@@ -186,21 +173,9 @@
       ]
     },
     {
-      "id": "term-7sHX",
-      "name": null,
-      "label": "unnamed (7sHX…)",
-      "traders": 4,
-      "callers": 4,
-      "fee_pct": 1.01,
-      "kind": "fee wallet",
-      "fingerprint": [
-        "7sHXjs1j7sDJGVSMSPjD1b4v3FD6uRSvRWfhRdfv5BiA"
-      ]
-    },
-    {
       "id": "term-troy",
-      "name": null,
-      "label": "unnamed (troy…)",
+      "name": "Trojan",
+      "label": "Trojan",
       "traders": 4,
       "callers": 3,
       "fee_pct": 1.62,
@@ -226,8 +201,8 @@
     },
     {
       "id": "term-Maestro",
-      "name": null,
-      "label": "unnamed (Maestro…)",
+      "name": "Maestro",
+      "label": "Maestro",
       "traders": 3,
       "callers": 3,
       "fee_pct": 1.01,
@@ -245,7 +220,7 @@
       "traders": 19,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.5263157894736842,
         "traders": 10
       },
@@ -258,7 +233,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.35,
         "traders": 7
       },
@@ -271,7 +246,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.5,
         "traders": 10
       },
@@ -284,7 +259,7 @@
       "traders": 18,
       "top": {
         "id": "term-GMGN",
-        "label": "unnamed (GMGN…)",
+        "label": "GMGN",
         "share": 0.16666666666666666,
         "traders": 3
       },
@@ -297,7 +272,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.47368421052631576,
         "traders": 9
       },
@@ -310,7 +285,7 @@
       "traders": 19,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.47368421052631576,
         "traders": 9
       },
@@ -336,7 +311,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.45,
         "traders": 9
       },
@@ -349,7 +324,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.45,
         "traders": 9
       },
@@ -362,7 +337,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.4,
         "traders": 8
       },
@@ -375,7 +350,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.3684210526315789,
         "traders": 7
       },
@@ -388,7 +363,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.3684210526315789,
         "traders": 7
       },
@@ -401,7 +376,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.2631578947368421,
         "traders": 5
       },
@@ -427,7 +402,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.35,
         "traders": 7
       },
@@ -466,7 +441,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.3157894736842105,
         "traders": 6
       },
@@ -479,7 +454,7 @@
       "traders": 19,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.3157894736842105,
         "traders": 6
       },
@@ -492,7 +467,7 @@
       "traders": 19,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.15789473684210525,
         "traders": 3
       },
@@ -505,7 +480,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.2631578947368421,
         "traders": 5
       },
@@ -518,7 +493,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.3,
         "traders": 6
       },
@@ -544,7 +519,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.3,
         "traders": 6
       },
@@ -557,7 +532,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.3,
         "traders": 6
       },
@@ -570,7 +545,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.3,
         "traders": 6
       },
@@ -583,7 +558,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.3,
         "traders": 6
       },
@@ -596,7 +571,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.3,
         "traders": 6
       },
@@ -609,7 +584,7 @@
       "traders": 17,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.29411764705882354,
         "traders": 5
       },
@@ -635,7 +610,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.2631578947368421,
         "traders": 5
       },
@@ -648,7 +623,7 @@
       "traders": 19,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.2631578947368421,
         "traders": 5
       },
@@ -687,7 +662,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.25,
         "traders": 5
       },
@@ -700,7 +675,7 @@
       "traders": 19,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.21052631578947367,
         "traders": 4
       },
@@ -713,7 +688,7 @@
       "traders": 19,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.21052631578947367,
         "traders": 4
       },
@@ -726,7 +701,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.2,
         "traders": 4
       },
@@ -739,7 +714,7 @@
       "traders": 20,
       "top": {
         "id": "term-FLASH",
-        "label": "unnamed (FLASH…)",
+        "label": "Axiom",
         "share": 0.2,
         "traders": 4
       },
@@ -752,7 +727,7 @@
       "traders": 20,
       "top": {
         "id": "term-6Vo3",
-        "label": "unnamed (6Vo3…)",
+        "label": "pump.fun app",
         "share": 0.2,
         "traders": 4
       },

@@ -306,8 +306,9 @@ async function Platforms() {
         the wallets that buy before a call and sell into it are mostly bots, and bots run on trading platforms. each
         leaves a fingerprint in its trades: a fee wallet taking ~1% of every buy, a gas relayer, a router program. of{" "}
         {t.sample} sampled front-run buys (from {t.frontruns.toLocaleString()} around graded callers&apos; calls),{" "}
-        {Math.round((t.classified / t.sample) * 100)}% trace to one. named only where it&apos;s proven; the rest go by
-        fingerprint, since anyone can mint a vanity address.
+        {Math.round((t.classified / t.sample) * 100)}% trace to one. a platform is named only when a public, open-source
+        record names that exact address: DefiLlama&apos;s fee adapters, Jupiter&apos;s platform list, Dune&apos;s Spellbook, or the
+        program&apos;s own on-chain metadata. the rest go by fingerprint, since anyone can mint a vanity address.
       </p>
       <table className="mt-3 w-full text-xs tnum">
         <thead>
