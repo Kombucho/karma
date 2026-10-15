@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { imageUrl } from "@/lib/karma/image-url";
 
 /**
  * One avatar chain for every face on the site:
@@ -22,10 +23,17 @@ export default function Avatar({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const url = failed || !src ? "/pepe.jpg" : src;
+  const url = failed || !src ? "/pepe.jpg" : imageUrl(src)!;
+  const ref = useRef<HTMLImageElement>(null);
+  // An image that failed before hydration fired its error event before onError existed: catch it here.
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0 && !failed && src) setFailed(true);
+  }, [src, failed]);
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={ref}
       src={url}
       alt={alt}
       width={size}
