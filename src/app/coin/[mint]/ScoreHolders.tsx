@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useLoading } from "./loading-dock";
 
 /**
  * Grade the top holders Karma has never looked at: who can hurt you is who holds the supply, so they go before
@@ -27,6 +28,7 @@ export default function ScoreHolders({ wallets, withRecord }: { wallets: string[
   const graded = useRef(new Set<string>());
   const busy = useRef(false);
   const [state, setState] = useState<{ done: number; total: number } | null>(null);
+  useLoading("grading-holders", state ? `grading top holders ${state.done}/${state.total}` : "grading top holders", !!state && state.done < state.total);
 
   useEffect(() => {
     if (busy.current) return;

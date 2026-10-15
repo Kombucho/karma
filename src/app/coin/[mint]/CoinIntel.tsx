@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLoading } from "./loading-dock";
 
 /**
  * The fast half of a coin page, shown while the holder scan (a minute of RPC) is still running:
@@ -168,6 +169,9 @@ export default function CoinIntel({ mint }: { mint: string }) {
   const [holders, setHolders] = useState<HolderRecordSummary | null>(null);
   const scoring = useRef(false);
   const [inFlight, setInFlight] = useState<Set<string>>(new Set());
+  useLoading("callers", "who called it (pump.fun callouts)", callers === null);
+  useLoading("launch", "the launch block", launch === null);
+  useLoading("grading-callers", "grading the latest callers", inFlight.size > 0);
 
   const loadCallers = useCallback(
     () =>
@@ -192,6 +196,7 @@ export default function CoinIntel({ mint }: { mint: string }) {
 
   // The dev's own record, once the launch check has named them.
   const devWallet = launch?.creation?.fee_payer ?? null;
+  useLoading("dev", "the dev's launches", !!devWallet && dev === null);
   useEffect(() => {
     if (!devWallet) return;
     fetch(`/api/dev/${devWallet}`, { method: "POST" })

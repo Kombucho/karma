@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CoinNow as Now } from "@/lib/karma/coin-now";
+import { useLoading } from "./loading-dock";
 
 /**
  * The coin, now (lib/karma/coin-now.ts): the bins a trader needs once the launch is history. Age and stage; which
@@ -33,10 +34,11 @@ export default function CoinNow({ mint }: { mint: string }) {
     };
   }, [mint]);
 
+  useLoading("now", "the last day of trades, who holds it now", d === null);
   if (d === null)
     return (
       <Box title="THE COIN, NOW">
-        <p className="text-xs text-zinc-500">reading the last day of trades and who holds it now…</p>
+        <p className="animate-pulse text-xs text-zinc-400">reading the last day of trades and who holds it now… (the panel bottom-right shows what&apos;s left)</p>
       </Box>
     );
   if (!d.available) return null;
