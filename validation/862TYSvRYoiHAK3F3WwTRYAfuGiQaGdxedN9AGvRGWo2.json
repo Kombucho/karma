@@ -13,7 +13,8 @@
     "no_price_data": 1,
     "caller_book": 1,
     "dumped_before_rug": 1,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "862TYSvRYoiHAK3F3WwTRYAfuGiQaGdxedN9AGvRGWo2",
@@ -102,7 +103,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -149,7 +150,15 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 1297.4861820250262,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -378,
+        "half_out_s": -375,
+        "sell_vs_buy": 1.9230770466851275
+      },
+      "held_through_rug": false,
+      "dumped": false
     }
   ],
   "identity": {

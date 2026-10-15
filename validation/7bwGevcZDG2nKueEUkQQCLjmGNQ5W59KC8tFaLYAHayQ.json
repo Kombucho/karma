@@ -9,18 +9,19 @@
     "no_price_data": 1,
     "held_through_rug": 2,
     "dumped_before_rug": 2,
-    "from_geckoterminal": 7
+    "from_geckoterminal": 7,
+    "exit_timed": 7
   },
   "score": {
     "rugs": 2,
     "wins": 0,
     "dumps": 2,
     "grade": "C",
-    "model": "trust-v4",
+    "model": "trust-v5",
     "title": "Coinflip",
     "losses": 1,
     "wallet": "7bwGevcZDG2nKueEUkQQCLjmGNQ5W59KC8tFaLYAHayQ",
-    "verdict": "2 dumps, 3 rugs in 7 calls. 1 of 7 calls lost, 1 of 7 doubled.",
+    "verdict": "Sold into you on 1 of 7 calls, about the norm. 7 of 7 cost followers money, 1 could have doubled.",
     "coverage": {
       "scored": 7,
       "pending": 0,
@@ -50,7 +51,7 @@
       "3rDCjAXDXf1jFAwLpRvM5ykFMBAUXeCRGFCNdf982SU1"
     ],
     "confidence": "low",
-    "karma_score": 37,
+    "karma_score": 43,
     "selling_now": [],
     "diamond_hands": [],
     "open_positions": 0,
@@ -60,36 +61,40 @@
     "wallet_realized_pnl_sol": -2.9163228255831006
   },
   "trust": {
-    "karma": 37,
+    "karma": 43,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 7,
-    "dump_rate": 0.2250923265177232,
+    "dump_rate": 0.1742269936582022,
     "rug_rate": 0.28724991321722787,
-    "dump_rate_observed": 0.2857142857142857,
+    "dump_rate_observed": 0.14285714285714285,
     "rug_rate_observed": 0.42857142857142855,
-    "dump_vs_market": 1.1311172186820262,
+    "dump_vs_market": 0.8889132329500112,
     "rug_vs_market": 1.144421965008876,
     "loss_rate": 0.16200933389496255,
     "loss_rate_observed": 0.14285714285714285,
     "loss_vs_market": 0.88529690652985,
-    "win_rate": 0.23661686658922115,
-    "win_vs_market": 0.9242846351141452,
+    "bad_rate": 0.8059194866517345,
+    "bad_rate_observed": 1,
+    "bad_vs_market": 1.0949993025159437,
+    "quiet": 2,
+    "win_rate": 0.2366894923639989,
+    "win_vs_market": 0.9429860253545772,
     "typical_return": -0.8107963053282448,
-    "karma_low": 11,
-    "karma_high": 63,
-    "evidence_weight": 0.30089997631641274,
+    "karma_low": 15,
+    "karma_high": 71,
+    "evidence_weight": 0.4097071085822167,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0.14285714285714285,
-      "vs_market": 0.5580357142857142,
-      "reliability": 0.2
+      "vs_market": 0.5691519635742743,
+      "reliability": 0.34
     },
-    "verdict": "2 dumps, 3 rugs in 7 calls. 1 of 7 calls lost, 1 of 7 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 1 of 7 calls, about the norm. 7 of 7 cost followers money, 1 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791889036
   },
   "handle": "Ohtworetard",
@@ -1175,7 +1180,7 @@
     {
       "mint": "HT1hPomeMjNM81XebDHLgiBr3upQCHSgWLmeoyU7pump",
       "name": "Overdrive",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -1225,7 +1230,15 @@
       "peak_price_after_entry": 0.00000345709926724112,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": 2.185048360528747
+      "wallet_realized_pnl_sol": 2.185048360528747,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -287,
+        "half_out_s": -143,
+        "sell_vs_buy": 5.491658898193142
+      },
+      "held_through_rug": false,
+      "dumped": false
     },
     {
       "mint": "7MKsF76rx5UMAdtUS1WLNeu4NYdpAfiCccV62upNworm",
@@ -1280,7 +1293,14 @@
       "peak_price_after_entry": 0.00000136955118431805,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": 0.11799972432230707
+      "wallet_realized_pnl_sol": 0.11799972432230707,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -16,
+        "half_out_s": 87,
+        "sell_vs_buy": 1.0633192550848818
+      },
+      "dumped": true
     },
     {
       "mint": "Fo2zTpwJxQaZcoggM4yVqcgnqDZtQ1x31aPivDjMftH8",
@@ -1337,7 +1357,14 @@
       "peak_price_after_entry": 3.505386748786558e-7,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -1.4536509939022515
+      "wallet_realized_pnl_sol": -1.4536509939022515,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -93,
+        "half_out_s": 3254,
+        "sell_vs_buy": 0.5680481574178764
+      },
+      "dumped": false
     },
     {
       "mint": "CzsDEodTfQCwJ1aVXZkjbwpBiwd1KSNarhyA6Vsupump",
@@ -1392,7 +1419,14 @@
       "peak_price_after_entry": 2.11882877502873e-7,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -0.9769632201698214
+      "wallet_realized_pnl_sol": -0.9769632201698214,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1091,
+        "half_out_s": 4113,
+        "sell_vs_buy": 0.38943672803690316
+      },
+      "dumped": false
     },
     {
       "mint": "B3y9cr3WYY1GNSJNXWWhwBUf1tBQHj2JQy4z74aqpump",
@@ -1449,7 +1483,14 @@
       "peak_price_after_entry": 1.1576947598909588e-7,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -1.3311547269287591
+      "wallet_realized_pnl_sol": -1.3311547269287591,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -417,
+        "half_out_s": 297,
+        "sell_vs_buy": 0.3402368975062757
+      },
+      "dumped": false
     },
     {
       "mint": "2jArwMt3pQog1qmwSJ8Wgcy8tK7p8bKfewixGUQJpump",
@@ -1504,7 +1545,14 @@
       "peak_price_after_entry": 0.000261134146749494,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -0.6484603730087047
+      "wallet_realized_pnl_sol": -0.6484603730087047,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -116,
+        "half_out_s": 59,
+        "sell_vs_buy": 0.7130775125074902
+      },
+      "dumped": false
     },
     {
       "mint": "8HbBuMvWeMqfc5AeKcmomQLVc4ZXNHFJ7XCubdBgpump",
@@ -1559,7 +1607,14 @@
       "peak_price_after_entry": 0.00000162639105949837,
       "tokens_transferred_out": 0,
       "drawdown_window_partial": false,
-      "wallet_realized_pnl_sol": -0.809141596424618
+      "wallet_realized_pnl_sol": -0.809141596424618,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -49,
+        "half_out_s": 2574,
+        "sell_vs_buy": 0.9355036903436771
+      },
+      "dumped": false
     },
     {
       "mint": "3rDCjAXDXf1jFAwLpRvM5ykFMBAUXeCRGFCNdf982SU1",
@@ -1613,7 +1668,7 @@
   ],
   "wallet": "7bwGevcZDG2nKueEUkQQCLjmGNQ5W59KC8tFaLYAHayQ",
   "computed_at": 1791889036,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "identity": {
     "username": "ohtwoo",
     "x_username": "Ohtworetard",

@@ -7,10 +7,10 @@
  * drifted. Run before and after any calibration edit.
  */
 
-import { SCORING, TRUST_PRIORS } from "../src/lib/karma/scoring.config";
+import { SCORING, TRUST_PRIORS, TRUST_V5 } from "../src/lib/karma/scoring.config";
 import {
   isRugged, isDumped, hadTwoXShot,
-  shrink, posteriorSd, karmaTrust, gradeFromKarma, gradeWithFloor, trustBreakdown,
+  shrink, posteriorSd, karmaTrust, gradeFromKarma, gradeWithFloor, trustBreakdown, gradeV5, moneyFactor, trustShapeV5,
   labelFor, isDump, opportunityLabel, median, provisionalRead,
 } from "../src/lib/karma/engine/rules";
 
@@ -173,22 +173,23 @@ check("the floor only caps, never promotes", gradeWithFloor(5, 0.9, 0.9).grade, 
 section("Trust breakdown — the object the card renders");
 {
   const b = trustBreakdown({ dumps: 2, rugs: 6, twoX: 4, n: 20 });
-  check("grade agrees with its own karma", b.grade, gradeFromKarma(b.karma));
+  check("grade agrees with its own karma", b.grade, gradeV5(b.karma, b.dump_rate, b.n, 4, moneyFactor(b.bad_rate, b.win_rate)).grade);
   check("band brackets the point estimate", b.karma_low <= b.karma && b.karma <= b.karma_high, true);
   check("observed rates are the raw counts", [b.dump_rate_observed, b.rug_rate_observed], [0.1, 0.3]);
   check("shrunk dump sits between observation and prior", b.dump_rate > 0.1 && b.dump_rate < D.p, true);
-  check("vs-market is the shrunk rate over the prior", Math.abs(b.dump_vs_market - b.dump_rate / D.p) < 1e-9, true);
-  check("opportunity carries its own reliability", b.opportunity.reliability, TRUST_PRIORS.win.reliability);
-  check("karma uses the same observed rates the breakdown reports",
-    b.karma === karmaTrust({ dumpRate: 0.1, rugRate: 0.3, winRate: 0.2, lossRate: TRUST_PRIORS.loss.p, n: 20 }), true);
+  check("vs-market is the shrunk rate over the prior", Math.abs(b.dump_vs_market - b.dump_rate / TRUST_V5.sold.p) < 1e-9, true);
+  check("opportunity carries its own reliability", b.opportunity.reliability, TRUST_V5.win.reliability);
+  check("karma uses the same shrunk rates the breakdown reports",
+    b.karma === Math.round(Math.max(0, Math.min(100, trustShapeV5(b.dump_rate, b.bad_rate, b.win_rate)))), true);
 }
 {
   // @DEV_pscl's settled book: 29 losses, no dump, no rug, no 2×, 30 calls.
-  const poor = trustBreakdown({ dumps: 0, rugs: 0, twoX: 0, losses: 29, n: 30 });
+  const poor = trustBreakdown({ dumps: 0, rugs: 0, twoX: 0, losses: 29, bads: 29, n: 30 });
   check("a wipeout with no dumps is not an S", poor.grade === "S" || poor.grade === "A" || poor.grade === "B", false);
-  check("a wipeout with no dumps is named as poor picks", poor.verdict, "Honest but poor picks: 0 dumps, but 29 of 30 calls lost.");
+  check("a wipeout with no dumps says both axes", poor.verdict, "Never sold into you in 30 calls. None of 30 could have doubled.");
+  check("a wipeout is capped at C", poor.floor === "wipeout" || poor.grade === "C" || poor.grade === "D" || poor.grade === "F", true);
   check("a wipeout is not called safe to follow", /safe to follow/i.test(poor.verdict), false);
-  const same = trustBreakdown({ dumps: 0, rugs: 0, twoX: 0, losses: 29, n: 30, returns: [-0.01, -0.5] });
+  const same = trustBreakdown({ dumps: 0, rugs: 0, twoX: 0, losses: 29, bads: 29, n: 30, returns: [-0.01, -0.5] });
   check("typical return is reported and does not move karma", same.karma === poor.karma && same.typical_return === -0.255, true);
 }
 {
@@ -201,12 +202,12 @@ section("Trust breakdown — the object the card renders");
 }
 {
   const empty = trustBreakdown({ dumps: 0, rugs: 0, twoX: 0, n: 0 });
-  check("zero calls falls back to the market prior, not a perfect score", empty.karma, karmaTrust({ dumpRate: D.p, rugRate: R.p, n: 0 }));
+  check("zero calls falls back to the norm, not a perfect score", empty.karma, TRUST_V5.normKarma);
   check("zero calls says so", empty.verdict, "No settled calls on record. Nothing to read.");
 }
 {
   const predator = trustBreakdown({ dumps: 12, rugs: 14, twoX: 8, n: 20 });
-  check("a heavy dumper is named as one", predator.verdict.includes("Dumped into their own buyers"), true);
+  check("a heavy dumper is named as one", predator.verdict.includes("Sold into you on 12 of 20 calls."), true);
   check("a heavy dumper grades F", predator.grade, "F");
 }
 

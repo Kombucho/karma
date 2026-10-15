@@ -13,7 +13,8 @@
     "no_price_data": 26,
     "caller_book": 4,
     "dumped_before_rug": 4,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "3MNu91fiPyCefHL88aBYntpwfraf3dBrqJ8VYjJQyaqt",
@@ -500,7 +501,7 @@
       "name": null,
       "logo_url": null,
       "status": "scored",
-      "label": "WIN",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -549,7 +550,13 @@
       "caller_pnl_usd": 333.3566968481,
       "caller_likely_lost": false,
       "dumped": true,
-      "rugged": true
+      "rugged": true,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -9,
+        "half_out_s": 1023,
+        "sell_vs_buy": 4.348240191192622
+      }
     },
     {
       "mint": "2USYdUNorDDFAXg6v6ecF4GPmz4Wrtg3dgixT8bnpump",

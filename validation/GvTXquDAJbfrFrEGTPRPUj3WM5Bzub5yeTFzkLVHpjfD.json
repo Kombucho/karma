@@ -2,7 +2,7 @@
   "handle": "brubowsky",
   "wallet": "GvTXquDAJbfrFrEGTPRPUj3WM5Bzub5yeTFzkLVHpjfD",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 22,
     "caller_book": 32,
     "dumped_before_rug": 3,
-    "held_through_rug": 9
+    "held_through_rug": 9,
+    "exit_timed": 18
   },
   "score": {
     "wallet": "GvTXquDAJbfrFrEGTPRPUj3WM5Bzub5yeTFzkLVHpjfD",
@@ -39,11 +40,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 51,
-    "grade": "B",
-    "title": "Fair",
-    "confidence": "medium",
-    "verdict": "6 dumps, 6 rugs in 32 calls. 5 of 32 calls lost, 15 of 32 doubled.",
+    "karma_score": 85,
+    "grade": "A",
+    "title": "Solid",
+    "confidence": "high",
+    "verdict": "Sold into you on 4 of 32 calls, about the norm. 17 of 32 cost followers money, 15 could have doubled.",
     "coverage": {
       "scored": 32,
       "incomplete": 6,
@@ -57,7 +58,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v4"
+    "model": "trust-v5"
   },
   "tokens": [
     {
@@ -113,7 +114,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -260.87194046672585,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -64,
+        "half_out_s": 64800,
+        "sell_vs_buy": 0.6035988551781126
+      },
+      "dumped": false
     },
     {
       "mint": "3vmWs4baGRVJKk3WM95HWcdvxyf4vzJM85M2CmjKpump",
@@ -121,7 +129,7 @@
       "name": "MirageLSD by Decart AI",
       "logo_url": "https://cdn.dexscreener.com/cms/images/97f8b30c94318b853c5486e656e2dc98f9a5dc98d395dc54df111e38c0f4d393?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -168,7 +176,15 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 60.586900429235925,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -113,
+        "half_out_s": 151752,
+        "sell_vs_buy": 2.1527763150345773
+      },
+      "held_through_rug": false,
+      "dumped": false
     },
     {
       "mint": "Cs8bPDCFzGHWi1aw5ziHqvqGANQ9KNaVPDdsH2a6pump",
@@ -223,7 +239,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -422.89819286494594,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -280,
+        "half_out_s": 48602,
+        "sell_vs_buy": 0.5934596277119416
+      },
+      "dumped": false
     },
     {
       "mint": "6zzzG49KX5nksnqfogs31dwoMYSHaJXkropKbv1QZVga",
@@ -279,7 +302,14 @@
       "caller_book": true,
       "caller_exited": false,
       "caller_pnl_usd": 1607.8510237578141,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -14863,
+        "half_out_s": 249332,
+        "sell_vs_buy": 1.9652908063925627
+      },
+      "dumped": false
     },
     {
       "mint": "3U6xLpPPzvYPsx5HVsZ6Dmoe4B6u3oNvvkv8dH3Dpump",
@@ -335,7 +365,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -5.35460904843999,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -7956,
+        "half_out_s": 63028,
+        "sell_vs_buy": 0.9543492089723563
+      },
+      "dumped": false
     },
     {
       "mint": "31AZgaGGQuBP8Ca4z8TRUprjjPcBqyRYLxjTFqK8XrFV",
@@ -391,7 +428,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 4064.2481877013442,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -129,
+        "half_out_s": 1175,
+        "sell_vs_buy": 4.841678021175498
+      },
+      "dumped": true
     },
     {
       "mint": "9odXGTu6oPsQdGQ1cJpj14Mf3wyUhpaFQxqphtcSSTNK",
@@ -544,7 +588,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 11847.188326131096,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -1374,
+        "half_out_s": 2714,
+        "sell_vs_buy": 4.165995595737878
+      },
+      "dumped": false
     },
     {
       "mint": "CLHMgCrEz7GE5HJPsrTEgvE5MYYtQQ1Tkm11Yan9wKwr",
@@ -601,7 +652,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -643.4819293043191,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -822,
+        "half_out_s": 2850,
+        "sell_vs_buy": 0.752753409173582
+      },
+      "dumped": false
     },
     {
       "mint": "EhLyndhdN7K1VQokfGifFeedMztb73k57WS7Xq9mxsad",
@@ -656,7 +714,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -220.50105130139616,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1393,
+        "half_out_s": 362,
+        "sell_vs_buy": 0.7679884342517804
+      },
+      "dumped": false
     },
     {
       "mint": "qi2bq4ACHHk2d77XaNx1xUNC3axcQSCDYcpeZxZpump",
@@ -711,7 +776,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -677.8044145400032,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -15316,
+        "half_out_s": 14483,
+        "sell_vs_buy": 0.6486421284035526
+      },
+      "dumped": false
     },
     {
       "mint": "HKfVNNgDwT4au7UX4MNgxHrZAJj8fjFBXAqaptwDpump",
@@ -766,7 +838,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -75.95301231215932,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -48,
+        "half_out_s": 137,
+        "sell_vs_buy": 0.5913738717951484
+      },
+      "dumped": false
     },
     {
       "mint": "5w1zctCm4Y5YgWHvaS1sFYkaDQJzGgbQ5jK2nouQEm8U",
@@ -823,7 +902,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -777.7777401120103,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -37,
+        "half_out_s": 33684,
+        "sell_vs_buy": 0.6229885444188625
+      },
+      "dumped": false
     },
     {
       "mint": "5BjfgmtfqvNpAWx1CnZynoWLWNMnrwHLhTFzQ81vkEc8",
@@ -879,7 +965,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 968.1418838513432,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -11774,
+        "half_out_s": 255773,
+        "sell_vs_buy": 2.1204915783810376
+      },
+      "dumped": false
     },
     {
       "mint": "6VsnbKz6erJRTPiiD34Msq7eWmmgZHDnh4Bxan4MpGjm",
@@ -935,7 +1028,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -490.68127603947346,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -5151,
+        "half_out_s": 7702,
+        "sell_vs_buy": 0.5118570944750253
+      },
+      "dumped": false
     },
     {
       "mint": "gL9Q3xjXM1BdopmHn1R7Kb3Eim5NAQ1eWGNaTj3pump",
@@ -943,7 +1043,7 @@
       "name": "Tip Toe'n in my Jordans",
       "logo_url": "https://cdn.dexscreener.com/cms/images/qR3yUudXuM_hDEqS?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -991,7 +1091,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 789.794436495956,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -1159,
+        "half_out_s": 14710,
+        "sell_vs_buy": 1.496154132491932
+      },
+      "dumped": false
     },
     {
       "mint": "BgNZw6VxzYoS6AHjhpv2S54wGUv5MWeANPkoU2KPTM1G",
@@ -1048,7 +1155,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -2122.1433105732976,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -10098,
+        "half_out_s": 14627,
+        "sell_vs_buy": 0.3276509230427463
+      },
+      "dumped": false
     },
     {
       "mint": "7zWKTswLNSLT9escDkgGdzj74fQcQKrFpPUCr5Y1pump",
@@ -1103,7 +1217,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 626.469576752406,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -323,
+        "half_out_s": 426,
+        "sell_vs_buy": 5.183202496127932
+      },
+      "dumped": false
     },
     {
       "mint": "HzTXk1WBT98kwSC7V81pKWJwsEZiqvePpWbEBHRbpump",
@@ -1161,7 +1282,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -643.0063138473447,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -977,
+        "half_out_s": 249,
+        "sell_vs_buy": 0.4235013362420002
+      },
+      "dumped": false
     },
     {
       "mint": "2YPWT4QK1Why57mxBZGwBAFckBC4nLwEAL2t6CcCQtvw",
@@ -3246,36 +3374,40 @@
     }
   ],
   "trust": {
-    "karma": 51,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 85,
+    "grade": "A",
+    "title": "Solid",
     "grade_floored": false,
     "floor": null,
     "n": 32,
-    "dump_rate": 0.19137519739721076,
+    "dump_rate": 0.14201450156938125,
     "rug_rate": 0.21672762684020203,
-    "dump_rate_observed": 0.1875,
+    "dump_rate_observed": 0.125,
     "rug_rate_observed": 0.1875,
-    "dump_vs_market": 0.9616844090312098,
+    "dump_vs_market": 0.7245637835172513,
     "rug_vs_market": 0.8634566806382551,
-    "loss_rate": 0.160700727465755,
-    "loss_rate_observed": 0.15625,
-    "loss_vs_market": 0.8781460517254372,
-    "win_rate": 0.35937036797097693,
-    "win_vs_market": 1.4037904998866286,
+    "loss_rate": 0.18675127949174214,
+    "loss_rate_observed": 0.1875,
+    "loss_vs_market": 1.0204987950368423,
+    "bad_rate": 0.6086045296167247,
+    "bad_rate_observed": 0.53125,
+    "bad_vs_market": 0.8269083282835934,
+    "quiet": 0,
+    "win_rate": 0.34045008477736927,
+    "win_vs_market": 1.3563748397504751,
     "typical_return": -0.4220902838449675,
-    "karma_low": 31,
-    "karma_high": 71,
-    "evidence_weight": 0.6630263132860215,
-    "confidence": "medium",
+    "karma_low": 61,
+    "karma_high": 100,
+    "evidence_weight": 0.7603591328256163,
+    "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.46875,
-      "vs_market": 1.8310546875,
-      "reliability": 0.2
+      "vs_market": 1.8675298804780875,
+      "reliability": 0.34
     },
-    "verdict": "6 dumps, 6 rugs in 32 calls. 5 of 32 calls lost, 15 of 32 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 4 of 32 calls, about the norm. 17 of 32 cost followers money, 15 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791887041
   },
   "identity": {

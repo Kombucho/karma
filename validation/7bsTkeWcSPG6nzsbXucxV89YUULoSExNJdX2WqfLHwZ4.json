@@ -2,7 +2,7 @@
   "handle": "bigwarzeth",
   "wallet": "7bsTkeWcSPG6nzsbXucxV89YUULoSExNJdX2WqfLHwZ4",
   "computed_at": 1789560228,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 12,
@@ -13,7 +13,8 @@
     "no_price_data": 2,
     "caller_book": 10,
     "dumped_before_rug": 1,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "7bsTkeWcSPG6nzsbXucxV89YUULoSExNJdX2WqfLHwZ4",
@@ -38,8 +39,8 @@
     "unproven": false,
     "grade": "A",
     "title": "Solid",
-    "confidence": "low",
-    "verdict": "1 dump, 0 rugs in 10 calls. 0 of 10 calls lost, 3 of 10 doubled.",
+    "confidence": "medium",
+    "verdict": "Sold into you on 1 of 10 calls, about the norm. 3 of 10 cost followers money, 3 could have doubled.",
     "coverage": {
       "scored": 10,
       "incomplete": 0,
@@ -47,8 +48,8 @@
       "pending": 0
     },
     "median_peak_multiple": 1.7581035351235186,
-    "karma_score": 60,
-    "model": "trust-v4",
+    "karma_score": 84,
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 6.9,
@@ -64,7 +65,7 @@
       "name": "The Bodega Cat",
       "logo_url": "https://cdn.dexscreener.com/cms/images/SdMroRiUUSxXt91V?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -114,7 +115,13 @@
       "caller_pnl_usd": 0,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1194,
+        "half_out_s": 3985116,
+        "sell_vs_buy": 0.02487738138231686
+      }
     },
     {
       "mint": "7k4JoPp1CEnm3ypLwnpqoEc9ysw95oeTdxdrTFBQpump",
@@ -735,36 +742,40 @@
     }
   ],
   "trust": {
-    "karma": 60,
+    "karma": 84,
     "grade": "A",
     "title": "Solid",
     "grade_floored": false,
     "floor": null,
     "n": 10,
-    "dump_rate": 0.16130516415509946,
+    "dump_rate": 0.14820403143062894,
     "rug_rate": 0.1836892548921908,
     "dump_rate_observed": 0.1,
     "rug_rate_observed": 0,
-    "dump_vs_market": 0.8105787143472334,
+    "dump_vs_market": 0.7561430175032088,
     "rug_vs_market": 0.7318297007657003,
-    "loss_rate": 0.07132544753532966,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.38975654390890524,
-    "win_rate": 0.26603185875142876,
-    "win_vs_market": 1.0391869482477685,
+    "loss_rate": 0.13234979314443912,
+    "loss_rate_observed": 0.1,
+    "loss_vs_market": 0.7232229133575908,
+    "bad_rate": 0.5878538653908884,
+    "bad_rate_observed": 0.3,
+    "bad_vs_market": 0.7987144910202287,
+    "quiet": 2,
+    "win_rate": 0.25976593625933025,
+    "win_vs_market": 1.034924048841953,
     "typical_return": 0.24133290777363814,
-    "karma_low": 33,
-    "karma_high": 87,
-    "evidence_weight": 0.3807559176252579,
-    "confidence": "low",
+    "karma_low": 48,
+    "karma_high": 100,
+    "evidence_weight": 0.4978746725976153,
+    "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0.3,
-      "vs_market": 1.171875,
-      "reliability": 0.2
+      "vs_market": 1.1952191235059761,
+      "reliability": 0.34
     },
-    "verdict": "1 dump, 0 rugs in 10 calls. 0 of 10 calls lost, 3 of 10 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 1 of 10 calls, about the norm. 3 of 10 cost followers money, 3 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789560228
   },
   "identity": {

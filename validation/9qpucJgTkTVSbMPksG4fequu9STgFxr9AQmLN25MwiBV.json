@@ -13,7 +13,8 @@
     "no_price_data": 1,
     "caller_book": 2,
     "dumped_before_rug": 0,
-    "held_through_rug": 1
+    "held_through_rug": 1,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "9qpucJgTkTVSbMPksG4fequu9STgFxr9AQmLN25MwiBV",
@@ -112,7 +113,7 @@
       "name": "U Mad Bro?",
       "logo_url": "https://cdn.dexscreener.com/cms/images/ETrjJVKoWzV-WFrs?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal",
         "caller held/lost through the rug — victim, not dumper"
@@ -164,7 +165,13 @@
       "caller_likely_lost": false,
       "held_through_rug": true,
       "dumped": false,
-      "rugged": true
+      "rugged": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1245,
+        "half_out_s": null,
+        "sell_vs_buy": null
+      }
     },
     {
       "mint": "5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2",

@@ -2,7 +2,7 @@
   "handle": "sized_in",
   "wallet": "5LprzVTseZMU9wVujzKwV1xe4gfejfkPcoDkYTEKisGb",
   "computed_at": 1789994595,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 11,
     "caller_book": 19,
     "dumped_before_rug": 4,
-    "held_through_rug": 4
+    "held_through_rug": 4,
+    "exit_timed": 3
   },
   "score": {
     "wallet": "5LprzVTseZMU9wVujzKwV1xe4gfejfkPcoDkYTEKisGb",
@@ -41,11 +42,11 @@
       "0x42afa2124ca5a2b83898e46b2da9a190995b1e18"
     ],
     "unproven": false,
-    "karma_score": 49,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 73,
+    "grade": "A",
+    "title": "Solid",
     "confidence": "medium",
-    "verdict": "4 dumps, 4 rugs in 19 calls. 0 of 19 calls lost, 8 of 19 doubled.",
+    "verdict": "Sold into you on 2 of 19 calls, about the norm. 12 of 19 cost followers money, 8 could have doubled.",
     "coverage": {
       "scored": 19,
       "incomplete": 0,
@@ -53,7 +54,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.5783995033828881,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 4.9,
@@ -69,7 +70,7 @@
       "name": "The Judgement",
       "logo_url": "https://cdn.dexscreener.com/cms/images/UNUR7cJ9XvM7LWFV?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal",
         "caller held/lost through the rug — victim, not dumper"
@@ -120,7 +121,13 @@
       "caller_likely_lost": false,
       "held_through_rug": true,
       "dumped": false,
-      "rugged": true
+      "rugged": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -304,
+        "half_out_s": 1168,
+        "sell_vs_buy": 0.7119517397631475
+      }
     },
     {
       "mint": "6jmxfS3MYf7yuD62ja2Yv4LbTPm4cnnKpkkp73WToXz1",
@@ -864,7 +871,7 @@
       "name": "Get Stonked",
       "logo_url": "https://cdn.dexscreener.com/cms/images/m1AqHykEtsPYBBo-?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "WIN",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -913,8 +920,15 @@
       "caller_exited": true,
       "caller_pnl_usd": 4027.060985526472,
       "caller_likely_lost": false,
-      "dumped": true,
-      "rugged": true
+      "dumped": false,
+      "rugged": true,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -52,
+        "half_out_s": 6784,
+        "sell_vs_buy": 3.6040647617689583
+      },
+      "held_through_rug": false
     },
     {
       "mint": "0x6a77e39240da69ea788e4cf93663d2c41ea4b12b",
@@ -1611,7 +1625,7 @@
       "name": "Zodl",
       "logo_url": "https://cdn.dexscreener.com/cms/images/B_e_2nFzKqxuO8aA?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -1660,41 +1674,52 @@
       "caller_exited": true,
       "caller_pnl_usd": 153.56397600000037,
       "caller_likely_lost": false,
-      "dumped": true,
-      "rugged": true
+      "dumped": false,
+      "rugged": true,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -1157,
+        "half_out_s": 7039,
+        "sell_vs_buy": 1.0511780692547457
+      },
+      "held_through_rug": false
     }
   ],
   "trust": {
-    "karma": 49,
-    "grade": "B",
-    "title": "Fair",
+    "karma": 73,
+    "grade": "A",
+    "title": "Solid",
     "grade_floored": false,
     "floor": null,
     "n": 19,
-    "dump_rate": 0.20521037966772565,
+    "dump_rate": 0.1367262261282096,
     "rug_rate": 0.23438724638590108,
-    "dump_rate_observed": 0.21052631578947367,
+    "dump_rate_observed": 0.10526315789473684,
     "rug_rate_observed": 0.21052631578947367,
-    "dump_vs_market": 1.031207938028772,
+    "dump_vs_market": 0.6975827863684162,
     "rug_vs_market": 0.9338137306211198,
     "loss_rate": 0.04603961250719356,
     "loss_rate_observed": 0,
     "loss_vs_market": 0.25158258200652217,
-    "win_rate": 0.3153262236033618,
-    "win_vs_market": 1.2317430609506321,
+    "bad_rate": 0.6843742037553604,
+    "bad_rate_observed": 0.631578947368421,
+    "bad_vs_market": 0.9298562551023919,
+    "quiet": 0,
+    "win_rate": 0.30078566941160095,
+    "win_vs_market": 1.1983492805243066,
     "typical_return": -0.3892761697691294,
-    "karma_low": 29,
-    "karma_high": 69,
-    "evidence_weight": 0.5388000624967451,
+    "karma_low": 32,
+    "karma_high": 100,
+    "evidence_weight": 0.6532492480069709,
     "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0.42105263157894735,
-      "vs_market": 1.644736842105263,
-      "reliability": 0.2
+      "vs_market": 1.6775005242189138,
+      "reliability": 0.34
     },
-    "verdict": "4 dumps, 4 rugs in 19 calls. 0 of 19 calls lost, 8 of 19 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 2 of 19 calls, about the norm. 12 of 19 cost followers money, 8 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789994595
   },
   "identity": {

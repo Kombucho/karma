@@ -2,7 +2,7 @@
   "handle": "crypticd22",
   "wallet": "4NbdPJQHpD7bQrvuJ8wPuVtaWJeU41JzDyjWwGr9UAVF",
   "computed_at": 1789994595,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 2,
     "caller_book": 28,
     "dumped_before_rug": 4,
-    "held_through_rug": 5
+    "held_through_rug": 5,
+    "exit_timed": 2
   },
   "score": {
     "wallet": "4NbdPJQHpD7bQrvuJ8wPuVtaWJeU41JzDyjWwGr9UAVF",
@@ -42,11 +43,11 @@
       "0x42afa2124ca5a2b83898e46b2da9a190995b1e18"
     ],
     "unproven": false,
-    "karma_score": 56,
+    "karma_score": 73,
     "grade": "A",
     "title": "Solid",
-    "confidence": "medium",
-    "verdict": "4 dumps, 5 rugs in 28 calls. 0 of 28 calls lost, 7 of 28 doubled.",
+    "confidence": "high",
+    "verdict": "Sold into you on 4 of 28 calls, about the norm. 16 of 28 cost followers money, 7 could have doubled.",
     "coverage": {
       "scored": 28,
       "incomplete": 0,
@@ -54,7 +55,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.3487662457933975,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": 4.3,
@@ -347,7 +348,7 @@
       "name": "Uber Driver",
       "logo_url": "https://cdn.dexscreener.com/cms/images/XF-TRMl42uq5gfaE?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -397,7 +398,13 @@
       "caller_pnl_usd": -91.46793089912114,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -47848,
+        "half_out_s": 46818,
+        "sell_vs_buy": 0.9631363502674057
+      }
     },
     {
       "mint": "0x1b241f52e1eb8aa9c890c743b2b83fb0729d3537",
@@ -510,7 +517,13 @@
       "caller_pnl_usd": -10048.365291850003,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -949,
+        "half_out_s": 339866,
+        "sell_vs_buy": 0.34187317959773644
+      }
     },
     {
       "mint": "0x9760089f780062156c401b961d0dd1ec8c123041",
@@ -1740,36 +1753,40 @@
     }
   ],
   "trust": {
-    "karma": 56,
+    "karma": 73,
     "grade": "A",
     "title": "Solid",
     "grade_floored": false,
     "floor": null,
     "n": 28,
-    "dump_rate": 0.1634854469638819,
+    "dump_rate": 0.1569298855287657,
     "rug_rate": 0.21432049851532328,
     "dump_rate_observed": 0.14285714285714285,
     "rug_rate_observed": 0.17857142857142858,
-    "dump_vs_market": 0.8215349093662406,
+    "dump_vs_market": 0.8006626812692127,
     "rug_vs_market": 0.8538665279494951,
-    "loss_rate": 0.03398977716988235,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.18573648726711667,
-    "win_rate": 0.25328420181398076,
-    "win_vs_market": 0.9893914133358623,
+    "loss_rate": 0.06307061691034246,
+    "loss_rate_observed": 0.03571428571428571,
+    "loss_vs_market": 0.344648179837937,
+    "bad_rate": 0.6388471191472136,
+    "bad_rate_observed": 0.5714285714285714,
+    "bad_vs_market": 0.8679988031891489,
+    "quiet": 0,
+    "win_rate": 0.25062110034458035,
+    "win_vs_market": 0.9984904396198421,
     "typical_return": -0.2976818983838584,
-    "karma_low": 36,
-    "karma_high": 76,
-    "evidence_weight": 0.6325747360122814,
-    "confidence": "medium",
+    "karma_low": 34,
+    "karma_high": 100,
+    "evidence_weight": 0.7351903260716134,
+    "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.25,
-      "vs_market": 0.9765625,
-      "reliability": 0.2
+      "vs_market": 0.9960159362549801,
+      "reliability": 0.34
     },
-    "verdict": "4 dumps, 5 rugs in 28 calls. 0 of 28 calls lost, 7 of 28 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 4 of 28 calls, about the norm. 16 of 28 cost followers money, 7 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1789994595
   },
   "identity": {

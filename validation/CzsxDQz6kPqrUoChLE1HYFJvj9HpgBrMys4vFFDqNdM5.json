@@ -13,7 +13,8 @@
     "no_price_data": 0,
     "caller_book": 1,
     "dumped_before_rug": 0,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 1
   },
   "score": {
     "wallet": "CzsxDQz6kPqrUoChLE1HYFJvj9HpgBrMys4vFFDqNdM5",
@@ -1476,7 +1477,7 @@
       "name": "friens",
       "logo_url": "https://cdn.dexscreener.com/cms/images/LNy0CcQ6tlRx_k3C?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -1523,7 +1524,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 99.42634587185698,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -110,
+        "half_out_s": 588,
+        "sell_vs_buy": 1.1610435616051835
+      },
+      "dumped": true
     }
   ],
   "identity": {

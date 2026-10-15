@@ -17,7 +17,7 @@
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SCORING, TRUST_PRIORS } from "../src/lib/karma/scoring.config";
+import { SCORING, TRUST_PRIORS, TRUST_V5 } from "../src/lib/karma/scoring.config";
 import { scoredTrust } from "../src/lib/karma/engine/rules";
 
 const ROOT = process.cwd();
@@ -80,7 +80,7 @@ async function main() {
         title: d.score?.title ?? null,
         config_version: d.config_version,
       };
-      d.trust = { ...t, model: "trust-v4", priors_version: TRUST_PRIORS.version, as_of: d.computed_at };
+      d.trust = { ...t, model: "trust-v5", priors_version: TRUST_V5.version, as_of: d.computed_at };
       d.score = {
         ...d.score,
         legacy_v2: legacy,
@@ -90,9 +90,9 @@ async function main() {
         unproven: false,
         confidence: t.confidence,
         verdict: t.verdict,
-        model: "trust-v4",
+        model: "trust-v5",
       };
-      d.config_version = String(d.config_version ?? "v1-defaults").replace(/-trust-v\d+$/, "") + "-trust-v4";
+      d.config_version = String(d.config_version ?? "v1-defaults").replace(/-trust-v\d+$/, "") + "-trust-v5";
       await writeFile(full, JSON.stringify(d, null, 2));
     }
   }
@@ -123,7 +123,7 @@ async function main() {
     console.log(`  @${m.handle.slice(0, 17).padEnd(17)} ${String(m.n).padStart(3)} ${String(m.newK).padStart(6)} ${m.newG.padStart(6)}   ${m.oldG ?? "–"} / ${m.oldK ?? "–"}`);
   }
 
-  console.log(write ? `\n  ✓ written (config_version → …-trust-v4, pre-v3 values kept in score.legacy_v2)\n` : `\n  (dry-run — pass --write to apply)\n`);
+  console.log(write ? `\n  ✓ written (config_version → …-trust-v5, pre-v3 values kept in score.legacy_v2)\n` : `\n  (dry-run — pass --write to apply)\n`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

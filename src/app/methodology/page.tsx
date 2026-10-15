@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { TRUST_PRIORS } from "@/lib/karma/scoring.config";
+import { TRUST_PRIORS, TRUST_V5 } from "@/lib/karma/scoring.config";
 
 export const metadata: Metadata = {
   title: "How Karma works — Karma",
@@ -11,37 +9,23 @@ export const metadata: Metadata = {
 };
 
 /**
- * The methodology page — the one-second pitch. Numbers are read live from seed/calibration.json
- * (written by `npm run calibrate` off the corpus on disk) so the page cannot drift from the model.
- * Same loader pattern as src/app/audit/page.tsx.
+ * The methodology page — the one-second pitch. Every number is read from TRUST_V5 (the frozen, measured
+ * priors the grade itself uses: scripts/calibrate-v5.ts), so the page cannot drift from the model.
  */
-interface Calibration {
-  generated_from: string;
-  base_rates: Record<string, number>;
-}
-
-function calibration(): Calibration | null {
-  try {
-    return JSON.parse(readFileSync(path.join(process.cwd(), "seed", "calibration.json"), "utf8"));
-  } catch {
-    return null;
-  }
-}
 
 const pc = (x: number, d = 0) => `${(x * 100).toFixed(d)}%`;
 
 // Mirrors THE SCALE on src/app/page.tsx — same titles, same colours.
 const SCALE = [
-  ["S", "Chad", "text-green-400", "green", "honest, and the settled calls are not a wipeout"],
-  ["A", "Solid", "text-green-400", "green", "cleaner than most, and the picks hold up"],
-  ["B", "Fair", "text-lime-400", "lime", "fair on integrity, and the calls are not a wipeout"],
-  ["C", "Coinflip", "text-amber-400", "amber", "average, or honest calls that mostly lose"],
-  ["D", "Exit Liquidity", "text-orange-400", "orange", "they sell into the room they filled"],
-  ["F", "Larper", "text-red-400", "red", "your bags funded their exit, repeatedly"],
+  ["S", "Chad", "text-green-400", "green", `rarely sells into you, and followers did clearly better than usual (${TRUST_V5.minCalls.S}+ settled calls)`],
+  ["A", "Solid", "text-green-400", "green", `followers did better than usual (${TRUST_V5.minCalls.A}+ settled calls)`],
+  ["B", "Fair", "text-lime-400", "lime", "about as good as a typical caller for the people who follow"],
+  ["C", "Coinflip", "text-amber-400", "amber", `below typical for followers, or none of ${TRUST_V5.wipeoutCalls}+ calls could have doubled`],
+  ["D", "Exit Liquidity", "text-orange-400", "orange", "sells into their followers more than most callers"],
+  ["F", "Larper", "text-red-400", "red", "sells into their followers twice as often as most, or worse"],
 ] as const;
 
 export default function MethodologyPage() {
-  const cal = calibration();
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10">
@@ -70,6 +54,11 @@ export default function MethodologyPage() {
             karma scores the opposite thing:{" "}
             <span className="text-green-400">whether following someone tends to hurt you.</span>
           </p>
+          <p className="mt-3 serif text-[14px] leading-relaxed text-zinc-400">
+            pump.fun&apos;s callout rewards now pay callers when their followers profit. a payout can&apos;t show
+            the other half: whether the caller sold into you. karma shows it call by call, each one tied to the
+            transaction.
+          </p>
         </div>
       </section>
 
@@ -85,8 +74,8 @@ export default function MethodologyPage() {
         <Step
           n="2"
           tint="red"
-          head="grade the conduct and the calls"
-          body="do they dump on you, or send you into a coin that dies on arrival? and once a call settles, did it lose or actually run? both move the letter."
+          head="two questions, kept apart"
+          body="did they sell into you? timed from their own trades against the moment they called. and what did following them do to your money? neither answer rescues the other."
         />
         <Step
           n="3"
@@ -100,28 +89,32 @@ export default function MethodologyPage() {
       <p className="silk mt-8 text-[10px] tracking-[0.08em] text-zinc-500">
         THE MARKET WE AUDITED
       </p>
-      {cal ? (
+      {(
         <>
           <div className="mt-3 grid grid-cols-3 gap-3">
             <Stat
               tint="red"
-              v={pc(cal.base_rates.rug)}
-              k="of called coins collapse ≥80% within 24h"
+              v={pc(TRUST_V5.sold.p)}
+              k="of calls, the caller sells into their own followers within 30 minutes"
             />
             <Stat
               tint="red"
-              v={pc(cal.base_rates.dump)}
-              k="of calls, the caller dumps into their own followers"
+              v={pc(TRUST_V5.bad.p)}
+              k="of calls cost the follower money, or went nowhere"
             />
             <Stat
               tint="green"
-              v={pc(cal.base_rates.win)}
+              v={pc(TRUST_V5.win.p)}
               k="of calls ever offer a clean 2×"
             />
           </div>
           <div className="mt-3 ink-box px-4 py-3">
             <p className="serif text-[15px] leading-relaxed text-zinc-300">
-              measured across <strong className="text-foreground">{cal.generated_from}</strong>.
+              measured across{" "}
+              <strong className="text-foreground">
+                {TRUST_V5.corpus.wallets} callers and {TRUST_V5.corpus.calls.toLocaleString()} settled calls
+              </strong>
+              .
               read that and you want to call everyone a scammer.{" "}
               <strong className="text-foreground">don&apos;t.</strong> this is the asset class, not
               the crime. that&apos;s why we score against the market,{" "}
@@ -132,30 +125,28 @@ export default function MethodologyPage() {
             </p>
           </div>
         </>
-      ) : (
-        <p className="mt-3 text-sm text-zinc-500">the audit is being recomputed. check back shortly.</p>
       )}
 
-      {/* 4 · HOW IT SCORES — integrity, then how the settled calls turned out. */}
+      {/* 4 · HOW IT SCORES — two axes, kept apart. */}
       <p className="silk mt-8 text-[10px] tracking-[0.08em] text-zinc-500">
-        HOW IT SCORES — INTEGRITY, THEN THE SETTLED CALLS
+        HOW IT SCORES — TWO QUESTIONS, NEITHER RESCUES THE OTHER
       </p>
       <div className="mt-3 space-y-3">
         <Sin
-          tag="DUMP"
-          weight="integrity — weighted heaviest"
-          body="they took profit, then the price fell ≥50% on whoever still held. clean profit-taking into a coin that survives is never a dump."
+          tag="SOLD INTO YOU"
+          weight="honesty — weighted heaviest, and it floors the letter on its own"
+          body={`callers buy a minute or two before they post. we read their own trades: if half their bag is gone within 30 minutes of the call, at a profit, the people buying the call were their exit. ${pc(TRUST_V5.sold.p)} of calls look like that. it is the most consistent thing a caller does: the ones who do it keep doing it.`}
         />
         <Sin
-          tag="RUG"
-          weight="integrity — dead on arrival"
-          body="the coin gave nobody a real window to get out ahead. it was never meant to run, you were always the exit."
-        />
-        <Sin
-          tag="CALLS"
+          tag="YOUR MONEY"
           tint="amber"
-          weight="outcome — loss rate, then the 2× rate"
-          body={`a settled call that lost, and was not a dump or a rug, counts against the letter. so does a thin 2× rate. both are shrunk toward the usual rate the same way dumps are: ${pc(TRUST_PRIORS.loss.p)} of settled calls lose, ${pc(TRUST_PRIORS.win.p)} offer a 2×. a short record is pulled toward those rates, and the band on the score widens while the sample is thin.`}
+          weight="money — bad calls against 2× shots"
+          body={`a call is bad for you if you were down a day later, it collapsed with no chance to get out, or it went quiet: nobody traded after the call. ${pc(TRUST_V5.bad.p)} of calls are bad, ${pc(TRUST_V5.win.p)} offer a 2×. a caller who rode a rug down with you lands here, as a bad picker, not a dumper.`}
+        />
+        <Sin
+          tag="FLOORS"
+          weight="caps, never boosts"
+          body={`selling into followers at ${TRUST_V5.soldFloor.d}× the usual rate caps the letter at D, at ${TRUST_V5.soldFloor.f}× at F. no 2× in ${TRUST_V5.wipeoutCalls}+ calls caps it at C. an S takes ${TRUST_V5.minCalls.S} settled calls and an A takes ${TRUST_V5.minCalls.A}: a short hot streak isn't a record.`}
         />
       </div>
 
@@ -163,21 +154,20 @@ export default function MethodologyPage() {
       <div className="mt-3 border-2 border-green-500/40 bg-green-500/10 px-4 py-4">
         <p className="silk text-[10px] tracking-[0.08em] text-green-400">THE FAIRNESS RULE</p>
         <p className="mt-2 serif text-[16px] leading-relaxed text-zinc-200">
-          a coin that ran and gave you a{" "}
+          dying isn&apos;t the crime — almost everything here dies. a caller who{" "}
+          <strong className="text-green-400">rode it down with you</strong> is graded as a bad picker,
+          never as a dumper. a coin that ran and gave you a{" "}
           <strong className="text-green-400">real window to sell at a profit</strong> before it died
-          is <strong className="text-green-400">not</strong> scored as a rug. dying isn&apos;t the
-          crime — almost everything here dies. dumping and dead-on-arrival are the integrity
-          penalties. a separate read asks whether the settled calls lost or doubled.
+          doesn&apos;t count against the caller at all.
         </p>
       </div>
 
       <p className="mt-3 serif text-[13px] leading-relaxed text-zinc-500">
-        someone can dump nobody and still grade down. zero dumps with a book that mostly loses is
-        an honest record and a bad one, and the letter says both. a caller at the usual dump, rug,
-        loss and 2× rates scores about the same as the old integrity-only grade. the typical
-        settled return is on the card and is not part of the letter: the middle call in this corpus
-        is down {pc(Math.abs(TRUST_PRIORS.typicalReturn.median))}, so a string of small losses can
-        sit above that middle and still be a wipeout.
+        every rate is pulled toward the usual rate in proportion to how thin the record is, so a
+        five-call streak can&apos;t mint a star, and the band on the score widens while the sample is
+        thin. a caller at every usual rate scores {TRUST_V5.normKarma}, a B. the typical settled return is
+        on the card and is not part of the letter: the middle call in this corpus is down{" "}
+        {pc(Math.abs(TRUST_PRIORS.typicalReturn.median))}.
       </p>
 
       {/* 5 · THE GRADE SCALE — the bam payoff. */}

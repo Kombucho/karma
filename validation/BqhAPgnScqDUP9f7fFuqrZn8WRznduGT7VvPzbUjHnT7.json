@@ -2,7 +2,7 @@
   "handle": "NRv_gg",
   "wallet": "BqhAPgnScqDUP9f7fFuqrZn8WRznduGT7VvPzbUjHnT7",
   "computed_at": 1790064736,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 7,
@@ -13,7 +13,8 @@
     "no_price_data": 1,
     "caller_book": 6,
     "dumped_before_rug": 1,
-    "held_through_rug": 2
+    "held_through_rug": 2,
+    "exit_timed": 2
   },
   "score": {
     "wallet": "BqhAPgnScqDUP9f7fFuqrZn8WRznduGT7VvPzbUjHnT7",
@@ -37,10 +38,10 @@
     ],
     "unproven": false,
     "karma_score": 47,
-    "grade": "B",
-    "title": "Fair",
+    "grade": "C",
+    "title": "Coinflip",
     "confidence": "low",
-    "verdict": "1 dump, 2 rugs in 6 calls. 0 of 6 calls lost, 1 of 6 doubled.",
+    "verdict": "Sold into you on 1 of 6 calls, about the norm. 5 of 6 cost followers money, 1 could have doubled.",
     "coverage": {
       "scored": 6,
       "incomplete": 0,
@@ -48,7 +49,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.2984172271556882,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -64,7 +65,7 @@
       "name": "ALLINU",
       "logo_url": "https://cdn.dexscreener.com/cms/images/TMfSbMdr3iQZEVTD?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -114,7 +115,13 @@
       "caller_pnl_usd": -11244.9285169005,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -2893,
+        "half_out_s": 9201,
+        "sell_vs_buy": 0.5243437837585683
+      }
     },
     {
       "mint": "0x4a72b9702f991b790788f8afa9e7112541f4e8f8",
@@ -226,7 +233,13 @@
       "caller_pnl_usd": -216.28111319069131,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -742,
+        "half_out_s": 20193,
+        "sell_vs_buy": 1.1562699256512399
+      }
     },
     {
       "mint": "0xab35d04e1ee39c789c4a65d522417b3c7f2e4723",
@@ -449,35 +462,39 @@
   ],
   "trust": {
     "karma": 47,
-    "grade": "B",
-    "title": "Fair",
+    "grade": "C",
+    "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 6,
-    "dump_rate": 0.19028620334089502,
+    "dump_rate": 0.18505838446051867,
     "rug_rate": 0.26583940819681423,
     "dump_rate_observed": 0.16666666666666666,
     "rug_rate_observed": 0.3333333333333333,
-    "dump_vs_market": 0.9562120770899247,
+    "dump_vs_market": 0.9441754309210136,
     "rug_vs_market": 1.0591211481944791,
-    "loss_rate": 0.0943579845843464,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.5156174021002535,
-    "win_rate": 0.2425530252348203,
-    "win_vs_market": 0.9474727548235168,
+    "loss_rate": 0.1750884175676375,
+    "loss_rate_observed": 0.16666666666666666,
+    "loss_vs_market": 0.9567673091127732,
+    "bad_rate": 0.7589646407449353,
+    "bad_rate_observed": 0.8333333333333334,
+    "bad_vs_market": 1.0312019575338796,
+    "quiet": 0,
+    "win_rate": 0.2412501423027167,
+    "win_vs_market": 0.9611559454291503,
     "typical_return": -0.5890744814511483,
-    "karma_low": 22,
-    "karma_high": 72,
-    "evidence_weight": 0.26949886574551457,
+    "karma_low": 14,
+    "karma_high": 80,
+    "evidence_weight": 0.37300962066413623,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0.16666666666666666,
-      "vs_market": 0.6510416666666666,
-      "reliability": 0.2
+      "vs_market": 0.6640106241699867,
+      "reliability": 0.34
     },
-    "verdict": "1 dump, 2 rugs in 6 calls. 0 of 6 calls lost, 1 of 6 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 1 of 6 calls, about the norm. 5 of 6 cost followers money, 1 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1790064736
   },
   "identity": {

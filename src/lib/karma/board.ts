@@ -1,4 +1,5 @@
 import { SCORING } from "./scoring.config";
+import { scoredTrust } from "./engine/rules";
 import type { BoardRow } from "./data";
 
 /**
@@ -12,10 +13,11 @@ export const PASS_LINE = SCORING.trustGrades.C;
 
 // Loose on purpose: validation files, stored live reports and the light board projection all fit.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyReport = { wallet: string; handle?: string | null; computed_at?: number | null; trust?: any; score?: any; behavior?: any };
+type AnyReport = { wallet: string; handle?: string | null; computed_at?: number | null; trust?: any; score?: any; behavior?: any; tokens?: any[] };
 
 export function rowFromReport(d: AnyReport): BoardRow {
-  const t = d.trust;
+  // A record graded before v5 (live store, older files) is re-graded from its own calls, so every row speaks v5.
+  const t = d.trust && d.trust.bad_rate_observed == null ? (scoredTrust(d.tokens ?? []) ?? d.trust) : d.trust;
   const s = d.score ?? {};
   return {
     handle: d.handle ?? null,
@@ -26,9 +28,12 @@ export function rowFromReport(d: AnyReport): BoardRow {
     grade: t?.grade ?? null,
     title: t?.title ?? null,
     n: t?.n ?? 0,
-    dumps: s.dumps ?? 0,
-    rugs: s.rugs ?? 0,
-    wins: s.wins ?? 0,
+    // Counts from the trust block (the same settled calls the grade read), falling back to the old score counts.
+    dumps: t ? Math.round(t.dump_rate_observed * t.n) : s.dumps ?? 0,
+    rugs: t ? Math.round(t.rug_rate_observed * t.n) : s.rugs ?? 0,
+    wins: t ? Math.round((t.opportunity?.two_x_rate ?? 0) * t.n) : s.wins ?? 0,
+    bads: t?.bad_rate_observed != null ? Math.round(t.bad_rate_observed * t.n) : 0,
+    badVsMarket: t?.bad_vs_market ?? null,
     dumpVsMarket: t?.dump_vs_market ?? null,
     rugVsMarket: t?.rug_vs_market ?? null,
     dumpRate: t?.dump_rate ?? null,

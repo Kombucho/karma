@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import path from "node:path";
-import { GRADE_TITLES, TRUST_PRIORS } from "./scoring.config";
+import { GRADE_TITLES, TRUST_V5 } from "./scoring.config";
 import type { Grade, Label } from "./types";
 import { getStoredCallerReport, listStoredBoardReports } from "./caller-store";
 import { mergeRows, rowFromReport, splitBoard } from "./board";
@@ -27,7 +27,7 @@ export const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 export interface BoardRow {
   handle: string | null;
   wallet: string;
-  /** v3 trust score, 0–100. Null = no public record to score. */
+  /** Trust score (v5), 0–100. Null = no public record to score. */
   karma: number | null;
   karma_low: number | null;
   karma_high: number | null;
@@ -37,6 +37,9 @@ export interface BoardRow {
   dumps: number;
   rugs: number;
   wins: number;
+  /** v5 money axis: settled calls that cost the follower or went nowhere. */
+  bads: number;
+  badVsMarket: number | null;
   /** Shrunk rates as a multiple of the market's own. 1.0 = exactly average. */
   dumpVsMarket: number | null;
   rugVsMarket: number | null;
@@ -93,7 +96,7 @@ export interface Trust {
   priors_version: string;
   as_of: number;
   /** Set when a floor, not the karma band, decided the letter. */
-  floor?: "integrity" | "outcome" | null;
+  floor?: "integrity" | "outcome" | "wipeout" | "record" | null;
   loss_rate?: number;
   loss_rate_observed?: number;
   loss_vs_market?: number;
@@ -132,6 +135,10 @@ export interface TokenReceipt {
   // the opportunity `label` (WIN/NEUTRAL/LOSS = did the call offer a reachable 2x shot).
   rugged?: boolean;
   dumped?: boolean;
+  price_1h?: number | null;
+  price_24h?: number | null;
+  /** The caller's own exit timed against the call (engine/exit.ts). Absent when their trades couldn't be read. */
+  caller_exit?: { act: string; first_buy_s: number | null; half_out_s: number | null; sell_vs_buy: number | null };
 }
 
 export interface WalletReport {
@@ -353,7 +360,7 @@ function freshenTrust(report: WalletReport): WalletReport {
   if (!t) return report;
   return {
     ...report,
-    trust: { ...t, model: "trust-v4", priors_version: TRUST_PRIORS.version, as_of: report.computed_at },
+    trust: { ...t, model: "trust-v5", priors_version: TRUST_V5.version, as_of: report.computed_at },
     score: report.score
       ? { ...report.score, karma_score: t.karma, grade: t.grade, title: t.title, verdict: t.verdict, confidence: t.confidence }
       : report.score,

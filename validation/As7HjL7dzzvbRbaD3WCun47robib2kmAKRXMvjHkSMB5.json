@@ -2,7 +2,7 @@
   "handle": "ottabag",
   "wallet": "As7HjL7dzzvbRbaD3WCun47robib2kmAKRXMvjHkSMB5",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
@@ -13,7 +13,8 @@
     "no_price_data": 24,
     "caller_book": 34,
     "dumped_before_rug": 5,
-    "held_through_rug": 9
+    "held_through_rug": 9,
+    "exit_timed": 2
   },
   "score": {
     "wallet": "As7HjL7dzzvbRbaD3WCun47robib2kmAKRXMvjHkSMB5",
@@ -36,11 +37,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 40,
+    "karma_score": 49,
     "grade": "C",
     "title": "Coinflip",
-    "confidence": "medium",
-    "verdict": "7 dumps, 13 rugs in 34 calls. 4 of 34 calls lost, 8 of 34 doubled.",
+    "confidence": "high",
+    "verdict": "Sold into you on 6 of 34 calls, about the norm. 26 of 34 cost followers money, 8 could have doubled.",
     "coverage": {
       "scored": 34,
       "incomplete": 2,
@@ -54,7 +55,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v4"
+    "model": "trust-v5"
   },
   "tokens": [
     {
@@ -63,7 +64,7 @@
       "name": "Official Soulja Boy",
       "logo_url": "https://cdn.dexscreener.com/cms/images/T43OHrGNR8mOPPhC?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -111,7 +112,15 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 463.2572045179181,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "out_first",
+        "first_buy_s": -3843,
+        "half_out_s": 6403,
+        "sell_vs_buy": 1.7147219632489883
+      },
+      "held_through_rug": false,
+      "dumped": false
     },
     {
       "mint": "8oiqV7E5wNEPYuBkBaTQoDYh6CZgGRfKLQrCuEY7pump",
@@ -169,7 +178,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -785.4508988395256,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -106,
+        "half_out_s": 606,
+        "sell_vs_buy": 0.6668666720265508
+      },
+      "dumped": false
     },
     {
       "mint": "Fs4p664NY13ZXARqXPheBYVnopBjX3398Pz3tk5npump",
@@ -3258,36 +3274,40 @@
     }
   ],
   "trust": {
-    "karma": 40,
+    "karma": 49,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 34,
-    "dump_rate": 0.20365546157078393,
+    "dump_rate": 0.1809383160529242,
     "rug_rate": 0.3238670116643969,
-    "dump_rate_observed": 0.20588235294117646,
+    "dump_rate_observed": 0.17647058823529413,
     "rug_rate_observed": 0.38235294117647056,
-    "dump_vs_market": 1.0233942792501705,
+    "dump_vs_market": 0.9231546737394092,
     "rug_vs_market": 1.2903068193800673,
     "loss_rate": 0.1279821634262976,
     "loss_rate_observed": 0.11764705882352941,
     "loss_vs_market": 0.6993560842967081,
-    "win_rate": 0.2456257407378299,
-    "win_vs_market": 0.959475549757148,
+    "bad_rate": 0.7542667545067976,
+    "bad_rate_observed": 0.7647058823529411,
+    "bad_vs_market": 1.0248189599277142,
+    "quiet": 0,
+    "win_rate": 0.24431649468470312,
+    "win_vs_market": 0.9733724887836778,
     "typical_return": -0.5903720215412289,
-    "karma_low": 24,
-    "karma_high": 56,
-    "evidence_weight": 0.6764345872079215,
-    "confidence": "medium",
+    "karma_low": 26,
+    "karma_high": 72,
+    "evidence_weight": 0.7712308045189408,
+    "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.23529411764705882,
-      "vs_market": 0.9191176470588235,
-      "reliability": 0.2
+      "vs_market": 0.9374267635340989,
+      "reliability": 0.34
     },
-    "verdict": "7 dumps, 13 rugs in 34 calls. 4 of 34 calls lost, 8 of 34 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 6 of 34 calls, about the norm. 26 of 34 cost followers money, 8 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791887041
   },
   "identity": {

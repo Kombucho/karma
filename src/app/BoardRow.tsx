@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { BoardRow as Row } from "@/lib/karma/data";
 import type { Grade } from "@/lib/karma/types";
-import { GRADE_STYLE, karmaColor, rate, shortWallet, vsMarket, vsMarketColor } from "@/lib/karma/grade-ui";
+import { GRADE_STYLE, karmaColor, shortWallet, vsMarketColor } from "@/lib/karma/grade-ui";
 
 /**
  * Behavioural buckets for wallets with no callout record. A wallet that never shills cannot
@@ -82,10 +82,10 @@ export default function BoardRow({
           </>
         ) : (
           <>
-            <Stat label="dump" value={vsMarket(row.dumpVsMarket)} accent={vsMarketColor(row.dumpVsMarket)} />
-            <Stat label="rug" value={vsMarket(row.rugVsMarket)} accent={vsMarketColor(row.rugVsMarket)} />
-            <Stat label="2× shots" value={rate(row.twoXRate)} accent="text-zinc-500" />
-            <Stat label="calls" value={String(row.n)} />
+            {/* Counts, not multiples: what the receipts say, coloured against the norm (v5's two axes). */}
+            <Stat label="sold into" value={`${row.dumps}/${row.n}`} accent={vsMarketColor(row.dumpVsMarket)} />
+            <Stat label="cost you" value={`${row.bads}/${row.n}`} accent={vsMarketColor(row.badVsMarket)} />
+            <Stat label="2× shots" value={`${row.wins}/${row.n}`} accent="text-zinc-500" />
           </>
         )}
       </div>
@@ -107,7 +107,7 @@ export default function BoardRow({
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
-    <div className="w-10">
+    <div className="w-12">
       <div className={`font-medium ${accent ?? "text-zinc-300"}`}>{value}</div>
       <div className="text-[10px] uppercase tracking-wide text-zinc-600">{label}</div>
     </div>

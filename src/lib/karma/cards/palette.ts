@@ -48,6 +48,8 @@ export const TONE_FILL: Record<string, string> = {
   win: "#7dae2f",
   /** A settled call that lost money. Not the held grey, and not a dump. */
   loss: "#5b7c99",
+  /** Nobody traded after the call: a miss. A dim grey, darker than held so the two never read as one. */
+  quiet: "#57524a",
   /** Settled, and nothing much happened. A solid grey, darker than a loss and lighter than the ground. */
   flat: "#8a8478",
   /** Not settled, or no outcome stored. A blue, never the held grey and never the win green. */

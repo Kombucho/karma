@@ -2,7 +2,7 @@
   "handle": "adiosdavid",
   "wallet": "2wGvJFgAXYghGT1ZySYZHxEppJX8jY9RpH4qGD6dvj4f",
   "computed_at": 1790064736,
-  "config_version": "v1-defaults-callout-24h-opp-trust-v4",
+  "config_version": "v1-defaults-callout-24h-opp-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 5,
@@ -13,7 +13,8 @@
     "no_price_data": 0,
     "caller_book": 5,
     "dumped_before_rug": 0,
-    "held_through_rug": 0
+    "held_through_rug": 0,
+    "exit_timed": 3
   },
   "score": {
     "wallet": "2wGvJFgAXYghGT1ZySYZHxEppJX8jY9RpH4qGD6dvj4f",
@@ -41,11 +42,11 @@
       "5UUH9RTDiSpq6HKS6bp4NdU9PNJpXRXuiw6ShBTBhgH2"
     ],
     "unproven": false,
-    "karma_score": 58,
-    "grade": "A",
-    "title": "Solid",
+    "karma_score": 62,
+    "grade": "B",
+    "title": "Fair",
     "confidence": "low",
-    "verdict": "0 dumps, 0 rugs in 5 calls. 0 of 5 calls lost, 1 of 5 doubled.",
+    "verdict": "Never sold into you in 5 calls. 3 of 5 cost followers money, 1 could have doubled.",
     "coverage": {
       "scored": 5,
       "incomplete": 0,
@@ -53,7 +54,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.0407527917380557,
-    "model": "trust-v4",
+    "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
       "karma_score": null,
@@ -69,7 +70,7 @@
       "name": "baton",
       "logo_url": "https://cdn.dexscreener.com/cms/images/9nrLv-ulY69PhjgY?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -119,7 +120,13 @@
       "caller_pnl_usd": 0,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -246398,
+        "half_out_s": 787802,
+        "sell_vs_buy": 0.19086916258907535
+      }
     },
     {
       "mint": "BLLieANeMifThH5gBeKRaNixYJPkf7fuM13VZfJ5STNK",
@@ -127,7 +134,7 @@
       "name": "XBT",
       "logo_url": "https://cdn.dexscreener.com/cms/images/s-iCbYFQKWvEprbA?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "WIN",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -177,7 +184,13 @@
       "caller_pnl_usd": 589.3335764483254,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "took_profit",
+        "first_buy_s": -19042,
+        "half_out_s": 948594,
+        "sell_vs_buy": 1.0394777458110396
+      }
     },
     {
       "mint": "BRZ5aeJCDuruA42V1CntqKvofa2G7DS3yyxx1pZEpump",
@@ -235,7 +248,13 @@
       "caller_pnl_usd": 0,
       "caller_likely_lost": false,
       "dumped": false,
-      "rugged": false
+      "rugged": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -3809,
+        "half_out_s": 1724947,
+        "sell_vs_buy": 0.9656018400731285
+      }
     },
     {
       "mint": "PZUbFxtuydyLP2JEwCmvWc1p1NHxWsqBYuEoVbcnQA3",
@@ -355,36 +374,40 @@
     }
   ],
   "trust": {
-    "karma": 58,
-    "grade": "A",
-    "title": "Solid",
+    "karma": 62,
+    "grade": "B",
+    "title": "Fair",
     "grade_floored": false,
     "floor": null,
     "n": 5,
-    "dump_rate": 0.1522062964242529,
+    "dump_rate": 0.13103642202885762,
     "rug_rate": 0.21213316160471848,
     "dump_rate_observed": 0,
     "rug_rate_observed": 0,
-    "dump_vs_market": 0.7648557609258939,
+    "dump_vs_market": 0.6685531736166205,
     "rug_vs_market": 0.8451520382658106,
-    "loss_rate": 0.10264452122630892,
-    "loss_rate_observed": 0,
-    "loss_vs_market": 0.5608990230945843,
-    "win_rate": 0.24879469689691613,
-    "win_vs_market": 0.9718542847535786,
+    "loss_rate": 0.19046471660739206,
+    "loss_rate_observed": 0.2,
+    "loss_vs_market": 1.04079080113329,
+    "bad_rate": 0.708165826183771,
+    "bad_rate_observed": 0.6,
+    "bad_vs_market": 0.9621818290540367,
+    "quiet": 0,
+    "win_rate": 0.2459899989927043,
+    "win_vs_market": 0.9800398366243199,
     "typical_return": -0.04961328438830315,
-    "karma_low": 28,
-    "karma_high": 88,
-    "evidence_weight": 0.23514423907410606,
+    "karma_low": 17,
+    "karma_high": 100,
+    "evidence_weight": 0.3314468263833795,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0.2,
-      "vs_market": 0.78125,
-      "reliability": 0.2
+      "vs_market": 0.7968127490039841,
+      "reliability": 0.34
     },
-    "verdict": "0 dumps, 0 rugs in 5 calls. 0 of 5 calls lost, 1 of 5 doubled.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Never sold into you in 5 calls. 3 of 5 cost followers money, 1 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1790064736
   },
   "identity": {

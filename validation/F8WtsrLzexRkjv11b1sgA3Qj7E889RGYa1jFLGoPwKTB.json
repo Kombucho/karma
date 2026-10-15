@@ -2,7 +2,7 @@
   "handle": "kayz_ce",
   "wallet": "F8WtsrLzexRkjv11b1sgA3Qj7E889RGYa1jFLGoPwKTB",
   "computed_at": 1791887041,
-  "config_version": "v1-defaults-callout-24h-trust-v4",
+  "config_version": "v1-defaults-callout-24h-trust-v5",
   "scan": {
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 17,
@@ -13,7 +13,8 @@
     "no_price_data": 3,
     "caller_book": 14,
     "dumped_before_rug": 7,
-    "held_through_rug": 4
+    "held_through_rug": 4,
+    "exit_timed": 9
   },
   "score": {
     "wallet": "F8WtsrLzexRkjv11b1sgA3Qj7E889RGYa1jFLGoPwKTB",
@@ -40,11 +41,11 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "karma_score": 26,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "karma_score": 20,
+    "grade": "F",
+    "title": "Larper",
     "confidence": "medium",
-    "verdict": "Dumped into their own buyers on 7 of 14 calls.",
+    "verdict": "Sold into you on 7 of 14 calls. None of 14 could have doubled, 8 died, 2 went quiet.",
     "coverage": {
       "scored": 14,
       "incomplete": 0,
@@ -58,7 +59,7 @@
       "title": "Exit Liquidity",
       "config_version": "v1-defaults-callout-24h"
     },
-    "model": "trust-v4"
+    "model": "trust-v5"
   },
   "tokens": [
     {
@@ -67,7 +68,7 @@
       "name": "Solamians",
       "logo_url": "https://cdn.dexscreener.com/cms/images/zFGD8pChgc2MCrnl?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -114,7 +115,15 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 127.5684054994141,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "out_first",
+        "first_buy_s": -7955,
+        "half_out_s": 7594,
+        "sell_vs_buy": 1.2475026873382016
+      },
+      "held_through_rug": false,
+      "dumped": false
     },
     {
       "mint": "HbXn9Lcug7KrXxLr6TrKFe1pymCmqbVb3kbP9N1Kpump",
@@ -173,7 +182,7 @@
       "name": "Reggie",
       "logo_url": "https://cdn.dexscreener.com/cms/images/b_hxUdSYZx-yBtf2?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -220,7 +229,15 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 8.168058507386492,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -861,
+        "half_out_s": 349,
+        "sell_vs_buy": 0.9939709280294182
+      },
+      "held_through_rug": true,
+      "dumped": false
     },
     {
       "mint": "3oWMKX9zHEzfd7ppKTk7yENPucWSKMPRJChKrnmHpump",
@@ -228,7 +245,7 @@
       "name": "Attention Coin",
       "logo_url": "https://cdn.dexscreener.com/cms/images/8YnZwmw2rv8z5st9?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "NEUTRAL",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -275,7 +292,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 5.802314645243556,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -23,
+        "half_out_s": 553,
+        "sell_vs_buy": 1.0231515072001305
+      },
+      "dumped": true
     },
     {
       "mint": "7cho9SVzHET2v2WT7LXgM79g3txV6Zz6sgPg61iRpump",
@@ -332,7 +356,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -370.72219783653816,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -12,
+        "half_out_s": 422,
+        "sell_vs_buy": 0.5993259646710545
+      },
+      "dumped": false
     },
     {
       "mint": "EXiQMqzNRBMwdC68e42ErHjWoQSQzXTwjYWDMXvTpump",
@@ -387,7 +418,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 126.13421409491416,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -132,
+        "half_out_s": 35,
+        "sell_vs_buy": 1.3911032876294922
+      },
+      "dumped": true
     },
     {
       "mint": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
@@ -442,7 +480,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": -55.449751058985264,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -108,
+        "half_out_s": 3436,
+        "sell_vs_buy": 0.9679037733829869
+      },
+      "dumped": false
     },
     {
       "mint": "DxVMvkFeTcmsa4PSDbiaTnW7a5rA1dX4TWfxWyftpump",
@@ -450,7 +495,7 @@
       "name": "Wildin Pigger",
       "logo_url": "https://cdn.dexscreener.com/cms/images/Ro8pkhwXEj8OfFgx?width=800&height=800&quality=95&format=auto",
       "status": "scored",
-      "label": "RUG",
+      "label": "DUMP",
       "notes": [
         "24h trajectory from GeckoTerminal",
         "caller held/lost through the rug — victim, not dumper"
@@ -499,7 +544,13 @@
       "caller_exited": true,
       "caller_pnl_usd": -110.2651855855115,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -39,
+        "half_out_s": 571,
+        "sell_vs_buy": 1.2665057981092287
+      },
+      "dumped": true
     },
     {
       "mint": "7CWUYu169uBLva1PEjWXG2m12XU5nFe2dR454FmCpump",
@@ -554,7 +605,14 @@
       "caller_book": true,
       "caller_exited": true,
       "caller_pnl_usd": 105.28324659421557,
-      "caller_likely_lost": false
+      "caller_likely_lost": false,
+      "caller_exit": {
+        "act": "sold_into",
+        "first_buy_s": -99,
+        "half_out_s": 430,
+        "sell_vs_buy": 1.3290028862551326
+      },
+      "dumped": true
     },
     {
       "mint": "8zY9N1nwS8p2UvmtV65euwpMuDGgwGfyvmHJeGW2pump",
@@ -611,7 +669,14 @@
       "caller_exited": true,
       "caller_pnl_usd": -344.8535606041753,
       "caller_likely_lost": false,
-      "held_through_rug": true
+      "held_through_rug": true,
+      "caller_exit": {
+        "act": "rode",
+        "first_buy_s": -1073,
+        "half_out_s": -780,
+        "sell_vs_buy": 0.6451343931202294
+      },
+      "dumped": false
     },
     {
       "mint": "3ENSPxghg4nKdvZ3RyfTHNf4FGuk4Yb8HFgnjeEunYTK",
@@ -1002,36 +1067,40 @@
     }
   ],
   "trust": {
-    "karma": 26,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "karma": 20,
+    "grade": "F",
+    "title": "Larper",
     "grade_floored": false,
     "floor": null,
     "n": 14,
-    "dump_rate": 0.3382434384197591,
+    "dump_rate": 0.3727047356869164,
     "rug_rate": 0.35964685264286594,
     "dump_rate_observed": 0.5,
     "rug_rate_observed": 0.5714285714285714,
-    "dump_vs_market": 1.6997157709535633,
+    "dump_vs_market": 1.901554773912839,
     "rug_vs_market": 1.432855986624964,
     "loss_rate": 0.10638218118041978,
     "loss_rate_observed": 0.07142857142857142,
     "loss_vs_market": 0.5813233944285234,
-    "win_rate": 0.1811153357551985,
-    "win_vs_market": 0.7074817802937441,
+    "bad_rate": 0.846558054944003,
+    "bad_rate_observed": 1,
+    "bad_vs_market": 1.1502147485652217,
+    "quiet": 2,
+    "win_rate": 0.1923337898370852,
+    "win_vs_market": 0.766270079032212,
     "typical_return": -0.9232896399935222,
-    "karma_low": 11,
-    "karma_high": 41,
-    "evidence_weight": 0.46260278544770467,
+    "karma_low": 6,
+    "karma_high": 34,
+    "evidence_weight": 0.5812655779174881,
     "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0,
       "vs_market": 0,
-      "reliability": 0.2
+      "reliability": 0.34
     },
-    "verdict": "Dumped into their own buyers on 7 of 14 calls.",
-    "model": "trust-v4",
-    "priors_version": "trust-v4-outcomes-2026-10",
+    "verdict": "Sold into you on 7 of 14 calls. None of 14 could have doubled, 8 died, 2 went quiet.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5-two-axes-2026-10-15",
     "as_of": 1791887041
   },
   "identity": {

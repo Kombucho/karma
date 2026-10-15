@@ -36,9 +36,9 @@ const TRY_FIXED = [
 
 const FIVE = [
   { n: "01", t: "THE CALL", d: "you bought when they called. did the coin give room to sell at a real profit before it turned? that window is the call, measured not vibed." },
-  { n: "02", t: "THE DUMP", d: "they took that profit by selling into the buyers they called in, and left you the bag. the karma-defining event." },
-  { n: "03", t: "THE RUG", d: "the coin round-tripped ≥80% off its peak in a day. dev, cabal or nobody pocketed it, you got wrecked either way." },
-  { n: "04", t: "VS THE TRENCHES", d: "45% of called coins rug on their own, so every rate is a multiple of that. 2.97× means they dump three times the average caller." },
+  { n: "02", t: "SOLD INTO YOU", d: "they were in before they posted, and half their bag was gone within 30 minutes of the call, at a profit. your buy was their exit. timed from their own trades." },
+  { n: "03", t: "YOUR MONEY", d: "down a day later, dead with no way out, or the call went quiet and nobody bought. a caller who rode it down with you is a bad picker, not a dumper." },
+  { n: "04", t: "VS THE TRENCHES", d: "3 in 4 calls cost followers money and 1 in 5 get sold into, so every record is read against that, never against zero." },
   { n: "05", t: "EVIDENCE WEIGHT", d: "thin records pull toward the trench average by how much could be luck. nobody buys an A on one good week." },
 ];
 
@@ -130,10 +130,10 @@ export default async function Home({
           <ul className="space-y-2.5">
             {(
               [
-                ["S", "Chad", "text-green-400", "honest, and the settled calls are not a wipeout"],
-                ["A", "Solid", "text-green-400", "cleaner than most, and the picks hold up"],
-                ["B", "Fair", "text-lime-400", "fair on integrity, and the calls are not a wipeout"],
-                ["C", "Coinflip", "text-amber-400", "average, or honest calls that mostly lose"],
+                ["S", "Chad", "text-green-400", "rarely sells into you, and followers did clearly better than usual"],
+                ["A", "Solid", "text-green-400", "followers did better than usual"],
+                ["B", "Fair", "text-lime-400", "about as good as a typical caller for followers"],
+                ["C", "Coinflip", "text-amber-400", "below typical for followers, or nothing ever hit"],
                 ["D", "Exit Liquidity", "text-orange-400", "they sell into the room they filled"],
                 ["F", "Larper", "text-red-400", "your bags funded their exit, repeatedly"],
                 ["—", "No record", "text-zinc-500", "under 3 settled calls. nothing to read, no grade"],

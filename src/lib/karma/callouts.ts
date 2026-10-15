@@ -4,7 +4,8 @@ import { MINUTE_15, getCandles, gtJson } from "./sources/geckoterminal";
 import { getTokenMeta } from "./sources/dexscreener";
 import { PriceSeries } from "./engine/prices";
 import { aggregate, labelFor, scoredTrust, type TrustBreakdown } from "./engine/rules";
-import { SCORING, TRUST_PRIORS } from "./scoring.config";
+import { SCORING, TRUST_V5 } from "./scoring.config";
+import { callerExit, dumpedOnYou, type CallerExit, type WalletTrade } from "./engine/exit";
 import type { Candle, TokenResult } from "./types";
 import { pumpFrontFetch } from "./sources/pump-http";
 import { SolanaRpc } from "./sources/solana";
@@ -70,6 +71,7 @@ export type Scored = TokenResult & {
   caller_likely_lost?: boolean;
   held_through_rug?: boolean; // rugged AND the caller ate it too (victim, not perpetrator)
   venue?: "fomo" | "other";   // apes only: the app that placed the buy (by fee payer)
+  caller_exit?: CallerExit;   // what the caller did with their own bag around the call (engine/exit.ts)
 };
 
 // One position (caller book) from pump.fun's own portfolio API — no Helius needed.
@@ -117,8 +119,17 @@ export async function fetchSolPrice(): Promise<number | null> {
  * alongside followers (RUG, victim). Clean profit-taking on a coin that survived is
  * never penalised. Falls back to price-only labelFor when we have no position.
  */
-function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof SCORING): void {
-  if (!pos) { r.label = labelFor(r, cfg); r.caller_book = false; return; }
+function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof SCORING, trades?: WalletTrade[]): void {
+  // The caller's own exit, timed against the call: the integrity read whenever their trades show the coin.
+  const exit = trades && r.entry_time ? callerExit(trades, r.entry_time, r) : undefined;
+  if (exit && exit.act !== "no_position") r.caller_exit = exit;
+  else delete r.caller_exit;
+  if (!pos) {
+    r.label = labelFor(r, cfg);
+    r.caller_book = false;
+    if (r.caller_exit) timedLabel(r, r.caller_exit, cfg);
+    return;
+  }
 
   r.caller_book = true;
   r.caller_exited = pos.isExited;
@@ -136,8 +147,10 @@ function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof S
   //    profit while your followers are also green is NOT dumping on them.
   if (ret >= cfg.win.minCopyReturn24h) { r.label = "WIN"; return; }
 
-  // 2. Follower did NOT end up and the caller cashed out into a ≥50% fall → DUMP.
-  //    This is exit liquidity: caller won, follower lost.
+  // 2. Timed: the caller's trades say when and at what price they got out (engine/exit.ts).
+  if (r.caller_exit) { timedLabel(r, r.caller_exit, cfg); return; }
+
+  //    Untimed fallback: the caller cashed out into a ≥50% fall → DUMP. Caller won, follower lost.
   if ((collapsed || midCollapse) && exitedProfit) { r.label = "DUMP"; return; }
 
   // 3. Full collapse with no profitable caller exit → RUG. Flag whether the caller
@@ -149,6 +162,46 @@ function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof S
   }
 
   // 4. No collapse: could-have-doubled counts as a win, else loss/flat.
+  if ((r.copy_peak_multiple ?? 0) >= cfg.win.minPeakMultiple) r.label = "WIN";
+  else if (ret < cfg.loss.maxCopyReturn24h) r.label = "LOSS";
+  else r.label = "NEUTRAL";
+}
+
+/**
+ * Label from the caller's timed exit. A follower who ended ≥+50% was not dumped on, whatever the caller did.
+ * Otherwise: sold into the call's buyers (or out before followers ever had a window) is a DUMP; a collapse the
+ * caller rode down is a RUG they lost with you; the rest is read off the follower's 24h return.
+ */
+function timedLabel(r: Scored, exit: CallerExit, cfg: typeof SCORING): void {
+  setTimedLabel(r, exit, cfg);
+  // Older records carry an explicit integrity flag that readers prefer over the label: keep them in step.
+  (r as { dumped?: boolean }).dumped = r.label === "DUMP";
+}
+
+/**
+ * Re-label a stored call from the caller's trades (the backfill). Returns false when the trades can't time it,
+ * in which case the call keeps the label it has.
+ */
+export function relabelFromTrades(r: Scored, trades: WalletTrade[]): boolean {
+  if (r.status !== "scored" || r.price_source !== "geckoterminal" || !r.entry_time) return false;
+  const exit = callerExit(trades, r.entry_time, r);
+  if (exit.act === "no_position") return false;
+  r.caller_exit = exit;
+  timedLabel(r, exit, SCORING);
+  return true;
+}
+
+function setTimedLabel(r: Scored, exit: CallerExit, cfg: typeof SCORING): void {
+  const ret = r.copy_return_24h ?? 0;
+  const collapsed = r.max_drop_from_peak_24h != null && r.max_drop_from_peak_24h <= cfg.rug.dropFromPeak;
+  r.held_through_rug = undefined;
+  if (ret >= cfg.win.minCopyReturn24h) { r.label = "WIN"; return; }
+  if (dumpedOnYou(exit.act)) { r.label = "DUMP"; return; }
+  if (collapsed) {
+    r.label = "RUG";
+    r.held_through_rug = exit.act === "rode";
+    return;
+  }
   if ((r.copy_peak_multiple ?? 0) >= cfg.win.minPeakMultiple) r.label = "WIN";
   else if (ret < cfg.loss.maxCopyReturn24h) r.label = "LOSS";
   else r.label = "NEUTRAL";
@@ -318,8 +371,41 @@ function overlayCallerBook(r: Scored, pos: PumpPosition | undefined, solPrice: n
 const APE_PAGES = 8;
 const APE_MAX_SETTLED = 30;
 const APE_MAX_OPEN = 8;
+/**
+ * The caller's trades, newest first: 5 pages (1,000 trades, ~6 s at pump.fun's pace) keeps a live look fast.
+ * Calls older than the trades reached keep their untimed label (see tradesFor).
+ */
+const CALLER_TRADE_PAGES = 5;
 
-interface PumpTrade { isBuy: boolean; timestamp: string; mint: string; tx?: string; baseAmount?: number; amountUsd?: number }
+type PumpTrade = WalletTrade & { tx?: string };
+
+/** The wallet's pump.fun trades, newest first, paged back until `since` or the page cap. */
+export async function fetchWalletTrades(wallet: string, since: number, pages = APE_PAGES): Promise<PumpTrade[]> {
+  const trades: PumpTrade[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < pages; page++) {
+    const url = `https://frontend-api-v3.pump.fun/user-trades/${wallet}?limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    const res = await pumpFetch(url);
+    if (!res || !res.ok) {
+      if (page === 0) throw new Error(`pump.fun user-trades unavailable (${res?.status ?? "network"})`);
+      break;
+    }
+    const j = (await res.json()) as { trades?: PumpTrade[]; nextCursor?: string | null };
+    const batch = (j.trades ?? []).filter((t) => t.mint && t.timestamp);
+    trades.push(...batch);
+    cursor = j.nextCursor ?? null;
+    const oldest = batch.length ? new Date(batch[batch.length - 1].timestamp).getTime() / 1000 : 0;
+    if (!cursor || !batch.length || oldest < since) break;
+  }
+  return trades;
+}
+
+/** Trades grouped by coin, for timing each call's exit. */
+export function tradesByMint(trades: WalletTrade[]): Map<string, WalletTrade[]> {
+  const m = new Map<string, WalletTrade[]>();
+  for (const t of trades) m.set(t.mint, [...(m.get(t.mint) ?? []), t]);
+  return m;
+}
 
 /**
  * Fomo sponsors its users' gas: every trade placed in the app is paid for by this relayer, so it is the fee payer
@@ -387,23 +473,8 @@ export async function ownLaunches(wallet: string): Promise<Set<string>> {
   return new Set((Array.isArray(coins) ? coins : []).map((c) => c.mint));
 }
 
-export async function fetchApeCalls(wallet: string, since: number, now: number, cache: KV): Promise<{ calls: PumpCallout[]; positions: Map<string, PumpPosition>; venues: Map<string, "fomo" | "other"> }> {
-  const trades: PumpTrade[] = [];
-  let cursor: string | null = null;
-  for (let page = 0; page < APE_PAGES; page++) {
-    const url = `https://frontend-api-v3.pump.fun/user-trades/${wallet}?limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
-    const res = await pumpFetch(url);
-    if (!res || !res.ok) {
-      if (page === 0) throw new Error(`pump.fun user-trades unavailable (${res?.status ?? "network"})`);
-      break;
-    }
-    const j = (await res.json()) as { trades?: PumpTrade[]; nextCursor?: string | null };
-    const batch = (j.trades ?? []).filter((t) => t.mint && t.timestamp);
-    trades.push(...batch);
-    cursor = j.nextCursor ?? null;
-    const oldest = batch.length ? new Date(batch[batch.length - 1].timestamp).getTime() / 1000 : 0;
-    if (!cursor || !batch.length || oldest < since) break;
-  }
+export async function fetchApeCalls(wallet: string, since: number, now: number, cache: KV): Promise<{ calls: PumpCallout[]; positions: Map<string, PumpPosition>; venues: Map<string, "fomo" | "other">; trades: PumpTrade[] }> {
+  const trades = await fetchWalletTrades(wallet, since);
 
   // A dev buying its own launch isn't calling it to anyone: that's Dev Karma's to grade, not an ape.
   const launched = await ownLaunches(wallet);
@@ -432,7 +503,7 @@ export async function fetchApeCalls(wallet: string, since: number, now: number, 
   }));
   const sigs = new Map([...open, ...settled].filter((e) => e.tx).map((e) => [e.mint, e.tx!]));
   const at = new Map([...open, ...settled].map((e) => [e.mint, e.at]));
-  return { calls, positions: positionsFromTrades(trades), venues: await venuesOf(wallet, sigs, at, cache) };
+  return { calls, positions: positionsFromTrades(trades), venues: await venuesOf(wallet, sigs, at, cache), trades };
 }
 
 // ── evaluate one callout ────────────────────────────────────────────────────────
@@ -443,6 +514,7 @@ export async function evaluateCallout(
   solPrice: number | null,
   cache: KV,
   now: number,
+  trades?: WalletTrade[],
 ): Promise<Scored> {
   const cfg = SCORING;
   const callTime = Math.floor(callout.createdAt / 1000);
@@ -512,7 +584,7 @@ export async function evaluateCallout(
   overlayCallerBook(r, pos, solPrice);
 
   if (gecko24h) {
-    labelWithCaller(r, pos, cfg);
+    labelWithCaller(r, pos, cfg, trades);
     if (r.held_through_rug) r.notes.push("caller held/lost through the rug — victim, not dumper");
     return r;
   }
@@ -611,6 +683,16 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   if (callouts.length) {
     const positions = apes ? apes.positions : await fetchPositions(wallet, callouts.map((c) => c.coinMint));
     log(`  caller book ${positions.size}/${callouts.length}`);
+    // The caller's trades time each exit against its call. Best effort: without them the untimed rule labels.
+    const trades = apes
+      ? apes.trades
+      : await fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES).catch(() => null);
+    const byMint = trades ? tradesByMint(trades) : null;
+    // A call older than the oldest trade we reached can't be timed: unknown, never "didn't buy".
+    const reach = trades?.length ? Math.min(...trades.map((t) => new Date(t.timestamp).getTime() / 1000)) : Infinity;
+    const tradesFor = (c: PumpCallout) =>
+      byMint && c.createdAt / 1000 - 3600 >= reach ? byMint.get(c.coinMint) ?? [] : byMint?.get(c.coinMint);
+    log(`  caller trades ${trades ? trades.length : "unavailable"}`);
     const solPrice = opts.solPrice !== undefined ? opts.solPrice : await fetchSolPrice();
     for (const [i, c] of callouts.entries()) {
       // A settled call's 24h window never changes: reuse its prices, refresh only the caller's position.
@@ -620,13 +702,13 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
         if (r.price_source === "geckoterminal") {
           overlayCallerBook(r, positions.get(c.coinMint), solPrice);
           r.held_through_rug = undefined;
-          labelWithCaller(r, positions.get(c.coinMint), SCORING);
+          labelWithCaller(r, positions.get(c.coinMint), SCORING, tradesFor(c));
         }
         tokens.push(r);
         continue;
       }
       try {
-        const res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, opts.cache, now);
+        const res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, opts.cache, now, tradesFor(c));
         log(`  [${String(i + 1).padStart(2)}/${callouts.length}] ${(res.symbol ?? res.mint.slice(0, 6)).padEnd(10)} ${res.status === "scored" ? res.label : res.status}`);
         tokens.push(res);
       } catch (e) {
@@ -674,6 +756,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
       caller_book: tokens.filter((t) => t.caller_book).length,
       dumped_before_rug: tokens.filter((t) => t.label === "DUMP").length,
       held_through_rug: tokens.filter((t) => t.held_through_rug).length,
+      exit_timed: tokens.filter((t) => t.caller_exit).length,
     },
     score: tokens.length ? score : { ...score, verdict: "No public pump.fun callouts and no pump.fun buys to grade." },
     tokens,
@@ -702,7 +785,7 @@ export function applyTrust<T extends object>(report: T): T {
     title: s.title ?? null,
     config_version: d.config_version,
   };
-  d.trust = { ...t, model: "trust-v4", priors_version: TRUST_PRIORS.version, as_of: d.computed_at };
+  d.trust = { ...t, model: "trust-v5", priors_version: TRUST_V5.version, as_of: d.computed_at };
   d.score = {
     ...s,
     legacy_v2: legacy,
@@ -712,9 +795,9 @@ export function applyTrust<T extends object>(report: T): T {
     unproven: false,
     confidence: t.confidence,
     verdict: t.verdict,
-    model: "trust-v4",
+    model: "trust-v5",
   };
-  d.config_version = String(d.config_version ?? "v1-defaults").replace(/-trust-v\d+$/, "") + "-trust-v4";
+  d.config_version = String(d.config_version ?? "v1-defaults").replace(/-trust-v\d+$/, "") + "-trust-v5";
   return report;
 }
 
@@ -729,6 +812,8 @@ const FRESH_NON_CALLER_S = 24 * 3600;
 export function needsRescore(r: { computed_at: number; config_version?: string; kind?: string; scan?: Record<string, unknown>; tokens?: Array<{ status: string; entry_time?: number | null; notes?: string[] }> } | null, now = Math.floor(Date.now() / 1000)): boolean {
   if (!r) return true;
   if (typeof r.config_version !== "string" || !r.config_version.includes("callout-24h")) return true;
+  // Graded under an older trust model (before the v5 two-axis grade): re-grade.
+  if (r.config_version.includes("-trust-v") && !r.config_version.endsWith("-trust-v5")) return true;
   // Stored as "not a caller" before apes were graded: worth one more look at their buys.
   if (!r.kind && !(r.tokens?.length)) return true;
   // Apes graded before buys were tagged by app (Fomo): tag them.
