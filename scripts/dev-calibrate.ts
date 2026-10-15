@@ -72,16 +72,16 @@ async function sampleDevs(): Promise<Map<string, string>> {
 }
 
 async function devRecord(wallet: string, source: string, now: number): Promise<DevRecord | null> {
-  // 70 per page whatever `limit` says; up to 5 pages.
+  // coins-v2/user-created-coins: 50 per page, up to 250 (pump.fun's cap), unordered.
   const coins: Coin[] = [];
   for (let page = 0; page < 5; page++) {
-    const batch = await pump<Coin[]>(`https://frontend-api-v3.pump.fun/coins?creator=${wallet}&limit=100&offset=${coins.length}`);
-    if (!batch) {
+    const batch = await pump<{ coins?: Coin[] }>(`https://frontend-api-v3.pump.fun/coins-v2/user-created-coins/${wallet}?offset=${page * 50}&limit=50`);
+    if (!batch?.coins) {
       if (page === 0) return null;
       break;
     }
-    coins.push(...batch);
-    if (batch.length < 70) break;
+    coins.push(...batch.coins);
+    if (batch.coins.length < 50) break;
   }
   const pos = new Map<string, Pos>();
   const settled = coins.filter((c) => now - c.created_timestamp >= DAY_MS);

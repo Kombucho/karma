@@ -13,6 +13,7 @@ import { SolanaRpc } from "./sources/solana";
 import { terminalOf } from "./sources/terminals";
 import { trackPlatforms } from "./platform-memory";
 import { fetchPumpProfile, type PumpIdentity } from "./sources/pump-profile";
+import { creatorCoins } from "./sources/pumpfun";
 
 /**
  * Callout-first scoring core, shared by the offline sweep (scripts/score-from-callouts.ts) and the live
@@ -470,11 +471,10 @@ function positionsFromTrades(trades: PumpTrade[]): Map<string, PumpPosition> {
   return out;
 }
 
-/** Coins this wallet launched on pump.fun (first page of 70: the recent ones, which are the ones in view). */
+/** Coins this wallet launched (pump.fun and the launchpads it indexes): a dev buying its own coin isn't an ape. */
 export async function ownLaunches(wallet: string): Promise<Set<string>> {
-  const res = await pumpFetch(`https://frontend-api-v3.pump.fun/coins?creator=${wallet}&limit=100&offset=0`).catch(() => null);
-  const coins = res?.ok ? ((await res.json().catch(() => [])) as Array<{ mint: string }>) : [];
-  return new Set((Array.isArray(coins) ? coins : []).map((c) => c.mint));
+  const got = await creatorCoins(wallet, pumpFetch, 4);
+  return new Set((got?.coins ?? []).map((c) => c.mint));
 }
 
 export async function fetchApeCalls(wallet: string, since: number, now: number, cache: KV): Promise<{ calls: PumpCallout[]; positions: Map<string, PumpPosition>; venues: Map<string, "fomo" | "other">; trades: PumpTrade[] }> {

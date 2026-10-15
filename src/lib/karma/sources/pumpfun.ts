@@ -156,6 +156,48 @@ export interface PumpDevStats {
 }
 
 /**
+ * Every coin a wallet created, from pump.fun's `coins-v2/user-created-coins` (the old `coins?creator=` sits behind a
+ * Cloudflare challenge since 2026-10-15). 50 per page, in no particular order, with a total `count`, and it covers
+ * pump.fun plus the other launchpads pump.fun indexes (Bonk/Raydium LaunchLab). Newest first after sorting.
+ * pump.fun stops at 250 coins: a bigger creator gets a 250-coin sample, and `total` says how many there are.
+ * Null when pump.fun can't be read (never "no coins"); an empty array means it really has none.
+ */
+export interface CreatedCoin {
+  mint: string;
+  name?: string;
+  symbol?: string;
+  created_timestamp: number;
+  complete: boolean;
+  usd_market_cap: number | null;
+  ath_market_cap: number | null;
+  program?: string;
+}
+export const CREATED_PAGE = 50;
+export async function creatorCoins(
+  wallet: string,
+  fetcher: (url: string) => Promise<Response | null>,
+  maxPages = 12,
+): Promise<{ coins: CreatedCoin[]; total: number } | null> {
+  const coins: CreatedCoin[] = [];
+  let total = 0;
+  for (let page = 0; page < maxPages; page++) {
+    const res = await fetcher(`https://frontend-api-v3.pump.fun/coins-v2/user-created-coins/${wallet}?offset=${page * CREATED_PAGE}&limit=${CREATED_PAGE}`).catch(() => null);
+    if (!res?.ok) {
+      if (page === 0) return null;
+      break;
+    }
+    const j = (await res.json().catch(() => null)) as { count?: number; coins?: CreatedCoin[] } | null;
+    if (!j || !Array.isArray(j.coins)) return page === 0 ? null : { coins, total };
+    // pump.fun serves only the first 250 (offset 250+ comes back empty with count 0): keep the real count.
+    total = Math.max(total, j.count ?? 0);
+    coins.push(...j.coins);
+    if (j.coins.length < CREATED_PAGE || coins.length >= total) break;
+  }
+  coins.sort((a, b) => b.created_timestamp - a.created_timestamp);
+  return { coins, total: Math.max(total, coins.length) };
+}
+
+/**
  * The single most decisive dev signal on pump.fun: the graveyard. A wallet on its 40th launch with
  * zero graduations is a serial rugger; a first-timer is merely unproven. One paginated call, cached
  * an hour (the count only grows). Null off pump.fun or on error.
@@ -164,15 +206,13 @@ export async function pumpFunDevStats(dev: string, cache: KV, aliveMcapUsd = 500
   const key = `pump_dev:${dev}`;
   const hit = await cache.get<PumpDevStats>(key);
   if (hit) return hit;
-  const LIMIT = 100;
   try {
-    const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins?creator=${dev}&limit=${LIMIT}&offset=0`, 8000);
-    if (!res?.ok) return null;
-    const coins = (await res.json()) as Array<{ complete?: boolean; usd_market_cap?: number }>;
-    if (!Array.isArray(coins)) return null;
+    const got = await creatorCoins(dev, (u) => pumpFrontFetch(u, 8000), 2);
+    if (!got) return null;
+    const coins = got.coins;
     const stats: PumpDevStats = {
-      launches: coins.length,
-      capped: coins.length >= LIMIT,
+      launches: got.total,
+      capped: got.total > coins.length,
       graduated: coins.filter((c) => c.complete).length,
       alive: coins.filter((c) => (c.usd_market_cap ?? 0) >= aliveMcapUsd).length,
     };
@@ -203,9 +243,10 @@ export async function pumpFunRecentLaunches(dev: string, cache: KV, limit = 10):
   const hit = await cache.get<PumpLaunchRef[] | null>(key);
   if (hit !== undefined) return hit;
   try {
-    const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins?creator=${dev}&limit=${Math.max(limit, 10)}&offset=0`, 8000);
-    if (!res?.ok) return null;
-    const coins = (await res.json()) as Array<{
+    // Unordered pages: read them all (to a cap) so "recent" really is the newest.
+    const got = await creatorCoins(dev, (u) => pumpFrontFetch(u, 8000), 5);
+    if (!got) return null;
+    const coins = got.coins as Array<{
       mint?: string;
       symbol?: string;
       name?: string;
