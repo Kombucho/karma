@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-14T14:02:49.834Z",
+  "generated_at": "2026-10-15T18:59:40.182Z",
   "thresholds": {
     "crew_min_launches": 3,
     "crew_fast_exit": 0.5,
@@ -8,6 +8,474 @@
     "side_min_calls": 10
   },
   "crews": [
+    {
+      "wallets": [
+        "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+        "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
+        "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
+        "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
+        "5jnDRxN67Nm7j5qM9PS6G6ftaGohndQsodDzRxYS44HW",
+        "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+        "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
+        "Anubis512ho5t7S6LNSwoxUWdeQmX2kf3RvZ8ApHHF5w",
+        "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+        "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
+        "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt"
+      ],
+      "launches": [
+        {
+          "mint": "6ArbKcfdkFTALFz7wowzf9GVrcTe8ERnems7tVFJpump",
+          "symbol": "Jet",
+          "at": 1792067578,
+          "slot": 457238922,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": 12,
+              "sig": "4CW4kbLDaEJFVURupRNhJF9QE6FYCC4qq2KseX1Tf3S67fp11vb7r2To3ejimTW4fK96NgB7jWW4xsuMNGmTz9jX"
+            },
+            {
+              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
+              "pct": 0.0118,
+              "exited_s": null,
+              "sig": "4FsC6mn7cvRDPCU23VbVMkgF9gvA2vaRfa5R1HuEL6a6Q2a1yZXJora83HGnfj5feALgeC6Wc835VaTm7dJiWbM7"
+            },
+            {
+              "wallet": "5jnDRxN67Nm7j5qM9PS6G6ftaGohndQsodDzRxYS44HW",
+              "pct": 0.2769,
+              "exited_s": null,
+              "sig": "5XQCmVwBuC5YTp9E2dyuRaUC8334r2UiLKYLb6x3hrCJxV2RhESGm1KNTS6CkyEwueQJYVQL1hvvgZthZqcit1WN"
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": 18,
+              "sig": "3LdDd4Wq2HJgWy4jCaiaTb8C8ZLfvtB6rdbUubp3ZcoyYLqeiNURuW2ixKR9FjWFSXugXwDA3mWSSyENtyEhyXE"
+            },
+            {
+              "wallet": "Anubis512ho5t7S6LNSwoxUWdeQmX2kf3RvZ8ApHHF5w",
+              "pct": 2.7759,
+              "exited_s": null,
+              "sig": "4fETq2ysr5PyQwCCDtx6pWynurTNjP1KdrAtbmAptzKcTukfFDK1jWr3ft3RSdR2xgN2CaBTp5pRLdkprujse2US"
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": 16,
+              "sig": "4CW4kbLDaEJFVURupRNhJF9QE6FYCC4qq2KseX1Tf3S67fp11vb7r2To3ejimTW4fK96NgB7jWW4xsuMNGmTz9jX"
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": 29,
+              "sig": "3LdDd4Wq2HJgWy4jCaiaTb8C8ZLfvtB6rdbUubp3ZcoyYLqeiNURuW2ixKR9FjWFSXugXwDA3mWSSyENtyEhyXE"
+            }
+          ]
+        },
+        {
+          "mint": "Gm25nqhifqgRv2TsLSjECrKJUeX4UHeYYy1QV2DTpump",
+          "symbol": "Nova",
+          "at": 1792066164,
+          "slot": 457232380,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 2.8767,
+              "exited_s": 46,
+              "sig": "3Ew4w3xtczWu4wXMxiLFe6cUVBj9h6Qe3ZpDrZxnuU3aZg7ts3oVn9ubNsQwWkkxdhpsVin9YWxng79UpVHz15BX"
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 2.9129,
+              "exited_s": 46,
+              "sig": "wekWoaeCAGfYohcexBov8Lw6GyXQQofrdXYEj4cqKCQRqwx35ceCA8Lju11CRH5JDDHJPTkEcMovsuAzHHU7rY6"
+            },
+            {
+              "wallet": "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
+              "pct": 1.483,
+              "exited_s": 2,
+              "sig": "4TY8i54ktDuJnbmXhgd8C3RpFpjfkVSdBH9xcxYShBFoRpnoFRz3UGFKVw2yoNbzCL1vWxTDgSN8xxEN9TehLetp"
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 2.7994,
+              "exited_s": 46,
+              "sig": "3Ew4w3xtczWu4wXMxiLFe6cUVBj9h6Qe3ZpDrZxnuU3aZg7ts3oVn9ubNsQwWkkxdhpsVin9YWxng79UpVHz15BX"
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.6156,
+              "exited_s": 52,
+              "sig": "wekWoaeCAGfYohcexBov8Lw6GyXQQofrdXYEj4cqKCQRqwx35ceCA8Lju11CRH5JDDHJPTkEcMovsuAzHHU7rY6"
+            }
+          ]
+        },
+        {
+          "mint": "GUx2QvZDxsSpaz8y1PzcrChevJgxXXdx8hx5UnhMpump",
+          "symbol": "Nuggi",
+          "at": 1792065068,
+          "slot": 457227301,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": 11,
+              "sig": "JZzeU3DWW3Y8AgSwzDzuHyYALCwAPXbgVk7mY5kDymB2Nhq8DtoSxwxn5tNQKySC4AvU4jXtJxiQptJLCXRD1HF"
+            },
+            {
+              "wallet": "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
+              "pct": 0.5799,
+              "exited_s": 1,
+              "sig": "3Ued33JmEoHGPVXm8nhUrJxrT7AKTuJKDCtfJvWJUC6sv4QMpbxkyaMtk7sHvQ22ZZ4smHyraehvM7uk9tgvX8Nf"
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": 15,
+              "sig": "43o7wgQAmvLD77AzoxV7pPqUH261CoX7kiA9ZVAhmHzqiQJsDBRKG2GNo7U9nC8b6sFLKQh45SQcCcv1DZufiryr"
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": 13,
+              "sig": "JZzeU3DWW3Y8AgSwzDzuHyYALCwAPXbgVk7mY5kDymB2Nhq8DtoSxwxn5tNQKySC4AvU4jXtJxiQptJLCXRD1HF"
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": 18,
+              "sig": "43o7wgQAmvLD77AzoxV7pPqUH261CoX7kiA9ZVAhmHzqiQJsDBRKG2GNo7U9nC8b6sFLKQh45SQcCcv1DZufiryr"
+            }
+          ]
+        },
+        {
+          "mint": "DLf1LCfaLo5zsvmS7x7LHG5JtBGdi1VcoeCEVJCrpump",
+          "symbol": "Dolly",
+          "at": 1791983715,
+          "slot": 456851425,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": 11,
+              "sig": "5X9byATKfeFbVYzq1axWY1we1nHr82V72bqaev5cyr8vEqL4dqdSaBdnE2W5u6budbZPfLQd99jiQwYiKsDfcjwA"
+            },
+            {
+              "wallet": "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
+              "pct": 0.4444,
+              "exited_s": 0,
+              "sig": "QBetV9qhvRmMbebjmDY2VXUq9am5HDjC9eWdyWsWErpHLuarnkdmX1bFToH738yWGWsbiq33ZuPYikFH1jFqpkD"
+            },
+            {
+              "wallet": "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
+              "pct": 0.3053,
+              "exited_s": 3,
+              "sig": "5pEm9fG9vKSxQjdRyyzBEHwiMoniF5nJzqUi5FFMaJEAFuJ58YJrsMMsGER2ys5zhLwJ8Wj2xxrpecB3NXTSVprZ"
+            },
+            {
+              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
+              "pct": 0.015,
+              "exited_s": null,
+              "sig": "4TjJrcjAhDMT57BP1iVj4AKHfAy7TK1cRuyYXeeV748Jc7SSLP4wCZMCmjsJy2kNAGrKAAuDWbnHvVKPMitwxi65"
+            },
+            {
+              "wallet": "5jnDRxN67Nm7j5qM9PS6G6ftaGohndQsodDzRxYS44HW",
+              "pct": 0.2471,
+              "exited_s": null,
+              "sig": "WQbJtWpswKoZeucLrQxDWZrYkYAHmKrNyahgPFzfiyEe5hMTKEKPWHUuMThH58dS4vDx5n2ZiUuY8z3RV8dJxJm"
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": 16,
+              "sig": "5YroRqZHGaxqdf9jVL8MNporUmZcVhDjuEXnzY2wimvnxANmq11DKaPkpabX7qvNPBv4xfb6cAZJqRc1vtoNxYbL"
+            },
+            {
+              "wallet": "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
+              "pct": 1.7747,
+              "exited_s": 2,
+              "sig": "zi7K1bxwJq8CpLEVXWNnxdvFUsAheZpa98GiD7LP3wdGHnp8K797Tpdu5G7NyRvPaxN9cpAVc6p7pZrzwDTRNKZ"
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": 14,
+              "sig": "5X9byATKfeFbVYzq1axWY1we1nHr82V72bqaev5cyr8vEqL4dqdSaBdnE2W5u6budbZPfLQd99jiQwYiKsDfcjwA"
+            },
+            {
+              "wallet": "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
+              "pct": 6.5146,
+              "exited_s": 4,
+              "sig": "3srL5rxsSkZEZ1esBynNhrbCfUfEC99F4h3VCqkmHxkBbJNtNmz21y4Yw7EVfkJZKnQhuLhTR3EzNmGpPwzgzxNP"
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": 29,
+              "sig": "5YroRqZHGaxqdf9jVL8MNporUmZcVhDjuEXnzY2wimvnxANmq11DKaPkpabX7qvNPBv4xfb6cAZJqRc1vtoNxYbL"
+            }
+          ]
+        },
+        {
+          "mint": "EGyiNdr4miSzT9VUFT9nKh9zFs7PJ9Kax8iJ7md7pump",
+          "symbol": "Nuannuan",
+          "at": 1791983112,
+          "slot": 456848630,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": 10,
+              "sig": "4NcooX77fWkLZFDMVdf5Hoyn8WGSUnfMZoFwuq1QPknu569dat5c4tDeCt6ApbbLCjsUXevqQRpnaP5k4AWsvAxD"
+            },
+            {
+              "wallet": "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
+              "pct": 0.47,
+              "exited_s": 0,
+              "sig": "bAsEsBifmCGjo9KAeCehncP3c77DpbH4oVXgf2JEZhEiLXPZ9wdxDeEGbDNwTxdykcNSKmWfSd3R2JZyzsDAeU9"
+            },
+            {
+              "wallet": "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
+              "pct": 0.2596,
+              "exited_s": null,
+              "sig": "2YsyqnyMdZNbySMVfpaNNg2R9cJN21Qy5cNKqS4fdG8mQc62Mg6teFKkRcMyHLziz9rZ6bEPbdnPMzUDJdcZx62g"
+            },
+            {
+              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
+              "pct": 0.012,
+              "exited_s": null,
+              "sig": "2Dg6BsSnJC39A6ygsczJPA82HAiZacThjXxTaaWZ5VGk3q9xG736qYtfGZ1vcFXrR3tf3m9PTegQjAsj35YWQhH3"
+            },
+            {
+              "wallet": "5jnDRxN67Nm7j5qM9PS6G6ftaGohndQsodDzRxYS44HW",
+              "pct": 0.2164,
+              "exited_s": null,
+              "sig": "2hmGfPvK3L7RuuzPjz417Gg6vvamf1KBFaE1aT2Z9CpmiYVAoVviTsRmFKuUbjJRmSVNfjsQ7RpQeuFSoawb1Jiz"
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": 15,
+              "sig": "4ak414s74NtuiScf6wadwn91PdmdS4tR7wUFno134Bd2hX6zEg7Ru4evWew5AtdUMBC1JREZDXjSoef295ENs8uB"
+            },
+            {
+              "wallet": "Anubis512ho5t7S6LNSwoxUWdeQmX2kf3RvZ8ApHHF5w",
+              "pct": 2.8199,
+              "exited_s": 2,
+              "sig": "3LRBThizVczL4cWrcd98s4gdWPtyTonBz7arbH6misvxZjuN1yBcpfHBs4qvDZNXW6HKRe7HWvceGfhmXheu6Xxy"
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": 13,
+              "sig": "4NcooX77fWkLZFDMVdf5Hoyn8WGSUnfMZoFwuq1QPknu569dat5c4tDeCt6ApbbLCjsUXevqQRpnaP5k4AWsvAxD"
+            },
+            {
+              "wallet": "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
+              "pct": 6.5146,
+              "exited_s": 4,
+              "sig": "237BRZfoLjM8zRezaVb8PhgtXJTgD9rewFFFzdJ8J9h8PtrsM62MYPGdpi3WQHj1RR9fEoN8mFsfXfsLcpmwbg1S"
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": 29,
+              "sig": "4ak414s74NtuiScf6wadwn91PdmdS4tR7wUFno134Bd2hX6zEg7Ru4evWew5AtdUMBC1JREZDXjSoef295ENs8uB"
+            }
+          ]
+        },
+        {
+          "mint": "89SbHFg9k4fCmFEYhgwsxWdgopQPyPMHqzUKK16spump",
+          "symbol": "Musclecat",
+          "at": 1791982047,
+          "slot": 456843715,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": 12,
+              "sig": "2wHaegaiYXe1Tjba8TmKAcVmCtGyPSsTPGqe7qhXWXTWjtooz74oLhqWscyQZ9w1bAckVWiY9xjbD9Ryfytzv9rH"
+            },
+            {
+              "wallet": "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
+              "pct": 0.2273,
+              "exited_s": 0,
+              "sig": "RN7cA3zauQNQFxgvBqd68E66AjGcD83bpgxvEKpnmPbEopSnVrAuu62MPyHyGxxjHhJxQACrXVrMpjiGdB7kHXV"
+            },
+            {
+              "wallet": "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
+              "pct": 0.2807,
+              "exited_s": 2,
+              "sig": "5t2AwUYGJdeLQweqgRVNF6Fo8CSGVHvYo6gbPf9QkwHQ8eRuZuX147JdSsPGqLnKPZScUZSPVnqE67hcArAXrAfz"
+            },
+            {
+              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
+              "pct": 0.0156,
+              "exited_s": null,
+              "sig": "isZjTabR9sBSzRHYkjGhHB6zASdqBSjHd3Wy2tYGuDSttG2q4ZX7gaBrKakrYnQ3r1R6fSXXirfNzoo57311GrE"
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": 16,
+              "sig": "3WKwcR6DAk1upq4pa7LW9JBdS7qHtUQxqNnUrnotckRThufPdTwbqmYJGnCy5TirBb2D6VySRDxJCF34tFGTXZyj"
+            },
+            {
+              "wallet": "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
+              "pct": 1.5818,
+              "exited_s": 1,
+              "sig": "4XZtDcHpAao7NvMwvU8yvHVKVss9jaKY9Y4ZbqGP8Vjt8z7nuLeWaiqbo2RKX9QaqqMh5F2rxusqmCcH3cTsNpgo"
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": 14,
+              "sig": "2wHaegaiYXe1Tjba8TmKAcVmCtGyPSsTPGqe7qhXWXTWjtooz74oLhqWscyQZ9w1bAckVWiY9xjbD9Ryfytzv9rH"
+            },
+            {
+              "wallet": "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
+              "pct": 6.5146,
+              "exited_s": 3,
+              "sig": "4oh4Ny3EmpmrFfzcjvMhfcqe5JDxwptWq4TH5yEakY5EBEB9s4guTkXXsdhmqNRC4KVT3N7khkNsb5UoMgsHjBcV"
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": 26,
+              "sig": "3WKwcR6DAk1upq4pa7LW9JBdS7qHtUQxqNnUrnotckRThufPdTwbqmYJGnCy5TirBb2D6VySRDxJCF34tFGTXZyj"
+            }
+          ]
+        },
+        {
+          "mint": "28ZWxbCgYgPy3xff1V4ekQFCUN1b2h1SjgTm7gphpump",
+          "symbol": "LCAT",
+          "at": 1791890654,
+          "slot": 456424643,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": 11,
+              "sig": null
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": 15,
+              "sig": null
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": 13,
+              "sig": null
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": 27,
+              "sig": null
+            }
+          ]
+        },
+        {
+          "mint": "BLMHgw7M1vPGt9ym2kdYuur1QQyAkmokomiojLR1pump",
+          "symbol": "FiFi",
+          "at": 1791889703,
+          "slot": 456420258,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": 12,
+              "sig": null
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": 16,
+              "sig": null
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": 14,
+              "sig": null
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": 21,
+              "sig": null
+            }
+          ]
+        },
+        {
+          "mint": "Em4CSwUBfgTgCyhoLZyrM8haEvq7wNxzLrWt5sDipump",
+          "symbol": "Ahmad",
+          "at": 1791824695,
+          "slot": 456122423,
+          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
+          "wallets": [
+            {
+              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+              "pct": 3.1445,
+              "exited_s": null,
+              "sig": null
+            },
+            {
+              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
+              "pct": 0.0158,
+              "exited_s": null,
+              "sig": null
+            },
+            {
+              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+              "pct": 3.1647,
+              "exited_s": null,
+              "sig": null
+            },
+            {
+              "wallet": "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
+              "pct": 1.8507,
+              "exited_s": null,
+              "sig": null
+            },
+            {
+              "wallet": "Anubis512ho5t7S6LNSwoxUWdeQmX2kf3RvZ8ApHHF5w",
+              "pct": 3.3884,
+              "exited_s": null,
+              "sig": null
+            },
+            {
+              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+              "pct": 3.0503,
+              "exited_s": null,
+              "sig": null
+            },
+            {
+              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+              "pct": 2.842,
+              "exited_s": null,
+              "sig": null
+            }
+          ]
+        }
+      ],
+      "devs": 1,
+      "devs_in_crew": [],
+      "avg_pct": 16.379177777777777,
+      "fast_exit_share": 0.7377049180327869
+    },
     {
       "wallets": [
         "GZRozeUQPLdgQ93MZdU2veAXVuZQ4z1AHZmKBfBWXCe",
@@ -209,319 +677,6 @@
       "devs_in_crew": [],
       "avg_pct": 20.44822857142857,
       "fast_exit_share": 1
-    },
-    {
-      "wallets": [
-        "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-        "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
-        "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
-        "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
-        "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-        "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
-        "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-        "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
-        "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt"
-      ],
-      "launches": [
-        {
-          "mint": "DLf1LCfaLo5zsvmS7x7LHG5JtBGdi1VcoeCEVJCrpump",
-          "symbol": "Dolly",
-          "at": 1791983715,
-          "slot": 456851425,
-          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
-          "wallets": [
-            {
-              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-              "pct": 3.1445,
-              "exited_s": 11,
-              "sig": "5X9byATKfeFbVYzq1axWY1we1nHr82V72bqaev5cyr8vEqL4dqdSaBdnE2W5u6budbZPfLQd99jiQwYiKsDfcjwA"
-            },
-            {
-              "wallet": "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
-              "pct": 0.4444,
-              "exited_s": 0,
-              "sig": "QBetV9qhvRmMbebjmDY2VXUq9am5HDjC9eWdyWsWErpHLuarnkdmX1bFToH738yWGWsbiq33ZuPYikFH1jFqpkD"
-            },
-            {
-              "wallet": "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
-              "pct": 0.3053,
-              "exited_s": 3,
-              "sig": "5pEm9fG9vKSxQjdRyyzBEHwiMoniF5nJzqUi5FFMaJEAFuJ58YJrsMMsGER2ys5zhLwJ8Wj2xxrpecB3NXTSVprZ"
-            },
-            {
-              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
-              "pct": 0.015,
-              "exited_s": null,
-              "sig": "4TjJrcjAhDMT57BP1iVj4AKHfAy7TK1cRuyYXeeV748Jc7SSLP4wCZMCmjsJy2kNAGrKAAuDWbnHvVKPMitwxi65"
-            },
-            {
-              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-              "pct": 3.1647,
-              "exited_s": 16,
-              "sig": "5YroRqZHGaxqdf9jVL8MNporUmZcVhDjuEXnzY2wimvnxANmq11DKaPkpabX7qvNPBv4xfb6cAZJqRc1vtoNxYbL"
-            },
-            {
-              "wallet": "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
-              "pct": 1.7747,
-              "exited_s": 2,
-              "sig": "zi7K1bxwJq8CpLEVXWNnxdvFUsAheZpa98GiD7LP3wdGHnp8K797Tpdu5G7NyRvPaxN9cpAVc6p7pZrzwDTRNKZ"
-            },
-            {
-              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-              "pct": 3.0503,
-              "exited_s": 14,
-              "sig": "5X9byATKfeFbVYzq1axWY1we1nHr82V72bqaev5cyr8vEqL4dqdSaBdnE2W5u6budbZPfLQd99jiQwYiKsDfcjwA"
-            },
-            {
-              "wallet": "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
-              "pct": 6.5146,
-              "exited_s": 4,
-              "sig": "3srL5rxsSkZEZ1esBynNhrbCfUfEC99F4h3VCqkmHxkBbJNtNmz21y4Yw7EVfkJZKnQhuLhTR3EzNmGpPwzgzxNP"
-            },
-            {
-              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
-              "pct": 2.842,
-              "exited_s": 29,
-              "sig": "5YroRqZHGaxqdf9jVL8MNporUmZcVhDjuEXnzY2wimvnxANmq11DKaPkpabX7qvNPBv4xfb6cAZJqRc1vtoNxYbL"
-            }
-          ]
-        },
-        {
-          "mint": "EGyiNdr4miSzT9VUFT9nKh9zFs7PJ9Kax8iJ7md7pump",
-          "symbol": "Nuannuan",
-          "at": 1791983112,
-          "slot": 456848630,
-          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
-          "wallets": [
-            {
-              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-              "pct": 3.1445,
-              "exited_s": 10,
-              "sig": "4NcooX77fWkLZFDMVdf5Hoyn8WGSUnfMZoFwuq1QPknu569dat5c4tDeCt6ApbbLCjsUXevqQRpnaP5k4AWsvAxD"
-            },
-            {
-              "wallet": "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
-              "pct": 0.47,
-              "exited_s": 0,
-              "sig": "bAsEsBifmCGjo9KAeCehncP3c77DpbH4oVXgf2JEZhEiLXPZ9wdxDeEGbDNwTxdykcNSKmWfSd3R2JZyzsDAeU9"
-            },
-            {
-              "wallet": "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
-              "pct": 0.2596,
-              "exited_s": null,
-              "sig": "2YsyqnyMdZNbySMVfpaNNg2R9cJN21Qy5cNKqS4fdG8mQc62Mg6teFKkRcMyHLziz9rZ6bEPbdnPMzUDJdcZx62g"
-            },
-            {
-              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
-              "pct": 0.012,
-              "exited_s": null,
-              "sig": "2Dg6BsSnJC39A6ygsczJPA82HAiZacThjXxTaaWZ5VGk3q9xG736qYtfGZ1vcFXrR3tf3m9PTegQjAsj35YWQhH3"
-            },
-            {
-              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-              "pct": 3.1647,
-              "exited_s": 15,
-              "sig": "4ak414s74NtuiScf6wadwn91PdmdS4tR7wUFno134Bd2hX6zEg7Ru4evWew5AtdUMBC1JREZDXjSoef295ENs8uB"
-            },
-            {
-              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-              "pct": 3.0503,
-              "exited_s": 13,
-              "sig": "4NcooX77fWkLZFDMVdf5Hoyn8WGSUnfMZoFwuq1QPknu569dat5c4tDeCt6ApbbLCjsUXevqQRpnaP5k4AWsvAxD"
-            },
-            {
-              "wallet": "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
-              "pct": 6.5146,
-              "exited_s": 4,
-              "sig": "237BRZfoLjM8zRezaVb8PhgtXJTgD9rewFFFzdJ8J9h8PtrsM62MYPGdpi3WQHj1RR9fEoN8mFsfXfsLcpmwbg1S"
-            },
-            {
-              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
-              "pct": 2.842,
-              "exited_s": 29,
-              "sig": "4ak414s74NtuiScf6wadwn91PdmdS4tR7wUFno134Bd2hX6zEg7Ru4evWew5AtdUMBC1JREZDXjSoef295ENs8uB"
-            }
-          ]
-        },
-        {
-          "mint": "89SbHFg9k4fCmFEYhgwsxWdgopQPyPMHqzUKK16spump",
-          "symbol": "Musclecat",
-          "at": 1791982047,
-          "slot": 456843715,
-          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
-          "wallets": [
-            {
-              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-              "pct": 3.1445,
-              "exited_s": 12,
-              "sig": "2wHaegaiYXe1Tjba8TmKAcVmCtGyPSsTPGqe7qhXWXTWjtooz74oLhqWscyQZ9w1bAckVWiY9xjbD9Ryfytzv9rH"
-            },
-            {
-              "wallet": "2eYye8c22N5ABQZjdsUGEqcCxkAnm8FP936wFZ5TYK7T",
-              "pct": 0.2273,
-              "exited_s": 0,
-              "sig": "RN7cA3zauQNQFxgvBqd68E66AjGcD83bpgxvEKpnmPbEopSnVrAuu62MPyHyGxxjHhJxQACrXVrMpjiGdB7kHXV"
-            },
-            {
-              "wallet": "42ngU2aHooVMfeRzdsYqqo2grtBWSmbRDRZZxEJQd8cf",
-              "pct": 0.2807,
-              "exited_s": 2,
-              "sig": "5t2AwUYGJdeLQweqgRVNF6Fo8CSGVHvYo6gbPf9QkwHQ8eRuZuX147JdSsPGqLnKPZScUZSPVnqE67hcArAXrAfz"
-            },
-            {
-              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
-              "pct": 0.0156,
-              "exited_s": null,
-              "sig": "isZjTabR9sBSzRHYkjGhHB6zASdqBSjHd3Wy2tYGuDSttG2q4ZX7gaBrKakrYnQ3r1R6fSXXirfNzoo57311GrE"
-            },
-            {
-              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-              "pct": 3.1647,
-              "exited_s": 16,
-              "sig": "3WKwcR6DAk1upq4pa7LW9JBdS7qHtUQxqNnUrnotckRThufPdTwbqmYJGnCy5TirBb2D6VySRDxJCF34tFGTXZyj"
-            },
-            {
-              "wallet": "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
-              "pct": 1.5818,
-              "exited_s": 1,
-              "sig": "4XZtDcHpAao7NvMwvU8yvHVKVss9jaKY9Y4ZbqGP8Vjt8z7nuLeWaiqbo2RKX9QaqqMh5F2rxusqmCcH3cTsNpgo"
-            },
-            {
-              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-              "pct": 3.0503,
-              "exited_s": 14,
-              "sig": "2wHaegaiYXe1Tjba8TmKAcVmCtGyPSsTPGqe7qhXWXTWjtooz74oLhqWscyQZ9w1bAckVWiY9xjbD9Ryfytzv9rH"
-            },
-            {
-              "wallet": "D5WrrbmwcjTtsG1pn5HYiGyiqP7bXw5DHpmDA56abo3e",
-              "pct": 6.5146,
-              "exited_s": 3,
-              "sig": "4oh4Ny3EmpmrFfzcjvMhfcqe5JDxwptWq4TH5yEakY5EBEB9s4guTkXXsdhmqNRC4KVT3N7khkNsb5UoMgsHjBcV"
-            },
-            {
-              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
-              "pct": 2.842,
-              "exited_s": 26,
-              "sig": "3WKwcR6DAk1upq4pa7LW9JBdS7qHtUQxqNnUrnotckRThufPdTwbqmYJGnCy5TirBb2D6VySRDxJCF34tFGTXZyj"
-            }
-          ]
-        },
-        {
-          "mint": "28ZWxbCgYgPy3xff1V4ekQFCUN1b2h1SjgTm7gphpump",
-          "symbol": "LCAT",
-          "at": 1791890654,
-          "slot": 456424643,
-          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
-          "wallets": [
-            {
-              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-              "pct": 3.1445,
-              "exited_s": 11,
-              "sig": null
-            },
-            {
-              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-              "pct": 3.1647,
-              "exited_s": 15,
-              "sig": null
-            },
-            {
-              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-              "pct": 3.0503,
-              "exited_s": 13,
-              "sig": null
-            },
-            {
-              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
-              "pct": 2.842,
-              "exited_s": 27,
-              "sig": null
-            }
-          ]
-        },
-        {
-          "mint": "BLMHgw7M1vPGt9ym2kdYuur1QQyAkmokomiojLR1pump",
-          "symbol": "FiFi",
-          "at": 1791889703,
-          "slot": 456420258,
-          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
-          "wallets": [
-            {
-              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-              "pct": 3.1445,
-              "exited_s": 12,
-              "sig": null
-            },
-            {
-              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-              "pct": 3.1647,
-              "exited_s": 16,
-              "sig": null
-            },
-            {
-              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-              "pct": 3.0503,
-              "exited_s": 14,
-              "sig": null
-            },
-            {
-              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
-              "pct": 2.842,
-              "exited_s": 21,
-              "sig": null
-            }
-          ]
-        },
-        {
-          "mint": "Em4CSwUBfgTgCyhoLZyrM8haEvq7wNxzLrWt5sDipump",
-          "symbol": "Ahmad",
-          "at": 1791824695,
-          "slot": 456122423,
-          "dev": "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL",
-          "wallets": [
-            {
-              "wallet": "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-              "pct": 3.1445,
-              "exited_s": null,
-              "sig": null
-            },
-            {
-              "wallet": "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ",
-              "pct": 0.0158,
-              "exited_s": null,
-              "sig": null
-            },
-            {
-              "wallet": "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-              "pct": 3.1647,
-              "exited_s": null,
-              "sig": null
-            },
-            {
-              "wallet": "8ptvshQRZPRaRQBSCRxhHwbJFr6ktyUQ1SATDCLijkBW",
-              "pct": 1.8507,
-              "exited_s": null,
-              "sig": null
-            },
-            {
-              "wallet": "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-              "pct": 3.0503,
-              "exited_s": null,
-              "sig": null
-            },
-            {
-              "wallet": "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
-              "pct": 2.842,
-              "exited_s": null,
-              "sig": null
-            }
-          ]
-        }
-      ],
-      "devs": 1,
-      "devs_in_crew": [],
-      "avg_pct": 16.667616666666664,
-      "fast_exit_share": 0.75
     },
     {
       "wallets": [
@@ -1216,6 +1371,123 @@
       "devs_in_crew": [],
       "avg_pct": 7.141800000000001,
       "fast_exit_share": 0.5
+    },
+    {
+      "wallets": [
+        "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
+        "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh"
+      ],
+      "launches": [
+        {
+          "mint": "5nbPyNUmKAynhqGSZwmyWY6YxMYgiHxeQ1cN4WeHpump",
+          "symbol": "DOMINICK",
+          "at": 1791897418,
+          "slot": 456455513,
+          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
+          "wallets": [
+            {
+              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
+              "pct": 3.0482,
+              "exited_s": 30,
+              "sig": "5Jo3awmEgGtaXo4L8yFp7gKJuqhZqG5Sv7Tv6JQsUfExr7a6ZtSg8PQwLNzQUbn8xKtq6vRvuGGbxMEPK7qNL3uj"
+            },
+            {
+              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
+              "pct": 3.2449,
+              "exited_s": 30,
+              "sig": "3atPJL8t8n3VGhC3QATHRecy2odJkXnvTvYEbBugtfq6uzAbB3AWCq5WDt5ZDhuRmHjYVhgHC7iZzD3zXr3Swauc"
+            }
+          ]
+        },
+        {
+          "mint": "EycQ7Sn99zPsZfoo6CYqywTjz5LDHREbKeMYrPvnpump",
+          "symbol": "Mowgli",
+          "at": 1791896413,
+          "slot": 456450938,
+          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
+          "wallets": [
+            {
+              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
+              "pct": 3.0482,
+              "exited_s": 19,
+              "sig": "5S8V5a1kYD92cLN4HHGpqu2qoHoJaTs4WBRKjyAVa5YqQa2Yuc8qoF3PRv2JAfWnBTWndE5qMLgbnjLRiJCu9foZ"
+            },
+            {
+              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
+              "pct": 3.2449,
+              "exited_s": 19,
+              "sig": "Z8MLZHpdp914V9dNbmJpJzWLNCByXaWsiNESdBxk4eqSfcSVJ8BoMfgHsotPyjXnK67hPo1SaiP8CogEFDw2T2Y"
+            }
+          ]
+        },
+        {
+          "mint": "4wQWJNcdsrjicUbBJPkjhncEBaPBK44Smq3oXwSUpump",
+          "symbol": "Pumpfunians",
+          "at": 1791889187,
+          "slot": 456417902,
+          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
+          "wallets": [
+            {
+              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
+              "pct": 2.9454,
+              "exited_s": 18,
+              "sig": null
+            },
+            {
+              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
+              "pct": 3.1282,
+              "exited_s": 18,
+              "sig": null
+            }
+          ]
+        },
+        {
+          "mint": "4erEvTkNfXgBuUffaoqPbx596B4Uwjyv93MFH126pump",
+          "symbol": "COGE",
+          "at": 1791832574,
+          "slot": 456158381,
+          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
+          "wallets": [
+            {
+              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
+              "pct": 3.679,
+              "exited_s": 5,
+              "sig": null
+            },
+            {
+              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
+              "pct": 4.002,
+              "exited_s": 5,
+              "sig": null
+            }
+          ]
+        },
+        {
+          "mint": "7AVbPyGDvGVB6sffHY3vxSTnBf2tsBbeJXXzTekjpump",
+          "symbol": "upcat",
+          "at": 1791623769,
+          "slot": 455202541,
+          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
+          "wallets": [
+            {
+              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
+              "pct": 3.0482,
+              "exited_s": 22,
+              "sig": null
+            },
+            {
+              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
+              "pct": 3.2449,
+              "exited_s": 22,
+              "sig": null
+            }
+          ]
+        }
+      ],
+      "devs": 1,
+      "devs_in_crew": [],
+      "avg_pct": 6.5267800000000005,
+      "fast_exit_share": 1
     },
     {
       "wallets": [
@@ -3226,6 +3498,156 @@
     },
     {
       "wallets": [
+        "2vzVZeQvwqcDFcUCr71dFzhHARVhs4Km2zMgPtxqL2u5",
+        "8RvtT8189KpAq5MkXGVHFn6LdZpxq9PkvDeAvs1g5Yj4"
+      ],
+      "launches": [
+        {
+          "mint": "BKPtLwpxDXzfwgkNVa9F7hPYvqexMGnkuZ6CtKUrpump",
+          "symbol": "SAD",
+          "at": 1792080160,
+          "slot": 457297074,
+          "dev": "BSzpGGB3AMwtW126RT3Z27STSBrVjKV5A96H4BsUKdtD",
+          "wallets": [
+            {
+              "wallet": "2vzVZeQvwqcDFcUCr71dFzhHARVhs4Km2zMgPtxqL2u5",
+              "pct": 2.1643,
+              "exited_s": 3,
+              "sig": "4BHJh8Jx68rYkcd3vVHKM8X1nsb1hXgyRaZqGAAK2xGeYdEpPWFGH3JnocH88dNfFNdqPVvVjJLBcMGLAeG8zZAA"
+            },
+            {
+              "wallet": "8RvtT8189KpAq5MkXGVHFn6LdZpxq9PkvDeAvs1g5Yj4",
+              "pct": 2.5047,
+              "exited_s": 2,
+              "sig": "3K44iBATANk6YCfk7sBLEJdq5gFu9s8bKNVD4w18Xx7Cdvb4MSDH8VsQizNzRZ543BTGDvukgxiQN7Wx2vTQHhsV"
+            }
+          ]
+        },
+        {
+          "mint": "BbvPUZkUNKGndt1NdiiGuD5haeK8XerrkYaXwyfLsi9n",
+          "symbol": "Barbera",
+          "at": 1791951666,
+          "slot": 456703652,
+          "dev": "86AEJExyjeNNgcp7GrAvCXTDicf5aGWgoERbXFiG1EdD",
+          "wallets": [
+            {
+              "wallet": "2vzVZeQvwqcDFcUCr71dFzhHARVhs4Km2zMgPtxqL2u5",
+              "pct": 1.8836,
+              "exited_s": 1,
+              "sig": "YZNUBW6iHxzkrS3dkVUgGstBJ88fCkUNpjzVGHq5WHjV9GnAjnM3khWnMdHiFGAJiyp4RdJgcvHxGGWDLCKrYdZ"
+            },
+            {
+              "wallet": "8RvtT8189KpAq5MkXGVHFn6LdZpxq9PkvDeAvs1g5Yj4",
+              "pct": 6.3713,
+              "exited_s": 6,
+              "sig": "54AK4x84s5TE8WSwFRe498hMnuqBt4k7xgCogyxjyFxwZhh2ok6jjJTJf1VTNfJjEQxP6vRsMWHVPGhrZhFwfDdX"
+            }
+          ]
+        },
+        {
+          "mint": "CBTsdcvT7QrCLTa6pq4pytouXHxoNvKHgZ9BtH7fpump",
+          "symbol": "Angela",
+          "at": 1791891080,
+          "slot": 456426578,
+          "dev": "BLbAr8VL6akdTtjPPdRAwnSvBRegYjjRuuXQB494FdNW",
+          "wallets": [
+            {
+              "wallet": "2vzVZeQvwqcDFcUCr71dFzhHARVhs4Km2zMgPtxqL2u5",
+              "pct": 2.1778,
+              "exited_s": 3,
+              "sig": null
+            },
+            {
+              "wallet": "8RvtT8189KpAq5MkXGVHFn6LdZpxq9PkvDeAvs1g5Yj4",
+              "pct": 3.6104,
+              "exited_s": 2,
+              "sig": null
+            }
+          ]
+        }
+      ],
+      "devs": 3,
+      "devs_in_crew": [],
+      "avg_pct": 6.2373666666666665,
+      "fast_exit_share": 1
+    },
+    {
+      "wallets": [
+        "3tNPvytXB9yTZLgh5RGdjrXVxHp89vGeCiwx9juqgp7q",
+        "D6dnnGojGRnvXxWuSSNdEPjMGadt6fFTx59YkxYNQkyc"
+      ],
+      "launches": [
+        {
+          "mint": "Bg9LVhRvCCR2ni68xShx39vLVAxGdEjMVSGPiCAKpump",
+          "symbol": "NUKI",
+          "at": 1791997231,
+          "slot": 456913625,
+          "dev": "8NJ7Ujpji8uMF2675mqaTSEm2DCbfJA7fiRKtiaqkaLN",
+          "wallets": [
+            {
+              "wallet": "3tNPvytXB9yTZLgh5RGdjrXVxHp89vGeCiwx9juqgp7q",
+              "pct": 4.7788,
+              "exited_s": 11,
+              "sig": "zUhBeJhFv6rANT2aEprQwm3j8xUiLFwbrnjF21gbJ17AqVxR4c1MjQTHhmMgDbBsQC9SXJ6nbwkvc46hfXMNu9Z"
+            },
+            {
+              "wallet": "D6dnnGojGRnvXxWuSSNdEPjMGadt6fFTx59YkxYNQkyc",
+              "pct": 3.8439,
+              "exited_s": 11,
+              "sig": "3Lodc1pBVgJsWRhjSS7x8sQ9Yff4QFaDbn2tvvRXWi8qUqZQoByYqySYqVbpNH4FC9ZuMTKdezFDZBMkbBPjaE65"
+            }
+          ]
+        },
+        {
+          "mint": "AyQXUG2u1faghdkZ1GozUyxF6y3Rnmnjv3VnAmtRpump",
+          "symbol": "octobear",
+          "at": 1791993119,
+          "slot": 456894717,
+          "dev": "8NJ7Ujpji8uMF2675mqaTSEm2DCbfJA7fiRKtiaqkaLN",
+          "wallets": [
+            {
+              "wallet": "3tNPvytXB9yTZLgh5RGdjrXVxHp89vGeCiwx9juqgp7q",
+              "pct": 4.7788,
+              "exited_s": 8,
+              "sig": "2ewUQtoHKXK1hJGLpC5CQ2hFreQEAvFLDhCGD9MdvaG2KASyQjEoprmkVzZMC9C4P56vEMjG6RHqLFEQGjVHpjnR"
+            },
+            {
+              "wallet": "D6dnnGojGRnvXxWuSSNdEPjMGadt6fFTx59YkxYNQkyc",
+              "pct": 3.8439,
+              "exited_s": 8,
+              "sig": "2pYVZwqhKxFnT3nzxLZEQ54ayQB8V3n4L3H7j2W9vK2D6p95djZKvMj9stL4TayyZUu2kDmhrDYHozRG6vqq3Sim"
+            }
+          ]
+        },
+        {
+          "mint": "9quhDJaqhNjLiFHCrZQHrL4Qqnb1TrRCWzCs3gWWpump",
+          "symbol": "Bob",
+          "at": 1791991757,
+          "slot": 456888413,
+          "dev": "8NJ7Ujpji8uMF2675mqaTSEm2DCbfJA7fiRKtiaqkaLN",
+          "wallets": [
+            {
+              "wallet": "3tNPvytXB9yTZLgh5RGdjrXVxHp89vGeCiwx9juqgp7q",
+              "pct": 4.7788,
+              "exited_s": null,
+              "sig": "BbWdGma2h5NjD67sqgewg5xFPypFc9SGmEgwkF8Q61ixNagpLakEANXKTRJBvafz1KxcQeR4r9eTaQ9nJ4QZrPJ"
+            },
+            {
+              "wallet": "D6dnnGojGRnvXxWuSSNdEPjMGadt6fFTx59YkxYNQkyc",
+              "pct": 3.8439,
+              "exited_s": null,
+              "sig": "2Tg1tQ364fs8AETK2FhrpWuiM6bEiZGxJ9Bs7PbwujRokQVyfVuvTnPe2HqkJhBDj4Txa2f6JsB9Uimi1kaCq2dd"
+            }
+          ]
+        }
+      ],
+      "devs": 1,
+      "devs_in_crew": [],
+      "avg_pct": 8.6227,
+      "fast_exit_share": 0.6666666666666666
+    },
+    {
+      "wallets": [
         "4KDJWyEb7o9yynpa4a662NciCvaMWWoZ8wp6d5kk1yk7",
         "GRevWsvJCmmZ6cF6GdAkpKNW6TCLm5MBKyBc3XtUeMmB"
       ],
@@ -3522,81 +3944,6 @@
       "devs": 1,
       "devs_in_crew": [],
       "avg_pct": 5.751366666666667,
-      "fast_exit_share": 1
-    },
-    {
-      "wallets": [
-        "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
-        "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh"
-      ],
-      "launches": [
-        {
-          "mint": "4wQWJNcdsrjicUbBJPkjhncEBaPBK44Smq3oXwSUpump",
-          "symbol": "Pumpfunians",
-          "at": 1791889187,
-          "slot": 456417902,
-          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
-          "wallets": [
-            {
-              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
-              "pct": 2.9454,
-              "exited_s": 18,
-              "sig": null
-            },
-            {
-              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
-              "pct": 3.1282,
-              "exited_s": 18,
-              "sig": null
-            }
-          ]
-        },
-        {
-          "mint": "4erEvTkNfXgBuUffaoqPbx596B4Uwjyv93MFH126pump",
-          "symbol": "COGE",
-          "at": 1791832574,
-          "slot": 456158381,
-          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
-          "wallets": [
-            {
-              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
-              "pct": 3.679,
-              "exited_s": 5,
-              "sig": null
-            },
-            {
-              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
-              "pct": 4.002,
-              "exited_s": 5,
-              "sig": null
-            }
-          ]
-        },
-        {
-          "mint": "7AVbPyGDvGVB6sffHY3vxSTnBf2tsBbeJXXzTekjpump",
-          "symbol": "upcat",
-          "at": 1791623769,
-          "slot": 455202541,
-          "dev": "3ZmktoL4f9vm13K1opP9hWAMZvgkC3BGdTB4cS71sfYW",
-          "wallets": [
-            {
-              "wallet": "9HLxBN1bSRrDaeNNMFcSKU73EQxxtpqF8bHJnLFv66PU",
-              "pct": 3.0482,
-              "exited_s": 22,
-              "sig": null
-            },
-            {
-              "wallet": "G2AFrV92cHy8ohYiq7ieLERnR1HijpLTvtVz3dVRbajh",
-              "pct": 3.2449,
-              "exited_s": 22,
-              "sig": null
-            }
-          ]
-        }
-      ],
-      "devs": 1,
-      "devs_in_crew": [],
-      "avg_pct": 6.682566666666666,
       "fast_exit_share": 1
     }
   ],
