@@ -1,15 +1,16 @@
 #!/bin/zsh
 # Daily wallet memory, run on the Mac by launchd (~/Library/LaunchAgents/wtf.karma.memory.plist, 04:00 local), from an
 # installed copy: cp scripts/local/daily-memory.sh "~/Library/Application Support/karma/" after editing.
-# Works in its own worktree (../Karma-memory) so it never touches files being edited in the main checkout; that
-# worktree links node_modules, .env.local and .cache from the main one.
+# Works in its own clone at ~/karma-memory, outside ~/Desktop: macOS privacy protection blocks launchd jobs from
+# working inside Desktop folders. That clone has its own node_modules, cache and a chmod-600 copy of .env.local, and
+# never touches files being edited in the main checkout.
 #   1. side-wallet hunt: today's 25-caller slice of a 100-caller priority pool (SIDE_ROTATE), so ~4 days per pass
 #   2. /proof rebuilt from wallet memory
 #   3. crews across coins rebuilt from every stored scan and memory
 #   4. seed/ results committed and pushed to main (Vercel redeploys)
 # Log: ~/Library/Logs/karma-memory.log. Run by hand: zsh scripts/local/daily-memory.sh
 set -u
-WT="${KARMA_MEMORY_WT:-$HOME/Desktop/03_Code/Karma-memory}"
+WT="${KARMA_MEMORY_WT:-$HOME/karma-memory}"
 NODE_BIN="${KARMA_NODE_BIN:-$HOME/.local/share/fnm/node-versions/v22.22.1/installation/bin}"
 export PATH="$NODE_BIN:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export SIDE_CALLERS="${SIDE_CALLERS:-25}" SIDE_CALLS="${SIDE_CALLS:-30}" SIDE_ROTATE=1
@@ -17,6 +18,9 @@ export SIDE_CALLERS="${SIDE_CALLERS:-25}" SIDE_CALLS="${SIDE_CALLS:-30}" SIDE_RO
 echo "== $(date -u +%FT%TZ) daily memory start"
 cd "$WT" || { echo "no worktree at $WT"; exit 1; }
 git fetch -q origin main && git checkout -q --detach origin/main || { echo "git sync failed"; exit 1; }
+# Dependencies follow the lockfile: reinstall only when it changed since the last run.
+lock=$(shasum package-lock.json | cut -d' ' -f1)
+[[ "$(cat .lock-installed 2>/dev/null)" == "$lock" ]] || { npm ci --silent && echo "$lock" > .lock-installed; }
 
 # caffeinate: keep the Mac awake for the run (it can take a couple of hours).
 caffeinate -i npm run -s side-wallets || echo "side-wallets failed (continuing)"
