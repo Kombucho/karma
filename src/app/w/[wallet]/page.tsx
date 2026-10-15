@@ -22,8 +22,9 @@ import {
 } from "@/lib/karma/data";
 import { provisionalRead } from "@/lib/karma/engine/rules";
 import { needsRescore } from "@/lib/karma/callouts";
-import { GRADE_STYLE, avatarUrlFor, mult, pct, rate, shortWallet, tokenOutcome, vsMarket } from "@/lib/karma/grade-ui";
+import { GRADE_STYLE, avatarUrlFor, mult, pct, rate, shortWallet, tokenOutcome } from "@/lib/karma/grade-ui";
 import { callerCard } from "@/lib/karma/cards/model";
+import { callerShareText } from "@/lib/karma/cards/share-text";
 import { TRUST_PRIORS } from "@/lib/karma/scoring.config";
 import V2Card from "@/components/V2Card";
 
@@ -121,14 +122,18 @@ export default async function CardPage({
 
   const t = report.trust!;
   const grade = t.grade;
-  const gs = GRADE_STYLE[grade];
-  const shareText =
-    `${handle ? `@${handle}` : shortWallet(wallet)} is a Karma ${grade} — ${gs.title}, ${t.karma}/100.\n\n` +
-    `dumps on you at ${vsMarket(t.dump_vs_market)} and rugs at ${vsMarket(t.rug_vs_market)} the usual rate` +
-    `${t.loss_vs_market != null ? `, and settled calls lost at ${vsMarket(t.loss_vs_market)} that rate` : ""}, over ${t.n} ${fomo ? "Fomo calls" : apes ? "apes (buys graded as calls)" : "calls"}.\n\n` +
-    `receipts, not vibes:`;
-
   const card = callerCard({ handle, wallet, trust: t, tokens: report.tokens, basis: fomo ? "fomo" : apes ? "apes" : "calls" });
+  // Share text in plain counts, picked from what this record actually says (see callerShareText).
+  const shareText = callerShareText({
+    who: handle ? `@${handle}` : shortWallet(wallet),
+    grade,
+    karma: t.karma,
+    unit: fomo ? "Fomo calls" : apes ? "buys" : "calls",
+    counts: card.counts!,
+    dumpVsMarket: t.dump_vs_market,
+    rugVsMarket: t.rug_vs_market,
+  });
+
 
   return (
     <Shell fomo={fomoTrader} handle={handle} handleSource={handleSource} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live={stale ? "refresh" : null}>
@@ -143,8 +148,8 @@ export default async function CardPage({
       <V2Card card={card} />
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
       <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-400" style={{ borderColor: "#2a2823" }}>
-        1.00× is the usual rate: {rate(TRUST_PRIORS.dump.p)} of calls sold into, {rate(TRUST_PRIORS.rug.p)} that die on holders, {rate(TRUST_PRIORS.loss.p)} that settle as a loss.
-        The letter uses integrity and how the settled calls turned out.{" "}
+        Most callers sell into followers on {rate(TRUST_PRIORS.dump.p)} of calls, rug {rate(TRUST_PRIORS.rug.p)}, and lose money on {rate(TRUST_PRIORS.loss.p)}.
+        The letter weighs both: did they sell into you, and did the calls pay.{" "}
         <Link href="/methodology" className="underline hover:text-foreground">How the grade is built</Link>
         {" · "}
         <a href={`/api/card/caller/${wallet}`} className="underline hover:text-foreground">card image</a>
@@ -400,3 +405,4 @@ function Sparkline({ tokens }: { tokens: TokenReceipt[] }) {
     </div>
   );
 }
+

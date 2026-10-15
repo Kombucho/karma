@@ -57,7 +57,30 @@ export interface CardView {
   bars: CardBar[];
   lines: string[];
   quote: string;
+  /** Caller cards only: the settled counts behind the bars, for share text in plain words. */
+  counts?: CallerCounts;
 }
+
+/** Settled record behind a caller card. Tones are exclusive (one per call, as the squares); returns are medians. */
+export interface CallerCounts {
+  n: number;
+  dumps: number;
+  rugs: number;
+  losses: number;
+  wins: number;
+  tones: { dump: number; rug: number; win: number; loss: number; flat: number };
+  /** Median 24h return for a follower who bought on the call. */
+  typicalReturn: number | null;
+  /** Median return had they sold at the very top after buying. */
+  topReturn: number | null;
+}
+
+const median = (xs: number[]) => {
+  if (!xs.length) return null;
+  const v = [...xs].sort((a, b) => a - b);
+  const h = v.length >> 1;
+  return v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2;
+};
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
@@ -299,6 +322,22 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
     ],
     lines,
     quote: "",
+    counts: {
+      n,
+      dumps,
+      rugs,
+      losses,
+      wins,
+      tones: {
+        dump: settled.filter((row) => callerTone(row) === "dump").length,
+        rug: settled.filter((row) => callerTone(row) === "rug").length,
+        win: settled.filter((row) => callerTone(row) === "win").length,
+        loss: settled.filter((row) => callerTone(row) === "loss").length,
+        flat: settled.filter((row) => callerTone(row) === "flat").length,
+      },
+      typicalReturn: median(settled.flatMap((row) => (row.copy_return_24h == null ? [] : [row.copy_return_24h]))),
+      topReturn: median(settled.flatMap((row) => (row.copy_peak_multiple == null ? [] : [row.copy_peak_multiple - 1]))),
+    },
   };
 }
 
