@@ -1,4 +1,5 @@
-# Weekly wallet memory: the side-wallet hunt over the biggest-audience callers, then /proof rebuilt from memory.
+# Weekly wallet memory: the side-wallet hunt over the biggest-audience callers, then /proof and the crews across
+# coins rebuilt from memory and every stored scan.
 # Results are committed to seed/ (a push to main redeploys), and every sighting also lands in Supabase memory.
 # Trade reads are cached between runs (.cache), so each week re-reads only what's new.
 name: memory
@@ -57,12 +58,15 @@ jobs:
         run: npm run side-wallets
       - name: Rebuild the proof
         run: npm run proof
+      # Crews across coins: suspects (3+ coins) build up week by week; patterns and proven crews go public.
+      - name: Crews across coins
+        run: npm run co-crews
       - name: Commit results
         run: |
           git config user.name "Kombucho"
           git config user.email "231247607+Kombucho@users.noreply.github.com"
-          git add seed/side_wallets.json seed/proof.json
+          git add seed/side_wallets.json seed/proof.json seed/co_crews.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "Weekly wallet memory: side-wallet hunt (${SIDE_CALLERS} callers) and the proof rebuilt"
+          git commit -m "Weekly wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof and crews across coins rebuilt"
           git pull --rebase origin main
           git push origin HEAD:main

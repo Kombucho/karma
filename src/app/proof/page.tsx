@@ -3,6 +3,7 @@ import Link from "next/link";
 import { readFileSync } from "node:fs";
 import { terminalsHistory, terminalsSeed } from "@/lib/karma/data";
 import { platformLabel, platformStats } from "@/lib/karma/platform-memory";
+import { ROLE_WORD, coCrews } from "@/lib/karma/co-crews";
 import path from "node:path";
 
 export const metadata: Metadata = {
@@ -264,6 +265,7 @@ export default function ProofPage() {
         )}
       </section>
 
+      <CrewsAcrossCoins />
       <Platforms />
 
       <p className="mt-6 text-xs text-zinc-600">
@@ -302,6 +304,66 @@ function Donut({ slices, total, center, sub }: { slices: Array<{ n: number; colo
       <text x={90} y={88} textAnchor="middle" fontSize="26" fontWeight="700" fill="currentColor">{center}</text>
       <text x={90} y={106} textAnchor="middle" fontSize="9" fill="currentColor" opacity={0.6}>{sub}</text>
     </svg>
+  );
+}
+
+/**
+ * Crews across coins (scripts/co-crews.ts): wallets that keep turning up together, whatever the coins did.
+ * Progressive: 3+ coins is a suspect (counted, never named), 5+ coins at 10× chance is a pattern, a shared
+ * first funder on top makes it proven. Only patterns and proven crews are listed.
+ */
+function CrewsAcrossCoins() {
+  const d = coCrews();
+  if (!d) return null;
+  const shown = d.crews.filter((c) => c.tier !== "suspect");
+  const sh = (m: string) => `${m.slice(0, 4)}…`;
+  return (
+    <section className="mt-6 ink-box px-4 py-4">
+      <p className="silk mb-3 text-[10px] tracking-[0.08em]">CREWS ACROSS COINS</p>
+      <p className="text-xs text-zinc-500">
+        wallets that keep turning up together across coins, as top holders, launch-block buyers, identical-amount buyers or the
+        wallets behind a sharp move, whatever the coins did. the evidence builds: together on {d.bar.suspect}+ coins is a{" "}
+        <b className="text-zinc-300">suspect</b> (kept, never named); {d.bar.pattern}+ coins, {d.bar.ratio}× more often than chance,
+        is a <b className="text-amber-400">pattern</b>; a shared first funder on top is <b className="text-red-400">proven</b>.
+        read so far: {d.read.coins.toLocaleString()} coins, {d.read.wallets.toLocaleString()} wallets
+        {d.read.bots ? `, ${d.read.bots} bots dropped` : ""}.
+      </p>
+      <p className="mt-2 text-sm text-zinc-200">
+        <b className="text-red-400">{d.tiers.proven}</b> proven · <b className="text-amber-400">{d.tiers.pattern}</b> pattern ·{" "}
+        <span className="text-zinc-400">{d.tiers.suspect} suspects building up</span>
+      </p>
+      {shown.length ? (
+        <ul className="mt-3 space-y-3 text-xs">
+          {shown.map((c) => (
+            <li key={c.id} className="border-t border-foreground/15 pt-2">
+              <p className="text-sm text-zinc-100">
+                <span className={c.tier === "proven" ? "font-bold text-red-400" : "font-bold text-amber-400"}>crew #{c.id}</span>{" "}
+                · {c.wallets.length} wallets together on <b>{c.together} coins</b>
+                <span className="text-zinc-500"> · every pair on {c.min_pair}+ coins, {c.min_ratio}× chance</span>
+              </p>
+              <p className="mt-0.5 text-zinc-400">
+                as {[...new Set(c.coins.flatMap((x) => x.roles))].map((r) => ROLE_WORD[r] ?? r).join(", ")}:{" "}
+                {c.coins.slice(0, 10).map((x, i) => (
+                  <span key={x.mint}>
+                    {i ? ", " : ""}
+                    <Link href={`/coin/${x.mint}`} className="underline decoration-dotted">{x.symbol ? `$${x.symbol}` : sh(x.mint)}</Link>
+                  </span>
+                ))}
+                {c.coins.length > 10 ? ` +${c.coins.length - 10} more` : ""}
+              </p>
+              <p className="mt-0.5 text-zinc-500">
+                {c.wallets.map((w, i) => (
+                  <span key={w}>{i ? " · " : ""}<Acct w={w} label={`${w.slice(0, 4)}…${w.slice(-4)}`} /></span>
+                ))}
+                {c.funder ? <> · all first funded by <Acct w={c.funder.wallet} /></> : null}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-xs text-zinc-500">nothing past the pattern bar yet. the suspects get re-read every week as more coins come in.</p>
+      )}
+    </section>
   );
 }
 
