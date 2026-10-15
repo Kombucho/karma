@@ -182,7 +182,7 @@ function WhatItReads({ graded }: { graded: number }) {
   const fomo = seedCount<{ traders: Array<{ evidence: string | null }> }>("fomo_traders.json", (j) => j.traders.filter((t) => t.evidence).length);
   const tiles: Array<{ k: string; v: string; d: string; href: string; cta: string }> = [
     { k: "CALLERS", v: `${graded}`, d: "graded on whether they sell into the people they call in, and whether their coins die on them.", href: "/leaderboard", cta: "the board" },
-    { k: "DEVS", v: devs ? `${Math.round(devs / 1000)}k` : "dev karma", d: "launches measured for the dev norm. every dev graded on dumping on buyers and bundling their own launches.", href: "/w/HyYNVYmnFmi87NsQqWzLJhUTPBKQUfgfhdbBa554nMFF", cta: "a serial dumper" },
+    { k: "DEVS", v: devs ? `${Math.round(devs / 1000)}k` : "dev karma", d: "launches measured for the dev norm. every dev graded on dumping on buyers and bundling their own launches.", href: "/devs", cta: "the devs" },
     { k: "TRADERS & FOMO", v: fomo ? `${fomo} on fomo` : "fomo", d: "no public calls? their buys are graded as calls. buys placed on Fomo, where followers copy them, are tagged as Fomo calls.", href: "/w/AnCMde5PQzP7hVQmh5TeeCiUgGAqTY8kK9d9o91nEs3Q", cta: "a fomo wallet" },
     { k: "COINS, TODAY", v: `${evmChains().length + 1} chains`, d: "who holds it now and their record, who sold in the last 24h, the launch block on pump.fun, Meteora or any pool.", href: "/coin/2RSsw9tntE1RmoiPnNFiu93EzQu2eLnCAzvZiqMSoatH", cta: "read a coin" },
     { k: "MEMORY", v: crews !== null ? `${crews} crews` : "crews", d: `wallets that come back: ${crewWallets ?? "the"} wallets bundling launch after launch together, every one linked to the chain.`, href: "/proof", cta: "the proof" },

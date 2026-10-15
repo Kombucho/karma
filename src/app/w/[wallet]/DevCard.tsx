@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import V2Card from "@/components/V2Card";
+import DevLaunches, { type Launch as FullLaunch } from "./DevLaunches";
 import { devCard, type DevBundleCell, type DevCardInput } from "@/lib/karma/cards/model";
 import type { Grade } from "@/lib/karma/types";
 
@@ -35,7 +36,7 @@ interface Dev {
     floored: boolean;
     dump_vs_market: number;
   } | null;
-  recent?: Launch[];
+  recent?: Array<Launch & Partial<FullLaunch>>;
 }
 
 export interface DevSeed {
@@ -135,6 +136,7 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
   return (
     <div>
       <V2Card card={devCard(input)} />
+      {fromApi && dev!.recent?.length ? <DevLaunches launches={dev!.recent.slice(0, 10) as FullLaunch[]} /> : null}
       <p className="mt-2 text-center text-[11px] text-zinc-400">
         <a href={`/api/card/dev/${wallet}`} className="underline hover:text-foreground">
           dev card image
