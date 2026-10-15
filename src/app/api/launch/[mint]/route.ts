@@ -23,9 +23,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   const meta = await getTokenMeta(mint, serverCache).catch(() => null);
   const pools = (meta?.pools ?? []).slice(0, 3);
   const byT = new Map<number, number>();
+  let high = 0;
   for (const p of pools) {
     const cs = await getCandles(p.address, mint, MINUTE_5, t - 300, to, serverCache, 1).catch(() => []);
-    for (const c of cs) if (!byT.has(c.t)) byT.set(c.t, c.c);
+    for (const c of cs) {
+      if (!byT.has(c.t)) byT.set(c.t, c.c);
+      high = Math.max(high, c.h);
+    }
   }
   const series = [...byT].sort((a, b) => a[0] - b[0]);
   if (series.length < 2) return Response.json({ points: [], reason: pools.length ? "no trades in its first day" : "no trading pool found" });
@@ -33,7 +37,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   const points = series.map(([at, c]) => [at - t, Math.round((c / base) * 1e4) / 1e4]);
   const done = to < now;
   return Response.json(
-    { points, from: t, to, peak: Math.max(...points.map((p) => p[1])), end: points[points.length - 1][1] },
+    // Peak from candle highs: a launch spike usually lives inside the first candle, which a close would miss.
+    { points, from: t, to, peak: Math.round((Math.max(high, ...series.map((x) => x[1])) / base) * 100) / 100, end: points[points.length - 1][1] },
     { headers: { "cache-control": done ? "public, s-maxage=86400, immutable" : "public, s-maxage=300" } },
   );
 }
