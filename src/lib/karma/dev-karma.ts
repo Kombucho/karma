@@ -195,14 +195,17 @@ async function pumpJson<T>(url: string): Promise<T | null> {
   return (await res.json().catch(() => null)) as T | null;
 }
 
-/** Score a wallet as a dev. Null when pump.fun lists no launches for it (not a dev) or is unreachable. */
+/**
+ * Score a wallet as a dev. Null when pump.fun lists no launches for it (not a dev). Throws when pump.fun can't be
+ * read: an outage (or a Cloudflare challenge) must never be stored as "not a dev".
+ */
 export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs = Date.now()): Promise<DevReport | null> {
   // pump.fun pages the creator list 70 at a time (whatever `limit` says); serial launchers run to hundreds.
   const coins: PumpCoin[] = [];
   for (let page = 0; page < MAX_LAUNCH_PAGES; page++) {
     const batch = await pumpJson<PumpCoin[]>(`https://frontend-api-v3.pump.fun/coins?creator=${wallet}&limit=100&offset=${coins.length}`);
     if (!batch) {
-      if (page === 0) return null;
+      if (page === 0) throw new Error("pump.fun creator list unavailable");
       break;
     }
     coins.push(...batch);
