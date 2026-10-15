@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { CardView } from "@/lib/karma/cards/model";
 import { ACCENT, CARD, TONE_FILL, labelInk } from "@/lib/karma/cards/palette";
 import { clamp01, ellipsize, monoFontSize, monoLines, phraseLines, wrapText } from "@/lib/karma/cards/layout";
+import { imageUrl } from "@/lib/karma/image-url";
 
 /**
  * OG bitmap for a v2 card. Satori needs display:flex on every box and an explicit width
@@ -96,7 +97,7 @@ export function cardImage(card: CardView, opts?: { avatar?: string }) {
         </div>
         <div style={{ display: "flex", color: CARD.dim, fontSize: 12, marginTop: 6 }}>{card.kicker}</div>
         {opts?.avatar ? (
-          <img src={opts.avatar} width={64} height={64} alt="" style={{ marginTop: 16, objectFit: "cover", border: `2px solid ${accent}` }} />
+          <img src={imageUrl(opts.avatar) ?? opts.avatar} width={64} height={64} alt="" style={{ marginTop: 16, objectFit: "cover", border: `2px solid ${accent}` }} />
         ) : null}
         <div style={{ display: "flex", flexDirection: "column", marginTop: opts?.avatar ? 12 : 36 }}>
           {lines.map((line, i) => (
