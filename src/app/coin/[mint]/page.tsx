@@ -140,7 +140,7 @@ function CoinHeader({ mint, name, symbol, logo }: { mint: string; name: string |
   return (
     <div className="mb-3 flex items-center justify-between text-sm">
       <div className="flex items-center gap-3">
-        <Avatar src={logo} alt={symbol ? `$${symbol}` : "coin"} size={44} />
+        <Avatar src={[pumpThumb(mint), logo]} alt={symbol ? `$${symbol}` : "coin"} size={44} />
         <span className="text-lg font-semibold">{symbol ? `$${symbol}` : "Coin scan"}</span>
         {name ? <span className="text-xs text-zinc-500">{name}</span> : null}
       </div>
@@ -439,6 +439,9 @@ function BigRow({ children }: { children: React.ReactNode }) {
 }
 
 /** Section shell. Neutral by default; a warning adds one coloured rule on the left, never a wash under text. */
+/** pump.fun's own thumbnail CDN (what pump.fun shows): small, fast, and not a rate-limited IPFS gateway. Solana only. */
+const pumpThumb = (mint: string) => (BASE58_ADDRESS.test(mint) ? `https://images.pump.fun/coin-image/${mint}?variant=86x86` : null);
+
 /**
  * Launch history: open on a fresh coin, where the launch is the story; folded on a coin older than a day, where
  * what matters is who holds it now (CoinNow). Insider groups that still hold are in CoinNow either way.
@@ -889,7 +892,7 @@ async function Shell({ mint, name, symbol, logo, bare, children }: { mint: strin
       {bare ? null : (
       <div className="mb-3 flex items-center justify-between text-sm">
         <div className="flex items-center gap-3">
-          <Avatar src={logo ?? null} alt={symbol ? `$${symbol}` : "coin"} size={44} />
+          <Avatar src={[pumpThumb(mint), logo]} alt={symbol ? `$${symbol}` : "coin"} size={44} />
           <span className="text-lg font-semibold">{symbol ? `$${symbol}` : "Coin scan"}</span>
           {name ? <span className="text-xs text-zinc-500">{name}</span> : null}
         </div>
