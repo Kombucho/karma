@@ -8,6 +8,7 @@ import { getCandles } from "./sources/geckoterminal";
 import { resolveTopPool } from "./sources/ta";
 import { getTokenMeta } from "./sources/dexscreener";
 import { isFarmFanout } from "./engine/coin";
+import { crewsAmong } from "./co-crews";
 
 /**
  * A coin, now: the bins the coin page leads with once the launch is history.
@@ -136,7 +137,17 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
     const held = [...set].filter((w) => holding.has(w));
     return set.size ? { label, wallets: held.length, pct: Math.round(held.reduce((a, w) => a + (holding.get(w) ?? 0), 0) * 100) / 100, note } : null;
   };
+  // Crews across coins (seed/co_crews.json): wallets seen together on 5+ other coins, now holding this one.
+  const crewHits = crewsAmong(holding.keys());
+  const crewOf = new Map(crewHits.flatMap(({ crew, here }) => here.map((w) => [w, crew.id] as const)));
+  const crewGroups: InsiderGroup[] = crewHits.map(({ crew, here }) => ({
+    label: `Crew #${crew.id}: ${crew.wallets.length} wallets together on ${crew.together} coins`,
+    wallets: here.length,
+    pct: Math.round(here.reduce((a, w) => a + (holding.get(w) ?? 0), 0) * 100) / 100,
+    note: crew.tier === "proven" ? "proven: same first funder" : `${crew.min_ratio}× more often than chance`,
+  }));
   const insiders = [
+    ...crewGroups,
     group(fundedWord[0].toUpperCase() + fundedWord.slice(1), funded, fundedNote),
     group("Got in within the first hour", firstHour, "of today's top holders"),
     group("Seen across sibling coins", crew, "the same wallets holding this coin's sibling launches"),
@@ -154,6 +165,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
       funded.has(r.wallet) ? fundedWord : null,
       crew.has(r.wallet) ? "seen across sibling coins" : null,
       firstHour.has(r.wallet) ? "first hour" : null,
+      crewOf.has(r.wallet) ? `crew #${crewOf.get(r.wallet)}` : null,
     ].filter((x): x is string => !!x);
     return {
       wallet: r.wallet, pct: r.pct, handle: r.handle, verdict: r.verdict, tags: r.tags,
