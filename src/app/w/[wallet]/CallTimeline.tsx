@@ -7,45 +7,25 @@ import { CARD, TONE_FILL } from "@/lib/karma/cards/palette";
 /**
  * When the caller got out, against when you got in. One row per call, newest first.
  *
- * The axis is squeezed where nothing is decided: 10 min before the call, then the first 30 min wide (that's where
- * "sold into you" happens), then out to 6h and 24h. Blocks are shaded by the price against the call price, read
- * from the stored 1h / 6h / 24h prices (log-interpolated between them). The caller's first buy and the trade that
- * took half their bag out come from their own trades (caller_exit, engine/exit.ts). Nothing here is fetched.
+ * The first hour, minute by minute: 10 min before the call to 60 min after. That's where calls are traded and where
+ * "sold into you" is decided. Each block is one minute, shaded by the price against the call price, from the stored
+ * 1m path (path_1m, engine/first-hour.ts). Calls without a path fall back to the 1h price, drawn faint. The 24h
+ * outcome stays in words on the right. The caller's first buy and the trade that took half their bag out come from
+ * their own trades (caller_exit, engine/exit.ts). Nothing here is fetched.
  */
 
-type Row = TokenReceipt & { market_price_at_entry?: number | null; price_6h?: number | null; logo_url?: string | null };
+type Row = TokenReceipt & { market_price_at_entry?: number | null; price_6h?: number | null; logo_url?: string | null; path_1m?: Array<number | null> };
 
-const BEFORE = -600;
-const STOPS: Array<[number, number]> = [
-  [BEFORE, 0],
-  [0, 6],
-  [1800, 46],
-  [21600, 76],
-  [86400, 100],
-];
-const CELLS = 34;
+const FROM = -600;
+const TO = 3600;
+const CELLS = (TO - FROM) / 60;
 
-/** Seconds from the call → % across the track (piecewise linear between STOPS). */
-function x(sec: number): number {
-  if (sec <= STOPS[0][0]) return 0;
-  for (let i = 1; i < STOPS.length; i++) {
-    const [s0, p0] = STOPS[i - 1];
-    const [s1, p1] = STOPS[i];
-    if (sec <= s1) return p0 + ((sec - s0) / (s1 - s0)) * (p1 - p0);
-  }
-  return 100;
-}
-function sec(pct: number): number {
-  for (let i = 1; i < STOPS.length; i++) {
-    const [s0, p0] = STOPS[i - 1];
-    const [s1, p1] = STOPS[i];
-    if (pct <= p1) return s0 + ((pct - p0) / (p1 - p0)) * (s1 - s0);
-  }
-  return 86400;
-}
+/** Seconds from the call → % across the track. Linear: every minute gets the same width. */
+const x = (sec: number) => Math.max(0, Math.min(100, ((sec - FROM) / (TO - FROM)) * 100));
 
-/** Price vs the call price at t seconds after it: 1 at the call, then the stored points, log-interpolated. */
+/** Price vs the call price s seconds from the call: the minute path when stored, else 1 at the call, 1h price after. */
 function ratioAt(t: Row, s: number): number | null {
+  if (t.path_1m && s >= FROM && s <= TO) return t.path_1m[Math.round((s - FROM) / 60)] ?? null;
   const e = t.market_price_at_entry ?? t.entry_price;
   if (!e || s < 0) return null;
   const pts: Array<[number, number | null | undefined]> = [
@@ -156,8 +136,8 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
           <div className="sm:min-w-[620px]">
             {/* Axis */}
             <div className="relative ml-[86px] h-5 text-[10px] sm:mr-[200px]" style={{ color: CARD.dim }}>
-              {[[-600, "−10m"], [0, "call"], [600, "+10m"], [1800, "+30m"], [21600, "+6h"], [86400, "+24h"]].map(([s, l]) => (
-                <span key={l as string} className={`absolute -translate-x-1/2 whitespace-nowrap ${s === -600 || s === 600 ? "hidden sm:inline" : ""}`} style={{ left: `${x(s as number)}%`, color: s === 0 ? CARD.ink : undefined }}>
+              {[[-600, "−10m"], [0, "call"], [300, "+5m"], [600, "+10m"], [900, "+15m"], [1800, "+30m"], [2700, "+45m"], [3600, "+60m"]].map(([s, l]) => (
+                <span key={l as string} className={`absolute whitespace-nowrap ${s === 3600 ? "-translate-x-full" : "-translate-x-1/2"} ${[-600, 300, 900, 2700].includes(s as number) ? "hidden sm:inline" : ""}`} style={{ left: `${x(s as number)}%`, color: s === 0 ? CARD.ink : undefined }}>
                   {l}
                 </span>
               ))}
@@ -185,18 +165,22 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
                     <span className="relative h-6 flex-1">
                       {Array.from({ length: CELLS }, (_, c) => {
                         const p0 = (c / CELLS) * 100;
-                        const mid = sec(p0 + 50 / CELLS);
-                        const s = open || mid < 0 ? null : q ? null : shade(ratioAt(t, mid));
-                        const pending = open || mid < 0;
+                        const mid = FROM + c * 60 + 30;
+                        const coarse = !t.path_1m;
+                        const r = ratioAt(t, mid);
+                        // Before the call: drawn only when the minute path shows where the price was.
+                        const s = open || (coarse && mid < 0) ? null : q && coarse ? null : shade(r);
+                        const pending = open || (mid < 0 && (coarse || r === null));
                         return (
                           <span
                             key={c}
                             className="absolute inset-y-0"
                             style={{
-                              left: `calc(${p0}% + 1px)`,
-                              width: `calc(${100 / CELLS}% - 2px)`,
-                              background: q && !pending ? "#2a2823" : s?.bg ?? "transparent",
-                              border: pending || q ? `1px dashed ${CARD.rule}` : undefined,
+                              left: `calc(${p0}% + 0.5px)`,
+                              width: `calc(${100 / CELLS}% - 1px)`,
+                              background: q && coarse && !pending ? "#2a2823" : s?.bg ?? "transparent",
+                              opacity: coarse ? 0.55 : mid < 0 ? 0.75 : 1,
+                              border: pending || (q && coarse) ? `1px dashed ${CARD.rule}` : undefined,
                               backgroundImage: s?.dead ? `repeating-linear-gradient(135deg, transparent 0 3px, ${TONE_FILL.dump}88 3px 5px)` : undefined,
                             }}
                           />
@@ -210,11 +194,17 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
                         />
                       ) : null}
                       {ex?.half_out_s != null ? (
-                        <span
-                          title={`half their bag out ${dur(ex.half_out_s)}`}
-                          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border"
-                          style={{ left: `${x(Math.min(ex.half_out_s, 86400))}%`, background: EXIT_COLOR[ex.act] ?? CARD.muted, borderColor: CARD.ground }}
-                        />
+                        ex.half_out_s > TO ? (
+                          <span title={`half their bag out ${dur(ex.half_out_s)}`} className="absolute right-0 top-1/2 -translate-y-1/2 text-[10px] font-bold" style={{ color: EXIT_COLOR[ex.act] ?? CARD.muted }}>
+                            →
+                          </span>
+                        ) : (
+                          <span
+                            title={`half their bag out ${dur(ex.half_out_s)}`}
+                            className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border"
+                            style={{ left: `${x(ex.half_out_s)}%`, background: EXIT_COLOR[ex.act] ?? CARD.muted, borderColor: CARD.ground }}
+                          />
+                        )
                       ) : null}
                     </span>
                     <span className="w-full shrink-0 pb-1 pl-[86px] leading-tight sm:w-[200px] sm:pb-0 sm:pl-3">
@@ -247,6 +237,8 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: TONE_FILL.dump }} />half out, sold into you</span>
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: TONE_FILL.win }} />took profit later</span>
         <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "#8a8478" }} />out at a loss</span>
+        <span className="flex items-center gap-1"><span className="text-[11px] font-bold">→</span>half out after the first hour</span>
+        {shown.some((t) => !t.path_1m) ? <span>faint rows: minute prices not loaded yet, drawn from the 1h price</span> : null}
       </div>
     </section>
   );
@@ -256,18 +248,15 @@ export default function CallTimeline({ tokens }: { tokens: Row[] }) {
 function Detail({ t }: { t: Row }) {
   const ex = t.caller_exit;
   const W = 240, H = 120;
-  const pts = [0, 3600, 21600, 86400].map((s) => [s, ratioAt(t, s)] as const).filter((p): p is readonly [number, number] => p[1] !== null);
+  const pts = Array.from({ length: CELLS + 1 }, (_, i) => FROM + i * 60).map((s) => [s, ratioAt(t, s)] as const).filter((p): p is readonly [number, number] => p[1] !== null);
   const peak = t.copy_peak_multiple ?? 1;
   const top = Math.max(1.2, peak, ...pts.map((p) => p[1])) * 1.1;
   const floor = Math.min(0.8, ...pts.map((p) => p[1])) * 0.85;
   const y = (r: number) => H - 8 - ((Math.log(Math.max(r, floor)) - Math.log(floor)) / (Math.log(top) - Math.log(floor))) * (H - 16);
   const px = (s: number) => (x(s) / 100) * W;
-  // Every 30 min along the stored points, so the line bends where the blocks do.
-  const path = Array.from({ length: 49 }, (_, i) => i * 1800)
-    .map((s) => [s, ratioAt(t, s)] as const)
-    .filter((p): p is readonly [number, number] => p[1] !== null)
-    .map((p, i) => `${i ? "L" : "M"}${px(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`)
-    .join(" ");
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${px(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
+  // Where the price was 10 min before the call: a big run-up means the call came after the move.
+  const pre = t.path_1m?.[0] ?? null;
   const stat = (k: string, v: string) => (
     <div>
       <p className="text-[10px]" style={{ color: CARD.dim }}>{k}</p>
@@ -285,10 +274,14 @@ function Detail({ t }: { t: Row }) {
           <line x1={0} x2={W} y1={y(1)} y2={y(1)} stroke={CARD.dim} strokeDasharray="2 3" />
           <text x={W} y={y(1) + 10} textAnchor="end" fontSize="9" fill={CARD.dim}>your entry</text>
           <line x1={px(0)} x2={px(0)} y1={0} y2={H} stroke={CARD.rule} strokeDasharray="3 3" />
-          <text x={W} y={H - 1} textAnchor="end" fontSize="9" fill={CARD.dim}>+24h</text>
+          <text x={W} y={H - 1} textAnchor="end" fontSize="9" fill={CARD.dim}>+60m</text>
+          <text x={0} y={H - 1} fontSize="9" fill={CARD.dim}>−10m</text>
+          {ex?.first_buy_s != null && ex.first_buy_s >= FROM && ex.first_buy_s <= TO ? (
+            <line x1={px(ex.first_buy_s)} x2={px(ex.first_buy_s)} y1={14} y2={H - 12} stroke={CARD.ink} strokeWidth={1.5} />
+          ) : null}
           {peak > 1.05 ? <text x={W} y={10} textAnchor="end" fontSize="9" fill={CARD.dim}>your best exit {times(peak)}</text> : null}
           <path d={path} fill="none" stroke={CARD.ink} strokeWidth={1.5} />
-          {ex?.half_out_s != null && ex.half_out_s <= 86400 ? (
+          {ex?.half_out_s != null && ex.half_out_s >= FROM && ex.half_out_s <= TO ? (
             <circle cx={px(ex.half_out_s)} cy={y(ratioAt(t, Math.max(0, ex.half_out_s)) ?? 1)} r={4} fill={EXIT_COLOR[ex.act] ?? CARD.muted} stroke={CARD.ground} />
           ) : null}
         </svg>
@@ -301,7 +294,7 @@ function Detail({ t }: { t: Row }) {
         {stat("Sold at, vs their buy", ex?.sell_vs_buy != null ? times(ex.sell_vs_buy) : "–")}
         {stat("You, a day later", t.copy_return_24h != null ? signed(t.copy_return_24h) : "–")}
         {stat("Your best exit", t.copy_peak_multiple != null ? times(t.copy_peak_multiple) : "–")}
-        {stat("Read from", ex ? "their trades" : "their position")}
+        {stat("10 min before the call", pre !== null ? (pre < 0.8 ? `already ran ${times(1 / pre)}` : pre > 1.25 ? `was ${times(pre)} higher` : "about the same") : "–")}
       </div>
     </aside>
   );

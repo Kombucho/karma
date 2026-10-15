@@ -6,6 +6,7 @@ import { PriceSeries } from "./engine/prices";
 import { aggregate, labelFor, scoredTrust, type TrustBreakdown } from "./engine/rules";
 import { SCORING, TRUST_V5 } from "./scoring.config";
 import { callerExit, dumpedOnYou, type CallerExit, type WalletTrade } from "./engine/exit";
+import { firstHourPath } from "./engine/first-hour";
 import type { Candle, TokenResult } from "./types";
 import { pumpFrontFetch } from "./sources/pump-http";
 import { SolanaRpc } from "./sources/solana";
@@ -72,6 +73,7 @@ export type Scored = TokenResult & {
   held_through_rug?: boolean; // rugged AND the caller ate it too (victim, not perpetrator)
   venue?: "fomo" | "other";   // apes only: the app that placed the buy (by fee payer)
   caller_exit?: CallerExit;   // what the caller did with their own bag around the call (engine/exit.ts)
+  path_1m?: Array<number | null>; // first hour, minute by minute, vs the call price (engine/first-hour.ts)
 };
 
 // One position (caller book) from pump.fun's own portfolio API — no Helius needed.
@@ -376,6 +378,8 @@ const APE_MAX_OPEN = 8;
  * Calls older than the trades reached keep their untimed label (see tradesFor).
  */
 const CALLER_TRADE_PAGES = 5;
+/** Settled calls missing a first-hour path get one per look, up to this many (one GeckoTerminal request each). */
+const PATHS_PER_LOOK = 12;
 
 type PumpTrade = WalletTrade & { tx?: string };
 
@@ -577,6 +581,9 @@ export async function evaluateCallout(
       r.price_source = "geckoterminal";
       r.status = "scored";
       gecko24h = true;
+      // The first hour at minute resolution, for the call timeline. Best effort: a miss never blocks the label.
+      const pool = candles.find((c) => c.t <= callTime + 3600)?.pool ?? r.pools[0];
+      if (pool) r.path_1m = (await firstHourPath(pool, callout.coinMint, callTime, entry, cache).catch(() => null)) ?? undefined;
     }
   }
 
@@ -694,11 +701,18 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
       byMint && c.createdAt / 1000 - 3600 >= reach ? byMint.get(c.coinMint) ?? [] : byMint?.get(c.coinMint);
     log(`  caller trades ${trades ? trades.length : "unavailable"}`);
     const solPrice = opts.solPrice !== undefined ? opts.solPrice : await fetchSolPrice();
+    let pathsFilled = 0;
     for (const [i, c] of callouts.entries()) {
       // A settled call's 24h window never changes: reuse its prices, refresh only the caller's position.
       const kept = opts.reuseSettled ? priorByMint.get(c.coinMint) : undefined;
       if (kept && kept.status === "scored" && kept.entry_time === Math.floor(c.createdAt / 1000)) {
         const r: Scored = structuredClone(kept);
+        // Settled before minute paths existed: fill a few per look (newest first), for the call timeline.
+        if (r.price_source === "geckoterminal" && !r.path_1m && r.pools?.[0] && pathsFilled < PATHS_PER_LOOK && r.entry_time) {
+          pathsFilled++;
+          const entry = r.market_price_at_entry ?? r.entry_price ?? 0;
+          r.path_1m = (await firstHourPath(r.pools[0], r.mint, r.entry_time, entry, opts.cache).catch(() => null)) ?? undefined;
+        }
         if (r.price_source === "geckoterminal") {
           overlayCallerBook(r, positions.get(c.coinMint), solPrice);
           r.held_through_rug = undefined;
