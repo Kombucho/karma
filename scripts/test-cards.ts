@@ -177,9 +177,10 @@ check("insider fill is 7.8% exactly", coin.bars[1].fill, 0.078);
 check("top 10 tick is the 60% line", coin.bars[0].tick, 0.6);
 check("insider tick is the 15% line", coin.bars[1].tick, 0.15);
 check("top 10 question", coin.bars[0].label, "Do the biggest 10 wallets hold most of it?");
-check("top 10 words name the line", coin.bars[0].tickLabel, "we look twice above 60");
-check("insider words name the line", coin.bars[1].tickLabel, "we flag this above 15");
-check("score uses the scan percents", coin.score, "The biggest 10 wallets hold 9 of 100. Early buyers that look like insiders hold 7.8 of 100.");
+check("top 10 words name the line", coin.bars[0].tickLabel, "we look twice above 60%");
+check("insider words name the line", coin.bars[1].tickLabel, "we flag this above 15%");
+ok("score leads with why it is not clean", coin.score.startsWith(`${coin.lines[0][0].toUpperCase()}${coin.lines[0].slice(1)}.`));
+ok("score uses the scan percents", coin.score.endsWith("The biggest 10 wallets hold 9% of the supply. Early buyers that look like insiders hold 7.8%."));
 check("legend counts the squares", coin.legend.map((item) => item.label).sort(), ["bought together 1", "known caller 1"]);
 
 const callerTiers = Object.values(CALLER_TIER) as string[];

@@ -40,11 +40,10 @@ function ageLabel(seconds: number | null): string | null {
   return `${Math.round(seconds / 86400)}d old`;
 }
 
-/** "9 of 100" or "7.8 of 100". Keeps a tenth so the words match the fill. */
-function of100(n: number): string {
+/** "9%" or "7.8%" of the supply. Keeps a tenth so the words match the fill. */
+function pct(n: number): string {
   const shown = Math.round(n * 10) / 10;
-  const text = Number.isInteger(shown) ? String(shown) : shown.toFixed(1);
-  return `${text} of 100`;
+  return `${Number.isInteger(shown) ? String(shown) : shown.toFixed(1)}%`;
 }
 
 function usd(n: number | null): string | null {
@@ -120,11 +119,11 @@ export function coinCard(scan: CoinScan): CardView | null {
   const mcap = usd(scan.market?.mcap_usd ?? null);
   const age = ageLabel(scan.age_seconds);
   const safety = scan.token_safety?.severity ?? null;
-  const topSentence = `The biggest 10 wallets hold ${of100(s.top10_pct)}.`;
+  const topSentence = `The biggest 10 wallets hold ${pct(s.top10_pct)} of the supply.`;
   const earlySentence =
     insiderPct == null
       ? "The early-buyer check did not run."
-      : `Early buyers that look like insiders hold ${of100(insiderPct)}.`;
+      : `Early buyers that look like insiders hold ${pct(insiderPct)}.`;
 
   return {
     kind: "coin",
@@ -133,7 +132,8 @@ export function coinCard(scan: CoinScan): CardView | null {
     kicker: "COIN CHECK",
     hero: VERDICT_WORD[verdict],
     phrase: "",
-    score: `${topSentence} ${earlySentence}`,
+    // Not clean: say why first. The two numbers alone can read fine while another flag set the verdict.
+    score: [verdict !== "clean" && chips.length ? `${chips[0][0].toUpperCase()}${chips[0].slice(1)}.` : "", topSentence, earlySentence].filter(Boolean).join(" "),
     name: scan.symbol ? `$${scan.symbol}` : shortWallet(scan.mint),
     sub: [
       scan.name,
@@ -159,10 +159,10 @@ export function coinCard(scan: CoinScan): CardView | null {
     bars: [
       {
         label: "Do the biggest 10 wallets hold most of it?",
-        countLabel: of100(s.top10_pct),
+        countLabel: pct(s.top10_pct),
         fill: Math.max(0, Math.min(1, s.top10_pct / 100)),
         tick: 0.6,
-        tickLabel: "we look twice above 60",
+        tickLabel: "we look twice above 60%",
       },
       insiderPct == null
         ? {
@@ -170,15 +170,15 @@ export function coinCard(scan: CoinScan): CardView | null {
             countLabel: "not read",
             fill: 0,
             tick: flagLine / 100,
-            tickLabel: `we flag this above ${flagLine}`,
+            tickLabel: `we flag this above ${flagLine}%`,
             note: "The early-buyer check did not run.",
           }
         : {
             label: "Do the early buyers look like insiders?",
-            countLabel: of100(insiderPct),
+            countLabel: pct(insiderPct),
             fill: Math.max(0, Math.min(1, insiderPct / 100)),
             tick: flagLine / 100,
-            tickLabel: `we flag this above ${flagLine}`,
+            tickLabel: `we flag this above ${flagLine}%`,
           },
     ],
     lines: chips.slice(0, 6),
