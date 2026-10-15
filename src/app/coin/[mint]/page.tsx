@@ -23,6 +23,7 @@ import { recordScanRun } from "@/lib/karma/history";
 import { holdersNow, recordSnapshot, type HoldersNow } from "@/lib/karma/holders-now";
 import ScoreHolders from "./ScoreHolders";
 import CoinNow from "./CoinNow";
+import { LoadingDock } from "./loading-dock";
 import ScanTimer from "./ScanTimer";
 import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import Avatar from "../../Avatar";
@@ -113,6 +114,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
       <Suspense fallback={<ScanLoading />}>
         <ScanSection mint={mint} bare={!!pump} />
       </Suspense>
+      <LoadingDock />
     </main>
   );
 }
@@ -120,7 +122,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
 /** The holder scan: holders, funders and fan-outs read live off the chain. Cold, it takes about a minute. */
 function ScanLoading() {
   return (
-    <div className="border-2 border-foreground bg-white/[0.02] px-6 py-12 text-center">
+    <div data-karma-loading="the holder scan: who holds it, who funded them" className="border-2 border-foreground bg-white/[0.02] px-6 py-12 text-center">
       <p className="silk animate-pulse text-sm tracking-[0.14em] text-zinc-300">READING THE HOLDERS…</p>
       <p className="mt-4 text-sm leading-relaxed text-zinc-500">
         pulling every holder, who funded them, and how far the money fans out. a cold scan takes about a minute;
@@ -171,7 +173,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
             a minute.
           </p>
           <p className="mt-2 text-xs leading-relaxed text-zinc-600">
-            young project on the free tier, the dev is caffeinating to make this faster.
+            the dev is on a budget and caffeinating to make this faster.
           </p>
           <p className="mt-4 font-mono text-[11px] text-zinc-700">{(e as Error).message}</p>
         </div>
