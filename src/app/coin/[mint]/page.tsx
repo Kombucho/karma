@@ -382,7 +382,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
       </WhyDetails>
 
       {/* Chart and Jev's Read sit side by side. Jev's Read is only on the coin page — never on caller or dev cards. */}
-      <div className="grid border-t-2 border-foreground lg:grid-cols-2">
+      <div className="grid grid-cols-1 border-t-2 border-foreground lg:grid-cols-2 [&>*]:min-w-0">
         <ChartReadPanel mint={mint} chartNetwork={scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? scan.chart_ref.network : null} />
         <JevReadPanel mint={mint} />
       </div>
@@ -864,7 +864,7 @@ function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) {
       <WhyDetails readout={s.readout} signals={s.signals} />
 
       {/* Chart and Jev's Read. Jev stays on the coin page only, beside the chart. */}
-      <div className="grid border-t-2 border-foreground lg:grid-cols-2">
+      <div className="grid grid-cols-1 border-t-2 border-foreground lg:grid-cols-2 [&>*]:min-w-0">
         {scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? (
           <ChartReadPanel mint={scan.mint} chartNetwork={scan.chart_ref.network} />
         ) : (

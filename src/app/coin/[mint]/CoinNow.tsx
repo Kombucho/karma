@@ -95,7 +95,34 @@ export default function CoinNow({ mint }: { mint: string }) {
       ) : null}
 
       <Box title="WHO HOLDS IT NOW" aside={`TOP ${d.holders.length} · WHEN THEY GOT IN · THEIR LAST DAY`}>
-        <div className="overflow-x-auto">
+        {/* Phones: one two-line row per holder, every column visible without scrolling sideways. */}
+        <ul className="text-xs tnum sm:hidden">
+          {d.holders.map((h) => {
+            const net = h.day ? h.day.buy_sol - h.day.sell_sol : 0;
+            return (
+              <li key={h.wallet} className="border-t border-white/10 py-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0">
+                    <Link href={`/w/${h.wallet}`} className="text-zinc-100 hover:underline">{h.handle ? `@${h.handle}` : short(h.wallet)}</Link>
+                    {h.links.length ? <span className="ml-1 text-[10px] text-amber-400">{h.links.join(" · ")}</span> : null}
+                  </span>
+                  <span className="shrink-0 text-zinc-100">{h.pct.toFixed(2)}%</span>
+                </div>
+                <div className="mt-0.5 text-[11px] text-zinc-400">
+                  {h.in_after_s != null ? `${dur(h.in_after_s)} in` : "–"}{h.via === "transfer" ? <span className="text-amber-400"> · sent in</span> : null}
+                  {h.entry_mcap ? ` · ≈${usd(h.entry_mcap)}` : ""}
+                  {" · "}
+                  <span className={!h.day ? "text-zinc-600" : net < -0.5 ? "text-red-400" : net > 0.5 ? "text-green-400" : "text-zinc-400"}>
+                    {!h.day ? "quiet" : net < -0.5 ? `sold ${sol(h.day.sell_sol - h.day.buy_sol)}` : net > 0.5 ? `added ${sol(net)}` : "traded flat"}
+                  </span>
+                  {" · "}
+                  <span className={h.verdict === "bad" ? "text-red-400" : h.verdict === "good" ? "text-green-400" : "text-zinc-500"}>{h.tags.slice(0, 2).join(" · ") || "no record"}</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[620px] text-xs tnum">
             <thead>
               <tr className="silk text-left text-[9px] tracking-[0.08em] text-zinc-500">
