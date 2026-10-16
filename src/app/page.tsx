@@ -9,13 +9,12 @@ import TryOne from "./TryOne";
 import { coverageStats, getLiveLeaderboard, gradeIndex, getQuotes } from "@/lib/karma/data";
 import { avatarUrlFor } from "@/lib/karma/grade-ui";
 import { evmChains } from "@/lib/karma/sources/evm";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readCorpus } from "@/lib/karma/corpus";
 
 /** Small live counts for WHAT KARMA READS, from the committed seeds (null when a file isn't there). */
 function seedCount<T>(file: string, pick: (j: T) => number): number | null {
   try {
-    return pick(JSON.parse(readFileSync(path.join(process.cwd(), "seed", file), "utf8")) as T);
+    return pick(JSON.parse(readCorpus("seed", file)) as T);
   } catch {
     return null;
   }

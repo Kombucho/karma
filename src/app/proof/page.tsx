@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readFileSync } from "node:fs";
+import { readCorpus } from "@/lib/karma/corpus";
 import { terminalsHistory, terminalsSeed } from "@/lib/karma/data";
 import { platformLabel, platformStats } from "@/lib/karma/platform-memory";
 import { ROLE_WORD, coCrews } from "@/lib/karma/co-crews";
-import path from "node:path";
 
 export const metadata: Metadata = {
   title: "The Proof — Karma",
@@ -39,7 +38,7 @@ interface Proof {
 
 function load(): Proof | null {
   try {
-    return JSON.parse(readFileSync(path.join(process.cwd(), "seed", "proof.json"), "utf8"));
+    return JSON.parse(readCorpus("seed", "proof.json"));
   } catch {
     return null;
   }

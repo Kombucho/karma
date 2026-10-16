@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readCorpus } from "@/lib/karma/corpus";
 
 export const metadata: Metadata = {
   title: "The Audit — Karma",
@@ -27,7 +26,7 @@ interface Calibration {
 
 function calibration(): Calibration | null {
   try {
-    return JSON.parse(readFileSync(path.join(process.cwd(), "seed", "calibration.json"), "utf8"));
+    return JSON.parse(readCorpus("seed", "calibration.json"));
   } catch {
     return null;
   }

@@ -11,7 +11,6 @@ import { runQuant } from "@/lib/karma/quant/pipeline";
  * Self-bounding: a wall-clock deadline ends every step before the 300s function limit.
  */
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
 
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;

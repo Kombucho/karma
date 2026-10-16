@@ -9,7 +9,6 @@ import { allow, tooMany } from "@/lib/karma/throttle";
  * `GET /api/coin/<mint>/now`: the coin as it is today (lib/karma/coin-now.ts) from its last stored scan plus a fresh
  * read of the last day's trades. Loaded after the page renders: a cold read pages the trade feed for ~10–40s.
  */
-export const maxDuration = 90;
 
 export async function GET(req: Request, { params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;

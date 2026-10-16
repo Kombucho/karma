@@ -23,7 +23,6 @@ import { gtFetch } from "@/lib/karma/sources/geckoterminal";
  * for every instance (getScan reads a <30-min stored scan). Secured by CRON_SECRET when set.
  */
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
 
 const SCAN_TTL = 300;
 const MAX_SOLANA = 12;

@@ -20,7 +20,6 @@ import { allow, tooMany } from "@/lib/karma/throttle";
  * calls are reused, so a round only spends GeckoTerminal requests (~28/min, the floor) on calls still open.
  */
 
-export const maxDuration = 120;
 const ROUND_MS = 50_000;
 
 export async function POST(req: Request, { params }: { params: Promise<{ wallet: string }> }) {

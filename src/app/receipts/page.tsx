@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readCorpus } from "@/lib/karma/corpus";
 import Avatar from "../Avatar";
 import { GRADE_STYLE, avatarUrlFor, mult } from "@/lib/karma/grade-ui";
 import type { Grade } from "@/lib/karma/types";
@@ -37,7 +36,7 @@ interface Receipts { generated_at: string; callers: number; calls: number; rows:
 
 function load(): Receipts | null {
   try {
-    return JSON.parse(readFileSync(path.join(process.cwd(), "seed", "receipts.json"), "utf8"));
+    return JSON.parse(readCorpus("seed", "receipts.json"));
   } catch {
     return null;
   }

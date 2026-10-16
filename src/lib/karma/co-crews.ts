@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readCorpus } from "./corpus";
 
 /** Crews across coins (scripts/co-crews.ts → seed/co_crews.json). Only pattern and proven crews are ever shown. */
 export interface CoCrew {
@@ -24,7 +23,7 @@ let _c: CoCrews | null | undefined;
 export function coCrews(): CoCrews | null {
   if (_c !== undefined) return _c;
   try {
-    _c = JSON.parse(readFileSync(path.join(process.cwd(), "seed", "co_crews.json"), "utf8")) as CoCrews;
+    _c = JSON.parse(readCorpus("seed", "co_crews.json")) as CoCrews;
   } catch {
     _c = null;
   }

@@ -58,3 +58,6 @@ data/lab/tf-scorecard.json
 
 # daily memory job (scripts/local/daily-memory.sh)
 .lock-installed
+
+# corpus packs, rebuilt by npm run build (scripts/pack-corpus.ts)
+.pack/

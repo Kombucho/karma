@@ -1,5 +1,4 @@
-import { readFileSync, readdirSync, existsSync } from "node:fs";
-import path from "node:path";
+import { corpusHas, listCorpus, readCorpus } from "./corpus";
 import { GRADE_TITLES, TRUST_V5 } from "./scoring.config";
 import type { Grade, Label } from "./types";
 import { getStoredCallerReport, listStoredBoardReports } from "./caller-store";
@@ -15,10 +14,6 @@ import { scoredTrust } from "./engine/rules";
  * All reads are synchronous file reads inside server components / route handlers.
  */
 
-const ROOT = process.cwd();
-const VALIDATION_DIR = path.join(ROOT, "validation");
-const LEADERBOARD_PATH = path.join(ROOT, "seed", "leaderboard.json");
-const KOLS_PATH = path.join(ROOT, "seed", "kols.json");
 
 export const BASE58_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 /** EVM contract / wallet address (0x + 40 hex). pump.fun's multichain coins use these. */
@@ -185,7 +180,7 @@ let _kols: Kol[] | null = null;
 function kols(): Kol[] {
   if (_kols) return _kols;
   try {
-    _kols = JSON.parse(readFileSync(KOLS_PATH, "utf8")) as Kol[];
+    _kols = JSON.parse(readCorpus("seed", "kols.json")) as Kol[];
   } catch {
     _kols = [];
   }
@@ -234,7 +229,7 @@ export function sybilIndex(): Map<string, SybilMembership> {
   if (_sybilIndex) return _sybilIndex;
   const idx = new Map<string, SybilMembership>();
   try {
-    const raw = JSON.parse(readFileSync(path.join(ROOT, "seed", "sybil_clusters.json"), "utf8")) as { clusters?: SybilCluster[] };
+    const raw = JSON.parse(readCorpus("seed", "sybil_clusters.json")) as { clusters?: SybilCluster[] };
     for (const c of raw.clusters ?? []) {
       const tag = (role: SybilMembership["role"]): SybilMembership => ({ role, cluster_id: c.id, coin: c.coin, coin_symbol: c.coin_symbol, evidence: c.evidence });
       // Deployer/funder outrank member if a wallet appears twice — the more damning role wins.
@@ -256,7 +251,7 @@ let _fomo: Set<string> | null = null;
 export function tradesOnFomo(wallet: string): boolean {
   if (!_fomo) {
     try {
-      const j = JSON.parse(readFileSync(path.join(ROOT, "seed", "fomo_traders.json"), "utf8")) as { traders: Array<{ wallet: string; evidence: string | null }> };
+      const j = JSON.parse(readCorpus("seed", "fomo_traders.json")) as { traders: Array<{ wallet: string; evidence: string | null }> };
       _fomo = new Set(j.traders.filter((t) => t.evidence).map((t) => t.wallet));
     } catch {
       _fomo = new Set();
@@ -282,7 +277,7 @@ export interface TerminalsHistoryRow { at: string; sample: number; classified: n
 /** Dated platform shares, one row per study run (seed/terminals_history.json), oldest first. */
 export function terminalsHistory(): TerminalsHistoryRow[] {
   try {
-    const rows = JSON.parse(readFileSync(path.join(ROOT, "seed", "terminals_history.json"), "utf8")) as TerminalsHistoryRow[] | { rows: TerminalsHistoryRow[] };
+    const rows = JSON.parse(readCorpus("seed", "terminals_history.json")) as TerminalsHistoryRow[] | { rows: TerminalsHistoryRow[] };
     return (Array.isArray(rows) ? rows : rows.rows ?? []).slice().sort((a, b) => a.at.localeCompare(b.at));
   } catch {
     return [];
@@ -293,7 +288,7 @@ let _terminals: TerminalsSeed | null | undefined;
 export function terminalsSeed(): TerminalsSeed | null {
   if (_terminals !== undefined) return _terminals;
   try {
-    _terminals = JSON.parse(readFileSync(path.join(ROOT, "seed", "terminals.json"), "utf8")) as TerminalsSeed;
+    _terminals = JSON.parse(readCorpus("seed", "terminals.json")) as TerminalsSeed;
   } catch {
     _terminals = null;
   }
@@ -306,7 +301,7 @@ export function sybilFor(wallet: string): SybilMembership | null {
 
 export function getLeaderboard(): Leaderboard {
   try {
-    return JSON.parse(readFileSync(LEADERBOARD_PATH, "utf8")) as Leaderboard;
+    return JSON.parse(readCorpus("seed", "leaderboard.json")) as Leaderboard;
   } catch {
     return { generated_at: null, highest: [], shame: [], unproven: [] };
   }
@@ -332,10 +327,10 @@ export async function getLiveLeaderboard(): Promise<Leaderboard> {
 }
 
 export function getWalletReport(wallet: string): WalletReport | null {
-  const file = path.join(VALIDATION_DIR, `${wallet}.json`);
-  if (!existsSync(file)) return null;
+  const file = `${wallet}.json`;
+  if (!corpusHas("validation", file)) return null;
   try {
-    return JSON.parse(readFileSync(file, "utf8")) as WalletReport;
+    return JSON.parse(readCorpus("validation", file)) as WalletReport;
   } catch {
     return null;
   }
@@ -376,10 +371,9 @@ export function gradeIndex(): Map<string, { grade: Grade | null; title: string |
   if (_gradeIndex) return _gradeIndex;
   const idx = new Map<string, { grade: Grade | null; title: string | null }>();
   try {
-    for (const f of readdirSync(VALIDATION_DIR)) {
-      if (!f.endsWith(".json")) continue;
+    for (const f of listCorpus("validation")) {
       try {
-        const r = JSON.parse(readFileSync(path.join(VALIDATION_DIR, f), "utf8"));
+        const r = JSON.parse(readCorpus("validation", f));
         // Title is a pure function of grade, so derive it — the stored string can be a stale
         // taxonomy (e.g. an old "Saint" before the Chad/Larper rename); grade is the source of truth.
         const grade: Grade | null = r.trust?.grade ?? r.score?.grade ?? null;
@@ -404,11 +398,10 @@ export function coverageStats() {
   let calls = 0;
   const coins = new Set<string>();
   try {
-    for (const f of readdirSync(VALIDATION_DIR)) {
-      if (!f.endsWith(".json")) continue;
+    for (const f of listCorpus("validation")) {
       scored++;
       try {
-        const r = JSON.parse(readFileSync(path.join(VALIDATION_DIR, f), "utf8"));
+        const r = JSON.parse(readCorpus("validation", f));
         if (r.trust) graded++;
         for (const t of r.tokens ?? []) {
           if (t.status !== "scored") continue;
@@ -428,7 +421,7 @@ export const shortWalletOG = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
 /** Community fortune-cookie lines, proven by the same claim post that binds the handle. */
 export function getQuotes(): Array<{ text: string; handle: string }> {
   try {
-    return JSON.parse(readFileSync(path.join(ROOT, "seed", "quotes.json"), "utf8"));
+    return JSON.parse(readCorpus("seed", "quotes.json"));
   } catch {
     return [];
   }

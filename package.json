@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx scripts/pack-corpus.ts && next build",
+    "pack-corpus": "tsx scripts/pack-corpus.ts",
     "start": "next start",
     "lint": "eslint",
     "score": "tsx scripts/score-wallet.ts",
@@ -15,6 +16,7 @@
     "dev-calibrate-bundles": "tsx scripts/dev-calibrate-bundles.ts",
     "daily": "npm run harvest-pnl && npm run score-callouts -- --new && npm run pull-live -- --write && npm run leaderboard && npm run coin-calls && npm run receipts && npm run proof",
     "harvest-pnl": "tsx scripts/harvest-pnl-leaderboard.ts",
+    "harvest-pump-x": "tsx scripts/harvest-pump-x.ts",
     "fingerprint": "tsx scripts/trade-fingerprint.ts",
     "scan-coins": "tsx scripts/scan-top-coins.ts",
     "sweep-pump": "tsx scripts/sweep-pumpfun.ts",

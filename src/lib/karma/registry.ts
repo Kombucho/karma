@@ -1,5 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
-import path from "node:path";
+import { listCorpus, readCorpus } from "./corpus";
 import { FactCache } from "./fact-cache";
 import { INFRA_OWNERS } from "./constants";
 import type { WalletRegistry } from "./engine/coin";
@@ -20,7 +19,7 @@ export function walletRegistry(): WalletRegistry {
   if (_registry) return _registry;
   const reg: WalletRegistry = new Map();
   try {
-    const kols = JSON.parse(readFileSync(path.join(process.cwd(), "seed", "kols.json"), "utf8"));
+    const kols = JSON.parse(readCorpus("seed", "kols.json"));
     for (const k of kols)
       reg.set(k.wallet_address, {
         handle: k.handle ?? null,
@@ -31,11 +30,18 @@ export function walletRegistry(): WalletRegistry {
       });
   } catch {}
   try {
-    const dir = path.join(process.cwd(), "validation");
-    for (const f of readdirSync(dir)) {
-      if (!f.endsWith(".json")) continue;
+    // pump.fun accounts with an X handle linked through pump.fun's X sign-in (scripts/harvest-pump-x.ts).
+    // The seed's sourced entries win; these only name wallets we had nothing on.
+    const { accounts } = JSON.parse(readCorpus("seed", "pump_x.json")) as { accounts: Array<{ username: string | null; x_username: string; svm: string | null; evm: string | null }> };
+    for (const a of accounts)
+      for (const w of [a.svm, a.evm])
+        if (w && !reg.has(w))
+          reg.set(w, { handle: a.x_username, verified: false, source_url: `https://pump.fun/profile/${a.username ?? w}`, grade: null, title: null });
+  } catch {}
+  try {
+    for (const f of listCorpus("validation")) {
       try {
-        const r = JSON.parse(readFileSync(path.join(dir, f), "utf8"));
+        const r = JSON.parse(readCorpus("validation", f));
         const grade = r.trust?.grade ?? r.score?.grade ?? null;
         if (!grade) continue;
         const title = GRADE_TITLES[grade as keyof typeof GRADE_TITLES]; // derive from grade; stored string may be a stale taxonomy
@@ -65,7 +71,7 @@ export function excludedFunders(): Set<string> {
   if (_excludedFunders) return _excludedFunders;
   const set = new Set<string>(INFRA_OWNERS);
   try {
-    const raw = JSON.parse(readFileSync(path.join(process.cwd(), "seed", "cex_funders.json"), "utf8"));
+    const raw = JSON.parse(readCorpus("seed", "cex_funders.json"));
     for (const f of raw.funders ?? []) if (f.address) set.add(f.address);
   } catch {}
   _excludedFunders = set;

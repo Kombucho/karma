@@ -10,7 +10,6 @@ import { allow, tooMany } from "@/lib/karma/throttle";
  * `?fill=1` scans at most one missing mint, then caches it. The rest stay blank until a later
  * visit — a blank is "not scanned", not 0%.
  */
-export const maxDuration = 60;
 
 export async function POST(req: Request, { params }: { params: Promise<{ wallet: string }> }) {
   const { wallet } = await params;
