@@ -33,7 +33,8 @@ interface Trader {
   wallet: string;
   trades_seen: number;
   handle: string | null;
-  evidence: "kols" | "pump.fun" | "manual" | null;
+  /** kollector: listed as this handle's Fomo account by dethective's KOLlector (scripts/import-kollector.ts). */
+  evidence: "kols" | "pump.fun" | "manual" | "kollector" | null;
   evidence_url: string | null;
   followers: number | null;
   pump_username: string | null;
@@ -130,8 +131,8 @@ async function main() {
     const prev = kept.get(wallet);
     const t: Trader = prev ? { ...prev, trades_seen: n } : { wallet, trades_seen: n, handle: null, evidence: null, evidence_url: null, followers: null, pump_username: null };
     const kol = kolBy.get(wallet);
-    if (t.evidence !== "manual" && kol?.handle) Object.assign(t, { handle: kol.handle, evidence: "kols", evidence_url: kol.source_url ?? null });
-    if (i < PROFILE_TOP && t.evidence !== "manual" && t.evidence !== "kols") {
+    if (t.evidence !== "manual" && t.evidence !== "kollector" && kol?.handle) Object.assign(t, { handle: kol.handle, evidence: "kols", evidence_url: kol.source_url ?? null });
+    if (i < PROFILE_TOP && t.evidence !== "manual" && t.evidence !== "kols" && t.evidence !== "kollector") {
       const id = await fetchPumpProfile(wallet).catch(() => null);
       if (id) {
         t.pump_username = id.username;
@@ -141,8 +142,8 @@ async function main() {
     }
     traders.push(t);
   }
-  // Hand-added entries survive even when this run didn't see them trade.
-  for (const t of kept.values()) if (t.evidence === "manual" && !counts.has(t.wallet)) traders.push(t);
+  // Hand-added and KOLlector-listed entries survive even when this run didn't see them trade.
+  for (const t of kept.values()) if ((t.evidence === "manual" || t.evidence === "kollector") && !counts.has(t.wallet)) traders.push(t);
 
   const linked = traders.filter((t) => t.handle);
   await writeFile(OUT, JSON.stringify({ generated_at: new Date().toISOString(), relayer: FOMO_RELAYER, window_min: Math.round(span), traders }, null, 2) + "\n");

@@ -39,6 +39,15 @@ export function walletRegistry(): WalletRegistry {
           reg.set(w, { handle: a.x_username, verified: false, source_url: `https://pump.fun/profile/${a.username ?? w}`, grade: null, title: null });
   } catch {}
   try {
+    // KOLlector's pump.fun wallets for our handles (scripts/import-kollector.ts): side wallets of callers we know.
+    // Only the pump.fun-stated ones, the same proof as pump_x.json; its Fomo wallets live in fomo_traders.json.
+    const { accounts } = JSON.parse(readCorpus("seed", "kollector.json")) as { accounts: Record<string, Array<{ x_handle?: string; platform: string; address: string; x_link: string | null; profile_url: string | null }>> };
+    for (const [handle, wallets] of Object.entries(accounts))
+      for (const w of wallets)
+        if (w.platform === "pump" && w.x_link === "pump_stated" && !reg.has(w.address))
+          reg.set(w.address, { handle: w.x_handle ?? handle, verified: false, source_url: w.profile_url ?? `https://dethective.com/kollector/?q=${handle}`, grade: null, title: null });
+  } catch {}
+  try {
     for (const f of listCorpus("validation")) {
       try {
         const r = JSON.parse(readCorpus("validation", f));

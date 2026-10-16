@@ -7,7 +7,8 @@
 #   1. side-wallet hunt: today's 25-caller slice of a 100-caller priority pool (SIDE_ROTATE), so ~4 days per pass
 #   2. /proof rebuilt from wallet memory
 #   3. crews across coins rebuilt from every stored scan and memory
-#   4. seed/ results committed and pushed to main (Vercel redeploys)
+#   4. pump.fun X links: 400 more profiles of the follow-graph crawl (resumes from .cache, re-reads 30d-old ones)
+#   5. seed/ results committed and pushed to main (Vercel redeploys)
 # Log: ~/Library/Logs/karma-memory.log. Run by hand: zsh scripts/local/daily-memory.sh
 set -u
 WT="${KARMA_MEMORY_WT:-$HOME/karma-memory}"
@@ -26,12 +27,13 @@ lock=$(shasum package-lock.json | cut -d' ' -f1)
 caffeinate -i npm run -s side-wallets || echo "side-wallets failed (continuing)"
 npm run -s proof || echo "proof failed (continuing)"
 npm run -s co-crews || echo "co-crews failed (continuing)"
+PUMPX_MAX=400 caffeinate -i npm run -s harvest-pump-x || echo "harvest-pump-x failed (continuing)"
 
-git add seed/side_wallets.json seed/proof.json seed/co_crews.json
+git add seed/side_wallets.json seed/proof.json seed/co_crews.json seed/pump_x.json
 if git diff --cached --quiet; then
   echo "no change"
 else
-  git commit -q -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof and crews across coins rebuilt"
+  git commit -q -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof, crews across coins and pump.fun X links rebuilt"
   # seed/ files are rebuilt whole from the store each run: on a conflict this run's copy wins (-X theirs in a rebase).
   git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo "pushed $(git rev-parse --short HEAD)"
 fi
