@@ -1,6 +1,6 @@
 import { address, isOffCurveAddress } from "@solana/kit";
 import type { KV } from "../cache";
-import { WSOL_MINT } from "../constants";
+import { WSOL_MINT, realQuotePairs } from "../constants";
 import { RateLimiter, fetchJson } from "../http";
 import type { SolanaRpc } from "./solana";
 
@@ -357,7 +357,7 @@ async function readLp(
   pairs: DexPair[],
   count: { rpc: number },
 ): Promise<LpRisk> {
-  const own = pairs.filter((p) => p.baseToken.address === mint);
+  const own = realQuotePairs(pairs.filter((p) => p.baseToken.address === mint));
   const liquidity_usd = own.reduce((s, p) => s + (p.liquidity?.usd ?? 0), 0);
   const deepest = [...own].sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0));
   const mcap_usd = deepest[0]?.marketCap ?? deepest[0]?.fdv ?? null;

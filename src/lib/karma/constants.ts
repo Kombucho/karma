@@ -21,3 +21,15 @@ export const MAJOR_MINTS = new Set([
   "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", // jitoSOL
   "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So", // mSOL
 ]);
+
+/**
+ * wSOL, USDC, USDT: the quotes DexScreener can actually value. A pool against an illiquid junk token reports
+ * liquidity and market cap in that token's made-up price (STONK/SJ on Orca, 16 Oct 2026: $8.1M "liquidity",
+ * a $108B market cap, 1,000x the real one) and wins any "deepest pool" pick. Prefer real-quote pools; a coin
+ * with none (or an EVM coin) keeps all its pools.
+ */
+export const REAL_QUOTES = new Set([WSOL_MINT, "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"]);
+export function realQuotePairs<T extends { quoteToken?: { address?: string } }>(pairs: T[]): T[] {
+  const real = pairs.filter((p) => REAL_QUOTES.has(p.quoteToken?.address ?? ""));
+  return real.length ? real : pairs;
+}
