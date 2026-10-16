@@ -3,6 +3,8 @@
  *
  *   npm run harvest-x                    # search, profile, find wallets (caps below), write seed/x_callers.json
  *   npm run harvest-x -- --promote       # also add the proven wallets to seed/kols.json, ready for score-callouts --new
+ *   npm run harvest-x -- --import out.json --promote   # no X calls: take another scanner's output (same shape as
+ *                                        # seed/x_callers.json), check every address and proof URL, merge, promote
  *
  * 1. Handles: X recent search (x-cli) for posts that call a Solana coin (pump.fun / dexscreener / gmgn / axiom links,
  *    or "CA:" with a mint). Authors are ranked by distinct coins called; auto-posters (the same post with only the
@@ -26,6 +28,7 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, "seed", "x_callers.json");
 const KOLS = path.join(ROOT, "seed", "kols.json");
 const PROMOTE = process.argv.includes("--promote");
+const IMPORT = process.argv.includes("--import") ? process.argv[process.argv.indexOf("--import") + 1] : null;
 const POSTS_PER_QUERY = Number(process.env.X_POSTS_PER_QUERY ?? 100);
 const MAX_PROFILES = Number(process.env.X_MAX_PROFILES ?? 120);
 const MAX_WALLET_SEARCHES = Number(process.env.X_MAX_WALLET_SEARCHES ?? 120);
@@ -47,7 +50,7 @@ const COIN_LINK = /(?:pump\.fun\/coin|dexscreener\.com\/solana|gmgn\.ai\/sol\/to
 
 interface Tweet { id: string; author_id: string; text: string; entities?: { urls?: Array<{ expanded_url?: string }> } }
 interface XUser { id: string; username: string; name?: string; description?: string; profile_image_url?: string; public_metrics?: { followers_count?: number } }
-interface Proof { address: string; proof: "tweet" | "bio" | "pump_profile" | "kollector"; source_url: string }
+interface Proof { address: string; proof: "tweet" | "bio" | "pump_profile" | "kolscan" | "cielo" | "gmgn" | "kollector"; source_url: string; quote?: string }
 interface Caller { handle: string; name: string | null; followers: number; coins: number; sample_url: string; avatar_url: string | null; wallets: Proof[] }
 
 const spent = { searches: 0, posts: 0, profiles: 0 };
@@ -115,11 +118,41 @@ function loadJson<T>(file: string, fallback: T): T {
   }
 }
 
+const PROOFS = new Set(["tweet", "bio", "pump_profile", "kolscan", "cielo", "gmgn"]);
+const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/**
+ * Another scanner's output, checked before it touches the seed: a wallet stays only with a known proof type, a
+ * full base58 address that isn't a pump.fun mint, and an http(s) source URL. A caller without one keeps an empty list.
+ */
+function importCallers(file: string, known: Set<string>): Caller[] {
+  const raw = JSON.parse(readFileSync(file, "utf8")) as { callers?: Array<Partial<Caller> & { wallets?: Proof[] }> };
+  const out: Caller[] = [];
+  let dropped = 0;
+  for (const c of raw.callers ?? []) {
+    const handle = (c.handle ?? "").replace(/^@/, "").trim();
+    if (!/^[A-Za-z0-9_]{1,15}$/.test(handle) || known.has(handle.toLowerCase())) continue;
+    const wallets = (c.wallets ?? []).filter((w) => {
+      const ok = PROOFS.has(w.proof) && ADDRESS.test(w.address ?? "") && !w.address.endsWith("pump") && /^https?:\/\//.test(w.source_url ?? "");
+      if (!ok) dropped++;
+      return ok;
+    });
+    out.push({ ...c, handle, name: c.name ?? null, followers: Number(c.followers ?? 0), coins: Number(c.coins ?? 0), sample_url: c.sample_url ?? "", avatar_url: c.avatar_url ?? null, wallets } as Caller);
+  }
+  console.log(`  imported ${out.length} callers from ${file} (${out.filter((c) => c.wallets.length).length} with a wallet, ${dropped} wallets failed the checks)`);
+  return out;
+}
+
 function main() {
   const kols = JSON.parse(readFileSync(KOLS, "utf8")) as Array<{ handle: string; wallet_address: string }>;
   const known = new Set(kols.flatMap((k) => (k.handle ? [k.handle.toLowerCase()] : [])));
   const knownWallets = new Set(kols.map((k) => k.wallet_address));
 
+  const callers: Caller[] = IMPORT ? importCallers(IMPORT, known) : discover(known);
+  finish(callers, kols, known, knownWallets);
+}
+
+function discover(known: Set<string>): Caller[] {
   // 1. Handles
   const byAuthor = new Map<string, { user?: XUser; coins: Set<string>; templates: string[]; sample: string }>();
   const users = new Map<string, XUser>();
@@ -195,6 +228,10 @@ function main() {
     });
   }
 
+  return callers;
+}
+
+function finish(callers: Caller[], kols: Array<{ handle: string; wallet_address: string }>, known: Set<string>, knownWallets: Set<string>) {
   callers.sort((a, b) => b.wallets.length - a.wallets.length || b.followers - a.followers);
   const previous = loadJson<{ callers: Caller[] }>("x_callers.json", { callers: [] }).callers;
   const merged = new Map(previous.map((c) => [c.handle.toLowerCase(), c]));
@@ -204,7 +241,7 @@ function main() {
 
   const withWallet = callers.filter((c) => c.wallets.length);
   console.log(`\n  → seed/x_callers.json: ${callers.length} callers this run, ${withWallet.length} with a wallet (${all.length} kept in total)`);
-  console.log(`    by proof: ${["tweet", "bio", "pump_profile", "kollector"].map((p) => `${p} ${callers.filter((c) => c.wallets.some((w) => w.proof === p)).length}`).join(" · ")}`);
+  console.log(`    by proof: ${["tweet", "bio", "pump_profile", "kolscan", "cielo", "gmgn", "kollector"].map((p) => `${p} ${callers.filter((c) => c.wallets.some((w) => w.proof === p)).length}`).join(" · ")}`);
   console.log(`    X spent: ${spent.searches} searches, ${spent.posts} posts read, ${spent.profiles} profile lookups`);
 
   if (PROMOTE) {
@@ -220,7 +257,11 @@ function main() {
         wallet_address: w.address,
         chain: "solana",
         source_url: w.source_url,
-        source_note: w.proof === "tweet" ? "First-party: posted this wallet himself on X." : w.proof === "bio" ? "First-party: wallet in his X bio." : "pump.fun profile linked to this X account (pump.fun X sign-in).",
+        source_note:
+          w.proof === "tweet" ? "First-party: posted this wallet himself on X."
+          : w.proof === "bio" ? "First-party: wallet in his X bio."
+          : w.proof === "pump_profile" ? "pump.fun profile linked to this X account (pump.fun X sign-in)."
+          : `${w.proof} profile for this X account, confirmed by the account.`,
         verified: w.proof !== "pump_profile",
         added_at: today,
         followers: c.followers,
