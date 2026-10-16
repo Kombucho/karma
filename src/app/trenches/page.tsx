@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { readFileSync } from "node:fs";
+import { readCorpus } from "@/lib/karma/corpus";
 import { db } from "@/lib/karma/db";
 
 // Re-read the live snapshot every five minutes while the grading run fills it.
 export const revalidate = 300;
-import path from "node:path";
 import { GRADE_STYLE } from "@/lib/karma/grade-ui";
 import TrenchesBubbles from "./TrenchesBubbles";
 import type { TrenchesSnapshot } from "./types";
@@ -30,7 +29,7 @@ async function load(): Promise<{ snap: TrenchesSnapshot; sample: boolean } | nul
   }
   for (const [file, sample] of [["trenches.json", false], ["trenches.sample.json", true]] as const) {
     try {
-      const snap = JSON.parse(readFileSync(path.join(process.cwd(), "seed", file), "utf8")) as TrenchesSnapshot;
+      const snap = JSON.parse(readCorpus("seed", file)) as TrenchesSnapshot;
       if (Array.isArray(snap.people)) return { snap, sample };
     } catch {
       /* try the next file */

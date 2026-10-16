@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readCorpus } from "./corpus";
 import { db } from "./db";
 import { devTrust, type DevReport } from "./dev-karma";
 import type { Grade } from "./types";
@@ -33,7 +32,7 @@ type SampleDev = { wallet: string; launches: number; capped: boolean; detail: Ar
 
 function fromSample(): DevRow[] {
   try {
-    const d = JSON.parse(readFileSync(path.join(process.cwd(), "seed", "dev_sample.json"), "utf8")) as { devs: SampleDev[] };
+    const d = JSON.parse(readCorpus("seed", "dev_sample.json")) as { devs: SampleDev[] };
     return d.devs.flatMap((v) => {
       const s = v.detail.filter((l) => l.settled);
       const counts = {

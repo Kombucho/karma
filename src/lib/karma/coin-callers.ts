@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import { readCorpus } from "./corpus";
 import type { KV } from "./cache";
 import { getLeaderboard, identityFor, type BoardRow } from "./data";
 import { getStoredBoardReportsFor } from "./caller-store";
@@ -24,7 +23,7 @@ let _index: Record<string, Array<[string, number]>> | null = null;
 function knownCalls(mint: string): Array<[string, number]> {
   if (!_index) {
     try {
-      _index = (JSON.parse(readFileSync(path.join(process.cwd(), "seed", "coin-calls.json"), "utf8")) as { calls: Record<string, Array<[string, number]>> }).calls;
+      _index = (JSON.parse(readCorpus("seed", "coin-calls.json")) as { calls: Record<string, Array<[string, number]>> }).calls;
     } catch {
       _index = {};
     }

@@ -5,7 +5,6 @@ import { allow, tooMany } from "@/lib/karma/throttle";
 
 /** `GET /api/coin/<mint>/launch`: the creation-block read (check-skills port), for pump.fun launches and, through
  *  the coin's first pool, any other Solana launchpad. Stored for good once settled. */
-export const maxDuration = 60;
 
 export async function GET(req: Request, { params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;

@@ -7,7 +7,6 @@ import { allow, tooMany } from "@/lib/karma/throttle";
  * `POST /api/dev/<wallet>`: Dev Karma, how this wallet's pump.fun launches treated their buyers.
  * Stored (fresh 6h), including "not a dev", so every wallet page can ask cheaply.
  */
-export const maxDuration = 120;
 
 export async function POST(req: Request, { params }: { params: Promise<{ wallet: string }> }) {
   const { wallet } = await params;

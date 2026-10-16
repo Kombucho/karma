@@ -9,7 +9,6 @@ import { allow, tooMany } from "@/lib/karma/throttle";
  * `GET /api/coin/<mint>/flow?w=<wallet>,<wallet>…`: what the given top holders bought and sold in the last 24h
  * (pump.fun's per-coin trade feed). Loaded after the page renders: a cold read pages the feed for ~10-20s.
  */
-export const maxDuration = 60;
 
 export async function GET(req: Request, { params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;

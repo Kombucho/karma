@@ -13,7 +13,6 @@ import { serverRpc } from "@/lib/karma/registry";
  * Secured by CRON_SECRET when set.
  */
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
 
 const DEADLINE_MS = 260_000; // stop well before the 300s ceiling
 const WINDOW_DAYS = 7;
