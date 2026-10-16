@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     "/**": ["./.pack/*.json.gz"],
   },
   outputFileTracingExcludes: {
-    "/**": ["./validation/**", "./seed/**", "./.cache/**", "./data/lab/**", "./launch-shots/**"],
+    "/**": ["./validation/*.json", "./seed/*.json", "./seed/*/*.json", "./.cache/**", "./data/lab/**", "./launch-shots/**"],
   },
 };
 
