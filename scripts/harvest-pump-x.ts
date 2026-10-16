@@ -49,7 +49,13 @@ function load(): State {
   try {
     return JSON.parse(readFileSync(STATE, "utf8")) as State;
   } catch {
-    return { profiles: {}, queue: {}, expanded: [] };
+    // No crawl state (a fresh clone): start from the committed seed, so a run adds to it instead of replacing it.
+    const s: State = { profiles: {}, queue: {}, expanded: [] };
+    try {
+      const { accounts } = JSON.parse(readFileSync(OUT, "utf8")) as { accounts: Account[] };
+      for (const a of accounts) if (a.svm) s.profiles[a.svm] = a;
+    } catch {}
+    return s;
   }
 }
 
@@ -130,6 +136,14 @@ async function main() {
   const kols = JSON.parse(readFileSync(path.join(ROOT, "seed", "kols.json"), "utf8")) as Array<{ wallet_address: string; chain?: string }>;
   // Seeds go first whatever their audience: they are the callers we already know.
   for (const k of kols) if (k.chain !== "evm" && !(k.wallet_address in s.profiles)) s.queue[k.wallet_address] ??= Number.MAX_SAFE_INTEGER;
+
+  // Profiles older than PUMPX_STALE_DAYS go back in the queue: X links and follower counts change.
+  const staleBefore = Date.now() - Number(process.env.PUMPX_STALE_DAYS ?? 30) * 86_400_000;
+  for (const [w, p] of Object.entries(s.profiles))
+    if (p && Date.parse(p.checked_at) < staleBefore) {
+      delete s.profiles[w];
+      s.queue[w] = Math.max(s.queue[w] ?? 0, p.followers);
+    }
 
   let read = 0;
   while (read < MAX) {

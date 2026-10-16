@@ -17,6 +17,7 @@
     "daily": "npm run harvest-pnl && npm run score-callouts -- --new && npm run pull-live -- --write && npm run leaderboard && npm run coin-calls && npm run receipts && npm run proof",
     "harvest-pnl": "tsx scripts/harvest-pnl-leaderboard.ts",
     "harvest-pump-x": "tsx scripts/harvest-pump-x.ts",
+    "harvest-x": "tsx scripts/harvest-x-callers.ts",
     "fingerprint": "tsx scripts/trade-fingerprint.ts",
     "scan-coins": "tsx scripts/scan-top-coins.ts",
     "sweep-pump": "tsx scripts/sweep-pumpfun.ts",
