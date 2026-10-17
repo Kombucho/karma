@@ -113,7 +113,11 @@ export function evmVerdict(scan: CoinScan, s: Summary, market: EvmMarket) {
   const dd = market.drawdown_from_ath;
   const thin = market.liquidity_usd != null && market.liquidity_usd < 5000;
   const roundTrip = dd != null && dd >= 0.85;
-  const verdict: Verdict = flagged ? "danger" : bag || roundTrip || thin || s.top10_pct > 70 ? "caution" : "clean";
+  // Insider-shaped supply (snipers, bags routed in) as on Solana; and "clean" only once the holder entries were
+  // actually read: a market-only card used to say NO RED FLAGS having checked next to nothing.
+  const en = scan.holder_entry;
+  const insiders = !!en && en.cohort_pct >= 15;
+  const verdict: Verdict = flagged ? "danger" : bag || roundTrip || thin || insiders || s.top10_pct > 70 || !en ? "caution" : "clean";
   return { verdict, dev, bag, flagged, dd, thin, roundTrip };
 }
 

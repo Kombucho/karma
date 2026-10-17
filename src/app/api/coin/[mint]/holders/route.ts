@@ -1,4 +1,4 @@
-import { BASE58_ADDRESS } from "@/lib/karma/data";
+import { BASE58_ADDRESS, EVM_ADDRESS } from "@/lib/karma/data";
 import { getStoredScan } from "@/lib/karma/db";
 import type { CoinScan } from "@/lib/karma/engine/coin";
 import { holdersNow } from "@/lib/karma/holders-now";
@@ -11,7 +11,7 @@ import { allow, tooMany } from "@/lib/karma/throttle";
  */
 export async function GET(req: Request, { params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
-  if (!BASE58_ADDRESS.test(mint)) return Response.json({ error: "not a Solana mint" }, { status: 400 });
+  if (!BASE58_ADDRESS.test(mint) && !EVM_ADDRESS.test(mint)) return Response.json({ error: "not a coin address" }, { status: 400 });
   if (!allow("holders", req, 30, 60)) return tooMany();
   const stored = await getStoredScan<CoinScan>(mint).catch(() => null);
   if (!stored?.scan?.eligible || !stored.scan.holders?.length) return Response.json({ available: false });

@@ -115,7 +115,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
       {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
-      {BASE58_ADDRESS.test(mint) ? <CoinIntel mint={mint} /> : null}
+      <CoinIntel mint={mint} evm={EVM_ADDRESS.test(mint)} />
       <Suspense fallback={<ScanLoading />}>
         <ScanSection mint={mint} bare={!!pump} />
       </Suspense>
@@ -795,8 +795,10 @@ function usd(n: number | null): string {
 }
 
 /** The EVM body: dev-and-market read, honest that the holder book isn't indexed off Solana. */
-function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) {
+async function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) {
   const s = scan.summary!;
+  const en = scan.holder_entry;
+  const insiders = !!en && en.cohort_pct >= 15;
   const source = market.source ?? "pump.fun";
   const fromPump = source === "pump.fun";
   const { verdict, dev, bag, flagged, dd, thin, roundTrip } = evmVerdict(scan, s, market);
@@ -805,7 +807,9 @@ function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) {
   if (bag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });
   if (roundTrip) chips.push({ text: `down ${Math.round(dd! * 100)}% from ATH`, bad: true });
   if (thin) chips.push({ text: `liquidity ${usd(market.liquidity_usd)}`, bad: true });
-  if (s.holder_count > 0) chips.push({ text: `top 10 hold ${s.top10_pct.toFixed(0)}%`, bad: s.top10_pct > 70 });
+  if (insiders) chips.push({ text: `insider-shaped ${en!.cohort_pct.toFixed(1)}% of supply`, bad: true });
+  if (s.holder_count > 0) chips.push({ text: `top 10 wallets hold ${s.top10_pct.toFixed(0)}%`, bad: s.top10_pct > 70 });
+  if (!en) chips.push({ text: "holder entries not read", bad: false });
   chips.push({ text: `${market.chain_label} · ${(market.protocol ?? "AMM").replace(/_/g, " ")}`, bad: false });
 
   return (
@@ -862,6 +866,12 @@ function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) {
           </span>
         </div>
       ) : null}
+
+      {/* The Solana holder tools on the EVM book: the coin now (holders, flows, moves, identical buys, how it aged),
+          the holder record, and the insider-shaped entries. */}
+      {s.holder_count > 0 ? <CoinNow mint={scan.mint} /> : null}
+      {scan.holders.length ? <HoldersNowPanel mint={scan.mint} hn={await holdersNow(scan.mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} /> : null}
+      {en && en.cohort_count > 0 && en.cohort_pct >= 3 ? <EntryPanel en={en} bad={insiders} /> : null}
 
       {dev ? <DevCard wallet={dev.wallet} seed={devSeed(dev)} /> : null}
 

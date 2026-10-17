@@ -3,9 +3,10 @@ import { lowPriority } from "../http";
 import { INFRA_OWNERS } from "../constants";
 import { SCORING, type ScoringConfig } from "../scoring.config";
 import { getTokenMeta } from "../sources/dexscreener";
-import { pumpFunCoin, pumpFunCurveAddress, pumpFunDevStats, pumpFunEvmCoin } from "../sources/pumpfun";
+import { pumpFunCandles, pumpFunCoin, pumpFunCurveAddress, pumpFunDevStats, pumpFunEvmCoin } from "../sources/pumpfun";
 import { findEvmChain, findEvmCoin, type EvmCoinRecord, type EvmCoinSource } from "../sources/evm-lookup";
 import { blockscoutHolders, evmBalanceOf, evmChain, evmChains, evmTotalSupply, evmWallet, reconstructHolders, type EvmHolderBook } from "../sources/evm";
+import { evmCoinHolders, evmContracts, readEvmHolderEntries } from "../sources/evm-entry";
 import { tokenSafety, type TokenSafety } from "../sources/token-safety";
 import { resolveHolderClusters, type HolderCluster } from "../sources/holder-clusters";
 import { readHolderEntries, type EntryRead } from "../sources/holder-entry";
@@ -692,6 +693,13 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
   scan.provisional = scan.age_seconds !== null && scan.age_seconds < cfg.coin.provisionalUnderSeconds;
 
   const chain = evmChain(coin.chain_id);
+  // pump's EVM record carries no ATH: the highest high of its own USD candles × supply is the same number.
+  if (coin.ath_market_cap_usd == null && coin.created_ms && coin.total_supply) {
+    const supply = Number(coin.total_supply / 10n ** 12n) / 1e6;
+    const hours = await pumpFunCandles(mint, coin.created_ms, "1h", cache).catch(() => []);
+    const peak = hours.reduce((m, c) => Math.max(m, c.h), 0) * supply;
+    if (peak > 0) coin.ath_market_cap_usd = Math.max(peak, coin.market_cap_usd ?? 0);
+  }
   const drawdown =
     coin.market_cap_usd !== null && coin.ath_market_cap_usd && coin.ath_market_cap_usd > 0
       ? Math.max(0, 1 - coin.market_cap_usd / coin.ath_market_cap_usd)
@@ -758,6 +766,21 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
   if (book && book.source !== "blockscout" && coin.created_ms === null) book.partial = true;
   scan.evm_holder_book = book;
 
+  // The Solana holder tools, on this book: contracts (pools, the v4 PoolManager, routers) are infra, the way
+  // Solana drops any owner that isn't a plain wallet, and concentration is over wallets only. Then each top
+  // wallet's entry: when, from whom, bought or routed in (sources/evm-entry.ts).
+  if (book?.holders.length) {
+    const head = book.holders.slice(0, 50);
+    const contracts = await evmContracts(chain, head.map((h) => h.address), cache).catch(() => new Set<string>());
+    scan.holders = evmCoinHolders(head, contracts);
+    const wallets = scan.holders.filter((h) => h.kind === "wallet");
+    const top = (n: number) => wallets.slice(0, n).reduce((a, h) => a + h.pct_supply, 0);
+    book.top1_pct = top(1);
+    book.top5_pct = top(5);
+    book.top10_pct = top(10);
+    scan.holder_entry = await readEvmHolderEntries(chain, mint, wallets, coin.created_ms, cfg, cache).catch(() => null);
+  }
+
   const bits: string[] = [];
   const dev = scan.dev;
   if (coin.is_banned) bits.push("pump.fun has banned this coin");
@@ -815,7 +838,7 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
     pct_fresh: 0,
     pct_bundled: 0,
     pct_unknown: 0,
-    pct_infra_excluded: 0,
+    pct_infra_excluded: scan.holders.filter((h) => h.kind === "lp_or_infra").reduce((a, h) => a + h.pct_supply, 0),
     top1_pct: book?.top1_pct ?? 0,
     top5_pct: book?.top5_pct ?? 0,
     top10_pct: book?.top10_pct ?? 0,

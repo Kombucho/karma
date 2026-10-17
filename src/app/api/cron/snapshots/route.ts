@@ -1,11 +1,12 @@
 import { rollupPlatforms } from "@/lib/karma/platform-memory";
 import { db } from "@/lib/karma/db";
-import { snapshotTopHolders } from "@/lib/karma/holders-now";
+import { recordBook, snapshotTopHolders } from "@/lib/karma/holders-now";
+import { evmBookSnapshot } from "@/lib/karma/sources/evm-entry";
 import { serverCache, serverRpc } from "@/lib/karma/registry";
 import { pumpFunCoin, pumpFunHolderCount } from "@/lib/karma/sources/pumpfun";
 
 /**
- * Holder-history snapshotter: a light top-holder snapshot (four RPC calls, no full scan) for every Solana coin
+ * Holder-history snapshotter: a light top-holder snapshot (four RPC calls, no full scan) for every Solana and EVM coin
  * looked at in the last week, so the coin page's "since last look" diff has history even when nobody visits.
  * Coins: mints scanned in the last 7 days plus mints whose snapshot row moved in the last 7 days, newest first.
  * The hourly gate lives in the write itself, so running this more often than hourly just skips.
@@ -21,6 +22,7 @@ const MAX_COINS = 1000;
 /** Coins snapshotted at once: the RPC client rate-limits underneath, this just keeps the pipe full. */
 const PARALLEL = 4;
 const SOLANA_MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const EVM_MINT = /^0x[0-9a-fA-F]{40}$/;
 
 async function coinsToSnapshot(): Promise<string[]> {
   const c = db();
@@ -36,7 +38,7 @@ async function coinsToSnapshot(): Promise<string[]> {
   ];
   rows.sort((a, b) => b.t - a.t);
   const seen = new Set<string>();
-  for (const r of rows) if (SOLANA_MINT.test(r.mint)) seen.add(r.mint);
+  for (const r of rows) if (SOLANA_MINT.test(r.mint) || EVM_MINT.test(r.mint)) seen.add(r.mint);
   return [...seen];
 }
 
@@ -62,6 +64,16 @@ export async function GET(req: Request) {
     await Promise.all(
       batch.map(async (mint) => {
         try {
+          if (EVM_MINT.test(mint)) {
+            // EVM: the chain's indexed book, contracts dropped (sources/evm-entry.ts), same store and timeline.
+            const book = await evmBookSnapshot(mint, serverCache);
+            const status = book ? await recordBook(mint, book.pairs, Math.floor(Date.now() / 1000), { n: book.n, launch_t: book.launch_t }) : "empty";
+            if (status === "written") snapped++;
+            else if (status === "skipped") skipped++;
+            else if (status === "empty") noHolders++;
+            else failed++;
+            return;
+          }
           // Holder count and launch time ride along for the coin timeline (pump.fun coins; null elsewhere).
           const [n, coin] = await Promise.all([pumpFunHolderCount(mint), pumpFunCoin(mint, serverCache).catch(() => null)]);
           const launch_t = coin?.created_ms ? Math.floor(coin.created_ms / 1000) : null;

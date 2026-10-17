@@ -33,7 +33,7 @@ const HEADERS = {
 // ~1 request every 1.5s by default: pump.fun's swap feed starts answering 429 after a few hours at ~1/s.
 const limiter = new RateLimiter(Number(process.env.SIDE_PACE_MS ?? 1500));
 
-export interface CoinTrade { wallet: string; buy: boolean; at: number; sol: number; sig: string; /** Tokens moved, and the USD price per token (the feed carries both). */ tokens?: number; price_usd?: number }
+export interface CoinTrade { wallet: string; buy: boolean; at: number; sol: number; sig: string; /** Tokens moved, and the USD price per token (the feed carries both). */ tokens?: number; price_usd?: number; /** Trade value in USD (EVM coins carry no SOL amount). */ usd?: number }
 
 export async function swapPage(mint: string, cursor: string | null): Promise<{ trades: CoinTrade[]; next: string | null } | null> {
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -41,9 +41,9 @@ export async function swapPage(mint: string, cursor: string | null): Promise<{ t
     const url = `https://swap-api.pump.fun/v2/coins/${mint}/trades?limit=100${cursor ? `&cursor=${cursor}` : ""}`;
     const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(15_000) }).catch(() => null);
     if (res?.ok) {
-      const j = (await res.json()) as { trades?: Array<{ userAddress: string; type: string; timestamp: string; amountSol: string; tx: string; baseAmount?: string; priceUsd?: string }>; pagination?: { nextCursor?: string; hasMore?: boolean } };
+      const j = (await res.json()) as { trades?: Array<{ userAddress: string; type: string; timestamp: string; amountSol: string; tx: string; baseAmount?: string; priceUsd?: string; amountUsd?: string }>; pagination?: { nextCursor?: string; hasMore?: boolean } };
       return {
-        trades: (j.trades ?? []).map((t) => ({ wallet: t.userAddress, buy: t.type === "buy", at: Math.floor(new Date(t.timestamp).getTime() / 1000), sol: Number(t.amountSol) || 0, sig: t.tx, tokens: Number(t.baseAmount) || 0, price_usd: Number(t.priceUsd) || 0 })),
+        trades: (j.trades ?? []).map((t) => ({ wallet: t.userAddress, buy: t.type === "buy", at: Math.floor(new Date(t.timestamp).getTime() / 1000), sol: Number(t.amountSol) || 0, sig: t.tx, tokens: Number(t.baseAmount) || 0, price_usd: Number(t.priceUsd) || 0, usd: Number(t.amountUsd) || 0 })),
         next: j.pagination?.hasMore ? j.pagination.nextCursor ?? null : null,
       };
     }

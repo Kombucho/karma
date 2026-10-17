@@ -7,7 +7,7 @@ import { dissect, type Dissection } from "./sources/dissect";
 import { getCandles } from "./sources/geckoterminal";
 import { resolveTopPool } from "./sources/ta";
 import { getTokenMeta } from "./sources/dexscreener";
-import { pumpFunCandles, pumpFunCoin } from "./sources/pumpfun";
+import { pumpFunCandles, pumpFunLaunch } from "./sources/pumpfun";
 import { coinTimeline, type Timeline } from "./coin-timeline";
 import { isFarmFanout } from "./engine/coin";
 import { crewsAmong } from "./co-crews";
@@ -59,10 +59,10 @@ export interface CoinNow {
  * supply. The finest candles that reach back to the moment: 1m near launch, 5m, then 1h. Null when pump can't say.
  */
 async function pumpEntryMcaps(mint: string, times: number[], cache: KV): Promise<Map<number, number> | null> {
-  const coin = await pumpFunCoin(mint, cache).catch(() => null);
-  if (!coin?.created_ms || !coin.supply) return null;
+  const coin = await pumpFunLaunch(mint, cache);
+  if (!coin) return null;
   const out = new Map<number, number>();
-  const series = await Promise.all((["1m", "5m", "1h"] as const).map((i) => pumpFunCandles(mint, coin.created_ms!, i, cache)));
+  const series = await Promise.all((["1m", "5m", "1h"] as const).map((i) => pumpFunCandles(mint, coin.created_ms, i, cache)));
   if (!series.some((x) => x.length)) return null;
   for (const t of times) {
     for (const cs of series) {
@@ -145,7 +145,7 @@ async function gradesFor(wallets: string[]): Promise<Record<string, Graded>> {
 export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<CoinNow> {
   const [hn, dis, timeline] = await Promise.all([
     holdersNow(mint, scan.holders, scan.checked_at).catch(() => null),
-    dissect(mint, cache).catch(() => null),
+    dissect(mint, cache, scan.market?.native_symbol ?? null).catch(() => null),
     coinTimeline(mint, cache).catch(() => null),
   ]);
   const rows = (hn?.rows ?? []).slice(0, 20);

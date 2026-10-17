@@ -18,7 +18,9 @@ const usd = (n: number | null | undefined) =>
 const dur = (s: number | null) =>
   s == null ? "–" : s < 3600 ? `${Math.max(1, Math.round(s / 60))}m` : s < 86400 ? `${Math.round(s / 3600)}h` : `${Math.round(s / 86400)}d`;
 const hhmm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
-const sol = (n: number) => `${n >= 10 ? Math.round(n) : n.toFixed(1)} SOL`;
+/** An amount in the coin's own quote: SOL on Solana, the native coin on EVM (ETH needs more decimals than SOL). */
+const amount = (n: number, unit: string) =>
+  unit === "SOL" ? `${n >= 10 ? Math.round(n) : n.toFixed(1)} SOL` : `${n >= 10 ? Math.round(n) : n >= 1 ? n.toFixed(1) : n.toFixed(3)} ${unit}`;
 const GRADE_TONE: Record<string, string> = { S: "text-emerald-400", A: "text-green-400", B: "text-lime-400", C: "text-amber-400", D: "text-orange-400", F: "text-red-400" };
 
 export default function CoinNow({ mint }: { mint: string }) {
@@ -43,6 +45,8 @@ export default function CoinNow({ mint }: { mint: string }) {
     );
   if (!d.available) return null;
   const dis = d.dissection;
+  const unit = dis?.unit ?? "SOL";
+  const sol = (n: number) => amount(n, unit);
   const g = (w: string) => d.graded[w];
   const who = (w: string) => {
     const x = g(w);
@@ -204,7 +208,7 @@ export default function CoinNow({ mint }: { mint: string }) {
             {dis.clusters.map((c) => (
               <li key={`${c.sol}${c.first}`}>
                 <p className="text-zinc-100">
-                  <b>{c.wallets.length} wallets</b> bought exactly {c.sol} SOL each within {dur(c.last - c.first)} at {hhmm(c.first)} UTC
+                  <b>{c.wallets.length} wallets</b> bought exactly {c.sol} {unit} each within {dur(c.last - c.first)} at {hhmm(c.first)} UTC
                   {c.pct_supply != null ? ` · ${c.pct_supply.toFixed(2)}% of supply` : ""}
                   {c.still_pct != null ? <span className={c.still_pct > 0 ? "text-amber-400" : "text-zinc-500"}> · {c.still_pct > 0 ? `still ${c.still_pct.toFixed(2)}%` : "since sold"}</span> : null}
                 </p>

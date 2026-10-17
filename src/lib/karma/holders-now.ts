@@ -180,6 +180,17 @@ async function writeSnapshot(
   return "written";
 }
 
+/** Write an already-computed book ([wallet, pct], infra dropped) as a snapshot: the EVM cron path. */
+export async function recordBook(
+  mint: string,
+  pairs: Array<[string, number]>,
+  at: number,
+  extra: { n?: number | null; launch_t?: number | null } = {},
+): Promise<"written" | "skipped" | "no_db" | "empty"> {
+  if (!pairs.length) return "empty";
+  return writeSnapshot(mint, pairs, at, extra);
+}
+
 /** Keep this scan's top holders as a dated snapshot (at most one an hour). */
 export async function recordSnapshot(
   mint: string,

@@ -1,7 +1,7 @@
 import type { KV } from "./cache";
 import { RUNGS, nearestPerRung } from "./coin-ladder";
 import { booksKarma, readSnapshots } from "./holders-now";
-import { pumpFunCandles, pumpFunCoin, type PumpCandle } from "./sources/pumpfun";
+import { pumpFunCandles, pumpFunLaunch, type PumpCandle } from "./sources/pumpfun";
 
 /**
  * How the coin aged, one row per rung (coin-ladder.ts): market cap at the rung and its move since the last one,
@@ -55,8 +55,8 @@ function span(cs: PumpCandle[], from: number, to: number, step: number) {
 }
 
 export async function coinTimeline(mint: string, cache: KV, now = Math.floor(Date.now() / 1000)): Promise<Timeline | null> {
-  const coin = await pumpFunCoin(mint, cache).catch(() => null);
-  if (!coin?.created_ms || !coin.supply) return null;
+  const coin = await pumpFunLaunch(mint, cache);
+  if (!coin) return null;
   const launch = Math.floor(coin.created_ms / 1000);
   const rungs = RUNGS.filter((r) => launch + r.at <= now);
   if (!rungs.length) return null;

@@ -69,6 +69,21 @@ export async function pumpFunCoin(mint: string, cache: KV): Promise<PumpCoin | n
   }
 }
 
+/**
+ * What pump.fun's price series needs, on either chain: launch time and whole-token supply (pump prices market cap
+ * off it). Solana from coins-v2, EVM from the multichain record (18 decimals). Null off pump.fun.
+ */
+export async function pumpFunLaunch(mint: string, cache: KV): Promise<{ created_ms: number; supply: number; ath_usd: number | null } | null> {
+  if (mint.startsWith("0x")) {
+    const c = await pumpFunEvmCoin(mint, cache).catch(() => null);
+    if (!c?.created_ms || !c.total_supply) return null;
+    return { created_ms: c.created_ms, supply: Number(c.total_supply / 10n ** 12n) / 1e6, ath_usd: c.ath_market_cap_usd };
+  }
+  const c = await pumpFunCoin(mint, cache).catch(() => null);
+  if (!c?.created_ms || !c.supply) return null;
+  return { created_ms: c.created_ms, supply: c.supply, ath_usd: c.ath_market_cap_usd ?? null };
+}
+
 export type PumpCandle = { t: number; o: number; h: number; l: number; c: number; v: number };
 export type PumpInterval = "1m" | "5m" | "15m" | "1h" | "4h" | "6h" | "12h";
 
@@ -78,7 +93,7 @@ export type PumpInterval = "1m" | "5m" | "15m" | "1h" | "4h" | "6h" | "12h";
  * candles from launch: 1m reaches ~16h, 5m ~3.5 days, 1h ~41 days. `t` in unix seconds. Empty on error.
  */
 export async function pumpFunCandles(mint: string, createdMs: number, interval: PumpInterval, cache: KV): Promise<PumpCandle[]> {
-  if (!mint.endsWith("pump")) return [];
+  if (!mint.endsWith("pump") && !mint.startsWith("0x")) return [];
   const key = `pump_candles:${mint}:${interval}`;
   const hit = await cache.get<PumpCandle[]>(key);
   if (hit) return hit;

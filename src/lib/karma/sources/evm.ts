@@ -109,7 +109,7 @@ async function rpcOnce<T>(url: string, method: string, params: unknown[]): Promi
  * One JSON-RPC call on the chain's keyless RPC, falling back to its PublicNode host when it has one
  * (Robinhood's public RPC 429s shared Vercel IPs). Latest-state calls need no token there.
  */
-async function rpc<T>(chain: EvmChain, method: string, params: unknown[]): Promise<T | null> {
+export async function rpc<T>(chain: EvmChain, method: string, params: unknown[]): Promise<T | null> {
   const first = await rpcOnce<T>(chain.rpc, method, params);
   if (first.ok) return first.result;
   if (chain.archiveRpc) {
@@ -187,7 +187,7 @@ export async function evmWallet(chain: EvmChain, addr: string): Promise<{ tx_cou
  * --------------------------------------------------------------------------------------------- */
 
 /** keccak256("Transfer(address,address,uint256)") — topic0 of every ERC-20 transfer. */
-const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+export const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 /** Multicall3, deployed at the same address on BSC/Base/Ethereum and most EVM chains. */
 const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
 
@@ -206,7 +206,7 @@ interface EvmBlock {
   timestamp: number;
 }
 
-async function getBlock(chain: EvmChain, tag: string): Promise<EvmBlock | null> {
+export async function getBlock(chain: EvmChain, tag: string): Promise<EvmBlock | null> {
   // false = don't hydrate transactions; we only want number + timestamp.
   const b = await rpc<{ number: string; timestamp: string }>(chain, "eth_getBlockByNumber", [tag, false]);
   if (!b || !b.number || !b.timestamp) return null;

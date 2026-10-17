@@ -1,7 +1,10 @@
 import type { KV } from "../cache";
 import { swapPage, type CoinTrade } from "../side-wallets";
 import { pumpFrontFetch } from "./pump-http";
+import { pumpFunLaunch } from "./pumpfun";
 import { recordSightings, type Sighting } from "../wallet-memory";
+import { fetchJson } from "../http";
+import { getSolPriceUsd } from "./dexscreener";
 
 /**
  * Dissecting a coin's last day from its own trades (pump.fun's per-coin swap feed, which carries every trade's
@@ -55,6 +58,8 @@ export interface Dissection {
   moves: Move[];
   clusters: Cluster[];
   flow: { buyers: number; sellers: number; buy_sol: number; sell_sol: number; top5_buy_share: number; new_holders: number };
+  /** What the `sol` amounts are in: SOL on Solana, the chain's native coin (ETH, HYPE…) on EVM. Absent = SOL. */
+  unit?: string;
   /** Per wallet over the window read (wallets that moved 0.3+ SOL): SOL in and out, net tokens. */
   wallets: Record<string, { buy_sol: number; sell_sol: number; net_tokens: number }>;
 }
@@ -62,7 +67,8 @@ export interface Dissection {
 async function supplyOf(mint: string, cache: KV): Promise<number | null> {
   const key = `supply:${mint}`;
   const hit = await cache.get<number | null>(key);
-  if (hit !== undefined) return hit;
+  if (hit !== undefined && hit !== null) return hit;
+  if (mint.startsWith("0x")) return (await pumpFunLaunch(mint, cache))?.supply ?? null;
   const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, 6000).catch(() => null);
   const j = res?.ok ? ((await res.json().catch(() => null)) as { total_supply?: number; base_decimals?: number } | null) : null;
   const s = j?.total_supply ? j.total_supply / 10 ** (j.base_decimals ?? 6) : null;
@@ -128,13 +134,50 @@ function findMoves(s: Array<[number, number]>): Array<{ kind: "dip" | "pump"; fr
   return found.sort((a, b) => Math.abs(b.p1 / b.p0 - 1) - Math.abs(a.p1 / a.p0 - 1)).slice(0, 6).sort((a, b) => a.from - b.from);
 }
 
-export async function dissect(mint: string, cache: KV): Promise<Dissection | null> {
+/** CoinGecko ids for the native coins EVM trades are valued in. */
+const NATIVE_CG: Record<string, string> = { ETH: "ethereum", HYPE: "hyperliquid", BNB: "binancecoin", AVAX: "avalanche-2" };
+
+/** The native coin's USD price through the last day (CoinGecko, ~5-minute points), for pricing each trade then. */
+async function nativeDay(symbol: string, cache: KV): Promise<Array<[number, number]> | null> {
+  const id = NATIVE_CG[symbol];
+  if (!id) return null;
+  const key = `native_day:${id}`;
+  const hit = await cache.get<Array<[number, number]>>(key);
+  if (hit) return hit;
+  const j = await fetchJson<{ prices?: Array<[number, number]> }>(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=1`, {}).catch(() => null);
+  const pts = (j?.prices ?? []).map(([ms, p]) => [Math.floor(ms / 1000), p] as [number, number]).filter(([, p]) => p > 0);
+  if (!pts.length) return null;
+  await cache.set(key, pts, 600);
+  return pts;
+}
+
+/**
+ * An EVM coin's trades in its native coin: the feed carries USD only, so each trade is priced back at the native
+ * price of its moment (not today's, which would turn a 0.01 ETH app preset into an "odd" 0.0103). Thresholds
+ * keep their SOL meaning through the SOL/native ratio. Null when no native price is readable.
+ */
+async function evmUnit(symbol: string, trades: CoinTrade[], cache: KV): Promise<{ scale: number } | null> {
+  const [pts, solUsd] = await Promise.all([nativeDay(symbol, cache), getSolPriceUsd(cache)]);
+  if (!pts || !solUsd) return null;
+  let j = 0;
+  for (const t of trades) {
+    while (j + 1 < pts.length && pts[j + 1][0] <= t.at) j++;
+    t.sol = (t.usd ?? 0) / pts[j][1];
+  }
+  return { scale: solUsd / pts[pts.length - 1][1] };
+}
+
+export async function dissect(mint: string, cache: KV, native: string | null = null): Promise<Dissection | null> {
   const key = `dissect:${mint}`;
   const hit = await cache.get<Dissection>(key);
   if (hit) return hit;
   const [day, supply] = await Promise.all([readDay(mint), supplyOf(mint, cache)]);
   if (!day) return null;
   const { trades } = day;
+  // SOL thresholds (0.2 SOL to count a buy, 0.3 SOL to list a wallet) carried into the native coin on EVM.
+  const evm = mint.startsWith("0x") && native ? await evmUnit(native, trades, cache) : null;
+  if (mint.startsWith("0x") && !evm) return null;
+  const k = evm?.scale ?? 1;
   const pct = (tokens: number) => (supply ? Math.round((tokens / supply) * 1e4) / 100 : null);
   const s = series(trades, day.from, day.to);
   const priceNow = trades.at(-1)?.price_usd ?? null;
@@ -165,8 +208,13 @@ export async function dissect(mint: string, cache: KV): Promise<Dissection | nul
   const groups = new Map<string, CoinTrade[]>();
   // Round amounts (multiples of 0.05 SOL) are trading apps' quick-buy presets: thousands of strangers press the
   // same 0.1 SOL button. A group shows itself in an odd amount repeated exactly, like 1.37 SOL six times.
-  const preset = (sol: number) => Math.abs(sol * 20 - Math.round(sol * 20)) < 1e-6;
-  for (const t of trades) if (t.buy && t.sol >= 0.2 && !preset(t.sol)) groups.set(t.sol.toFixed(2), [...(groups.get(t.sol.toFixed(2)) ?? []), t]);
+  // EVM amounts are priced back from USD, so they match a preset within 0.5% (ETH presets: steps of 0.005), and
+  // "identical" means equal to three significant figures rather than to the cent.
+  const preset = evm
+    ? (x: number) => Math.abs(x / 0.005 - Math.round(x / 0.005)) < 0.005 * Math.max(1, Math.round(x / 0.005))
+    : (x: number) => Math.abs(x * 20 - Math.round(x * 20)) < 1e-6;
+  const amountKey = (x: number) => (evm ? x.toPrecision(3) : x.toFixed(2));
+  for (const t of trades) if (t.buy && t.sol >= 0.2 * k && !preset(t.sol)) groups.set(amountKey(t.sol), [...(groups.get(amountKey(t.sol)) ?? []), t]);
   const clusters: Cluster[] = [];
   for (const [amt, g] of groups) {
     for (let i = 0; i < g.length; i++) {
@@ -200,7 +248,7 @@ export async function dissect(mint: string, cache: KV): Promise<Dissection | nul
     if (t.buy) w.buy_sol += t.sol; else w.sell_sol += t.sol;
     w.net_tokens += (t.buy ? 1 : -1) * (t.tokens ?? 0);
   }
-  for (const [w, v] of Object.entries(perWallet)) if (v.buy_sol + v.sell_sol < 0.3) delete perWallet[w];
+  for (const [w, v] of Object.entries(perWallet)) if (v.buy_sol + v.sell_sol < 0.3 * k) delete perWallet[w];
 
   const first = s[0]?.[1] ?? null;
   const out: Dissection = {
@@ -210,6 +258,7 @@ export async function dissect(mint: string, cache: KV): Promise<Dissection | nul
     moves, clusters: clusters.slice(0, 5),
     flow: { buyers: buyers.size, sellers: sellers.size, buy_sol: buySol, sell_sol: sellSol, top5_buy_share: buySol ? top5 / buySol : 0, new_holders: newHolders },
     wallets: perWallet,
+    ...(evm && native ? { unit: native } : {}),
   };
   await cache.set(key, out, TTL_S);
   await remember(mint, out).catch(() => 0);

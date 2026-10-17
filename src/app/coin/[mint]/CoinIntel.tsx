@@ -91,12 +91,14 @@ function Box({ title, aside, tone, children }: { title: string; aside?: string; 
 }
 
 type Level = "danger" | "careful" | "ok";
-const VERDICT_STYLE: Record<Level | "reading" | "unknown", { word: string; tone: string; bar: string }> = {
+const VERDICT_STYLE: Record<Level | "reading" | "unknown" | "partial", { word: string; tone: string; bar: string }> = {
   danger: { word: "DANGER", tone: "text-red-400", bar: "bg-red-500/15 border-l-red-500" },
   careful: { word: "CAREFUL", tone: "text-amber-400", bar: "bg-amber-500/10 border-l-amber-500" },
   ok: { word: "NO RED FLAGS", tone: "text-lime-400", bar: "bg-lime-500/10 border-l-lime-500" },
   reading: { word: "READING", tone: "text-zinc-400", bar: "bg-white/[0.03] border-l-zinc-600" },
   unknown: { word: "NO RECORD", tone: "text-zinc-400", bar: "bg-white/[0.03] border-l-zinc-600" },
+  // Clean on what was read, but the launch block wasn't (EVM for now): not a NO RED FLAGS.
+  partial: { word: "PARTLY READ", tone: "text-zinc-300", bar: "bg-white/[0.03] border-l-zinc-500" },
 };
 
 /**
@@ -155,15 +157,16 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   const careful = flags.filter((f) => f.level === "careful").length;
   const pending = devPending || launch === null || callersPending || holders === null;
   const level: keyof typeof VERDICT_STYLE =
-    danger || careful >= 2 ? "danger" : careful ? "careful" : flags.length ? (pending ? "reading" : "ok") : pending ? "reading" : "unknown";
+    danger || careful >= 2 ? "danger" : careful ? "careful" : flags.length ? (pending ? "reading" : launch && !launch.available ? "partial" : "ok") : pending ? "reading" : "unknown";
   // Worst first, so the line leads with the reason.
   const order: Level[] = ["danger", "careful", "ok"];
   return { level, flags: flags.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level)), pending };
 }
 
-export default function CoinIntel({ mint }: { mint: string }) {
+export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: boolean }) {
   const [callers, setCallers] = useState<{ total: number; callers: Caller[]; capped?: boolean } | null | "error">(null);
-  const [launch, setLaunch] = useState<Launch | null>(null);
+  // The launch-block read is Solana's (slot 0 buyers, Jito tips); an EVM coin's dev card sits in the scan below.
+  const [launch, setLaunch] = useState<Launch | null>(evm ? { available: false, reason: "launch block read is Solana-only for now" } : null);
   const [showAll, setShowAll] = useState(false);
   const [dev, setDev] = useState<DevSummary | null>(null);
   const [holders, setHolders] = useState<HolderRecordSummary | null>(null);
@@ -188,11 +191,12 @@ export default function CoinIntel({ mint }: { mint: string }) {
       .then((r) => r.json())
       .then((j: HolderRecordSummary) => setHolders(j))
       .catch(() => setHolders({ available: false }));
-    fetch(`/api/coin/${mint}/launch`)
-      .then((r) => r.json())
-      .then((j: Launch) => setLaunch(j))
-      .catch(() => setLaunch({ available: false, reason: "launch check unavailable" }));
-  }, [mint, loadCallers]);
+    if (!evm)
+      fetch(`/api/coin/${mint}/launch`)
+        .then((r) => r.json())
+        .then((j: Launch) => setLaunch(j))
+        .catch(() => setLaunch({ available: false, reason: "launch check unavailable" }));
+  }, [mint, loadCallers, evm]);
 
   // The dev's own record, once the launch check has named them.
   const devWallet = launch?.creation?.fee_payer ?? null;
