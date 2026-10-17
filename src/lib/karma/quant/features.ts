@@ -166,6 +166,7 @@ export async function fetchMarketNow(mint: string, chain = "solana"): Promise<Ma
       baseToken?: { address?: string };
       quoteToken?: { address?: string };
       priceUsd?: string;
+      volume?: { h24?: number };
       marketCap?: number;
       fdv?: number;
       liquidity?: { usd?: number };

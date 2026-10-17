@@ -1,7 +1,8 @@
 import { rollupPlatforms } from "@/lib/karma/platform-memory";
 import { db } from "@/lib/karma/db";
 import { snapshotTopHolders } from "@/lib/karma/holders-now";
-import { serverRpc } from "@/lib/karma/registry";
+import { serverCache, serverRpc } from "@/lib/karma/registry";
+import { pumpFunCoin, pumpFunHolderCount } from "@/lib/karma/sources/pumpfun";
 
 /**
  * Holder-history snapshotter: a light top-holder snapshot (four RPC calls, no full scan) for every Solana coin
@@ -61,7 +62,10 @@ export async function GET(req: Request) {
     await Promise.all(
       batch.map(async (mint) => {
         try {
-          const { status } = await snapshotTopHolders(serverRpc, mint, Math.floor(Date.now() / 1000));
+          // Holder count and launch time ride along for the coin timeline (pump.fun coins; null elsewhere).
+          const [n, coin] = await Promise.all([pumpFunHolderCount(mint), pumpFunCoin(mint, serverCache).catch(() => null)]);
+          const launch_t = coin?.created_ms ? Math.floor(coin.created_ms / 1000) : null;
+          const { status } = await snapshotTopHolders(serverRpc, mint, Math.floor(Date.now() / 1000), { n, launch_t });
           if (status === "written") snapped++;
           else if (status === "skipped") skipped++;
           else if (status === "empty") noHolders++;

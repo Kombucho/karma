@@ -88,7 +88,8 @@ export const MINUTE_15: Timeframe = { timeframe: "minute", aggregate: 15, second
 type Row = [number, number, number, number, number, number];
 
 /**
- * Candles for `mint` priced in SOL (`currency=token` on a SOL-quoted pool) covering [from, to].
+ * Candles for `mint` priced in SOL (`currency=token` on a SOL-quoted pool) covering [from, to]. `currency=token`
+ * prices in the pool's own quote, so a PUMP-quoted pool's candles are in PUMP: pass "usd" to compare across pools.
  * Pages backwards from `to`. Pages that end more than an hour ago are cached forever.
  */
 export async function getCandles(
@@ -99,16 +100,17 @@ export async function getCandles(
   to: number,
   cache: KV,
   maxPages = 4,
+  currency: "token" | "usd" = "token",
 ): Promise<Candle[]> {
   const now = Math.floor(Date.now() / 1000);
   const rows = new Map<number, Row>();
   let before = Math.ceil(to / tf.seconds) * tf.seconds;
 
   for (let page = 0; page < maxPages; page++) {
-    const key = `ohlcv:${pool}:${mint}:${tf.timeframe}${tf.aggregate}:${before}`;
+    const key = `ohlcv:${pool}:${mint}:${tf.timeframe}${tf.aggregate}:${before}${currency === "usd" ? ":usd" : ""}`;
     let list = await cache.get<Row[]>(key);
     if (!list) {
-      list = await fetchOhlcv(pool, mint, tf, before);
+      list = await fetchOhlcv(pool, mint, tf, before, currency);
       await cache.set(key, list, before < now - 3600 ? undefined : 600);
     }
     for (const r of list) rows.set(r[0], r);
@@ -124,10 +126,10 @@ export async function getCandles(
     .sort((a, b) => a.t - b.t);
 }
 
-async function fetchOhlcv(pool: string, mint: string, tf: Timeframe, before: number): Promise<Row[]> {
+async function fetchOhlcv(pool: string, mint: string, tf: Timeframe, before: number, currency: "token" | "usd" = "token"): Promise<Row[]> {
   const url =
     `${BASE}/pools/${pool}/ohlcv/${tf.timeframe}?aggregate=${tf.aggregate}` +
-    `&before_timestamp=${before}&limit=${PAGE}&currency=token&token=${mint}`;
+    `&before_timestamp=${before}&limit=${PAGE}&currency=${currency}&token=${mint}`;
   try {
     const json = await gtJson<{ data?: { attributes?: { ohlcv_list?: Row[] } } }>(url);
     return json.data?.attributes?.ohlcv_list ?? [];

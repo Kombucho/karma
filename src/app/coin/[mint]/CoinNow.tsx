@@ -80,6 +80,8 @@ export default function CoinNow({ mint }: { mint: string }) {
         ) : null}
       </Box>
 
+      {d.timeline?.rows.length ? <HowItAged t={d.timeline} /> : null}
+
       {d.insiders.length ? (
         <Box title="INSIDERS STILL IN" aside="WHAT THEY HOLD TODAY">
           <ul className="space-y-1 text-sm">
@@ -218,6 +220,48 @@ export default function CoinNow({ mint }: { mint: string }) {
         </Box>
       ) : null}
     </>
+  );
+}
+
+const pctMove = (x: number | null) => (x == null ? "–" : `${x >= 0 ? "+" : ""}${Math.round(x * 100)}%`);
+const moveTone = (x: number | null) => (x == null ? "text-zinc-600" : x >= 0.1 ? "text-green-400" : x <= -0.1 ? "text-red-400" : "text-zinc-400");
+
+/**
+ * HOW IT AGED: one row per rung of the coin's clock, widening with age (hourly to 6h, 6-hourly to a day, daily to
+ * a week, weekly to a month). Price from pump.fun's own candles; the holder book only where Karma took a snapshot.
+ */
+function HowItAged({ t }: { t: NonNullable<Now["timeline"]> }) {
+  const book = (b: (typeof t.rows)[number]["book"]) =>
+    b ? (
+      <>
+        {b.holders != null ? `${b.holders.toLocaleString()} holders · ` : ""}top 10 {b.top10.toFixed(0)}% ·{" "}
+        <span className={b.bad >= 5 ? "text-red-400" : "text-zinc-400"}>{b.bad.toFixed(1)}% bad</span> ·{" "}
+        <span className={b.good >= 5 ? "text-green-400" : "text-zinc-400"}>{b.good.toFixed(1)}% clean</span>
+      </>
+    ) : (
+      <span className="text-zinc-600">book not recorded</span>
+    );
+  return (
+    <Box title="HOW IT AGED" aside="HOURLY TO 6H · 6-HOURLY TO A DAY · DAILY TO A WEEK · WEEKLY TO A MONTH">
+      <ul className="text-xs tnum">
+        {t.rows.map((r) => (
+          <li key={r.label} className="grid grid-cols-[3rem_1fr] gap-x-2 border-t border-white/10 py-1.5 sm:grid-cols-[3rem_5rem_4rem_13rem_1fr]">
+            <span className="silk text-[10px] tracking-[0.08em] text-zinc-500">{r.label}</span>
+            <span className="text-zinc-100 sm:contents">
+              <span className="sm:text-right">{usd(r.mcap)}</span>
+              <span className={`ml-2 sm:ml-0 sm:text-right ${moveTone(r.change)}`}>{pctMove(r.change)}</span>
+              <span className="ml-2 text-zinc-500 sm:ml-0 sm:pl-3">high {usd(r.high)} · vol {usd(r.volume_usd)}</span>
+            </span>
+            <span className="col-start-2 text-[11px] text-zinc-400 sm:col-start-auto sm:pl-3 sm:text-xs">{book(r.book)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[11px] text-zinc-600">
+        Market cap at each mark from pump.fun&apos;s own price (bonding curve and pool as one); move is since the mark before, high and volume
+        in between. Holders: the book Karma snapshotted nearest that mark, judged with what Karma knows today
+        {t.first_book ? `; Karma's first book is from ${dur(t.first_book - t.launch_t)} after launch` : "; no book stored yet"}.
+      </p>
+    </Box>
   );
 }
 

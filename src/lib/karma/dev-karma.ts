@@ -72,6 +72,7 @@ export interface DevReport {
   /** We read at most 5 pages (350 launches); a capped dev has more. */
   capped: boolean;
   settled: number;
+  /** Graduated launches among every launch read (not just settled ones). */
   graduated: number;
   dumps: number;
   /** Settled launches where the dev held a bag (the dump axis's denominator). */
@@ -238,7 +239,9 @@ export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs 
   };
   return {
     wallet, model: MODEL, computed_at: Math.floor(nowMs / 1000), launches: got.total, capped: got.total > coins.length,
-    ...counts, trust: devTrust(counts), recent: launches.slice(0, 12),
+    // Graduations shown over every launch, so the count matches the launches it sits beside ("4 of 71"); the trust
+    // grade keeps its settled-only rate. Settled-only here read "2 of 71" beside a coin card's "4 of 71 migrated".
+    ...counts, graduated: launches.filter((l) => l.graduated).length, trust: devTrust(counts), recent: launches.slice(0, 12),
   };
 }
 

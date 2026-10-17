@@ -6,6 +6,7 @@ import type { CoinHolder } from "./engine/coin";
 import { xFromBio } from "./sources/pump-profile";
 import type { Sighting } from "./wallet-memory";
 import { dominantPlatform, platformLabel, type PlatformTally } from "./platform-memory";
+import { nearestPerRung } from "./coin-ladder";
 
 /**
  * Who holds it now, and what's their record. The launch lenses describe minute one; by day two the risk is the
@@ -126,34 +127,86 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
   };
 }
 
-type Snap = { t: number; h: Array<[string, number]> };
+/** A dated top-holder book. `n`: the coin's whole holder count then, when a source gave it. */
+export type Snap = { t: number; h: Array<[string, number]>; n?: number | null };
+type SnapDoc = { mint: string; launch_t?: number | null; snaps: Snap[] };
 const SNAP_KEY = (mint: string) => `snap:${mint}`;
 const SNAP_EVERY_S = 3600;
 const SNAP_KEEP = 48;
+/** Past the last rung (30d) nothing is kept for the timeline. */
+const SNAP_MAX_AGE_S = 35 * 86400;
 
-async function snapshots(mint: string): Promise<Snap[]> {
+async function snapDoc(mint: string): Promise<SnapDoc | null> {
   const c = db();
-  if (!c) return [];
+  if (!c) return null;
   const { data } = await c.from("wallet_facts").select("v").eq("key", SNAP_KEY(mint)).maybeSingle();
-  return ((data?.v as { snaps?: Snap[] } | undefined)?.snaps ?? []).sort((a, b) => b.t - a.t);
+  const v = data?.v as SnapDoc | undefined;
+  return v ? { ...v, snaps: [...(v.snaps ?? [])].sort((a, b) => b.t - a.t) } : null;
 }
 
-/** The one write path for snapshots: hourly gate, newest first, SNAP_KEEP kept. "skipped" = a snapshot under an hour old exists. */
-async function writeSnapshot(mint: string, h: Array<[string, number]>, at: number): Promise<"written" | "skipped" | "no_db"> {
+async function snapshots(mint: string): Promise<Snap[]> {
+  return (await snapDoc(mint))?.snaps ?? [];
+}
+
+/** Every stored snapshot (newest first) and the launch time they were written against, for the timeline. */
+export async function readSnapshots(mint: string): Promise<{ launch_t: number | null; snaps: Snap[] }> {
+  const d = await snapDoc(mint).catch(() => null);
+  return { launch_t: d?.launch_t ?? null, snaps: d?.snaps ?? [] };
+}
+
+/** The newest SNAP_KEEP (the "since last look" diff) plus the one nearest each timeline rung, under 35 days old. */
+function keepSnaps(snaps: Snap[], launchT: number | null, now: number): Snap[] {
+  const keep = new Set(snaps.slice(0, SNAP_KEEP));
+  if (launchT) for (const s of nearestPerRung(snaps, launchT)) if (s) keep.add(s);
+  return snaps.filter((s) => keep.has(s) && now - s.t <= SNAP_MAX_AGE_S);
+}
+
+/** The one write path for snapshots: hourly gate, newest first, rung-aware retention. "skipped" = a snapshot under an hour old exists. */
+async function writeSnapshot(
+  mint: string,
+  h: Array<[string, number]>,
+  at: number,
+  extra: { n?: number | null; launch_t?: number | null } = {},
+): Promise<"written" | "skipped" | "no_db"> {
   const c = db();
   if (!c) return "no_db";
-  const snaps = await snapshots(mint).catch(() => []);
+  const doc = await snapDoc(mint).catch(() => null);
+  const snaps = doc?.snaps ?? [];
   if (snaps[0] && at - snaps[0].t < SNAP_EVERY_S) return "skipped";
-  const v = { mint, snaps: [{ t: at, h }, ...snaps].slice(0, SNAP_KEEP) };
+  const launch = extra.launch_t ?? doc?.launch_t ?? null;
+  const v: SnapDoc = { mint, launch_t: launch, snaps: keepSnaps([{ t: at, h, n: extra.n ?? null }, ...snaps], launch, at) };
   const { error } = await c.from("wallet_facts").upsert({ key: SNAP_KEY(mint), v, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
   if (error) throw new Error(`snapshot write failed: ${error.message}`);
   return "written";
 }
 
-/** Keep this scan's top holders as a dated snapshot (at most one an hour, newest SNAP_KEEP kept). */
-export async function recordSnapshot(mint: string, holders: CoinHolder[], at: number): Promise<void> {
+/** Keep this scan's top holders as a dated snapshot (at most one an hour). */
+export async function recordSnapshot(
+  mint: string,
+  holders: CoinHolder[],
+  at: number,
+  extra: { n?: number | null; launch_t?: number | null } = {},
+): Promise<void> {
   const h = holders.filter((x) => !SKIP_KINDS.has(x.kind)).slice(0, 30).map((x) => [x.wallet, Math.round(x.pct_supply * 100) / 100] as [string, number]);
-  await writeSnapshot(mint, h, at).catch(() => {});
+  await writeSnapshot(mint, h, at, extra).catch(() => {});
+}
+
+/**
+ * Karma of past holder books: each book's top 20 judged with everything Karma knows today (one facts query for
+ * all of them), summed to shares of supply held by bad-record, clean and unknown wallets, plus the top-10 share.
+ */
+export async function booksKarma(books: Array<Array<[string, number]>>): Promise<Array<{ top10: number; bad: number; good: number; unknown: number }>> {
+  const tops = books.map((b) => [...b].sort((x, y) => y[1] - x[1]).slice(0, 20));
+  const facts = await factsFor([...new Set(tops.flat().map(([w]) => w))]);
+  return tops.map((top) => {
+    const out = { top10: 0, bad: 0, good: 0, unknown: 0 };
+    top.forEach(([wallet, pct], i) => {
+      if (i < 10) out.top10 += pct;
+      const holder = { wallet, pct_supply: pct, kind: "wallet", handle: null, grade: null } as unknown as CoinHolder;
+      out[judge(holder, facts.get(wallet)).verdict] += pct;
+    });
+    return out;
+  });
 }
 
 const SYSTEM_PROGRAM = "11111111111111111111111111111111";
@@ -168,6 +221,7 @@ export async function snapshotTopHolders(
   rpc: SolanaRpc,
   mint: string,
   at: number,
+  extra: { n?: number | null; launch_t?: number | null } = {},
 ): Promise<{ status: "written" | "skipped" | "no_db" | "empty"; pairs: Array<[string, number]>; rpc_calls: number }> {
   type Largest = { value: Array<{ address: string; amount: string }> };
   type Supply = { value: { amount: string } };
@@ -205,7 +259,7 @@ export async function snapshotTopHolders(
     .sort((a, b) => b[1] - a[1]);
   // Nothing but infra (or an unreadable book): an empty snapshot would read as "everyone left", so don't write one.
   if (!pairs.length) return { status: "empty", pairs, rpc_calls: rpcCalls };
-  const status = await writeSnapshot(mint, pairs, at);
+  const status = await writeSnapshot(mint, pairs, at, extra);
   return { status, pairs, rpc_calls: rpcCalls };
 }
 

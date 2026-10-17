@@ -94,7 +94,11 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
   // Feeds the sibling-overlap lens (no-op until the coin_holders table exists).
   if (scan.eligible) await recordHolders(mint, scan.holders, { checkedAt: scan.checked_at }).catch(() => 0);
   // Dated top-holder snapshot: the next look can say who arrived, who left, who's adding and who's selling.
-  if (scan.eligible) await recordSnapshot(mint, scan.holders, scan.checked_at).catch(() => undefined);
+  if (scan.eligible)
+    await recordSnapshot(mint, scan.holders, scan.checked_at, {
+      n: scan.summary?.holder_count ?? null,
+      launch_t: scan.age_seconds != null ? scan.checked_at - scan.age_seconds : null,
+    }).catch(() => undefined);
   return scan;
 }
 

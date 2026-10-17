@@ -27,6 +27,13 @@ export interface PumpCoin {
   /** True once the bonding curve has graduated to a real AMM pool. */
   complete: boolean;
   market_cap_usd: number | null;
+  /** pump.fun's own word on the real market: the curve before graduation, the PumpSwap pool after. */
+  pool_address?: string | null;
+  quote_mint?: string | null;
+  liquidity_usd?: number | null;
+  ath_market_cap_usd?: number | null;
+  /** Whole tokens; pump prices market cap off this (1B at launch). */
+  supply?: number | null;
 }
 
 /** A pump.fun mint's core facts. Immutable-ish, short-cached (mcap/complete drift). Null off pump.fun or on error. */
@@ -38,18 +45,68 @@ export async function pumpFunCoin(mint: string, cache: KV): Promise<PumpCoin | n
   try {
     const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, 8000);
     if (!res?.ok) return null; // transient — don't cache the miss
-    const c = (await res.json()) as { creator?: string; created_timestamp?: number; complete?: boolean; usd_market_cap?: number };
+    const c = (await res.json()) as {
+      creator?: string; created_timestamp?: number; complete?: boolean; usd_market_cap?: number;
+      pool_address?: string; bonding_curve?: string; quote_mint?: string; canonical_pool_liquidity_usd?: number;
+      ath_market_cap?: number; total_supply?: number; base_decimals?: number;
+    };
+    const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
     const coin: PumpCoin = {
       creator: c.creator ?? null,
-      created_ms: typeof c.created_timestamp === "number" ? c.created_timestamp : null,
+      created_ms: num(c.created_timestamp),
       complete: c.complete ?? false,
-      market_cap_usd: typeof c.usd_market_cap === "number" ? c.usd_market_cap : null,
+      market_cap_usd: num(c.usd_market_cap),
+      pool_address: c.pool_address ?? c.bonding_curve ?? null,
+      quote_mint: c.quote_mint ?? null,
+      liquidity_usd: num(c.canonical_pool_liquidity_usd),
+      ath_market_cap_usd: num(c.ath_market_cap),
+      supply: c.total_supply ? c.total_supply / 10 ** (c.base_decimals ?? 6) : null,
     };
     await cache.set(key, coin, 300);
     return coin;
   } catch {
     return null;
   }
+}
+
+export type PumpCandle = { t: number; o: number; h: number; l: number; c: number; v: number };
+export type PumpInterval = "1m" | "5m" | "15m" | "1h" | "4h" | "6h" | "12h";
+
+/**
+ * pump.fun's own USD candles for a coin, bonding curve and PumpSwap pool as one series: the ground-truth price
+ * whatever the coin is paired against (GeckoTerminal has none for a PUMP-quoted PumpSwap pool). Up to 1000
+ * candles from launch: 1m reaches ~16h, 5m ~3.5 days, 1h ~41 days. `t` in unix seconds. Empty on error.
+ */
+export async function pumpFunCandles(mint: string, createdMs: number, interval: PumpInterval, cache: KV): Promise<PumpCandle[]> {
+  if (!mint.endsWith("pump")) return [];
+  const key = `pump_candles:${mint}:${interval}`;
+  const hit = await cache.get<PumpCandle[]>(key);
+  if (hit) return hit;
+  try {
+    const res = await pumpFrontFetch(
+      `https://swap-api.pump.fun/v2/coins/${mint}/candles?interval=${interval}&limit=1000&currency=USD&createdTs=${createdMs}`,
+      8000,
+    );
+    if (!res?.ok) return [];
+    const rows = (await res.json()) as Array<{ timestamp: number; open: string; high: string; low: string; close: string; volume: string }>;
+    const out = (Array.isArray(rows) ? rows : [])
+      .map((r) => ({ t: Math.floor(r.timestamp / 1000), o: Number(r.open), h: Number(r.high), l: Number(r.low), c: Number(r.close), v: Number(r.volume) }))
+      .filter((r) => r.o > 0 && r.c > 0)
+      .sort((a, b) => a.t - b.t);
+    await cache.set(key, out, 300);
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** The coin's whole holder count from pump.fun (what its page shows). Null off pump.fun or on error. */
+export async function pumpFunHolderCount(mint: string): Promise<number | null> {
+  if (!mint.endsWith("pump")) return null;
+  const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/token-holders/${mint}/count`, 6000).catch(() => null);
+  if (!res?.ok) return null;
+  const j = (await res.json().catch(() => null)) as { holderCount?: number } | null;
+  return typeof j?.holderCount === "number" ? j.holderCount : null;
 }
 
 /** The wallet that deployed a pump.fun mint (its "dev"). Null off pump.fun or on error. */

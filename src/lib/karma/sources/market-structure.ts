@@ -590,7 +590,9 @@ function readVolume(mint: string, pairs: DexPair[]): VolumeRead | null {
     sells_h24: sells,
     turnover_h24: liq > 0 ? v24 / liq : null,
     avg_trade_usd: buys + sells > 0 ? v24 / (buys + sells) : null,
+    // DexScreener gives a pump.fun bonding curve no liquidity figure: unknown, not $0, so it can't be a wash pool.
     wash_pools: own
+      .filter((p) => p.liquidity?.usd != null)
       .map((p) => ({ address: p.pairAddress, dexId: p.dexId, volume_h24_usd: p.volume?.h24 ?? 0, liquidity_usd: p.liquidity?.usd ?? 0, turnover: (p.volume?.h24 ?? 0) / Math.max(1, p.liquidity?.usd ?? 0) }))
       .filter((p) => p.turnover >= WASH_POOL_TURNOVER && p.volume_h24_usd >= WASH_POOL_MIN_VOLUME_SHARE * v24)
       .sort((a, b) => b.volume_h24_usd - a.volume_h24_usd),

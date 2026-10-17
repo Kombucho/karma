@@ -7,6 +7,8 @@ import { dissect, type Dissection } from "./sources/dissect";
 import { getCandles } from "./sources/geckoterminal";
 import { resolveTopPool } from "./sources/ta";
 import { getTokenMeta } from "./sources/dexscreener";
+import { pumpFunCandles, pumpFunCoin } from "./sources/pumpfun";
+import { coinTimeline, type Timeline } from "./coin-timeline";
 import { isFarmFanout } from "./engine/coin";
 import { crewsAmong } from "./co-crews";
 
@@ -48,17 +50,49 @@ export interface CoinNow {
   graded: Record<string, Graded>;
   /** Insider links for any wallet named in a move or a buy group (deployer-funded, sibling crew, first hour, top holder). */
   linked: Record<string, string[]>;
+  /** How it aged: one row per rung (1–6h, 12/18h, 1–7d, 2/3w, 30d). Pump.fun coins only. */
+  timeline: Timeline | null;
 }
 
 /**
- * Price ratio (then ÷ now) at each time, from hourly candles of every pool the coin trades in (the pump.fun curve
- * before migration, the AMM after); × mcap now = mcap then. A time before the first candle stays unknown.
+ * Market cap at each time, for a pump.fun coin: pump's own USD candles (curve and PumpSwap as one series) × its
+ * supply. The finest candles that reach back to the moment: 1m near launch, 5m, then 1h. Null when pump can't say.
+ */
+async function pumpEntryMcaps(mint: string, times: number[], cache: KV): Promise<Map<number, number> | null> {
+  const coin = await pumpFunCoin(mint, cache).catch(() => null);
+  if (!coin?.created_ms || !coin.supply) return null;
+  const out = new Map<number, number>();
+  const series = await Promise.all((["1m", "5m", "1h"] as const).map((i) => pumpFunCandles(mint, coin.created_ms!, i, cache)));
+  if (!series.some((x) => x.length)) return null;
+  for (const t of times) {
+    for (const cs of series) {
+      const step = cs.length > 1 ? cs[1].t - cs[0].t : 60;
+      const hit = cs.length && t >= cs[0].t && t < cs[cs.length - 1].t + step ? [...cs].reverse().find((x) => x.t <= t) : null;
+      if (hit) {
+        out.set(t, Math.round(hit.o * coin.supply));
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** Below this a pool's candles are dust trades, not the market (a $24 Meteora pool priced $Twin at 3.9x). */
+const CANDLE_POOL_MIN_LIQ_USD = 1000;
+
+/**
+ * Price ratio (then ÷ now) at each time, from USD hourly candles of the pools the coin really trades in (the
+ * pump.fun curve before migration, the AMM after); × mcap now = mcap then. USD, not the pool's own quote: one
+ * PUMP-quoted pool beside a SOL one put early $Twin buyers at a $27M cap. A time before the first candle stays unknown.
  */
 async function priceRatios(mint: string, times: number[], cache: KV): Promise<Map<number, number>> {
   const out = new Map<number, number>();
   if (!times.length) return out;
   const meta = await getTokenMeta(mint, cache).catch(() => null);
-  const pools = (meta?.pools ?? []).map((p) => p.address).slice(0, 3);
+  const pools = (meta?.pools ?? [])
+    .filter((p) => p.dexId === "pumpfun" || p.liquidityUsd >= CANDLE_POOL_MIN_LIQ_USD)
+    .map((p) => p.address)
+    .slice(0, 3);
   if (!pools.length) {
     const top = await resolveTopPool("solana", mint, cache).catch(() => null);
     if (top) pools.push(top);
@@ -69,7 +103,7 @@ async function priceRatios(mint: string, times: number[], cache: KV): Promise<Ma
   const read = async (tf: typeof HOUR, from: number, to: number, pages: number) => {
     const byT = new Map<number, { o: number; c: number }>();
     for (const pool of pools) {
-      const cs = await getCandles(pool, mint, tf, from, to, cache, pages).catch(() => []);
+      const cs = await getCandles(pool, mint, tf, from, to, cache, pages, "usd").catch(() => []);
       for (const c of cs) if (!byT.has(c.t)) byT.set(c.t, { o: c.o, c: c.c });
     }
     return [...byT].sort((a, b) => a[0] - b[0]);
@@ -109,9 +143,10 @@ async function gradesFor(wallets: string[]): Promise<Record<string, Graded>> {
 }
 
 export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<CoinNow> {
-  const [hn, dis] = await Promise.all([
+  const [hn, dis, timeline] = await Promise.all([
     holdersNow(mint, scan.holders, scan.checked_at).catch(() => null),
     dissect(mint, cache).catch(() => null),
+    coinTimeline(mint, cache).catch(() => null),
   ]);
   const rows = (hn?.rows ?? []).slice(0, 20);
   const en = scan.holder_entry ?? null;
@@ -157,7 +192,10 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
   // Entry market cap: the hourly price at the moment each top holder got in, scaled to today's market cap.
   const mcapNow = dis?.mcap_now ?? null;
   const times = rows.map((r) => entry.get(r.wallet)?.entry_t).filter((t): t is number => !!t);
-  const ratio = mcapNow ? await priceRatios(mint, times, cache) : new Map<number, number>();
+  const pumpMcaps = times.length ? await pumpEntryMcaps(mint, times, cache) : null;
+  const ratio = !pumpMcaps && mcapNow ? await priceRatios(mint, times, cache) : new Map<number, number>();
+  const entryMcap = (t: number | null | undefined) =>
+    !t ? null : pumpMcaps ? (pumpMcaps.get(t) ?? null) : mcapNow && ratio.has(t) ? Math.round(mcapNow * ratio.get(t)!) : null;
 
   const holders: NowHolder[] = rows.map((r) => {
     const e = entry.get(r.wallet);
@@ -170,7 +208,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
     return {
       wallet: r.wallet, pct: r.pct, handle: r.handle, verdict: r.verdict, tags: r.tags,
       in_after_s: e?.after_launch_s ?? null, via: e?.via ?? null,
-      entry_mcap: e?.entry_t && mcapNow && ratio.has(e.entry_t) ? Math.round(mcapNow * ratio.get(e.entry_t)!) : null,
+      entry_mcap: entryMcap(e?.entry_t),
       day: dis?.wallets[r.wallet] ?? null,
       links,
     };
@@ -189,5 +227,5 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
     ].filter((x): x is string => !!x);
     if (l.length) linked[w] = l;
   }
-  return { linked, age_s: launch ? Math.floor(Date.now() / 1000) - launch : scan.age_seconds, holders_n: scan.summary?.holder_count ?? null, scanned_at: scan.checked_at, holders, insiders, dissection: dis, graded };
+  return { linked, age_s: launch ? Math.floor(Date.now() / 1000) - launch : scan.age_seconds, holders_n: scan.summary?.holder_count ?? null, scanned_at: scan.checked_at, holders, insiders, dissection: dis, graded, timeline };
 }
