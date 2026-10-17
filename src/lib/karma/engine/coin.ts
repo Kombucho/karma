@@ -9,7 +9,7 @@ import { blockscoutHolders, evmBalanceOf, evmChain, evmChains, evmTotalSupply, e
 import { evmCoinHolders, evmContracts, readEvmHolderEntries } from "../sources/evm-entry";
 import { tokenSafety, type TokenSafety } from "../sources/token-safety";
 import { resolveHolderClusters, type HolderCluster } from "../sources/holder-clusters";
-import { readHolderEntries, type EntryRead } from "../sources/holder-entry";
+import { entryCohort, readHolderEntries, type EntryRead } from "../sources/holder-entry";
 import { readHolderBehavior, type HolderBehavior } from "../sources/holder-behavior";
 import { readMarketStructure, type MarketStructure } from "../sources/market-structure";
 import { readFreshFlow, type FreshFlow } from "../sources/fresh-flow";
@@ -1188,6 +1188,7 @@ export async function scanCoin(
   scan.holder_entry = entry;
   scan.holder_behavior = behavior;
   scan.market_structure = market;
+  if (market && entry) explainEvenBook(market, entry);
   scan.fresh_flow = fresh;
   scan.sibling_overlap = sibling;
   // Token safety (RugCheck-style): a danger here (a transfer hook that blocks sells, a permanent
@@ -1226,22 +1227,26 @@ export async function scanCoin(
   // Snipers still sitting on a big bag weeks later are an insider tell on their own (KNOTS: 10% taken
   // within 2 minutes of launch by 3 wallets, still held 19 days on).
   const snipersHold = !!en && en.sniper_pct >= cfg.coin.entrySniperHoldPct;
-  const cohortHit = !!en && (en.cohort_pct >= cfg.coin.entryCohortPct || snipersHold);
-  if (en && en.cohort_pct >= 3) {
+  const co = en ? entryCohort(en, cfg.coin) : null;
+  const cohortHit = !!co && (co.cohort_pct >= cfg.coin.entryCohortPct || snipersHold);
+  if (en && co && co.cohort_pct >= 3) {
     const e = en.entries;
     const n = (f: (x: (typeof e)[number]) => boolean) => e.filter(f).length;
     const parts: string[] = [];
     const snipers = n((x) => x.after_launch_s !== null && x.after_launch_s <= cfg.coin.entrySniperSeconds);
     if (snipers) parts.push(`${snipers} sniper${snipers > 1 ? "s" : ""} from the first ${cfg.coin.entrySniperSeconds / 60} minutes still holding ${en.sniper_pct.toFixed(1)}%`);
-    const born = n((x) => x.fresh_at_entry);
-    if (born) parts.push(`${born} wallet${born > 1 ? "s" : ""} born within ${cfg.coin.entryFreshSeconds / 86400} days of buying (${en.fresh_at_entry_pct.toFixed(1)}%)`);
+    const born = n((x) => x.fresh_at_entry && (x.after_launch_s === null || x.after_launch_s <= cfg.coin.entryFreshCohortSeconds));
+    if (born) parts.push(`${born} wallet${born > 1 ? "s" : ""} born within ${cfg.coin.entryFreshSeconds / 86400} days of buying in the coin's first day`);
     const routedN = en.routers.reduce((k, r) => k + r.members.length, 0);
     if (routedN)
       parts.push(
         `${routedN} bag${routedN > 1 ? "s" : ""} (${en.routed_pct.toFixed(1)}%) moved in by token transfer from another wallet, not bought${en.routers[0] ? ` (biggest from ${en.routers[0].from.slice(0, 4)}…${en.routers[0].from.slice(-4)})` : ""}`,
       );
-    bits.push(`insider-shaped supply ${en.cohort_pct.toFixed(1)}% of the top ${e.length}: ${parts.join("; ")}`);
+    bits.push(`insider-shaped supply ${co.cohort_pct.toFixed(1)}% of the top ${e.length}: ${parts.join("; ")}`);
   }
+  // Past day one, wallets born to buy are a wave of new money with no history: not launch insiders, still a worry.
+  if (co && co.wave_pct >= 3)
+    bits.push(`fresh-wallet wave: ${co.wave_count} top holder${co.wave_count > 1 ? "s" : ""} (${co.wave_pct.toFixed(1)}%) bought after day one with wallets born within ${cfg.coin.entryFreshSeconds / 86400} days of buying — no history behind that money`);
   // A dust-sized larper position isn't a signal ("2 graded larpers hold 0.0%" read as noise).
   // The four new lenses, each folded to one line and a red/amber call (thresholds from their test runs:
   // see each module's header).
@@ -1392,4 +1397,23 @@ export async function scanCoin(
     readout,
   };
   return scan;
+}
+
+/**
+ * "Near-identical bags (spread 0.00)" says what, not how. When the top holders' identical bags all arrived by
+ * transfer from one wallet, that is the how: one wallet chose who owns the supply (ADP, 16 Oct 2026: EUnLbK… sent
+ * every top holder exactly 0.025% within 4 minutes of launch, ~4,000 wallets, a $566k pool under a $43.7M cap).
+ * Rewrites that signal in place; severity unchanged.
+ */
+function explainEvenBook(ms: MarketStructure, en: EntryRead): void {
+  const sig = ms.signals.find((x) => x.text.includes("near-identical in size"));
+  const top = en.routers[0];
+  if (!sig || !top || top.members.length < Math.max(5, 0.8 * en.entries.length)) return;
+  const got = en.entries.filter((e) => top.members.includes(e.wallet));
+  const bag = got.length ? got.reduce((a, e) => a + e.pct_supply, 0) / got.length : 0;
+  const late = Math.max(...got.map((e) => e.after_launch_s ?? 0));
+  const when = late > 0 ? ` within ${late < 3600 ? `${Math.max(1, Math.round(late / 60))} minutes` : `${Math.round(late / 3600)} hours`} of launch` : "";
+  const each = bag >= 0.1 ? bag.toFixed(1) : bag.toFixed(3);
+  const reach = bag > 0 ? `, enough for ~${Math.round(100 / bag).toLocaleString()} wallets at that size` : "";
+  sig.text = `one wallet (${top.from.slice(0, 4)}…${top.from.slice(-4)}) sent ${got.length} of the top ${en.entries.length} holders exactly ${each}% each${when}${reach}: a distributed book, the sender chose who holds it`;
 }

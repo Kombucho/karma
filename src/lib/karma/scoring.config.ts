@@ -174,6 +174,11 @@ export const SCORING = {
     // A cohort (launch-window + fresh-at-entry, or routed in by token transfer) holding this much
     // supply turns the verdict to coordinated.
     entryCohortPct: 15,
+    // Fresh-at-entry counts as a launch insider only inside the coin's first day. Later, wallets born to buy a
+    // year-old coin are new money (USELESS, TROLL: 20%+ "insiders" at 500+ days), so they become their own warning:
+    // a fresh-wallet wave holding this much of the top book is a caution, not a coordinated verdict.
+    entryFreshCohortSeconds: 86400,
+    entryFreshWavePct: 15,
     // Snipers (entrySniperSeconds) still holding this much supply = coordinated on its own.
     entrySniperHoldPct: 8,
 
