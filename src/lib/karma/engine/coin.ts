@@ -700,12 +700,15 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
     coin.creator = creation.creator;
     scan.creator = creation.creator;
   }
-  // pump's EVM record carries no ATH: the highest high of its own USD candles × supply is the same number.
-  if (coin.ath_market_cap_usd == null && coin.created_ms && coin.total_supply) {
+  // The ATH from pump's own USD candles (12h reaches ~500 days) × supply, at the highest candle BODY: a price the coin
+  // opened or closed at, not a wick. pump's record often carries no ATH, and the one it carries can take a bad print
+  // whole: CASHCAT's said $988B off one $32 trade in a $0.22 hour, so "down 100% from ATH" against a ~$230M body peak
+  // (a 12h wick clamped at 10× still read $2.2B). pump's number stands only when the bodies back it within 3×.
+  if (coin.created_ms && coin.total_supply) {
     const supply = Number(coin.total_supply / 10n ** 12n) / 1e6;
-    const hours = await pumpFunCandles(mint, coin.created_ms, "1h", cache).catch(() => []);
-    const peak = hours.reduce((m, c) => Math.max(m, c.h), 0) * supply;
-    if (peak > 0) coin.ath_market_cap_usd = Math.max(peak, coin.market_cap_usd ?? 0);
+    const candles = await pumpFunCandles(mint, coin.created_ms, "12h", cache).catch(() => []);
+    const peak = Math.max(candles.reduce((m, c) => Math.max(m, c.o, c.c), 0) * supply, coin.market_cap_usd ?? 0);
+    if (peak > 0 && (coin.ath_market_cap_usd == null || coin.ath_market_cap_usd > 3 * peak)) coin.ath_market_cap_usd = peak;
   }
   const drawdown =
     coin.market_cap_usd !== null && coin.ath_market_cap_usd && coin.ath_market_cap_usd > 0
