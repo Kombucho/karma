@@ -798,6 +798,8 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
       if (!b) continue;
       h.funder = b.funder;
       h.wallet_age_days = b.first_t != null ? Math.max(0, (now - b.first_t) / 86400) : null;
+      // Fresh as on Solana: under a week old now (pct_fresh). Born-to-buy at entry is the entry lens's, not this.
+      if (h.kind === "wallet" && b.first_t != null && now - b.first_t < cfg.coin.freshWalletSeconds) h.kind = "fresh";
     }
     scan.holder_clusters = evmHolderClusters(topWallets, births);
     const entry = await readEvmHolderEntries(chain, mint, wallets, coin.created_ms, cfg, cache, { fromBlock: creation?.block ?? null, births }).catch(() => null);
@@ -865,7 +867,7 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
     top_n: book?.holder_count ?? 0,
     pct_kol: 0,
     pct_bad_kol: 0,
-    pct_fresh: scan.holder_entry?.fresh_at_entry_pct ?? 0,
+    pct_fresh: scan.holders.filter((h) => h.kind === "fresh").reduce((a, h) => a + h.pct_supply, 0),
     pct_bundled: scan.holders.filter((h) => h.bundle_id !== null).reduce((a, h) => a + h.pct_supply, 0),
     pct_unknown: 0,
     pct_infra_excluded: scan.holders.filter((h) => h.kind === "lp_or_infra").reduce((a, h) => a + h.pct_supply, 0),

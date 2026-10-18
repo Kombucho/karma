@@ -103,6 +103,9 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
   if (devBag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });
   if (badKols.length) chips.push({ text: `${badKols.length} graded larper${badKols.length > 1 ? "s" : ""} · ${s.pct_bad_kol.toFixed(1)}%`, bad: true });
   if (crowdFake) chips.push({ text: `crowd ~${Math.round(hs!.manufactured_pct * 100)}% manufactured`, bad: true });
+  // Every caution the verdict reads gets a line: these two used to set it silently (PRIORS, AI on Robinhood).
+  if (ms?.severity === "caution") chips.push({ text: ms.signals.find((x) => x.severity === "caution")?.text ?? "market structure", bad: false });
+  if (s.pct_fresh > 10) chips.push({ text: `fresh wallets (<7d old) hold ${s.pct_fresh.toFixed(1)}%`, bad: false });
   if (s.top10_pct > 60) chips.push({ text: `top 10 hold ${s.top10_pct.toFixed(0)}%`, bad: false });
   if (!chips.length) {
     if (s.pct_kol > 0) chips.push({ text: `known callers hold ${s.pct_kol.toFixed(1)}%`, bad: false });
