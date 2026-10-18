@@ -11,6 +11,7 @@ import { tokenSafety, type TokenSafety } from "../sources/token-safety";
 import { resolveHolderClusters, type HolderCluster } from "../sources/holder-clusters";
 import { entryCohort, readHolderEntries, type EntryRead } from "../sources/holder-entry";
 import { readHolderBehavior, type HolderBehavior } from "../sources/holder-behavior";
+import { chartShape } from "../sources/chart-shape";
 import { evenOnlyStructure, readMarketStructure, type MarketStructure } from "../sources/market-structure";
 import { readFreshFlow, type FreshFlow } from "../sources/fresh-flow";
 import { readSiblingOverlap, type SiblingOverlap } from "../sources/sibling-overlap";
@@ -809,7 +810,8 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
       for (const h of scan.holders) if (group.includes(h.wallet)) h.bundle_id = id;
       scan.bundles.push({ id, funder: "", uniform_funding: false, funder_is_burner: false, fanout: null, tree: null });
     });
-    scan.market_structure = evenOnlyStructure(wallets);
+    const hourly = await pumpFunCandles(mint, coin.created_ms ?? 0, "1h", cache).catch(() => []);
+    scan.market_structure = evenOnlyStructure(wallets, chartShape(hourly, coin.total_supply ? Number(coin.total_supply / 10n ** 12n) / 1e6 : null));
     if (scan.market_structure && scan.holder_entry) explainEvenBook(scan.market_structure, scan.holder_entry);
   }
 
@@ -1052,7 +1054,11 @@ export async function scanCoin(
   // The four behaviour/market lenses (sources/*): independent of each other, so they join the pile.
   const topInput = candidates.map((h) => ({ wallet: h.owner, pct_supply: pct(h.amountRaw) }));
   const behaviorP = readHolderBehavior(rpc, cache, mint, topInput.slice(0, 15)).catch(() => null);
-  const marketP = readMarketStructure(rpc, cache, mint, topInput).catch(() => null);
+  // The chart lens rides along: pump's own 1h candles (a pump coin's supply is 1B), read for a staircase.
+  const marketP = pumpFunCandles(mint, 0, "1h", cache)
+    .catch(() => [])
+    .then((c) => readMarketStructure(rpc, cache, mint, topInput, chartShape(c, 1e9)))
+    .catch(() => null);
   const freshP = readFreshFlow(rpc, cache, mint, { pools: meta.pools.map((p) => p.address).filter((a) => a !== curve), curve, supplyRaw, excludedFunders }).catch(() => null);
   // Database only (no RPC): the wallets this book shares with other coins we've scanned.
   const siblingP = readSiblingOverlap(mint, topInput, { creator: scan.creator, checkedAt: now }).catch(() => null);

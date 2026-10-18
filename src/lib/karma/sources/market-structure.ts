@@ -1,4 +1,5 @@
 import { address, isOffCurveAddress } from "@solana/kit";
+import { staircaseText, type ChartShape } from "./chart-shape";
 import type { KV } from "../cache";
 import { WSOL_MINT, realQuotePairs } from "../constants";
 import { RateLimiter, fetchJson } from "../http";
@@ -258,6 +259,8 @@ export interface MarketStructure {
   volume: VolumeRead | null;
   wash: WashSample | null;
   even: EvenShare | null;
+  /** The coin's own 1h chart over five days: a straight-line climb with no red is one hand, not a market. */
+  chart?: ChartShape | null;
   signals: MarketSignal[];
   severity: MarketSeverity;
   /** Calls spent, by source — the scan's shared budget. */
@@ -767,7 +770,8 @@ async function sampleWash(rpc: SolanaRpc, mint: string, pool: string, priceUsd: 
 // ─── Signals ─────────────────────────────────────────────────────────────────────────────────────
 function signalsOf(ms: Omit<MarketStructure, "signals" | "severity" | "calls">): MarketSignal[] {
   const out: MarketSignal[] = [];
-  const { lp, volume, wash, even } = ms;
+  const { lp, volume, wash, even, chart } = ms;
+  if (chart?.staircase) out.push({ severity: "danger", text: staircaseText(chart) });
 
   if (lp) {
     const walletPools = lp.pools.filter((p) => (p.wallet_share ?? 0) >= 0.05);
@@ -830,10 +834,10 @@ function signalsOf(ms: Omit<MarketStructure, "signals" | "severity" | "calls">):
  * The even-share read alone, as a MarketStructure: for a chain whose pools and LP we don't read (EVM), so the
  * identical-bag book still reaches the verdict through the same `severity` the Solana scan sets.
  */
-export function evenOnlyStructure(holders: { wallet: string; pct_supply: number }[]): MarketStructure | null {
+export function evenOnlyStructure(holders: { wallet: string; pct_supply: number }[], chart: ChartShape | null = null): MarketStructure | null {
   const even = evenShare(holders);
-  if (!even) return null;
-  const partial = { lp: null, volume: null, wash: null, even };
+  if (!even && !chart) return null;
+  const partial = { lp: null, volume: null, wash: null, even, chart };
   const signals = signalsOf(partial);
   const severity: MarketSeverity = signals.some((s) => s.severity === "danger") ? "danger" : signals.length ? "caution" : "clean";
   return { ...partial, signals, severity, calls: { dexscreener: 0, rpc: 0, enhanced: 0 } };
@@ -849,6 +853,7 @@ export async function readMarketStructure(
   cache: KV,
   mint: string,
   holders: { wallet: string; pct_supply: number }[],
+  chart: ChartShape | null = null,
 ): Promise<MarketStructure | null> {
   try {
     const even = evenShare(holders);
@@ -870,7 +875,7 @@ export async function readMarketStructure(
       base = { lp, volume: readVolume(mint, pairs), wash, calls };
       if (pairs.length) await cache.set(key, base, CACHE_TTL);
     }
-    const partial = { ...base, even };
+    const partial = { ...base, even, chart };
     const signals = signalsOf(partial);
     const severity: MarketSeverity = signals.some((s) => s.severity === "danger") ? "danger" : signals.length ? "caution" : "clean";
     return { ...partial, signals, severity, calls: hit ? calls : base.calls };
