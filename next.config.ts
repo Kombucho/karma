@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./.pack/*.json.gz"],
   },
+  /** Board tabs are static paths now; old ?tab= links (shared, indexed) land on them at the edge. */
+  async redirects() {
+    return [
+      { source: "/leaderboard", has: [{ type: "query", key: "tab", value: "(?<tab>highest|shame|unproven)" }], destination: "/leaderboard/:tab", permanent: true },
+      { source: "/devs", has: [{ type: "query", key: "tab", value: "(?<tab>dumpers|clean|rest)" }], destination: "/devs/:tab", permanent: true },
+    ];
+  },
   outputFileTracingExcludes: {
     "/**": ["./validation/*.json", "./seed/*.json", "./seed/*/*.json", "./.cache/**", "./data/lab/**", "./launch-shots/**"],
   },

@@ -8,9 +8,13 @@ export const metadata: Metadata = {
   description: "Every pump.fun dev Karma has graded, on their launches: did they sell into the people who bought, and did they bundle.",
 };
 
+/**
+ * Static per tab, refreshed every 5 minutes: ?tab= made every visit render (revalidate never applied). Each tab is its
+ * own path (/devs/clean); old ?tab= links redirect there (next.config).
+ */
 export const revalidate = 300;
 
-type Tab = "dumpers" | "clean" | "rest";
+export type Tab = "dumpers" | "clean" | "rest";
 const TABS: { key: Tab; label: string; sub: string; pick: (r: DevRow) => boolean; sort: (a: DevRow, b: DevRow) => number }[] = [
   { key: "dumpers", label: "Serial dumpers", sub: "devs who sell into their own launch buyers, far more than the dev norm. worst first.", pick: (r) => r.grade === "D" || r.grade === "F", sort: (a, b) => a.karma - b.karma },
   { key: "clean", label: "Clean devs", sub: "rarely sold into their buyers, rarely bundled. best first.", pick: (r) => r.grade === "S" || r.grade === "A", sort: (a, b) => b.karma - a.karma },
@@ -23,8 +27,13 @@ function ago(t: number | null): string {
   return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`;
 }
 
-export default async function DevsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab: t } = await searchParams;
+export const TAB_KEYS: Tab[] = TABS.map((x) => x.key);
+
+export default function DevsPage() {
+  return <DevsView tab="dumpers" />;
+}
+
+export async function DevsView({ tab: t }: { tab: Tab }) {
   const all = await devBoard();
   const tab = TABS.find((x) => x.key === t) ?? TABS[0];
   const rows = all.filter(tab.pick).sort(tab.sort);
@@ -40,7 +49,7 @@ export default async function DevsPage({ searchParams }: { searchParams: Promise
         {TABS.map((x) => (
           <Link
             key={x.key}
-            href={`/devs?tab=${x.key}`}
+            href={`/devs/${x.key}`}
             className={`flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium transition-colors ${x.key === tab.key ? "bg-white text-black" : "text-zinc-400 hover:text-white"}`}
           >
             {x.label}

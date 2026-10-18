@@ -2,7 +2,7 @@ import Link from "next/link";
 import BoardRow from "../BoardRow";
 import { getLiveLeaderboard, gradeIndex } from "@/lib/karma/data";
 
-type Tab = "highest" | "shame" | "unproven";
+export type Tab = "highest" | "shame" | "unproven";
 
 const TABS: { key: Tab; label: string; sub: string }[] = [
   { key: "shame", label: "Larpers", sub: "the thread said alpha, the chain says they sold into you. worst first." },
@@ -10,13 +10,20 @@ const TABS: { key: Tab; label: string; sub: string }[] = [
   { key: "unproven", label: "No calls", sub: "they don't shill, they just trade. bucketed by how they trade instead." },
 ];
 
-export default async function LeaderboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string }>;
-}) {
-  const { tab: tabParam } = await searchParams;
-  const tab: Tab = tabParam === "highest" || tabParam === "unproven" ? tabParam : "shame";
+export const TAB_KEYS: Tab[] = ["shame", "highest", "unproven"];
+
+/**
+ * Static per tab, refreshed every 5 minutes in the background: the board waits ~2.5s on the stored caller reports
+ * cold, and ?tab= made every visit render it. Each tab is its own path (/leaderboard/highest); old ?tab= links
+ * redirect there (next.config).
+ */
+export const revalidate = 300;
+
+export default function LeaderboardPage() {
+  return <LeaderboardView tab="shame" />;
+}
+
+export async function LeaderboardView({ tab }: { tab: Tab }) {
 
   const board = await getLiveLeaderboard();
   const grades = gradeIndex();
@@ -31,7 +38,7 @@ export default async function LeaderboardPage({
         {TABS.map((t) => (
           <Link
             key={t.key}
-            href={`/leaderboard?tab=${t.key}`}
+            href={`/leaderboard/${t.key}`}
             className={`flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium transition-colors ${
               t.key === tab ? "bg-white text-black" : "text-zinc-400 hover:text-white"
             }`}

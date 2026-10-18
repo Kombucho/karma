@@ -116,12 +116,12 @@ export default async function Home() {
 
       {/* ── boards teaser ── */}
       <div id="ledger" className="mt-3 grid min-w-0 gap-3 scroll-mt-4">
-        <Teaser title="chads" subtitle="the chain matches the thread" href="/leaderboard?tab=highest">
+        <Teaser title="chads" subtitle="the chain matches the thread" href="/leaderboard/highest">
           {chads.map((row, i) => (
             <BoardRow key={row.wallet} row={row} rank={i + 1} grade={grades.get(row.wallet)?.grade ?? null} title={grades.get(row.wallet)?.title ?? null} />
           ))}
         </Teaser>
-        <Teaser title="larpers" subtitle="the thread says alpha, the chain says exit" href="/leaderboard?tab=shame">
+        <Teaser title="larpers" subtitle="the thread says alpha, the chain says exit" href="/leaderboard/shame">
           {ruggers.map((row, i) => (
             <BoardRow key={row.wallet} row={row} rank={i + 1} grade={grades.get(row.wallet)?.grade ?? null} title={grades.get(row.wallet)?.title ?? null} />
           ))}
