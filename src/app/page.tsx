@@ -42,12 +42,14 @@ const FIVE = [
   { n: "05", t: "EVIDENCE WEIGHT", d: "thin records pull toward the trench average by how much could be luck. nobody buys an A on one good week." },
 ];
 
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ notfound?: string }>;
-}) {
-  const { notfound } = await searchParams;
+/**
+ * Static, refreshed every 5 minutes in the background: a cold render waits ~2.5s on the stored caller reports
+ * (plus the function's own cold boot), and the page used to render per visit, so a first visit after a quiet
+ * spell sat on a blank tab. The board, faces and counts are fine five minutes old.
+ */
+export const revalidate = 300;
+
+export default async function Home() {
   const board = await getLiveLeaderboard();
   const grades = gradeIndex();
   const stats = coverageStats();
@@ -96,7 +98,7 @@ export default async function Home({
           <span className="opacity-60">AWAITING INPUT</span>
         </div>
         <div className="bg-background px-4 py-5 sm:px-6">
-          <SearchBox notfound={notfound} />
+          <SearchBox />
           <TryOne
             chads={board.highest.map((r) => r.wallet)}
             larpers={board.shame.map((r) => r.wallet)}

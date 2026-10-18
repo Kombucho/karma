@@ -1,8 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 
-export default function SearchBox({ notfound }: { notfound?: string }) {
+/**
+ * `?notfound=` (from /go) is read here, in the browser, so the home page itself stays static and served from the
+ * edge. Until the params resolve the plain box renders; the key remounts it with the miss filled in.
+ */
+export default function SearchBox() {
+  return (
+    <Suspense fallback={<Box />}>
+      <WithParams />
+    </Suspense>
+  );
+}
+
+function WithParams() {
+  const notfound = useSearchParams().get("notfound") ?? undefined;
+  return <Box key={notfound ?? ""} notfound={notfound} />;
+}
+
+function Box({ notfound }: { notfound?: string }) {
   const [q, setQ] = useState(notfound ?? "");
 
   return (
