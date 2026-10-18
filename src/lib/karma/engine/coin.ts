@@ -6,12 +6,12 @@ import { getTokenMeta } from "../sources/dexscreener";
 import { pumpFunCandles, pumpFunCoin, pumpFunCurveAddress, pumpFunDevStats, pumpFunEvmCoin } from "../sources/pumpfun";
 import { findEvmChain, findEvmCoin, type EvmCoinRecord, type EvmCoinSource } from "../sources/evm-lookup";
 import { blockscoutHolders, evmBalanceOf, evmChain, evmChains, evmTotalSupply, evmWallet, reconstructHolders, type EvmHolderBook } from "../sources/evm";
-import { evmCoinHolders, evmContracts, readEvmHolderEntries } from "../sources/evm-entry";
+import { evmCoinHolders, evmContractCreation, evmContracts, evmHolderClusters, evmWalletBirths, readEvmHolderEntries } from "../sources/evm-entry";
 import { tokenSafety, type TokenSafety } from "../sources/token-safety";
 import { resolveHolderClusters, type HolderCluster } from "../sources/holder-clusters";
 import { entryCohort, readHolderEntries, type EntryRead } from "../sources/holder-entry";
 import { readHolderBehavior, type HolderBehavior } from "../sources/holder-behavior";
-import { readMarketStructure, type MarketStructure } from "../sources/market-structure";
+import { evenOnlyStructure, readMarketStructure, type MarketStructure } from "../sources/market-structure";
 import { readFreshFlow, type FreshFlow } from "../sources/fresh-flow";
 import { readSiblingOverlap, type SiblingOverlap } from "../sources/sibling-overlap";
 import type { SolanaRpc } from "../sources/solana";
@@ -693,6 +693,13 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
   scan.provisional = scan.age_seconds !== null && scan.age_seconds < cfg.coin.provisionalUnderSeconds;
 
   const chain = evmChain(coin.chain_id);
+  // The token's own creation (Blockscout): where the entry sweep starts, and the dev when pump names none. PORKU's
+  // deployer, unnamed by pump, held 4.9% and had sprayed 100 wallets an hour before pump's "launch".
+  const creation = await evmContractCreation(chain, mint, cache).catch(() => null);
+  if (!coin.creator && creation) {
+    coin.creator = creation.creator;
+    scan.creator = creation.creator;
+  }
   // pump's EVM record carries no ATH: the highest high of its own USD candles × supply is the same number.
   if (coin.ath_market_cap_usd == null && coin.created_ms && coin.total_supply) {
     const supply = Number(coin.total_supply / 10n ** 12n) / 1e6;
@@ -778,7 +785,27 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
     book.top1_pct = top(1);
     book.top5_pct = top(5);
     book.top10_pct = top(10);
-    scan.holder_entry = await readEvmHolderEntries(chain, mint, wallets, coin.created_ms, cfg, cache).catch(() => null);
+    // The rest of the Solana lenses, same fields so the same verdict reads them: each top wallet's birth (funder, age,
+    // never-transacted), shared-funder clusters, entries (bought / routed / sprayed / born to buy), same-block buy
+    // bundles, and the identical-bag book.
+    const topWallets = wallets.slice(0, cfg.coin.entryHolders);
+    const births = await evmWalletBirths(chain, topWallets.map((h) => h.wallet), cache).catch(() => new Map());
+    for (const h of scan.holders) {
+      const b = births.get(h.wallet);
+      if (!b) continue;
+      h.funder = b.funder;
+      h.wallet_age_days = b.first_t != null ? Math.max(0, (now - b.first_t) / 86400) : null;
+    }
+    scan.holder_clusters = evmHolderClusters(topWallets, births);
+    const entry = await readEvmHolderEntries(chain, mint, wallets, coin.created_ms, cfg, cache, { fromBlock: creation?.block ?? null, births }).catch(() => null);
+    scan.holder_entry = entry?.read ?? null;
+    entry?.same_block_buys.forEach((group, k) => {
+      const id = k + 1;
+      for (const h of scan.holders) if (group.includes(h.wallet)) h.bundle_id = id;
+      scan.bundles.push({ id, funder: "", uniform_funding: false, funder_is_burner: false, fanout: null, tree: null });
+    });
+    scan.market_structure = evenOnlyStructure(wallets);
+    if (scan.market_structure && scan.holder_entry) explainEvenBook(scan.market_structure, scan.holder_entry);
   }
 
   const bits: string[] = [];
@@ -835,8 +862,8 @@ export async function scanEvmCoin(mint: string, cfg: ScoringConfig, now: number,
     top_n: book?.holder_count ?? 0,
     pct_kol: 0,
     pct_bad_kol: 0,
-    pct_fresh: 0,
-    pct_bundled: 0,
+    pct_fresh: scan.holder_entry?.fresh_at_entry_pct ?? 0,
+    pct_bundled: scan.holders.filter((h) => h.bundle_id !== null).reduce((a, h) => a + h.pct_supply, 0),
     pct_unknown: 0,
     pct_infra_excluded: scan.holders.filter((h) => h.kind === "lp_or_infra").reduce((a, h) => a + h.pct_supply, 0),
     top1_pct: book?.top1_pct ?? 0,
@@ -1406,7 +1433,7 @@ export async function scanCoin(
  * Rewrites that signal in place; severity unchanged.
  */
 function explainEvenBook(ms: MarketStructure, en: EntryRead): void {
-  const sig = ms.signals.find((x) => x.text.includes("near-identical in size"));
+  const sig = ms.signals.find((x) => x.text.includes("near-identical in size") || x.text.includes("hold the same bag"));
   const top = en.routers[0];
   if (!sig || !top || top.members.length < Math.max(5, 0.8 * en.entries.length)) return;
   const got = en.entries.filter((e) => top.members.includes(e.wallet));
