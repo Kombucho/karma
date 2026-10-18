@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Silkscreen, Press_Start_2P } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+import KarmaAnalytics from "./KarmaAnalytics";
 import "./globals.css";
 
 /**
@@ -114,7 +114,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             LIKE THE PROJECT? BUY $KARMA →
           </Link>
         </div>
-        <Analytics />
+        <KarmaAnalytics />
       </body>
     </html>
   );

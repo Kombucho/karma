@@ -313,3 +313,25 @@ create table if not exists wallet_facts (
 );
 create index if not exists wallet_facts_updated_idx on wallet_facts (updated_at);
 alter table wallet_facts enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────────────────────────
+-- Migration 2026-10-18 · first-party site events (src/app/api/ev, src/app/KarmaAnalytics.tsx). Idempotent.
+--
+-- Vercel's custom events are Pro-only and Hobby keeps ~30 days, so the scan funnel and the long view live here:
+-- one row per pageview / scan wait / scan done / scan abandoned / cached scan. The owner's browsers (?me=1) never
+-- send. vid is a random per-browser id (returning visitors), not a person. ~150 B a row.
+
+create table if not exists site_events (
+  id       bigserial primary key,
+  t        timestamptz not null default now(),
+  kind     text not null,
+  path     text,
+  ref      text,
+  country  text,
+  device   text,
+  vid      text,
+  secs     real,
+  data     jsonb
+);
+create index if not exists site_events_t on site_events (t);
+alter table site_events enable row level security;

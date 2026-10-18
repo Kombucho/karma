@@ -245,7 +245,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           </p>
         </div>
       ) : null}
-      <VerdictStrip verdict={verdict} chips={[...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)].slice(0, 3)} provisional={scan.provisional} life={life} />
+      <VerdictStrip verdict={verdict} chips={[...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)].slice(0, 3)} provisional={scan.provisional} life={life} symbol={scan.symbol} mint={scan.mint} />
 
       {/* numbers before prose: the figures that answer "is this a trap". A figure we don't have is dropped, not dashed. */}
       <BigRow>
@@ -400,7 +400,24 @@ type Chip = { text: string; bad: boolean };
  * nothing else — red stamp for danger/coordinated, yellow stamp for caution, bare ink when clean —
  * and text always sits on a ground it contrasts with (paper on red, ink on yellow). No tinted washes.
  */
-function VerdictStrip({ verdict, chips, provisional, life }: { verdict: Verdict; chips: Chip[]; provisional: boolean; life?: CoinLife | null }) {
+/** "Post this read on X": the coin page link unfurls into its own card (opengraph-image); utm marks share-driven visits. */
+function ShareRead({ verdict, chips, symbol, mint }: { verdict: Verdict; chips: Chip[]; symbol: string | null; mint: string }) {
+  const word = verdict === "clean" ? "no red flags" : verdict;
+  const text = `${symbol ? `$${symbol}` : "this coin"}: ${word}${chips[0] ? ` · ${chips[0].text}` : ""}`;
+  const url = `https://karmawtf.vercel.app/coin/${mint}?utm_source=x_share`;
+  return (
+    <a
+      href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="silk mt-3 inline-block border border-foreground px-2 py-1 text-[10px] tracking-[0.1em] text-zinc-300 no-underline hover:bg-foreground hover:text-background"
+    >
+      POST THIS READ ON X ↗
+    </a>
+  );
+}
+
+function VerdictStrip({ verdict, chips, provisional, life, symbol, mint }: { verdict: Verdict; chips: Chip[]; provisional: boolean; life?: CoinLife | null; symbol: string | null; mint: string }) {
   const stamp =
     verdict === "danger" || verdict === "coordinated"
       ? "bg-red-500 text-black"
@@ -412,7 +429,7 @@ function VerdictStrip({ verdict, chips, provisional, life }: { verdict: Verdict;
   if (life) {
     const tone = LIFE_GOOD[life.stage] ? "bg-[#b9d48c] text-black" : life.stage === "dead" ? "bg-zinc-700 text-zinc-200" : "bg-[#d08a3c] text-black";
     return (
-      <div className="px-6 py-5">
+      <div className="px-6 py-5" data-karma-verdict={verdict}>
         <div className="flex flex-wrap items-center gap-2">
           <span className={`silk border-2 border-foreground px-3 py-1.5 text-[15px] tracking-[0.08em] ${tone}`} style={{ color: life.stage === "dead" ? "#e4e4e7" : "#0f0e0b" }}>{LIFE_WORD[life.stage]}</span>
           <span className={`silk border border-foreground px-1.5 py-0.5 text-[10px] tracking-[0.1em] ${stamp}`}>RISK · {word}</span>
@@ -425,11 +442,12 @@ function VerdictStrip({ verdict, chips, provisional, life }: { verdict: Verdict;
             </li>
           ))}
         </ul>
+        <ShareRead verdict={verdict} chips={chips} symbol={symbol} mint={mint} />
       </div>
     );
   }
   return (
-    <div className="px-6 py-5">
+    <div className="px-6 py-5" data-karma-verdict={verdict}>
       <div className="flex flex-wrap items-center gap-2">
         <span className={`silk border-2 border-foreground px-3 py-1.5 text-[15px] tracking-[0.08em] ${stamp}`}>{word}</span>
         {provisional ? <span className="silk border border-zinc-600 px-1.5 py-0.5 text-[9px] tracking-[0.1em] text-zinc-500">UNDER 1H · PROVISIONAL</span> : null}
@@ -441,6 +459,7 @@ function VerdictStrip({ verdict, chips, provisional, life }: { verdict: Verdict;
           </li>
         ))}
       </ul>
+      <ShareRead verdict={verdict} chips={chips} symbol={symbol} mint={mint} />
     </div>
   );
 }
@@ -802,7 +821,7 @@ async function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) 
 
   return (
     <>
-      <VerdictStrip verdict={verdict} chips={chips.slice(0, 3)} provisional={scan.provisional} />
+      <VerdictStrip verdict={verdict} chips={chips.slice(0, 3)} provisional={scan.provisional} symbol={scan.symbol} mint={scan.mint} />
 
       {/* market row */}
       <div className="grid grid-cols-2 gap-px border-y-2 border-foreground bg-white/15 sm:grid-cols-4">
