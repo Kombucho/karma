@@ -11,7 +11,7 @@ import type { EntryRead } from "@/lib/karma/sources/holder-entry";
 import { fetchMarketRegime, type MarketRegime } from "@/lib/karma/sources/market";
 import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
 import { SCORING } from "@/lib/karma/scoring.config";
-import { evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
+import { evmChips, evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
 import { coinCard } from "@/lib/karma/cards/coin-model";
 import { migratedLead } from "@/lib/karma/cards/model";
 import V2Card from "@/components/V2Card";
@@ -797,20 +797,11 @@ function usd(n: number | null): string {
 /** The EVM body: dev-and-market read, honest that the holder book isn't indexed off Solana. */
 async function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) {
   const s = scan.summary!;
-  const en = scan.holder_entry;
-  const insiders = !!en && en.cohort_pct >= 15;
+  const fromPump = (market.source ?? "pump.fun") === "pump.fun";
   const source = market.source ?? "pump.fun";
-  const fromPump = source === "pump.fun";
-  const { verdict, dev, bag, flagged, dd, thin, roundTrip } = evmVerdict(scan, s, market);
-  const chips: Chip[] = [];
-  if (flagged) chips.push({ text: `pump security: ${market.security_verdict}`, bad: true });
-  if (bag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });
-  if (roundTrip) chips.push({ text: `down ${Math.round(dd! * 100)}% from ATH`, bad: true });
-  if (thin) chips.push({ text: `liquidity ${usd(market.liquidity_usd)}`, bad: true });
-  if (insiders) chips.push({ text: `insider-shaped ${en!.cohort_pct.toFixed(1)}% of supply`, bad: true });
-  if (s.holder_count > 0) chips.push({ text: `top 10 wallets hold ${s.top10_pct.toFixed(0)}%`, bad: s.top10_pct > 70 });
-  if (!en) chips.push({ text: "holder entries not read", bad: false });
-  chips.push({ text: `${market.chain_label} · ${(market.protocol ?? "AMM").replace(/_/g, " ")}`, bad: false });
+  const v = evmVerdict(scan, s, market);
+  const { verdict, dev, flagged, dd, thin, roundTrip, en, insiders } = v;
+  const chips: Chip[] = evmChips(scan, s, market, v);
 
   return (
     <>
