@@ -26,7 +26,6 @@ import ScoreHolders from "./ScoreHolders";
 import CoinNow from "./CoinNow";
 import { LoadingDock } from "./loading-dock";
 import ScanTimer from "./ScanTimer";
-import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
 import ChartReadPanel from "./ChartRead";
@@ -91,8 +90,6 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
   await serverCache.set(key, scan, SCAN_TTL);
   await putStoredScan(mint, scan, scan.eligible); // accumulate; awaited so serverless doesn't cut the write
   await recordScanRun(scan, "page"); // append-only wallet history
-  // Feeds the sibling-overlap lens (no-op until the coin_holders table exists).
-  if (scan.eligible) await recordHolders(mint, scan.holders, { checkedAt: scan.checked_at }).catch(() => 0);
   // Dated top-holder snapshot: the next look can say who arrived, who left, who's adding and who's selling.
   if (scan.eligible)
     await recordSnapshot(mint, scan.holders, scan.checked_at, {

@@ -4,7 +4,6 @@ import { devBundleHistory } from "@/lib/karma/dev-bundle-history";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
-import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
 import { SESSION_COOKIE, canFreshScan, clientIp, recordFreshScan, resolveAccess } from "@/lib/karma/access";
@@ -44,8 +43,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
       await serverCache.set(key, scan, SCAN_TTL);
       await putStoredScan(mint, scan, scan.eligible);
       await recordScanRun(scan, "api"); // append-only wallet history
-      // Feeds the sibling-overlap lens (no-op until the coin_holders table exists).
-      if (scan.eligible) await recordHolders(mint, scan.holders, { checkedAt: scan.checked_at }).catch(() => 0);
     }
   }
 

@@ -5,7 +5,6 @@ import { getStoredScan, putStoredScan, trimStoredScans } from "@/lib/karma/db";
 import { trimWalletFacts } from "@/lib/karma/fact-cache";
 import { withBudget } from "@/lib/karma/http";
 import { recordScanRun, trimWalletHistory } from "@/lib/karma/history";
-import { recordHolders } from "@/lib/karma/sources/sibling-overlap";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { gtFetch } from "@/lib/karma/sources/geckoterminal";
 
@@ -96,7 +95,6 @@ export async function GET(req: Request) {
       await serverCache.set(`coinscan:${mint}`, scan, SCAN_TTL);
       await putStoredScan(mint, scan, scan.eligible);
       await recordScanRun(scan, "cron"); // append-only wallet history: complete reads only
-      if (scan.eligible) await recordHolders(mint, scan.holders, { checkedAt: scan.checked_at }).catch(() => 0);
       if (scan.eligible) warmed.solana++;
       else skipped.push(mint);
       return true;
@@ -134,7 +132,6 @@ export async function GET(req: Request) {
       await serverCache.set(`coinscan:${mint}`, scan, SCAN_TTL);
       await putStoredScan(mint, scan, scan.eligible);
       await recordScanRun(scan, "cron"); // append-only wallet history
-      if (scan.eligible) await recordHolders(mint, scan.holders, { checkedAt: scan.checked_at }).catch(() => 0);
       if (scan.eligible) warmed.bsc++;
       else skipped.push(mint);
     } catch {
