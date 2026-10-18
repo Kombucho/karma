@@ -892,23 +892,18 @@ function Cell({ label, value, danger }: { label: string; value: string; danger?:
   );
 }
 
-/** THE TIDE: the macro backdrop under any coin — risk-on/off from BTC/SOL/ETH, context not a call. */
+/** THE TIDE: the market under any coin, in two words. The reasoning (score, speeds, since, hourly) stays in the regime. */
+const TIDE_WORD: Record<MarketRegime["risk"], { text: string; color: string }> = {
+  "risk-on": { text: "GOOD MARKET", color: "text-green-400" },
+  mixed: { text: "MIXED MARKET", color: "text-zinc-300" },
+  "risk-off": { text: "BAD MARKET", color: "text-red-400" },
+};
+
 function MarketTide({ regime }: { regime: MarketRegime }) {
-  // One quiet line of context: it's the backdrop, not the verdict, so it never competes with the card.
-  const riskColor = regime.risk === "risk-on" ? "text-green-400" : regime.risk === "risk-off" ? "text-red-400" : "text-zinc-300";
-  const arrow = (t: string | null) => (t === "up" ? "▲" : t === "down" ? "▼" : "→");
-  const chgColor = (x: number | null) => (x == null ? "text-zinc-500" : x >= 0 ? "text-green-400" : "text-red-400");
+  const w = TIDE_WORD[regime.risk];
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/15 pb-2" title={regime.note}>
-      <span className="silk text-[10px] tracking-[0.1em] text-zinc-500">TIDE</span>
-      <span className={`silk text-[10px] tracking-[0.1em] ${riskColor}`}>{regime.risk.toUpperCase()}</span>
-      <div className="ml-auto flex items-center gap-3 text-xs tnum">
-        {regime.assets.map((a) => (
-          <span key={a.symbol} className="text-zinc-400">
-            {a.symbol} <span className={chgColor(a.chg_24h)}>{arrow(a.trend)}{a.chg_24h != null ? ` ${a.chg_24h >= 0 ? "+" : ""}${(a.chg_24h * 100).toFixed(1)}%` : ""}</span>
-          </span>
-        ))}
-      </div>
+    <div className="mb-3 border-b border-white/15 pb-2">
+      <span className={`silk text-[10px] tracking-[0.1em] ${w.color}`}>{w.text}</span>
     </div>
   );
 }
