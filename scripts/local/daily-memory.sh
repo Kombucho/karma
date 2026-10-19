@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Daily wallet memory, run on the Mac by launchd (~/Library/LaunchAgents/wtf.karma.memory.plist, 04:00 local), from an
+# Daily wallet memory, run on the Mac by launchd (~/Library/LaunchAgents/wtf.karma.memory.plist, weekdays 10:00 local, when the Mac is awake), from an
 # installed copy: cp scripts/local/daily-memory.sh "~/Library/Application Support/karma/" after editing.
 # Works in its own clone at ~/karma-memory, outside ~/Desktop: macOS privacy protection blocks launchd jobs from
 # working inside Desktop folders. That clone has its own node_modules, cache and a chmod-600 copy of .env.local, and
