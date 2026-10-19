@@ -20,4 +20,4 @@ jobs:
         run: |
           curl -sS --fail-with-body --max-time 320 \
             -H "Authorization: Bearer $CRON_SECRET" \
-            https://karmawtf.vercel.app/api/cron/warm
+            https://karmawtf.app/api/cron/warm

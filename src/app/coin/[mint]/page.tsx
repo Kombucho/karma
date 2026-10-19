@@ -404,7 +404,7 @@ type Chip = { text: string; bad: boolean };
 function ShareRead({ verdict, chips, symbol, mint }: { verdict: Verdict; chips: Chip[]; symbol: string | null; mint: string }) {
   const word = verdict === "clean" ? "no red flags" : verdict;
   const text = `${symbol ? `$${symbol}` : "this coin"}: ${word}${chips[0] ? ` · ${chips[0].text}` : ""}`;
-  const url = `https://karmawtf.vercel.app/coin/${mint}?utm_source=x_share`;
+  const url = `https://karmawtf.app/coin/${mint}?utm_source=x_share`;
   return (
     <a
       href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}

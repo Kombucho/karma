@@ -23,7 +23,7 @@ jobs:
         run: |
           code=$(curl -sS -o body.json -w "%{http_code}" --max-time 300 \
             -H "Authorization: Bearer $CRON_SECRET" \
-            https://karmawtf.vercel.app/api/cron/snapshots) || code="curl-error"
+            https://karmawtf.app/api/cron/snapshots) || code="curl-error"
           echo "HTTP $code"
           cat body.json 2>/dev/null || true
           echo

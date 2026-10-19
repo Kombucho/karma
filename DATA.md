@@ -70,6 +70,6 @@ Copy `.env.example` to `.env.local`. A free Helius key (`HELIUS_API_KEY`) makes 
 - Wallet to X handle links come from public sources (kolscan.io, pump.fun profiles that link their own X account, pump.fun leaderboards). A link can be wrong. Treat `identity` as a claim with a source, not a fact.
 - Grades and titles ("Exit Liquidity", "Larper") are model output on on-chain behaviour, not a judgement of anyone's intent.
 - Survivorship: callers were found through leaderboards and directories, so this is not a random sample of everyone who posts calls.
-- It is a snapshot. Callers change, and the live app at karmawtf.vercel.app rescans.
+- It is a snapshot. Callers change, and the live app at karmawtf.app rescans.
 
 If you are listed and believe a wallet link is wrong, open an issue and it will be reviewed.

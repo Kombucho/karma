@@ -2,7 +2,7 @@
 
 On-chain karma for crypto callers. One question, answered from the blockchain: if you had copied this person's calls, what happened to you, and did they sell into you?
 
-Live: [karmawtf.vercel.app](https://karmawtf.vercel.app)
+Live: [karmawtf.app](https://karmawtf.app)
 
 ## What's here
 

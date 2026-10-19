@@ -22,7 +22,7 @@ export default function ClaimForm() {
   const text =
     `${wallet.trim()} ${PHRASE}.\n\n` +
     (quote.trim() ? `"${quote.trim()}"\n\n` : "") +
-    `karma.wtf reads who's calling, from the chain. check anyone:`;
+    `karmawtf.app reads who's calling, from the chain. check anyone:`;
   const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
 
   return (
