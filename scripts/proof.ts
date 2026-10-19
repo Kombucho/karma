@@ -163,8 +163,20 @@ function sideWallets() {
     .sort((a, b) => Number(b.candidates.some((x) => x.proof.kind)) - Number(a.candidates.some((x) => x.proof.kind)) || (b.followers ?? 0) - (a.followers ?? 0));
 }
 
+/** Memory only grows, so a rebuild that loses most of the published crews means a bad read, not good news. */
+function guardShrink(crewsNow: number) {
+  let before = 0;
+  try {
+    before = (JSON.parse(readFileSync(OUT, "utf8")) as { crews: unknown[] }).crews.length;
+  } catch {}
+  if (before >= 5 && crewsNow < before / 2 && process.env.PROOF_FORCE !== "1") {
+    throw new Error(`proof: crews fell ${before} → ${crewsNow}; not overwriting ${OUT} (PROOF_FORCE=1 if that's real)`);
+  }
+}
+
 async function main() {
   const c = await crews();
+  guardShrink(c.length);
   const s = sideWallets();
   const pu = await purses();
   writeFileSync(OUT, JSON.stringify({ generated_at: new Date().toISOString(), thresholds: { crew_min_launches: CREW_MIN, crew_fast_exit: CREW_FAST_EXIT, crew_min_pct: CREW_MIN_PCT, purse_min_launches: PURSE_MIN, side_min_calls: SIDE_MIN }, crews: c, purses: pu, side_wallets: s }, null, 2) + "\n");

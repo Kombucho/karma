@@ -98,14 +98,17 @@ export async function recordSightings(items: Array<{ wallet: string; s: Sighting
   }
 }
 
-/** Every wallet in memory with at least `min` sightings of a kind, for the proof page and the backfill. */
+/**
+ * All of memory, for the scripts that rebuild /proof and the crews. Unlike the page readers this one throws: a
+ * failed or partial read must stop the rebuild, not publish "0 crews" (18 Oct: a network blip wiped /proof).
+ */
 export async function listSightings(): Promise<Map<string, Sighting[]>> {
   const out = new Map<string, Sighting[]>();
   const c = db();
-  if (!c) return out;
+  if (!c) throw new Error("wallet memory: no store configured");
   for (let from = 0; ; from += 1000) {
     const { data, error } = await c.from("wallet_facts").select("key, v").like("key", "seen:%").order("key").range(from, from + 999);
-    if (error) break;
+    if (error) throw new Error(`wallet memory read failed at row ${from}: ${error.message}`);
     for (const r of data ?? []) out.set(String(r.key).slice(5), (r.v as { sightings: Sighting[] }).sightings ?? []);
     if (!data || data.length < 1000) break;
   }
