@@ -6,14 +6,14 @@ export const TERMS: Record<string, { says: string; anchor?: string }> = {
   // The coin page's top verdict.
   DANGER: { says: "Real risk on record: a dev with a bad record, insiders grabbing the launch, a known crew, or callers who sell on their followers. Read the reasons before you buy.", anchor: "verdict" },
   CAREFUL: { says: "One thing on record is worth watching. Not a deal-breaker on its own; read the reason.", anchor: "verdict" },
-  "NO RED FLAGS": { says: "Nothing on record against it in what Karma can see on the chain. It's not a promise the coin goes up.", anchor: "verdict" },
+  "NO RED FLAGS": { says: "Nothing on record against it in what Karma can see on the chain. No coin is 100% safe: scam tools evolve faster than anything, and no tool keeps up with all of them. We do our best to keep your bags safe.", anchor: "verdict" },
   READING: { says: "Karma is still reading the dev, the launch and the callers. Give it a few seconds.", anchor: "verdict" },
   "NO RECORD": { says: "Karma has nothing on this coin's dev, launch or callers yet. No record isn't a clean record.", anchor: "verdict" },
   "PARTLY READ": { says: "Clean on what Karma could read, but part of the coin (usually its launch) couldn't be read on this chain yet.", anchor: "verdict" },
   // The holder scan's verdict.
   COORDINATED: { says: "A big share of the coin sits with wallets acting together (one funder behind many wallets, launch insiders, a wallet farm) instead of independent buyers. They can sell together, onto you.", anchor: "connected-wallets" },
   CAUTION: { says: "Some warning signs in who holds it or how it trades, none decisive on its own.", anchor: "verdict" },
-  CLEAN: { says: "The holders look like independent people; Karma found no coordination among them.", anchor: "verdict" },
+  CLEAN: { says: "The holders look like independent people; Karma found no coordination among them. No coin is 100% safe: scam tools evolve faster than anything, and no tool keeps up with all of them. We do our best to keep your bags safe.", anchor: "verdict" },
   "RISK · DANGER": { says: "The coin itself can trap you: liquidity one wallet can pull, or a token that can block or tax selling.", anchor: "liquidity" },
   // Where the coin is in its life.
   DEAD: { says: "Down to about 5% of its high or less, with almost nobody trading it." },

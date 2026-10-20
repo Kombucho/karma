@@ -454,7 +454,7 @@ function lead(level: string, flags: Array<{ level: Level; text: string }>): stri
   const watch = flags.filter((f) => f.level === "careful").length;
   if (level === "danger") return bad + watch > 1 ? `Real risks here: ${bad + watch} things on record say be careful with this coin.` : "Real risk here: read the reason below before you buy.";
   if (level === "careful") return "Mostly fine, but one thing on record is worth watching.";
-  if (level === "ok") return "Nothing on record against it so far. Not a guarantee: it means no red flags in what Karma can see on the chain.";
+  if (level === "ok") return "Nothing on record against it so far. No coin is 100% safe: scam tools evolve faster than anything, and no tool keeps up with all of them. We do our best to keep your bags safe.";
   return null;
 }
 
