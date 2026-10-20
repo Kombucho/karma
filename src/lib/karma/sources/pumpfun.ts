@@ -365,3 +365,28 @@ export async function pumpFunCoinRecord(mint: string, cache: KV): Promise<{ name
   await cache.set(key, rec, rec ? 3600 : 300);
   return rec;
 }
+
+/** pump.fun's boards: what its own site lists. `new` is about the last 5 minutes of launches; none page past 150. */
+export type PumpBoard = "new" | "graduating" | "graduated" | "movers";
+const SOLANA_CHAIN = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
+
+/**
+ * A board's Solana coins. Replaces `/coins?sort=…` (behind a Cloudflare challenge since ~Oct 2026) and `/coins/latest`
+ * (removed). The boards mix chains, so the chain filter matters.
+ */
+export async function pumpFunBoard(
+  board: PumpBoard,
+  fetcher: (url: string) => Promise<Response | null> = (u) => pumpFrontFetch(u, 10_000),
+): Promise<Array<{ mint: string; symbol: string | null; creator: string | null; usd_market_cap: number; complete: boolean; created_timestamp: number }>> {
+  const res = await fetcher(`https://frontend-api-v3.pump.fun/coins/boards/${board}?limit=150&offset=0&chains=${SOLANA_CHAIN}`).catch(() => null);
+  if (!res?.ok) return [];
+  const j = (await res.json().catch(() => null)) as { coins?: Array<Record<string, unknown>> } | null;
+  return (j?.coins ?? []).map((c) => ({
+    mint: String(c.mint),
+    symbol: (c.symbol as string) ?? null,
+    creator: (c.creator as string) ?? null,
+    usd_market_cap: Number(c.usd_market_cap ?? 0),
+    complete: !!c.complete,
+    created_timestamp: Number(c.created_timestamp ?? 0),
+  }));
+}

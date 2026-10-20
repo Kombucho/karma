@@ -65,6 +65,10 @@ export default function Credits({
           from that wallet, send $KARMA to the Karma treasury. any amount works: every ${creditUsd.toFixed(2)} of $KARMA is one fresh scan
           {price ? `, at today's price of $${price.toPrecision(2)} a token` : ""}.
         </p>
+        <p className="mt-3 border-l-2 border-red-700 pl-3 text-xs leading-relaxed text-zinc-300">
+          send from your own wallet (Phantom, Backpack, Solflare), the same one you signed in with. a transfer straight from an exchange
+          (Binance, Coinbase, Bybit…) comes from the exchange&apos;s wallet, which you can&apos;t sign in as, so it can&apos;t be claimed.
+        </p>
         <p className="mt-3 break-all font-mono text-xs text-zinc-200">{treasury}</p>
         <button onClick={() => navigator.clipboard.writeText(treasury)} className="mt-1 cursor-pointer text-xs underline">copy address</button>
         <ul className="mt-3 space-y-1 text-sm text-zinc-300">
@@ -98,7 +102,14 @@ export default function Credits({
           onClick={() =>
             run("claim", async () => {
               const j = await post("claim");
-              setNote(j.claimed.length ? `found ${j.claimed.length} payment${j.claimed.length === 1 ? "" : "s"}: +${fmt(j.claimed.reduce((a: number, c: { credits: number }) => a + c.credits, 0))} credits, ${fmt(j.credits)} now.` : "no new payment from this wallet yet. give it a minute after sending.");
+              const other = (j.elsewhere as string[]).map((w) => `${w.slice(0, 4)}…${w.slice(-4)}`).join(", ");
+              setNote(
+                j.claimed.length
+                  ? `found ${j.claimed.length} payment${j.claimed.length === 1 ? "" : "s"}: +${fmt(j.claimed.reduce((a: number, c: { credits: number }) => a + c.credits, 0))} credits, ${fmt(j.credits)} now.`
+                  : other
+                    ? `no payment from this wallet, but there are unclaimed payments from ${other}. if one is yours, sign out and sign in with that wallet.`
+                    : "no new payment from this wallet yet. give it a minute after sending.",
+              );
               router.refresh();
             })
           }

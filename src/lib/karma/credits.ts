@@ -82,43 +82,103 @@ export async function karmaPriceUsd(): Promise<number | null> {
 }
 
 interface TokenBal { owner?: string; mint: string; uiTokenAmount: { uiAmount: number | null } }
-interface ParsedTx { meta: { err: unknown; preTokenBalances?: TokenBal[]; postTokenBalances?: TokenBal[] } | null; blockTime: number | null }
+interface ParsedTx {
+  meta: { err: unknown; preTokenBalances?: TokenBal[]; postTokenBalances?: TokenBal[] } | null;
+  blockTime: number | null;
+  transaction?: { message?: { instructions?: Array<{ programId?: string }> } };
+}
+
+/** A payment is a plain token transfer: a buy or sell through pump.fun or a DEX moves $KARMA too, and isn't one. */
+const TRANSFER_PROGRAMS = new Set([
+  "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+  "11111111111111111111111111111111",
+  "ComputeBudget111111111111111111111111111111",
+  "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+  "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo",
+]);
+
+/** How far back a claim looks: payments older than this need a hand fix. */
+const CLAIM_DAYS = 30;
+
+/** Every incoming $KARMA transfer is read once: sender and amount, or null sender when it isn't a payment. */
+interface Transfer { from: string | null; karma: number; at: number | null }
+
+async function rows<T>(keys: string[]): Promise<Map<string, T>> {
+  const out = new Map<string, T>();
+  const c = db();
+  if (!c) return out;
+  for (let i = 0; i < keys.length; i += 150) {
+    const { data, error } = await c.from("wallet_facts").select("key, v").in("key", keys.slice(i, i + 150));
+    if (error) throw new Error(`credits read failed: ${error.message}`);
+    for (const r of data ?? []) out.set(String(r.key), r.v as T);
+  }
+  return out;
+}
+
+/** The sender and size of one transfer into the treasury, read off the chain once and kept (`xfer:<sig>`). */
+async function readTransfer(sig: string): Promise<Transfer | null> {
+  const tx = await serverRpc.call<ParsedTx | null>("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]).catch(() => null);
+  if (!tx?.meta) return null; // not visible yet: try on the next claim
+  const sums = (xs: TokenBal[] | undefined) => {
+    const m = new Map<string, number>();
+    for (const b of xs ?? []) if (b.mint === MINT && b.owner) m.set(b.owner, (m.get(b.owner) ?? 0) + (b.uiTokenAmount.uiAmount ?? 0));
+    return m;
+  };
+  const pre = sums(tx.meta.preTokenBalances), post = sums(tx.meta.postTokenBalances);
+  const got = (post.get(TREASURY) ?? 0) - (pre.get(TREASURY) ?? 0);
+  // The sender is the owner whose $KARMA fell the most; a failed or outgoing transaction is no payment.
+  let from: string | null = null, sent = 0;
+  for (const owner of new Set([...pre.keys(), ...post.keys()])) {
+    const d = (pre.get(owner) ?? 0) - (post.get(owner) ?? 0);
+    if (owner !== TREASURY && d > sent) { sent = d; from = owner; }
+  }
+  const plain = (tx.transaction?.message?.instructions ?? []).every((ix) => !ix.programId || TRANSFER_PROGRAMS.has(ix.programId));
+  const t: Transfer = tx.meta.err || !plain || got <= 0 || !from ? { from: null, karma: 0, at: tx.blockTime } : { from, karma: Math.min(sent, got), at: tx.blockTime };
+  await lock(`xfer:${sig}`, t).catch(() => false);
+  return t;
+}
 
 /**
- * Credit every unclaimed $KARMA transfer from `wallet` to the treasury among the treasury's last 100 token movements.
- * Returns what was found and the new balance.
+ * Credit every unclaimed $KARMA transfer from `wallet` to the treasury in the last CLAIM_DAYS. Transfers are read once
+ * and remembered, so a claim costs one signature page per 1,000 payments plus a read of the ones nobody has seen.
+ * Also says whether other wallets have unclaimed payments, for the "signed in with the wrong wallet" case.
  */
-export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ sig: string; karma: number; usd: number; credits: number }>; credits: number; price: number | null }> {
+export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ sig: string; karma: number; usd: number; credits: number }>; credits: number; price: number | null; elsewhere: string[] }> {
   if (!MINT || !TREASURY) throw new Error("payments aren't open yet");
   const price = await karmaPriceUsd();
   if (!price) throw new Error("couldn't price $KARMA right now, try again in a minute");
   // Transfers land on the treasury's token account, not its wallet address: read that account's history.
   const accts = await serverRpc.call<{ value: { pubkey: string }[] }>("getTokenAccountsByOwner", [TREASURY, { mint: MINT }, { encoding: "jsonParsed" }]);
-  const claimed: Array<{ sig: string; karma: number; usd: number; credits: number }> = [];
+  const since = Date.now() / 1000 - CLAIM_DAYS * 86400;
+  const sigs: string[] = [];
   for (const { pubkey } of accts.value) {
-    const sigs = await serverRpc.call<{ signature: string; err: unknown }[]>("getSignaturesForAddress", [pubkey, { limit: 100 }]);
-    for (const s of sigs) {
-      if (s.err) continue;
-      if (await get(`paid:${s.signature}`)) continue;
-      const tx = await serverRpc.call<ParsedTx | null>("getTransaction", [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]).catch(() => null);
-      if (!tx?.meta || tx.meta.err) continue;
-      const delta = (owner: string) => {
-        const sum = (xs: TokenBal[] | undefined) => (xs ?? []).filter((b) => b.mint === MINT && b.owner === owner).reduce((a, b) => a + (b.uiTokenAmount.uiAmount ?? 0), 0);
-        return sum(tx.meta!.postTokenBalances) - sum(tx.meta!.preTokenBalances);
-      };
-      const sent = -delta(wallet), got = delta(TREASURY);
-      if (sent <= 0 || got <= 0) continue; // someone else's payment, or not a payment
-      const karma = Math.min(sent, got);
-      const usd = karma * price;
-      const credits = Math.floor(usd / CREDIT_USD);
-      // Insert, never upsert: the row's primary key is the claim lock. Two claims racing on one transfer (a double
-      // click, a script) both get here, and only the insert that lands first may credit.
-      if (!(await lock(`paid:${s.signature}`, { wallet, karma, usd, credits, price, at: tx.blockTime }))) continue;
-      if (credits > 0) await add(wallet, credits);
-      claimed.push({ sig: s.signature, karma, usd, credits });
+    let before: string | undefined;
+    for (let page = 0; page < 10; page++) {
+      const batch = await serverRpc.call<{ signature: string; err: unknown; blockTime: number | null }[]>("getSignaturesForAddress", [pubkey, { limit: 1000, ...(before ? { before } : {}) }]);
+      for (const x of batch) if (!x.err && (x.blockTime ?? Infinity) >= since) sigs.push(x.signature);
+      if (batch.length < 1000 || (batch.at(-1)?.blockTime ?? Infinity) < since) break;
+      before = batch.at(-1)!.signature;
     }
   }
-  return { claimed, credits: await creditsOf(wallet), price };
+  const [known, paid] = await Promise.all([rows<Transfer>(sigs.map((x) => `xfer:${x}`)), rows<unknown>(sigs.map((x) => `paid:${x}`))]);
+  const claimed: Array<{ sig: string; karma: number; usd: number; credits: number }> = [];
+  const elsewhere = new Set<string>();
+  for (const sig of sigs) {
+    if (paid.has(`paid:${sig}`)) continue;
+    const t = known.get(`xfer:${sig}`) ?? (await readTransfer(sig));
+    if (!t?.from) continue;
+    if (t.from !== wallet) { elsewhere.add(t.from); continue; }
+    const usd = t.karma * price;
+    const credits = Math.floor(usd / CREDIT_USD);
+    // Insert, never upsert: the row's primary key is the claim lock. Two claims racing on one transfer (a double
+    // click, a script) both get here, and only the insert that lands first may credit.
+    if (!(await lock(`paid:${sig}`, { wallet, karma: t.karma, usd, credits, price, at: t.at }))) continue;
+    if (credits > 0) await add(wallet, credits);
+    claimed.push({ sig, karma: t.karma, usd, credits });
+  }
+  return { claimed, credits: await creditsOf(wallet), price, elsewhere: [...elsewhere].slice(0, 5) };
 }
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");

@@ -17,6 +17,7 @@
  */
 
 import { readFile, writeFile } from "node:fs/promises";
+import { pumpFunBoard } from "../src/lib/karma/sources/pumpfun";
 import path from "node:path";
 import { classifyLaunch } from "../src/lib/karma/dev-karma";
 
@@ -60,14 +61,11 @@ async function sampleDevs(): Promise<Map<string, string>> {
   const add = (coins: Coin[] | null, source: string) => {
     for (const c of coins ?? []) if (c.creator && !devs.has(c.creator)) devs.set(c.creator, source);
   };
-  // Newest launches, spread over a few hours of the feed.
-  for (let off = 0; off < 600 && devs.size < MAX_DEVS * 0.6; off += 50) {
-    add(await pump<Coin[]>(`https://frontend-api-v3.pump.fun/coins?offset=${off}&limit=50&sort=created_timestamp&order=DESC&includeNsfw=false`), "new");
-  }
-  // Devs who shipped: the biggest graduated coins.
-  for (let off = 0; off < 300 && devs.size < MAX_DEVS; off += 50) {
-    add(await pump<Coin[]>(`https://frontend-api-v3.pump.fun/coins?offset=${off}&limit=50&sort=market_cap&order=DESC&includeNsfw=false&complete=true`), "graduated");
-  }
+  // pump.fun's own boards (its /coins?sort= list is challenge-gated since Oct 2026). The new board is ~5 minutes of
+  // launches, so a bigger "new" sample means polling it over time; graduated devs are the ones who shipped.
+  const asCoins = (xs: Awaited<ReturnType<typeof pumpFunBoard>>) => xs.map((c) => ({ mint: c.mint, creator: c.creator ?? undefined }) as Coin);
+  add(asCoins(await pumpFunBoard("new", (u) => fetch(u, { headers: H, signal: AbortSignal.timeout(15_000) }).catch(() => null))), "new");
+  add(asCoins(await pumpFunBoard("graduated", (u) => fetch(u, { headers: H, signal: AbortSignal.timeout(15_000) }).catch(() => null))), "graduated");
   return new Map([...devs].slice(0, MAX_DEVS));
 }
 

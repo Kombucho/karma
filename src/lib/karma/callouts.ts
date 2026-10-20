@@ -108,7 +108,18 @@ export async function fetchPositions(wallet: string, mints: string[]): Promise<M
   return map;
 }
 
+const WSOL = "So11111111111111111111111111111111111111112";
+
+/**
+ * SOL in USD, from GeckoTerminal. pump.fun's /sol-price went behind a Cloudflare challenge (found 20 Oct 2026); it
+ * answered null quietly, so every score in between saved its realized PnL in USD as null. pump.fun stays the fallback.
+ */
 export async function fetchSolPrice(): Promise<number | null> {
+  try {
+    const j = await gtJson<{ data?: { attributes?: { token_prices?: Record<string, string> } } }>(`/simple/networks/solana/token_price/${WSOL}`, { retries: 2, timeoutMs: 6000 });
+    const px = Number(j.data?.attributes?.token_prices?.[WSOL]);
+    if (px > 0) return px;
+  } catch {}
   try {
     const res = await pumpFetch("https://frontend-api-v3.pump.fun/sol-price");
     if (!res || !res.ok) return null;

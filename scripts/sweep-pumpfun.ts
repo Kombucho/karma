@@ -8,7 +8,7 @@
  * pump.fun's REST API exposes NO holder_count field and NO movers sort (those boards
  * are rendered from its NATS websocket, session-gated). So both boards are DERIVED here,
  * which is also more truthful than trusting pump.fun's cached numbers:
- *   - candidate universe: pump.fun /coins?sort=market_cap (reliable), graduated only.
+ *   - candidate universe: pump.fun's graduated + movers boards (150 each; /coins?sort= is challenge-gated since Oct 2026).
  *   - MOST HOLDERS: true holder count per coin via Helius DAS (getTokenAccounts).
  *   - MOVERS: 24h price change via Dexscreener's batch token endpoint.
  * Then the union runs through the same `scanCoin` (CA karma) + gem seam (aged-unknown
@@ -28,6 +28,7 @@ import { RateLimiter, fetchJson } from "../src/lib/karma/http";
 import { scanCoin, type CoinScan, type WalletRegistry } from "../src/lib/karma/engine/coin";
 import { SCORING } from "../src/lib/karma/scoring.config";
 import { SolanaRpc } from "../src/lib/karma/sources/solana";
+import { pumpFunBoard } from "../src/lib/karma/sources/pumpfun";
 
 for (const f of [".env.local", ".env"]) { try { process.loadEnvFile(f); } catch {} }
 
@@ -95,17 +96,14 @@ async function pumpFetch(url: string): Promise<Response | null> {
 interface Coin { mint: string; symbol: string; mcUsd: number; ageH: number; holders: number; h24: number | null; }
 
 async function fetchPumpBoard(): Promise<Coin[]> {
+  // pump.fun's /coins?sort=market_cap went behind a Cloudflare challenge (Oct 2026): the candidate universe is now its
+  // own boards, graduated plus movers (150 each), filtered the same way.
   const out = new Map<string, Coin>();
-  for (let page = 0; page < PUMP_PAGES; page++) {
-    const url = `https://frontend-api-v3.pump.fun/coins?offset=${page * 50}&limit=50&sort=market_cap&order=DESC&includeNsfw=true`;
-    const res = await pumpFetch(url);
-    if (!res || !res.ok) break;
-    const list = (await res.json()) as any[];
-    if (!Array.isArray(list) || !list.length) break;
-    for (const c of list) {
-      const mcUsd = Number(c.usd_market_cap ?? 0);
+  for (const board of ["graduated", "movers"] as const) {
+    for (const c of await pumpFunBoard(board, pumpFetch)) {
+      const mcUsd = c.usd_market_cap;
       const ageH = c.created_timestamp ? (Date.now() - c.created_timestamp) / 3.6e6 : Infinity;
-      if (!c.complete) continue;               // pre-graduation → no DEX price for scanCoin; skip
+      if (!c.complete) continue; // pre-graduation → no DEX price for scanCoin; skip
       if (mcUsd < MIN_MC_USD || mcUsd > MAX_MC_USD) continue;
       if (ageH < MIN_AGE_H) continue;
       if (!out.has(c.mint)) out.set(c.mint, { mint: c.mint, symbol: c.symbol ?? c.mint.slice(0, 6), mcUsd, ageH, holders: -1, h24: null });

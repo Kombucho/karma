@@ -108,11 +108,18 @@ function getJson(url: string): Promise<{ status: number; body: unknown }> {
   });
 }
 
+/** pump.fun refuses /following ("Client not allowed", 403) since ~Oct 2026: probably needs a signed-in session now. */
+let followBlocked = false;
+
 async function followFetch(url: string): Promise<unknown> {
   for (let attempt = 0; attempt < 4; attempt++) {
     await new Promise((r) => setTimeout(r, 1200));
     const { status, body } = await getJson(url);
     if (status === 200) return body;
+    if (status === 403 || status === 401) {
+      followBlocked = true;
+      return null;
+    }
     if (status !== 0 && status !== 429 && status < 500) return null;
     await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
   }
@@ -156,12 +163,17 @@ async function main() {
       read++;
     }
     const p = s.profiles[wallet];
-    if (p && !p.banned && !expanded.has(wallet)) {
-      for (const f of await following(wallet)) {
+    if (p && !p.banned && !expanded.has(wallet) && !followBlocked) {
+      const fs = await following(wallet);
+      for (const f of fs) {
         if (f.followers >= MIN_FOLLOWERS && !(f.address in s.profiles)) s.queue[f.address] = Math.max(s.queue[f.address] ?? 0, f.followers);
       }
-      expanded.add(wallet);
-      s.expanded = [...expanded];
+      // A refused read isn't an empty follow list: leave the wallet to expand once pump.fun answers again.
+      if (followBlocked) console.log("  pump.fun refuses /following (403): profiles still refresh, the graph doesn't grow until it answers again");
+      else {
+        expanded.add(wallet);
+        s.expanded = [...expanded];
+      }
     }
     if (read % 50 === 0) {
       const n = save(s);
