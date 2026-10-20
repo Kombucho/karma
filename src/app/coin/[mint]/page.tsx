@@ -32,8 +32,8 @@ import ChartReadPanel from "./ChartRead";
 import Paywall from "./Paywall";
 import CoinIntel from "./CoinIntel";
 import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
-import { SESSION_COOKIE, canFreshScan, clientIp, recordFreshScan, resolveAccess, type Access } from "@/lib/karma/access";
-import { CREDIT_USD, botSubject } from "@/lib/karma/credits";
+import { SESSION_COOKIE, canRead, chargeRead, clientIp, resolveAccess, type Access } from "@/lib/karma/access";
+import { CREDIT_USD, HOLDER_USD, botSubject } from "@/lib/karma/credits";
 
 /** Chart health only makes sense once a coin has ~2 days of candles; below that it's sniper noise. */
 const CHART_MIN_AGE_S = 2 * 86400;
@@ -68,27 +68,33 @@ function ago(t: number, now: number): string {
 // every visitor keep the store fresh, so a coin anyone's looked at recently loads instantly.
 const DB_FRESH_SECONDS = 1800;
 
-/** The scan, or — when only a fresh RPC sweep would do and the visitor's allowance is spent — who they are. */
+/** The scan, or, when the visitor can't pay for this read (stored or fresh), who they are. */
 async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
-  const key = `coinscan:${mint}`;
-  const mem = await serverCache.get<CoinScan>(key);
-  if (mem) return mem;
-
-  // Cross-instance persistence: a scan another instance (or the cron) computed lives in the DB.
-  const stored = await getStoredScan<CoinScan>(mint);
-  if (stored && stored.ageSeconds < DB_FRESH_SECONDS && !stored.scan.partial) {
-    await serverCache.set(key, stored.scan, SCAN_TTL);
-    return stored.scan;
-  }
-
-  // Only this cold path spends RPC, so only it counts against the free allowance or credits.
   const [c, h] = await Promise.all([cookies(), headers()]);
   // Crawlers and agents get a small allowance of their own, counted by family (20 Oct: ~960 crawler scans a day).
   const access = await resolveAccess(c.get(SESSION_COOKIE)?.value, clientIp(h), null, botSubject(h.get("user-agent") ?? "", clientIp(h)));
-  if (!canFreshScan(access)) return { blocked: access };
 
+  // A stored read (this instance's memory, or a scan under 30 minutes old in the DB): free for $KARMA holders,
+  // the free allowance then a credit for everyone else.
+  const key = `coinscan:${mint}`;
+  let cached = await serverCache.get<CoinScan>(key);
+  if (!cached) {
+    const stored = await getStoredScan<CoinScan>(mint);
+    if (stored && stored.ageSeconds < DB_FRESH_SECONDS && !stored.scan.partial) {
+      cached = stored.scan;
+      await serverCache.set(key, cached, SCAN_TTL);
+    }
+  }
+  if (cached) {
+    if (!(await canRead(access, mint, false))) return { blocked: access };
+    await chargeRead(access, mint, false);
+    return cached;
+  }
+
+  // A fresh sweep spends RPC: the free allowance, then a credit, holder or not.
+  if (!(await canRead(access, mint, true))) return { blocked: access };
   const scan = await scanCoin(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
-  await recordFreshScan(access);
+  await chargeRead(access, mint, true);
   await serverCache.set(key, scan, SCAN_TTL);
   await putStoredScan(mint, scan, scan.eligible); // accumulate; awaited so serverless doesn't cut the write
   await recordScanRun(scan, "page"); // append-only wallet history
@@ -189,7 +195,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
     const a = got.blocked;
     return (
       <Shell bare={bare} mint={mint} name={null} symbol={null} logo={null}>
-        <Paywall used={a.used} daily={a.daily} wallet={a.wallet} price={CREDIT_USD} />
+        <Paywall used={a.used} daily={a.daily} wallet={a.wallet} price={CREDIT_USD} holderUsd={HOLDER_USD} />
       </Shell>
     );
   }

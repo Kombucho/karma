@@ -6,14 +6,14 @@ import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
-import { SESSION_COOKIE, canFreshScan, clientIp, recordFreshScan, resolveAccess } from "@/lib/karma/access";
-import { CREDIT_USD, botSubject, keyFrom, walletForKey } from "@/lib/karma/credits";
+import { SESSION_COOKIE, canRead, chargeRead, clientIp, resolveAccess } from "@/lib/karma/access";
+import { CREDIT_USD, HOLDER_USD, botSubject, keyFrom, walletForKey } from "@/lib/karma/credits";
 
 const SCAN_TTL = 300;
 const DB_FRESH_SECONDS = 1800;
 /** What a script or an out-of-credits caller is told: the price and where to get a key. */
 const API_PITCH = {
-  message: `Karma's API is paid in $KARMA: send $KARMA to the treasury, get credits at $${CREDIT_USD} a fresh scan, and an API key that spends them. Scans anyone ran in the last 30 minutes stay free.`,
+  message: `Karma's API runs on $KARMA: $${CREDIT_USD} a coin read in credits bought with $KARMA, and an API key that spends them. Wallets holding $${HOLDER_USD}+ of $KARMA read stored scans free.`,
   credits: "https://karmawtf.app/credits",
   usage: "Authorization: Bearer <key>",
 };
@@ -26,39 +26,46 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
   // A cold scan is ~50-100 RPC calls; this cap is what stands between a looping bot and the RPC budget.
   if (!allow("coin", _req, 10, 12)) return tooMany();
 
+  const ua = _req.headers.get("user-agent") ?? "";
+  const apiKey = keyFrom(_req.headers);
+  const keyWallet = await walletForKey(apiKey);
+  if (apiKey && !keyWallet) return Response.json({ error: "unknown API key", api: API_PITCH }, { status: 401 });
+  const cookie = _req.headers.get("cookie")?.match(new RegExp(`(?:^|; )${SESSION_COOKIE}=([^;]+)`))?.[1];
+  const bot = keyWallet ? null : botSubject(ua, clientIp(_req.headers));
+  const access = await resolveAccess(cookie ? decodeURIComponent(cookie) : undefined, clientIp(_req.headers), keyWallet, bot);
+  const refuse = () =>
+    Response.json(
+      keyWallet
+        ? { error: "this key's wallet is out of credits", credits: 0, api: API_PITCH }
+        : { error: `out of free coin reads today (${access.daily} a day): hold $${HOLDER_USD}+ of $KARMA to read stored scans free, or get credits`, used: access.used, daily: access.daily, api: API_PITCH },
+      { status: 402 },
+    );
+
+  // A stored read (memory, or a scan under 30 minutes old): free for $KARMA holders, the allowance then a credit
+  // for everyone else. A fresh sweep: the allowance then a credit, holder or not.
   const key = `coinscan:${mint}`;
   let scan = await serverCache.get<CoinScan>(key);
   if (!scan) {
     const stored = await getStoredScan<CoinScan>(mint);
-    const ua = _req.headers.get("user-agent") ?? "";
-    const apiKey = keyFrom(_req.headers);
-    const keyWallet = await walletForKey(apiKey);
     if (stored && stored.ageSeconds < DB_FRESH_SECONDS && !stored.scan.partial) {
       scan = stored.scan;
       await serverCache.set(key, scan, SCAN_TTL);
-    } else if (apiKey && !keyWallet) {
-      return Response.json({ error: "unknown API key", api: API_PITCH }, { status: 401 });
-    } else {
-      const cookie = _req.headers.get("cookie")?.match(new RegExp(`(?:^|; )${SESSION_COOKIE}=([^;]+)`))?.[1];
-      const bot = keyWallet ? null : botSubject(ua, clientIp(_req.headers));
-      const access = await resolveAccess(cookie ? decodeURIComponent(cookie) : undefined, clientIp(_req.headers), keyWallet, bot);
-      if (!canFreshScan(access))
-        return Response.json(
-          keyWallet
-            ? { error: "this key's wallet is out of credits", credits: 0, api: API_PITCH }
-            : { error: `out of free fresh scans today (${access.daily} a day): Karma's API runs on $KARMA credits`, used: access.used, daily: access.daily, api: API_PITCH },
-          { status: 402 },
-        );
-      try {
-        scan = await scanCoin(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
-      } catch (e) {
-        return Response.json({ error: (e as Error).message }, { status: 502 });
-      }
-      await recordFreshScan(access);
-      await serverCache.set(key, scan, SCAN_TTL);
-      await putStoredScan(mint, scan, scan.eligible);
-      await recordScanRun(scan, "api"); // append-only wallet history
     }
+  }
+  if (scan) {
+    if (!(await canRead(access, mint, false))) return refuse();
+    await chargeRead(access, mint, false);
+  } else {
+    if (!(await canRead(access, mint, true))) return refuse();
+    try {
+      scan = await scanCoin(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
+    } catch (e) {
+      return Response.json({ error: (e as Error).message }, { status: 502 });
+    }
+    await chargeRead(access, mint, true);
+    await serverCache.set(key, scan, SCAN_TTL);
+    await putStoredScan(mint, scan, scan.eligible);
+    await recordScanRun(scan, "api"); // append-only wallet history
   }
 
   // The dev block leads with migrated count and the last-10 bundle history. History reads stored

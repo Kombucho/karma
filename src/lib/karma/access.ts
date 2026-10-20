@@ -1,21 +1,23 @@
 import { createHash, createHmac, createPublicKey, timingSafeEqual, verify } from "node:crypto";
 import { getBase58Encoder } from "@solana/kit";
 import { db } from "./db";
-import { BOT_FREE_DAILY, creditsOf, spendCredit } from "./credits";
+import { BOT_FREE_DAILY, HOLDER_USD, creditsOf, karmaHoldingUsd, spendCredit } from "./credits";
+import { serverCache } from "./registry";
 
 /**
- * The gate on fresh coin scans and live wallet scoring, the only surfaces that spend RPC budget.
+ * The gate on coin reads and live wallet scoring.
  *
- * Caller cards, cached scans (anyone's scan <30 min old) and the board stay free for everyone. A *fresh* scan:
- *   · anyone            → FREE_DAILY per IP
- *   · then              → one credit each, credits bought with $KARMA (lib/karma/credits.ts), from a signed-in
- *                         wallet on the site or an API key
+ * Caller cards, the board and /proof stay open to everyone: they're what gets shared. A coin read:
+ *   · $KARMA holders    → every stored scan free (HOLDER_USD+ held by the signed-in wallet or the API key's wallet)
+ *   · everyone          → FREE_DAILY coin reads a day per IP (stored or fresh), bots BOT_FREE_DAILY per family or IP
+ *   · then              → one credit each, credits bought with $KARMA (lib/karma/credits.ts)
  *   · owner wallets     → unlimited (KARMA_OWNER_WALLETS)
+ * A fresh scan, holder or not, is free-allowance-then-credits. Reopening a coin already paid for today is free.
  *
  * The wallet session is an HMAC'd cookie set by signing a message (no transaction). Daily free counters live in
  * Supabase (scan_usage); if the table is missing they fall back to per-instance memory.
  *
- * Master switch: KARMA_GATE=on enforces it. Off, everything stays free, but fresh scans are still counted.
+ * Master switch: KARMA_GATE=on enforces it. Off, everything stays free, but reads are still counted.
  */
 
 const GATE_ON = process.env.KARMA_GATE === "on";
@@ -30,7 +32,11 @@ export const SESSION_DAYS = 30;
 
 export interface Access {
   wallet: string | null;
+  /** How a fresh scan would be paid for right now. */
   tier: "owner" | "free" | "credit" | "out";
+  /** The wallet holds HOLDER_USD+ of $KARMA: stored scans are free to read. */
+  holder: boolean;
+  holdingUsd: number | null;
   /** Free fresh scans a day (Infinity for the owner). */
   daily: number;
   /** Free fresh scans used today by this IP. */
@@ -129,15 +135,39 @@ export function clientIp(h: Headers): string {
  */
 export async function resolveAccess(sessionCookie: string | undefined, ip: string, keyWallet: string | null = null, bot: string | null = null): Promise<Access> {
   const wallet = keyWallet ?? readSession(sessionCookie);
-  if (wallet && OWNERS.has(wallet)) return { wallet, tier: "owner", daily: Infinity, used: 0, credits: 0, subject: `ip:${ip}` };
+  if (wallet && OWNERS.has(wallet)) return { wallet, tier: "owner", holder: true, holdingUsd: null, daily: Infinity, used: 0, credits: 0, subject: `ip:${ip}` };
   // Machines (crawlers by family, scripts by IP) get their own allowance; people get theirs per IP. An API key is
   // paid use from the first call.
   const subject = bot ?? `ip:${ip}`;
   const daily = bot ? BOT_FREE_DAILY : FREE_DAILY;
   const used = keyWallet ? daily : await usedToday(subject);
-  const credits = wallet ? await creditsOf(wallet) : 0;
+  const [credits, holdingUsd] = wallet ? await Promise.all([creditsOf(wallet), karmaHoldingUsd(wallet)]) : [0, null];
   const tier = used < daily ? "free" : credits > 0 ? "credit" : "out";
-  return { wallet, tier, daily, used, credits, subject };
+  return { wallet, tier, holder: !!wallet && holdingUsd !== null && holdingUsd >= HOLDER_USD, holdingUsd, daily, used, credits, subject };
+}
+
+/** How reading `mint` would be paid for: a stored scan is free for holders; anything else, the free allowance then credits. */
+export function readDecision(a: Access, fresh: boolean): "owner" | "holder" | "free" | "credit" | "out" {
+  if (a.tier === "owner") return "owner";
+  if (!fresh && a.holder) return "holder";
+  return a.tier;
+}
+
+const readKey = (a: Access, mint: string) => `read:${a.subject}:${mint}:${today()}`;
+
+/** True when this visitor may read `mint` now (already paid today, or affordable). */
+export async function canRead(a: Access, mint: string, fresh: boolean): Promise<boolean> {
+  if (!GATE_ON) return true;
+  if ((await serverCache.get(readKey(a, mint))) !== undefined) return true;
+  return readDecision(a, fresh) !== "out";
+}
+
+/** Charges one read of `mint` (free allowance, then a credit); a coin already paid for today is not charged again. */
+export async function chargeRead(a: Access, mint: string, fresh: boolean): Promise<void> {
+  if ((await serverCache.get(readKey(a, mint))) !== undefined) return;
+  const d = readDecision(a, fresh);
+  if (d === "free" || d === "credit") await recordFreshScan(a);
+  await serverCache.set(readKey(a, mint), 1, 86400);
 }
 
 export const canFreshScan = (a: Access) => !GATE_ON || a.tier !== "out";

@@ -81,6 +81,28 @@ export async function karmaPriceUsd(): Promise<number | null> {
   return px && px > 0 ? px : null;
 }
 
+/** $KARMA held, in USD, that makes a wallet a holder: holders read every stored coin scan free. */
+export const HOLDER_USD = Number(process.env.KARMA_HOLDER_USD ?? 5);
+
+/** USD value of the $KARMA a wallet holds (all token accounts, both token programs). Cached 5 min. Null when unknown. */
+export async function karmaHoldingUsd(wallet: string): Promise<number | null> {
+  if (!MINT) return null;
+  const key = `karma_hold:${wallet}`;
+  const hit = await serverCache.get<number | null>(key);
+  if (hit !== undefined) return hit;
+  let usd: number | null = null;
+  try {
+    const [res, price] = await Promise.all([
+      serverRpc.call<{ value: { account: { data: { parsed: { info: { tokenAmount: { uiAmount: number | null } } } } } }[] }>("getTokenAccountsByOwner", [wallet, { mint: MINT }, { encoding: "jsonParsed" }]),
+      karmaPriceUsd(),
+    ]);
+    const bal = res.value.reduce((a, x) => a + (x.account.data.parsed.info.tokenAmount.uiAmount ?? 0), 0);
+    usd = price === null ? null : bal * price;
+  } catch {}
+  await serverCache.set(key, usd, 300);
+  return usd;
+}
+
 interface TokenBal { owner?: string; mint: string; uiTokenAmount: { uiAmount: number | null } }
 interface ParsedTx {
   meta: { err: unknown; preTokenBalances?: TokenBal[]; postTokenBalances?: TokenBal[] } | null;
