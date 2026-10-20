@@ -48,6 +48,7 @@ interface DevSummary {
   is_dev: boolean | null;
   launches?: number;
   capped?: boolean;
+  remembered?: number;
   settled?: number;
   dumps?: number;
   bought?: number;
@@ -164,7 +165,7 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
 }
 
 export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: boolean }) {
-  const [callers, setCallers] = useState<{ total: number; callers: Caller[]; capped?: boolean } | null | "error">(null);
+  const [callers, setCallers] = useState<{ total: number; callers: Caller[]; capped?: boolean; remembered?: number } | null | "error">(null);
   // The launch-block read is Solana's (slot 0 buyers, Jito tips); an EVM coin's dev card sits in the scan below.
   const [launch, setLaunch] = useState<Launch | null>(evm ? { available: false, reason: "launch block read is Solana-only for now" } : null);
   const [showAll, setShowAll] = useState(false);
@@ -290,7 +291,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
                 {bad.length ? `${bad.length} graded caller${bad.length === 1 ? "" : "s"} below C, none among the latest ten.` : "No D or F caller among the ones we've graded."}
               </p>
             ) : null}
-            <ul className="divide-y divide-white/10">
+            <ul className={`divide-y divide-white/10 ${showAll && list.length > 12 ? "max-h-[32rem] overflow-y-auto pr-1" : ""}`}>
               {shown.map((c, i) => (
                 <li key={c.wallet} className="flex items-baseline gap-3 py-1.5 text-xs">
                   <span className="w-5 shrink-0 tnum text-zinc-600">{i + 1}</span>
@@ -309,17 +310,21 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
                   <span className="w-28 shrink-0 whitespace-nowrap text-right tnum text-zinc-400">
                     {mult(c.multiple)} <span className="text-zinc-600">pk {mult(c.max_multiple)}</span>
                   </span>
+                  {showAll && c.thesis ? <span className="sr-only">{c.thesis}</span> : null}
                 </li>
               ))}
             </ul>
             {list.length > shown.length ? (
               <button onClick={() => setShowAll(true)} className="mt-1 text-xs text-zinc-500 underline hover:text-zinc-300">
-                show all {list.length}
+                scroll the whole callout history ({list.length})
               </button>
             ) : null}
             <p className="mt-2 text-[11px] text-zinc-600">
               Newest first. When they called (after launch on a fresh coin, how long ago on an older one) and market cap at the
-              call; now and peak as a multiple of the call price.{callers.capped ? " pump.fun lists only a coin's first 100 callouts; later callers come from the callers Karma has on file." : ""}
+              call; now and peak as a multiple of the call price.
+              {callers.capped
+                ? ` pump.fun shows only a coin's top 100 callouts; Karma keeps every one it has seen${callers.remembered ? ` (${callers.remembered} more remembered here)` : ""}, plus the calls of callers it has on file.`
+                : ""}
             </p>
           </>
         )}

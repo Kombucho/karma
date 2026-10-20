@@ -47,7 +47,8 @@
     "pump-crews": "tsx scripts/pump-crews.ts",
     "co-crews": "tsx scripts/co-crews.ts",
     "relations": "tsx scripts/relations.ts",
-    "harvest-gmgn-x": "tsx scripts/harvest-gmgn-x.ts"
+    "harvest-gmgn-x": "tsx scripts/harvest-gmgn-x.ts",
+    "refresh-callers": "tsx scripts/refresh-callers.ts"
   },
   "dependencies": {
     "@solana/kit": "^8.3.0",

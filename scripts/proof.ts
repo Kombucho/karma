@@ -47,14 +47,16 @@ const SERVICES = new Set<string>(
 );
 const cache = new FileCache();
 
-async function symbolOf(mint: string): Promise<string | null> {
-  const key = `pump_symbol:${mint}`;
-  const hit = await cache.get<string | null>(key);
-  if (hit !== null && hit !== undefined) return hit || null;
+/** The coin's ticker and name, from pump.fun's record (cached; "" = looked up, none). */
+async function coinOf(mint: string): Promise<{ symbol: string | null; name: string | null }> {
+  const key = `pump_coin_name:${mint}`;
+  const hit = await cache.get<{ symbol: string | null; name: string | null }>(key);
+  if (hit) return hit;
   const res = await pumpFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`).catch(() => null);
-  const j = res?.ok ? ((await res.json().catch(() => null)) as { symbol?: string } | null) : null;
-  await cache.set(key, j?.symbol ?? "");
-  return j?.symbol ?? null;
+  const j = res?.ok ? ((await res.json().catch(() => null)) as { symbol?: string; name?: string } | null) : null;
+  const out = { symbol: j?.symbol ?? null, name: j?.name ?? null };
+  if (res?.ok) await cache.set(key, out);
+  return out;
 }
 
 async function crews() {
@@ -95,7 +97,7 @@ async function crews() {
         return s ? [{ wallet: w, pct: s.pct ?? null, exited_s: s.exited_s ?? null, sig: s.sig ?? null }] : [];
       });
       const any = members.map((w) => launchesOf.get(w)!.get(mint)).find(Boolean)!;
-      launches.push({ mint, symbol: await symbolOf(mint), at: any.at, slot: any.slot ?? null, dev: any.with ?? null, wallets: rows });
+      launches.push({ mint, ...(await coinOf(mint)), at: any.at, slot: any.slot ?? null, dev: any.with ?? null, wallets: rows });
     }
     launches.sort((a, b) => b.at - a.at);
     const devs = new Set(launches.map((l) => l.dev).filter(Boolean)).size;
@@ -141,7 +143,7 @@ async function purses() {
     }
     const launches = [];
     for (const [mint, ss] of byMint) {
-      launches.push({ mint, symbol: await symbolOf(mint), at: ss[0].at, slot: ss[0].slot ?? null, buyers: ss.map((x) => ({ wallet: x.with ?? "", sol: x.sol ?? null })) });
+      launches.push({ mint, ...(await coinOf(mint)), at: ss[0].at, slot: ss[0].slot ?? null, buyers: ss.map((x) => ({ wallet: x.with ?? "", sol: x.sol ?? null })) });
     }
     launches.sort((a, b) => b.at - a.at);
     out.push({ funder, launches, wallets_seeded: new Set(seeded.map((s) => s.with)).size });

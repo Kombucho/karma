@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 interface CrewLaunch {
   mint: string;
   symbol: string | null;
+  name?: string | null;
   at: number;
   slot: number | null;
   dev: string | null;
@@ -27,7 +28,7 @@ interface Crew { wallets: string[]; launches: CrewLaunch[]; devs: number; devs_i
 interface Run { mint: string; symbol: string | null; call_at: number; buy_at: number; buy_sig: string; sell_sig: string; sol_in: number; sol_out: number }
 interface Candidate { wallet: string; hits: number; of: number; sol_out: number; tier?: "seen" | "pattern" | "proven"; proof: { kind: "funded_by_caller" | "shared_tx" | null; sig: string | null }; runs: Run[] }
 interface SideCaller { caller: string; handle: string | null; followers: number | null; grade: string | null; calls_read: number; candidates: Candidate[]; crews?: string[][] }
-interface Purse { funder: string; wallets_seeded: number; launches: Array<{ mint: string; symbol: string | null; at: number; slot: number | null; buyers: Array<{ wallet: string; sol: number | null }> }> }
+interface Purse { funder: string; wallets_seeded: number; launches: Array<{ mint: string; symbol: string | null; name?: string | null; at: number; slot: number | null; buyers: Array<{ wallet: string; sol: number | null }> }> }
 interface Proof {
   generated_at: string;
   purses?: Purse[];
@@ -122,9 +123,7 @@ export default function ProofPage() {
               <ul className="mt-2 space-y-1 text-xs text-zinc-400">
                 {c.launches.slice(0, 8).map((l) => (
                   <li key={l.mint} className="flex flex-wrap items-baseline gap-x-2">
-                    <Link href={`/coin/${l.mint}`} className="text-zinc-200 hover:underline">
-                      {l.symbol ? `$${l.symbol}` : short(l.mint)}
-                    </Link>
+                    <CoinLink mint={l.mint} symbol={l.symbol} name={l.name} />
                     <span className="text-zinc-600">{day(l.at)}</span>
                     {l.slot ? (
                       <a href={`https://solscan.io/block/${l.slot}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">
@@ -167,9 +166,7 @@ export default function ProofPage() {
                 <ul className="mt-1 space-y-0.5">
                   {x.launches.slice(0, 6).map((l) => (
                     <li key={l.mint} className="flex flex-wrap items-baseline gap-x-2">
-                      <Link href={`/coin/${l.mint}`} className="text-zinc-200 hover:underline">
-                        {l.symbol ? `$${l.symbol}` : short(l.mint)}
-                      </Link>
+                      <CoinLink mint={l.mint} symbol={l.symbol} name={l.name} />
                       <span className="text-zinc-600">{day(l.at)}</span>
                       {l.slot ? (
                         <a href={`https://solscan.io/block/${l.slot}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2">
@@ -248,9 +245,7 @@ export default function ProofPage() {
                     <ul className="mt-1 space-y-0.5 pl-3">
                       {x.runs.slice(0, 6).map((r) => (
                         <li key={r.mint}>
-                          <Link href={`/coin/${r.mint}`} className="text-zinc-200 hover:underline">
-                            {r.symbol ? `$${r.symbol}` : short(r.mint)}
-                          </Link>{" "}
+                          <CoinLink mint={r.mint} symbol={r.symbol} />{" "}
                           call {day(r.call_at)} {hm(r.call_at)} · <Tx sig={r.buy_sig}>bought</Tx> {Math.round((r.call_at - r.buy_at) / 60)}m before ·{" "}
                           <Tx sig={r.sell_sig}>sold</Tx> {r.sol_out.toFixed(2)} SOL after
                         </li>
@@ -526,3 +521,16 @@ function Big({ v, k }: { v: string; k: string }) {
     </div>
   );
 }
+
+/** A coin by name, linking to its scan (a coin read: free for $KARMA holders, the daily allowance or a credit for others). */
+function CoinLink({ mint, symbol, name }: { mint: string; symbol: string | null; name?: string | null }) {
+  const label = symbol ? `$${symbol}` : `${mint.slice(0, 4)}…${mint.slice(-4)}`;
+  return (
+    <Link href={`/coin/${mint}`} className="text-zinc-200 underline decoration-dotted underline-offset-2 hover:text-zinc-100" title="open the coin scan">
+      {label}
+      {name && name.toLowerCase() !== (symbol ?? "").toLowerCase() ? <span className="text-zinc-500"> {name}</span> : null}
+      <span className="text-zinc-500"> ↗</span>
+    </Link>
+  );
+}
+

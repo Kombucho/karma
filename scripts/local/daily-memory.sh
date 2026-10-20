@@ -8,7 +8,8 @@
 #   2. /proof rebuilt from wallet memory
 #   3. crews across coins rebuilt from every stored scan and memory
 #   4. pump.fun X links: 400 more profiles of the follow-graph crawl (resumes from .cache, re-reads 30d-old ones)
-#   5. relationships between wallets: the lead-up rounds (no prices, the edges don't need them) over the hunt's cached
+#   5. callers re-read: the 40 most overdue graded callers (new calls, open calls now settled)
+#   5b. relationships between wallets: the lead-up rounds (no prices, the edges don't need them) over the hunt's cached
 #      trades, then every rel: row rebuilt (scripts/relations.ts; refuses to shrink by half). Lives in the store, not seed/
 #   6. X links from GMGN's OpenAPI: wallets whose owner bound an X account on GMGN (seed/gmgn_x.json)
 #   7. seed/ results committed and pushed to main (Vercel redeploys)
@@ -31,6 +32,9 @@ caffeinate -i npm run -s side-wallets || echo "side-wallets failed (continuing)"
 npm run -s proof || echo "proof failed (continuing)"
 npm run -s co-crews || echo "co-crews failed (continuing)"
 PUMPX_MAX=400 caffeinate -i npm run -s harvest-pump-x || echo "harvest-pump-x failed (continuing)"
+# Callers keep calling after they're graded and open calls settle a day later: re-read the most overdue (settled
+# calls reused, only new and open ones priced) so grades, the board and the lead-up read current records.
+REFRESH_MAX=40 REFRESH_MINUTES=60 caffeinate -i npm run -s refresh-callers || echo "refresh-callers failed (continuing)"
 { npx tsx scripts/lead-up.ts --no-price && caffeinate -i npm run -s relations; } || echo "relations failed (continuing)"
 # X links from GMGN's OpenAPI (needs GMGN_API_KEY in the clone's .env.local): pump.fun refuses its follow graph since Oct 2026.
 GMGNX_MAX=1500 caffeinate -i npm run -s harvest-gmgn-x || echo "harvest-gmgn-x failed (continuing)"
