@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Explain from "./Explain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLoading } from "./loading-dock";
 
@@ -86,6 +87,7 @@ function Box({ title, aside, tone, children }: { title: string; aside?: string; 
         <p className={`silk text-[10px] tracking-[0.1em] ${head}`}>{title}</p>
         {aside ? <span className="silk text-right text-[9px] tracking-[0.08em] text-zinc-500">{aside}</span> : null}
       </div>
+      <Explain title={title} />
       {children}
     </div>
   );
@@ -121,38 +123,38 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   const old = launchedAt !== null && Date.now() / 1000 - launchedAt > DAY_S;
   const t = dev?.is_dev ? dev.trust : null;
   const why = (v: string) => v.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
-  if (t?.grade === "F") flags.push({ level: "danger", text: `dev graded F: ${why(t.verdict)}` });
-  else if (t?.grade === "D") flags.push({ level: "careful", text: `dev graded D: ${why(t.verdict)}` });
-  else if (t) flags.push({ level: "ok", text: `dev graded ${t.grade} over ${dev!.launches} launch${dev!.launches === 1 ? "" : "es"}` });
+  if (t?.grade === "F") flags.push({ level: "danger", text: `the dev who launched it has a bad record (graded F): ${why(t.verdict)}` });
+  else if (t?.grade === "D") flags.push({ level: "careful", text: `the dev who launched it has a weak record (graded D): ${why(t.verdict)}` });
+  else if (t) flags.push({ level: "ok", text: `the dev has a ${t.grade} record over ${dev!.launches} launch${dev!.launches === 1 ? "" : "es"}` });
 
   const sc = launch?.available ? launch.score : undefined;
   const insiders = launch?.others_pct ?? 0;
   // DANGER on the launch alone takes a bundle by the Dev Karma bar: other wallets ending block 0 with ≥20%.
   const atLaunch = old ? "at launch, " : "";
-  if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: old ? "careful" : "danger", text: `${atLaunch}${insiders.toFixed(0)}% held by other wallets out of the creation block` });
-  else if (sc && sc.points >= 25) flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}launch block scores ${sc.points}/${sc.evaluated_max} on bundle signals${insiders ? ` (${insiders.toFixed(0)}% to other wallets)` : ""}` });
-  else if (sc) flags.push({ level: "ok", text: "clean launch block" });
+  if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: old ? "careful" : "danger", text: `${atLaunch}other wallets grabbed ${insiders.toFixed(0)}% of the coin the instant it launched, alongside the dev` });
+  else if (sc && sc.points >= 25) flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}the launch shows signs of insiders buying with the dev${insiders ? ` (${insiders.toFixed(0)}% to other wallets)` : ""}` });
+  else if (sc) flags.push({ level: "ok", text: "clean launch: nobody but the dev bought in the first instant" });
 
   // Who holds it now, from the coin's last holder scan (Karma's memory on each top holder).
   if (holders?.available && holders.bad_pct !== undefined) {
     const worst = (holders.bad ?? []).slice().sort((a, b) => b.pct - a.pct)[0];
     const who = worst ? ` (biggest: ${worst.handle ? `@${worst.handle}` : `${worst.wallet.slice(0, 4)}…`} ${worst.pct.toFixed(1)}%, ${worst.tags[0]})` : "";
-    if (holders.bad_pct >= 20) flags.push({ level: "danger", text: `${holders.bad_pct.toFixed(0)}% of supply sits with wallets that have a bad record${who}` });
-    else if (holders.bad_pct >= 8) flags.push({ level: "careful", text: `${holders.bad_pct.toFixed(0)}% of supply sits with wallets that have a bad record${who}` });
-    else if ((holders.good_pct ?? 0) >= 10) flags.push({ level: "ok", text: `${(holders.good_pct ?? 0).toFixed(0)}% of supply with graded-clean wallets, ${holders.bad_pct.toFixed(0)}% with bad ones` });
+    if (holders.bad_pct >= 20) flags.push({ level: "danger", text: `${holders.bad_pct.toFixed(0)}% of the coin is held by wallets with a bad record, who could dump on you${who}` });
+    else if (holders.bad_pct >= 8) flags.push({ level: "careful", text: `${holders.bad_pct.toFixed(0)}% of the coin is held by wallets with a bad record${who}` });
+    else if ((holders.good_pct ?? 0) >= 10) flags.push({ level: "ok", text: `${(holders.good_pct ?? 0).toFixed(0)}% of the coin is held by wallets with a good record, ${holders.bad_pct.toFixed(0)}% by bad ones` });
   }
 
   // Wallet memory: block-0 buyers that bundled other launches before are a recycled crew, not a crowd.
   const crew = launch?.crew ?? [];
-  if (crew.length) flags.push({ level: "danger", text: `${crew[0].shared.length} block-0 buyers bundled ${crew.length} other launch${crew.length === 1 ? "" : "es"} together before: a recycled crew` });
+  if (crew.length) flags.push({ level: "danger", text: `the wallets that bought at launch are a known crew: ${crew[0].shared.length} of them bought ${crew.length} other launch${crew.length === 1 ? "" : "es"} together before` });
 
   // Newest first: who is pushing the coin now. On a fresh coin these are also the first callers.
   const lastTen = list.slice(0, 10);
   const lateBad = lastTen.filter((c) => c.grade === "D" || c.grade === "F").length;
   const lateGraded = lastTen.filter((c) => c.grade).length;
-  if (lateBad >= 2) flags.push({ level: "danger", text: `${lateBad} of the latest ${lastTen.length} callers grade D or F` });
-  else if (lateBad === 1) flags.push({ level: "careful", text: `1 of the latest ${lastTen.length} callers grades D or F` });
-  else if (lateGraded) flags.push({ level: "ok", text: `${lateGraded} recent caller${lateGraded === 1 ? "" : "s"} graded, none D or F` });
+  if (lateBad >= 2) flags.push({ level: "danger", text: `${lateBad} of the ${lastTen.length} latest people pushing it have a record of selling on their followers (graded D or F)` });
+  else if (lateBad === 1) flags.push({ level: "careful", text: `1 of the ${lastTen.length} latest people pushing it has a record of selling on their followers (graded D or F)` });
+  else if (lateGraded) flags.push({ level: "ok", text: `${lateGraded} of the latest people pushing it ${lateGraded === 1 ? "has" : "have"} a record, none of them bad` });
 
   const danger = flags.filter((f) => f.level === "danger").length;
   const careful = flags.filter((f) => f.level === "careful").length;
@@ -251,11 +253,25 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   const devPending = !!devWallet && dev === null;
   const v = verdictOf(dev, devPending || (launch === null), launch, list, callers === null, holders);
   const vs = VERDICT_STYLE[v.level];
+  // Once the read is finished, log it (the server keeps it only if it changed) and show how the verdict moved.
+  const [history, setHistory] = useState<VerdictEntry[]>([]);
+  const logged = useRef(false);
+  const flagsKey = JSON.stringify(v.flags);
+  useEffect(() => {
+    if (v.pending || v.level === "reading" || logged.current) return;
+    logged.current = true;
+    fetch(`/api/coin/${mint}/verdicts`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ level: v.level, flags: v.flags }) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { history?: VerdictEntry[] } | null) => j?.history && setHistory(j.history))
+      .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [v.pending, v.level, flagsKey, mint]);
 
   return (
     <div className="mb-5 overflow-hidden border-2 border-foreground bg-white/[0.02]">
       <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`}>
         <p className={`silk text-2xl font-bold tracking-[0.04em] ${vs.tone}`}>{vs.word}</p>
+        {lead(v.level, v.flags) ? <p className="mt-1 text-sm text-zinc-200">{lead(v.level, v.flags)}</p> : null}
         {v.flags.length ? (
           <ul className="mt-1 space-y-0.5 text-sm">
             {v.flags.map((f) => (
@@ -268,6 +284,10 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
           <p className="mt-1 text-sm text-zinc-500">{v.pending ? "reading the dev, the launch block and the callers…" : "no dev record, launch check or graded callers for this coin."}</p>
         )}
         {v.pending && v.flags.length ? <p className="mt-1 text-[11px] text-zinc-500">still reading…</p> : null}
+        <VerdictTrail history={history} />
+        <p className="mt-2 text-[11px] text-zinc-500">
+          New to this? <Link href="/glossary" className="underline decoration-dotted hover:text-zinc-300">every word on this page, in plain language</Link>.
+        </p>
       </div>
       <Box
         title="WHO CALLED IT"
@@ -423,3 +443,49 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
     </div>
   );
 }
+
+type VerdictEntry = { t: number; level: string; flags: Array<{ level: string; text: string }> };
+const WORD: Record<string, string> = { danger: "DANGER", careful: "CAREFUL", ok: "NO RED FLAGS", partial: "PARTLY READ", unknown: "NO RECORD" };
+
+/** One sentence a newcomer can act on, from the verdict's reasons. */
+function lead(level: string, flags: Array<{ level: Level; text: string }>): string | null {
+  const bad = flags.filter((f) => f.level === "danger").length;
+  const watch = flags.filter((f) => f.level === "careful").length;
+  if (level === "danger") return bad + watch > 1 ? `Real risks here: ${bad + watch} things on record say be careful with this coin.` : "Real risk here: read the reason below before you buy.";
+  if (level === "careful") return "Mostly fine, but one thing on record is worth watching.";
+  if (level === "ok") return "Nothing on record against it so far. Not a guarantee: it means no red flags in what Karma can see on the chain.";
+  return null;
+}
+
+const ago = (t: number) => {
+  const s = Math.floor(Date.now() / 1000) - t;
+  return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`;
+};
+
+/** How the verdict moved since earlier reads: each change, with the reasons that appeared or went away. */
+function VerdictTrail({ history }: { history: VerdictEntry[] }) {
+  if (history.length < 2) return null;
+  const changes = history.slice(1).map((e, i) => {
+    const prev = history[i];
+    const before = new Set(prev.flags.map((f) => f.text));
+    const now = new Set(e.flags.map((f) => f.text));
+    return { e, prev, added: e.flags.filter((f) => !before.has(f.text) && f.level !== "ok"), gone: prev.flags.filter((f) => !now.has(f.text) && f.level !== "ok") };
+  }).filter((c) => c.e.level !== c.prev.level || c.added.length || c.gone.length).reverse().slice(0, 4);
+  if (!changes.length) return null;
+  return (
+    <div className="mt-3 border-t border-white/10 pt-2">
+      <p className="silk text-[9px] tracking-[0.1em] text-zinc-500">HOW THIS READ CHANGED</p>
+      <ul className="mt-1 space-y-1 text-xs text-zinc-400">
+        {changes.map(({ e, prev, added, gone }) => (
+          <li key={e.t}>
+            <span className="text-zinc-500">{ago(e.t)}</span> · {WORD[prev.level] ?? prev.level} → <span className="text-zinc-200">{WORD[e.level] ?? e.level}</span>
+            {added.map((f) => <span key={`a${f.text}`} className="block pl-3 text-amber-300/90">+ {f.text}</span>)}
+            {gone.map((f) => <span key={`g${f.text}`} className="block pl-3 text-zinc-500">− no longer: {f.text}</span>)}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-[11px] text-zinc-600">first read {ago(history[0].t)} said {WORD[history[0].level] ?? history[0].level}. A coin&apos;s read moves as new callers and holders arrive.</p>
+    </div>
+  );
+}
+

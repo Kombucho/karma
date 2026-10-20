@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Explain from "./Explain";
 import { useEffect, useState } from "react";
 import type { CoinNow as Now } from "@/lib/karma/coin-now";
 import { useLoading } from "./loading-dock";
@@ -276,6 +277,7 @@ function Box({ title, aside, tone, children }: { title: string; aside?: string; 
         <p className={`silk text-[10px] tracking-[0.1em] ${tone === "warn" ? "text-amber-400" : "text-zinc-500"}`}>{title}</p>
         {aside ? <span className="silk text-right text-[9px] tracking-[0.08em] text-zinc-500">{aside}</span> : null}
       </div>
+      <Explain title={title} />
       {children}
     </div>
   );

@@ -68,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <nav className="silk mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[10px] tracking-[0.1em] uppercase">
                 <Link href="/" className="underline underline-offset-[3px]">check a wallet</Link>
                 <Link href="/methodology" className="underline underline-offset-[3px]">how it grades</Link>
+                <Link href="/glossary" className="underline underline-offset-[3px]">glossary</Link>
                 <Link href="/leaderboard" className="underline underline-offset-[3px]">the board</Link>
                 <Link href="/devs" className="underline underline-offset-[3px]">the devs</Link>
                 <Link href="/trenches" className="underline underline-offset-[3px]">the trenches</Link>

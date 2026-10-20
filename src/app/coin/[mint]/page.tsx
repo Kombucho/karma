@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Explain from "./Explain";
 import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
 import { scanCoinLive } from "@/lib/karma/engine/coin-live";
 import Link from "next/link";
@@ -520,6 +521,7 @@ function Panel({ title, aside, tone, children }: { title: string; aside?: string
         <p className={`silk text-[10px] tracking-[0.1em] ${head}`}>{title}</p>
         {aside ? <span className="silk text-right text-[9px] tracking-[0.08em] text-zinc-500">{aside}</span> : null}
       </div>
+      <Explain title={title} />
       {children}
     </div>
   );
