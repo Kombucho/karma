@@ -401,16 +401,55 @@ export async function walletFunder(rpc: SolanaRpc, wallet: string, cache: KV): P
     await cache.set(key, none); // resolved: old/unknowable, don't probe again
     return none;
   }
+  const out = await funderOfFirstTx(rpc, wallet, sig, cache);
+  if (out) await cache.set(key, out);
+  return out ?? none;
+}
 
+/**
+ * The same funder for a busy wallet: pages its signatures back to the very first one (walletFunder stops at one
+ * page, which is right for spotting fresh Sybils and blind for traders). Older pages never change, so each is
+ * cached for good; `maxPages` × 1,000 signatures bounds the walk. Null funder when the history runs deeper.
+ */
+export async function walletFunderDeep(
+  rpc: SolanaRpc,
+  wallet: string,
+  cache: KV,
+  maxPages = 40,
+): Promise<{ funder: string | null; funded_sol: number; pages: number; first_sig: string | null }> {
+  const key = `funder_deep:${wallet}`;
+  const hit = await cache.get<{ funder: string | null; funded_sol: number; pages: number; first_sig: string | null }>(key);
+  if (hit) return hit;
+  let before: string | undefined;
+  let oldest: string | null = null;
+  let pages = 0;
+  for (; pages < maxPages; pages++) {
+    const pageKey = before ? `sigs_before:${wallet}:${before}` : null;
+    const page = (pageKey ? await cache.get<Array<{ signature: string }>>(pageKey) : undefined) ?? (await rpc.getSignatures(wallet, before, 1000));
+    if (pageKey && page.length) await cache.set(pageKey, page.map((s) => ({ signature: s.signature })));
+    if (!page.length) break;
+    oldest = page[page.length - 1].signature;
+    if (page.length < 1000) { pages++; before = undefined; break; }
+    before = oldest;
+  }
+  // Still a full page at the cap: the first transaction is deeper than we walked.
+  if (before) return { funder: null, funded_sol: 0, pages, first_sig: null };
+  const f = oldest ? await funderOfFirstTx(rpc, wallet, oldest, cache) : null;
+  if (oldest && !f) return { funder: null, funded_sol: 0, pages, first_sig: oldest }; // transient: retry next time
+  const out = { funder: f?.funder ?? null, funded_sol: f?.funded_sol ?? 0, pages, first_sig: oldest };
+  await cache.set(key, out);
+  return out;
+}
+
+/** Who paid into `wallet` in its first transaction `sig`. Null on a transient read miss. */
+async function funderOfFirstTx(rpc: SolanaRpc, wallet: string, sig: string, cache: KV): Promise<{ funder: string | null; funded_sol: number } | null> {
+  const none = { funder: null, funded_sol: 0 };
   const tx = await txBalances(rpc, sig, cache).catch(() => null);
-  if (!tx) return none; // transient miss — leave uncached so it retries
+  if (!tx) return null;
 
   const keys = tx.keys;
   const wIdx = keys.indexOf(wallet);
-  if (wIdx < 0) {
-    await cache.set(key, none);
-    return none;
-  }
+  if (wIdx < 0) return none;
   const received = (tx.post[wIdx] - tx.pre[wIdx]) / 1e9;
 
   // Fee payer funds the account in the normal case; if the wallet paid its own fee, fall back to
@@ -427,9 +466,7 @@ export async function walletFunder(rpc: SolanaRpc, wallet: string, cache: KV): P
     funder = idx >= 0 ? keys[idx] : null;
   }
 
-  const out = { funder, funded_sol: received };
-  await cache.set(key, out);
-  return out;
+  return { funder, funded_sol: received };
 }
 
 /** The shared exchange/faucet gate, with this scan's thresholds. */
