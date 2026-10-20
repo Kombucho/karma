@@ -33,6 +33,16 @@ async function put(key: string, v: unknown): Promise<void> {
   if (error) throw new Error(`credits write failed: ${error.message}`);
 }
 
+/** Writes `key` only if it doesn't exist yet. False when another writer got there first. */
+async function lock(key: string, v: unknown): Promise<boolean> {
+  const c = db();
+  if (!c) throw new Error("credits: no store configured");
+  const { error } = await c.from("wallet_facts").insert({ key, v, exp: null, updated_at: new Date().toISOString() });
+  if (!error) return true;
+  if (error.code === "23505") return false; // unique violation: already claimed
+  throw new Error(`credits write failed: ${error.message}`);
+}
+
 export async function creditsOf(wallet: string): Promise<number> {
   return (await get<Balance>(`credits:${wallet}`).catch(() => null))?.credits ?? 0;
 }
@@ -101,7 +111,9 @@ export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ 
       const karma = Math.min(sent, got);
       const usd = karma * price;
       const credits = Math.floor(usd / CREDIT_USD);
-      await put(`paid:${s.signature}`, { wallet, karma, usd, credits, price, at: tx.blockTime });
+      // Insert, never upsert: the row's primary key is the claim lock. Two claims racing on one transfer (a double
+      // click, a script) both get here, and only the insert that lands first may credit.
+      if (!(await lock(`paid:${s.signature}`, { wallet, karma, usd, credits, price, at: tx.blockTime }))) continue;
       if (credits > 0) await add(wallet, credits);
       claimed.push({ sig: s.signature, karma, usd, credits });
     }
