@@ -40,7 +40,8 @@ export async function generateMetadata({
   const who = report?.handle ? `@${report.handle}` : shortWallet(wallet);
   const t = report?.trust;
   const title = t ? `${who} — Karma ${t.karma}/100, grade ${t.grade} (${GRADE_STYLE[t.grade].title})` : `${who} — Karma`;
-  return { title, description: t?.verdict ?? "On-chain reputation for Solana callers." };
+  // Only graded callers belong in search; a wallet with no grade is a page nobody searches for.
+  return { title, description: t?.verdict ?? "On-chain reputation for Solana callers.", ...(t ? {} : { robots: { index: false, follow: false } }) };
 }
 
 export default async function CardPage({
