@@ -67,7 +67,11 @@ export interface TxBalances {
   pre: number[];
   post: number[];
   t: number | null;
+  /** Only System and Compute Budget instructions at the top level: a plain SOL transfer. Absent on old cache entries. */
+  plain?: boolean;
 }
+
+const PLAIN_PROGRAMS = new Set(["11111111111111111111111111111111", "ComputeBudget111111111111111111111111111111"]);
 
 export function txBalances(rpc: SolanaRpc, sig: string, cache: KV): Promise<TxBalances | null> {
   return once(cache, `txbal:${sig}`, undefined, async () => {
@@ -76,13 +80,17 @@ export function txBalances(rpc: SolanaRpc, sig: string, cache: KV): Promise<TxBa
       const tx = await rpc
         .call<RpcTransaction | null>("getTransaction", [sig, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "finalized" }])
         .catch(() => null);
-      if (tx?.meta)
+      if (tx?.meta) {
+        const keys = tx.transaction.message.accountKeys.map((k) => (typeof k === "string" ? k : k.pubkey));
+        const ixs = tx.transaction.message.instructions;
         return {
-          keys: tx.transaction.message.accountKeys.map((k) => (typeof k === "string" ? k : k.pubkey)),
+          keys,
           pre: tx.meta.preBalances,
           post: tx.meta.postBalances,
           t: tx.blockTime,
+          plain: ixs ? ixs.every((ix) => PLAIN_PROGRAMS.has(keys[ix.programIdIndex])) : undefined,
         };
+      }
     }
     return null;
   });
@@ -102,6 +110,10 @@ export const NON_WALLET_ACCOUNTS = new Set([
 export function outboundOf(tx: TxBalances, from: string): { recipients: string[]; out_sol: number } {
   const fIdx = tx.keys.indexOf(from);
   if (fIdx < 0 || tx.post[fIdx] - tx.pre[fIdx] >= 0) return { recipients: [], out_sol: 0 };
+  // Plain transfers only, as on the Helius path: a program call pays escrows, fee vaults and fee-share parties,
+  // not wallets anyone funded (EVOLVE, 20 Oct 2026: a launchpad's fee wallet read as "seeded 28+ wallets" off its
+  // Streamflow locks and creator-fee splits; 1 of the 28 held the coin, at 0.001%).
+  if (tx.plain === false) return { recipients: [], out_sol: 0 };
   const recipients: string[] = [];
   for (let i = 0; i < tx.keys.length; i++) {
     if (i === fIdx || NON_WALLET_ACCOUNTS.has(tx.keys[i])) continue;
