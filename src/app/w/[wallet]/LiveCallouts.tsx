@@ -68,7 +68,7 @@ export default function LiveCallouts({ wallet, mode }: { wallet: string; mode: "
     state === "busy"
       ? "Callout reads are busy right now. Reload in a minute."
       : state === "gated"
-        ? "Out of fresh scans for today. Hold $KARMA to scan more."
+        ? "Out of free fresh scans for today. Get credits with $KARMA at /credits."
         : state === "error"
           ? "pump.fun didn't answer. Reload to try again."
           : null;

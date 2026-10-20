@@ -22,7 +22,7 @@ function view(a: Awaited<ReturnType<typeof resolveAccess>>) {
     tier: a.tier,
     daily: Number.isFinite(a.daily) ? a.daily : null,
     used: a.used,
-    holdingUsd: a.holdingUsd,
+    credits: a.credits,
   };
 }
 

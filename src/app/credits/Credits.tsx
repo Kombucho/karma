@@ -1,0 +1,129 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { signInWithWallet, signOut } from "@/lib/karma/client/wallet-signin";
+
+const PACKS = [5, 20, 50];
+
+/** Sign in, send $KARMA to the treasury, claim the credits, make an API key. */
+export default function Credits({
+  wallet, credits, price, creditUsd, treasury, mint,
+}: { wallet: string | null; credits: number; price: number | null; creditUsd: number; treasury: string; mint: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [key, setKey] = useState<string | null>(null);
+
+  const run = async (label: string, fn: () => Promise<void>) => {
+    setNote(null);
+    setBusy(label);
+    try {
+      await fn();
+    } catch (e) {
+      setNote((e as Error).message || "cancelled");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const post = async (action: string) => {
+    const r = await fetch("/api/credits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error ?? "failed");
+    return j;
+  };
+
+  const tokens = (usd: number) => (price ? Math.ceil(usd / price) : null);
+  const fmt = (n: number) => n.toLocaleString("en-US");
+
+  if (!treasury || !mint) return <p className="mt-8 text-sm text-zinc-500">payments open soon.</p>;
+
+  return (
+    <div className="mt-8 space-y-6">
+      <section className="border-2 border-foreground px-5 py-4">
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">1 · SIGN IN</p>
+        {wallet ? (
+          <p className="mt-2 text-sm text-zinc-300">
+            signed in as <span className="font-mono">{wallet.slice(0, 4)}…{wallet.slice(-4)}</span> ·{" "}
+            <span className="font-semibold">{fmt(credits)} credit{credits === 1 ? "" : "s"}</span> ·{" "}
+            <button onClick={() => run("out", async () => { await signOut(); router.refresh(); })} className="cursor-pointer text-xs underline">sign out</button>
+          </p>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-zinc-400">sign a message with the wallet you&apos;ll pay from. no transaction, no fees.</p>
+            <button onClick={() => run("in", async () => { await signInWithWallet(); router.refresh(); })} disabled={!!busy} className="stamp mt-3 cursor-pointer disabled:opacity-50">
+              {busy === "in" ? "CHECK YOUR WALLET…" : "SIGN IN"}
+            </button>
+          </>
+        )}
+      </section>
+
+      <section className="border-2 border-foreground px-5 py-4">
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">2 · SEND $KARMA</p>
+        <p className="mt-2 text-sm text-zinc-400">
+          from that wallet, send $KARMA to the Karma treasury. any amount works: every ${creditUsd.toFixed(2)} of $KARMA is one fresh scan
+          {price ? `, at today's price of $${price.toPrecision(2)} a token` : ""}.
+        </p>
+        <p className="mt-3 break-all font-mono text-xs text-zinc-200">{treasury}</p>
+        <button onClick={() => navigator.clipboard.writeText(treasury)} className="mt-1 cursor-pointer text-xs underline">copy address</button>
+        <ul className="mt-3 space-y-1 text-sm text-zinc-300">
+          {PACKS.map((usd) => {
+            const n = tokens(usd);
+            return (
+              <li key={usd}>
+                ${usd} → {fmt(Math.floor(usd / creditUsd))} scans
+                {n ? (
+                  <>
+                    {" "}· send {fmt(n)} $KARMA ·{" "}
+                    <a href={`solana:${treasury}?amount=${n}&spl-token=${mint}&label=Karma&message=${encodeURIComponent(`${Math.floor(usd / creditUsd)} Karma scan credits`)}`} className="underline">
+                      open in wallet
+                    </a>
+                  </>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-3 text-xs text-zinc-500">
+          no $KARMA yet?{" "}
+          <a href={`https://pump.fun/coin/${mint}`} target="_blank" rel="noopener noreferrer" className="underline">buy it on pump.fun</a>.
+        </p>
+      </section>
+
+      <section className="border-2 border-foreground px-5 py-4">
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">3 · CLAIM</p>
+        <p className="mt-2 text-sm text-zinc-400">once the transfer confirms, Karma reads it off the chain and adds the credits to your wallet. each transfer counts once.</p>
+        <button
+          onClick={() =>
+            run("claim", async () => {
+              const j = await post("claim");
+              setNote(j.claimed.length ? `found ${j.claimed.length} payment${j.claimed.length === 1 ? "" : "s"}: +${fmt(j.claimed.reduce((a: number, c: { credits: number }) => a + c.credits, 0))} credits, ${fmt(j.credits)} now.` : "no new payment from this wallet yet. give it a minute after sending.");
+              router.refresh();
+            })
+          }
+          disabled={!wallet || !!busy}
+          className="stamp-red mt-3 cursor-pointer disabled:opacity-50"
+        >
+          {busy === "claim" ? "READING THE CHAIN…" : "I'VE SENT IT, CLAIM"}
+        </button>
+      </section>
+
+      <section className="border-2 border-foreground px-5 py-4">
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">4 · API KEY (OPTIONAL)</p>
+        <p className="mt-2 text-sm text-zinc-400">
+          a key spends this wallet&apos;s credits: one per fresh scan, nothing for a scan someone ran in the last 30 minutes.
+        </p>
+        <pre className="mt-2 overflow-x-auto text-xs text-zinc-300">curl -H &quot;Authorization: Bearer $KEY&quot; https://karmawtf.app/api/coin/&lt;mint&gt;</pre>
+        {key ? (
+          <p className="mt-3 break-all font-mono text-xs text-emerald-400">{key}<br /><span className="text-zinc-500">copy it now, it isn&apos;t shown again.</span></p>
+        ) : (
+          <button onClick={() => run("key", async () => setKey((await post("key")).key))} disabled={!wallet || credits <= 0 || !!busy} className="stamp mt-3 cursor-pointer disabled:opacity-50">
+            {busy === "key" ? "…" : "MAKE A KEY"}
+          </button>
+        )}
+      </section>
+      {note ? <p className="text-sm text-zinc-300">{note}</p> : null}
+    </div>
+  );
+}

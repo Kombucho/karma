@@ -4,6 +4,7 @@ import { UNPRICED_NOTE, needsRescore, scoreCallouts, type Scored } from "@/lib/k
 import { putStoredCallerReport } from "@/lib/karma/caller-store";
 import type { PumpIdentity } from "@/lib/karma/sources/pump-profile";
 import { SESSION_COOKIE, canFreshScan, clientIp, recordFreshScan, resolveAccess } from "@/lib/karma/access";
+import { botSubject } from "@/lib/karma/credits";
 import { FactCache } from "@/lib/karma/fact-cache";
 import { withBudget } from "@/lib/karma/http";
 import { allow, tooMany } from "@/lib/karma/throttle";
@@ -32,11 +33,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
   // Only scoring is budgeted: answering "already fresh" costs nothing upstream.
   if (!allow("callouts", req, 8, 60)) return tooMany();
 
-  // A wallet nobody has looked at before is a fresh scan under the hold-to-scan gate (off unless KARMA_GATE=on).
+  // A wallet nobody has looked at before is a fresh scan under the scan gate (off unless KARMA_GATE=on).
   // Follow-up rounds and refreshes of a known wallet are free: they finish or update work already counted.
-  const access = current ? null : await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, clientIp(await headers()));
+  // Crawlers and scripts score new wallets out of their own small allowance, like coin scans.
+  const ip = clientIp(await headers());
+  const access = current ? null : await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip, null, botSubject(req.headers.get("user-agent") ?? "", ip));
   if (access && !canFreshScan(access)) {
-    return Response.json({ status: "gated", error: "out of fresh scans today — hold $KARMA to scan more", used: access.used, daily: access.daily }, { status: 402 });
+    return Response.json({ status: "gated", error: `out of free fresh scans today (${access.daily} a day): get credits with $KARMA at karmawtf.app/credits`, used: access.used, daily: access.daily }, { status: 402 });
   }
 
   try {

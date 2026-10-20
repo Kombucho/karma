@@ -29,10 +29,11 @@ import ScanTimer from "./ScanTimer";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
 import ChartReadPanel from "./ChartRead";
-import HoldToScan from "./HoldToScan";
+import Paywall from "./Paywall";
 import CoinIntel from "./CoinIntel";
 import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
-import { SESSION_COOKIE, TIERS, canFreshScan, clientIp, recordFreshScan, resolveAccess, type Access } from "@/lib/karma/access";
+import { SESSION_COOKIE, canFreshScan, clientIp, recordFreshScan, resolveAccess, type Access } from "@/lib/karma/access";
+import { CREDIT_USD, botSubject } from "@/lib/karma/credits";
 
 /** Chart health only makes sense once a coin has ~2 days of candles; below that it's sniper noise. */
 const CHART_MIN_AGE_S = 2 * 86400;
@@ -80,9 +81,10 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
     return stored.scan;
   }
 
-  // Hold-to-scan: only this cold path spends RPC, so only it counts against the daily allowance.
+  // Only this cold path spends RPC, so only it counts against the free allowance or credits.
   const [c, h] = await Promise.all([cookies(), headers()]);
-  const access = await resolveAccess(c.get(SESSION_COOKIE)?.value, clientIp(h));
+  // Crawlers and agents get a small allowance of their own, counted by family (20 Oct: ~960 crawler scans a day).
+  const access = await resolveAccess(c.get(SESSION_COOKIE)?.value, clientIp(h), null, botSubject(h.get("user-agent") ?? "", clientIp(h)));
   if (!canFreshScan(access)) return { blocked: access };
 
   const scan = await scanCoin(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
@@ -187,7 +189,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
     const a = got.blocked;
     return (
       <Shell bare={bare} mint={mint} name={null} symbol={null} logo={null}>
-        <HoldToScan used={a.used} daily={a.daily} wallet={a.wallet} holdingUsd={a.holdingUsd} tiers={TIERS.map((t) => ({ ...t }))} />
+        <Paywall used={a.used} daily={a.daily} wallet={a.wallet} price={CREDIT_USD} />
       </Shell>
     );
   }
