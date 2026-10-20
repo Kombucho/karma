@@ -183,7 +183,10 @@ export async function canRead(a: Access, mint: string, fresh: boolean): Promise<
 export async function chargeRead(a: Access, mint: string, fresh: boolean): Promise<void> {
   if (await paidToday(a, mint)) return;
   const d = readDecision(a, fresh);
-  if (d === "free" || d === "credit") await recordFreshScan(a);
+  // Owners and holders are re-checked on every read; a pass written for them would open the coin to anyone else on
+  // the same IP for the day.
+  if (d !== "free" && d !== "credit") return;
+  await recordFreshScan(a);
   const k = readKey(a, mint);
   await serverCache.set(k, 1, 86400);
   const c = db();
