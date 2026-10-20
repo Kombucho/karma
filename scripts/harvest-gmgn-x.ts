@@ -11,7 +11,7 @@
  *      on GMGN themselves. Unbound guesses are not kept.
  *   2. /v1/user/kol: GMGN's live KOL trade feed, each trade's maker with its X account; new KOL wallets join the queue.
  *
- * One wallet per wallet_stats call; the pace follows GMGN's X-RateLimit headers. State in .cache/gmgn-x.json, so a run
+ * One wallet per wallet_stats call, one call every 2 s (GMGN bans the IP after repeated limit hits); the first refusal ends the run. State in .cache/gmgn-x.json, so a run
  * picks up where the last stopped and re-reads a wallet after GMGNX_STALE_DAYS.
  */
 import { randomUUID } from "node:crypto";
@@ -45,24 +45,27 @@ function save(s: State): number {
   return Object.keys(links).length;
 }
 
-let nextAt = 0;
-/** GET with GMGN's auth (X-APIKEY + timestamp + client_id), paced by its rate-limit headers. Null on a refusal. */
+/** GMGN bans the IP for a while after repeated limit hits (20 Oct 2026: "IP is temporarily banned"). Go slow, stop on the first refusal. */
+const MIN_INTERVAL_MS = Number(process.env.GMGN_MIN_INTERVAL_MS ?? 2000);
+let lastAt = 0;
+let refused: string | null = null;
+
+/** GET with GMGN's auth (X-APIKEY + timestamp + client_id), one call per MIN_INTERVAL_MS. Null on any failure; a rate
+ *  refusal sets `refused` and every later call returns null at once, so the run ends instead of digging the ban deeper. */
 async function gmgn<T>(sub: string, query: Record<string, string>): Promise<T | null> {
-  for (let attempt = 0; attempt < 4; attempt++) {
-    const wait = nextAt - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const q = new URLSearchParams({ ...query, timestamp: String(Math.floor(Date.now() / 1000)), client_id: randomUUID() });
-    const res = await fetch(`${HOST}${sub}?${q}`, { headers: { "X-APIKEY": KEY, "User-Agent": "karma-harvest/1" }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
-    const left = Number(res?.headers.get("x-ratelimit-remaining") ?? 1);
-    const reset = Number(res?.headers.get("x-ratelimit-reset") ?? 0);
-    // Out of calls this window: wait for the reset (seconds, or an epoch), else a second.
-    if (left <= 0) nextAt = Date.now() + (reset > 1e9 ? reset * 1000 - Date.now() : reset > 0 ? reset * 1000 : 1000);
-    if (res?.status === 429 || (res && res.status >= 500)) { nextAt = Math.max(nextAt, Date.now() + 2000 * 2 ** attempt); continue; }
-    if (!res?.ok) return null;
-    const j = (await res.json().catch(() => null)) as { code?: number; data?: T } | null;
-    return j && j.code === 0 ? (j.data ?? null) : null;
+  if (refused) return null;
+  const wait = lastAt + MIN_INTERVAL_MS - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastAt = Date.now();
+  const q = new URLSearchParams({ ...query, timestamp: String(Math.floor(Date.now() / 1000)), client_id: randomUUID() });
+  const res = await fetch(`${HOST}${sub}?${q}`, { headers: { "X-APIKEY": KEY, "User-Agent": "karma-harvest/1" }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  if (!res) return null;
+  const j = (await res.json().catch(() => null)) as { code?: number; message?: string; data?: T } | null;
+  if (res.status === 429 || j?.code === 429) {
+    refused = j?.message ?? "rate limited";
+    return null;
   }
-  return null;
+  return res.ok && j?.code === 0 ? (j.data ?? null) : null;
 }
 
 /** Wallets worth naming: graded callers, the seed's KOLs, and the wallets the lead-up rounds tied to callers. */
@@ -101,7 +104,8 @@ async function main() {
   let read = 0, bound = 0;
   for (const w of queue) {
     const d = await gmgn<{ common?: { twitter_username?: string; twitter_name?: string; twitter_bind?: boolean; twitter_fans_num?: number } }>("/v1/user/wallet_stats", { chain: "sol", wallet_address: w, period: "7d" });
-    if (!d) continue; // refused or failed: stays in the queue for the next run
+    if (refused) break;
+    if (!d) continue; // failed: stays in the queue for the next run
     const c = d.common ?? {};
     const now = new Date().toISOString();
     s.wallets[w] = c.twitter_bind && c.twitter_username
@@ -110,6 +114,7 @@ async function main() {
     if (s.wallets[w].bound) bound++;
     if (++read % 50 === 0) console.log(`  ${read}/${queue.length} read, ${bound} with a bound X · ${save(s)} links on file`);
   }
+  if (refused) console.log(`  GMGN refused (${refused}): stopped early, the rest waits for the next run`);
   console.log(`\n  → seed/gmgn_x.json: ${save(s)} wallets with an X account bound on GMGN (${read} read this run, ${bound} bound)\n`);
 }
 
