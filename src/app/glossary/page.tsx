@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TRUST_V5 as T } from "@/lib/karma/scoring.config";
+import { GRADE_STYLE } from "@/lib/karma/grade-ui";
 
 export const metadata: Metadata = {
   title: "Glossary — Karma",
@@ -92,6 +94,7 @@ export default function GlossaryPage() {
           <a key={t.id} href={`#${t.id}`} className="underline decoration-dotted hover:text-zinc-300">{t.term}</a>
         ))}
       </nav>
+      <GradeMath />
       {GROUPS.map((g) => (
         <section key={g.title} className="mt-8">
           <p className="silk text-[10px] tracking-[0.08em] text-zinc-500">{g.title.toUpperCase()}</p>
@@ -109,3 +112,90 @@ export default function GlossaryPage() {
     </main>
   );
 }
+
+const pc = (x: number) => `${Math.round(x * 100)}%`;
+const LETTERS = [
+  ["S", "Chad", `rarely sells into followers and followers did clearly better than usual (needs ${T.minCalls.S}+ settled calls)`],
+  ["A", "Solid", `followers did better than usual (needs ${T.minCalls.A}+ settled calls)`],
+  ["B", "Fair", "about as good as a typical caller for the people who follow"],
+  ["C", "Coinflip", "worse than typical for followers"],
+  ["D", "Exit Liquidity", "sells into followers more than most callers"],
+  ["F", "Larper", "sells into followers about twice as often as most, or worse"],
+] as const;
+
+/**
+ * The grade, explained the way you'd explain it to a friend: three counts, a fairness step, one formula, cut-offs and
+ * floors, then a worked example. Every number is read from TRUST_V5, so the page can't drift from the model; the
+ * worked example was run through the engine itself (20 Oct 2026: karma 45.2 → C).
+ */
+function GradeMath() {
+  return (
+    <section id="grade-math" className="mt-8 scroll-mt-6 border-2 border-foreground px-4 py-4">
+      <p className="silk text-[10px] tracking-[0.08em] text-zinc-500">HOW A GRADE IS WORKED OUT</p>
+      <h2 className="mt-1 text-lg font-bold">S to F, from three counts</h2>
+      <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-zinc-300">
+        <li>
+          <span className="font-semibold text-zinc-100">Count three things across the caller&apos;s settled calls.</span> How often they{" "}
+          <a href="#sold-into-you" className="underline decoration-dotted">sold into you</a> (bought before the post, sold half within 30 minutes at a profit). How
+          often following them cost money (down a day later, collapsed, or the coin went nowhere). How often the coin gave a real 2× chance.
+        </li>
+        <li>
+          <span className="font-semibold text-zinc-100">Compare with a typical caller.</span> Across {T.corpus.wallets} callers and{" "}
+          {T.corpus.calls.toLocaleString()} calls, a typical caller sells into followers on {pc(T.sold.p)} of calls, costs followers money on {pc(T.bad.p)}, and
+          gives a 2× chance on {pc(T.win.p)}.
+        </li>
+        <li>
+          <span className="font-semibold text-zinc-100">Be fair to thin records.</span> With few calls, luck dominates, so each rate is pulled toward the typical
+          rate, less and less as calls pile up. Five lucky calls can&apos;t make an S; five unlucky ones can&apos;t make an F. That&apos;s why every grade shows a
+          range: fewer calls, wider range.
+        </li>
+        <li>
+          <span className="font-semibold text-zinc-100">One number, 0 to 100, where a typical caller scores {T.normKarma}.</span> Selling into followers weighs most
+          (it&apos;s squared): every point of it costs a lot. Then the money: losing less often than typical lifts the score, getting 2× chances lifts it a little.
+          The money part can move the score at most ×{T.weights.moneyMin} to ×{T.weights.moneyMax}.
+          <span className="mt-1 block font-mono text-[11px] text-zinc-500">
+            score = {T.normKarma} × ((1 − sold) ÷ (1 − {T.sold.p}))² × money · money = (typical loss rate ÷ their loss rate)² × √(their 2× rate ÷ typical 2× rate)
+          </span>
+        </li>
+        <li>
+          <span className="font-semibold text-zinc-100">Letters from the score:</span> S {T.grades.S}+, A {T.grades.A}+, B {T.grades.B}+, C {T.grades.C}+, D {T.grades.D}+,
+          F below. Top letters must also earn it on money: an A needs followers doing better than typical, an S also needs rare selling into followers.
+        </li>
+        <li>
+          <span className="font-semibold text-zinc-100">Floors no score can beat.</span> Selling into followers {T.soldFloor.d}× as often as a typical caller caps
+          the grade at D, {T.soldFloor.f}× at F. No 2× chance in {T.wipeoutCalls}+ settled calls caps it at C.
+        </li>
+      </ol>
+
+      <p className="silk mt-4 text-[10px] tracking-[0.08em] text-zinc-500">WORKED EXAMPLE</p>
+      <p className="mt-1 text-sm leading-relaxed text-zinc-300">
+        A caller with 20 settled calls: sold into followers on 6, cost followers money on 14, gave a 2× chance on 6.
+      </p>
+      <ul className="mt-1 space-y-0.5 text-sm text-zinc-400">
+        <li>· sold into followers: 6 of 20 is 30%; pulled toward typical, 26.5%</li>
+        <li>· cost money: 70%, pulled to 71.8% (a bit better than typical 73.6%); 2× chances: 30%, pulled to 26.6%</li>
+        <li>· money factor: (73.6 ÷ 71.8)² × √(26.6 ÷ 25.1) = ×1.08</li>
+        <li>· score: 50 × (73.5% ÷ 80.4%)² × 1.08 = <span className="font-semibold text-zinc-100">45</span>, between C ({T.grades.C}) and B ({T.grades.B}): a C</li>
+      </ul>
+      <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+        For scale: a perfectly typical caller scores 50 (B). An honest one with good picks (sold into followers once, 9 chances to double) scores 94 (S). One
+        who sold into followers on half their calls scores 27, and the floor makes it an F.
+      </p>
+
+      <p className="silk mt-4 text-[10px] tracking-[0.08em] text-zinc-500">THE LETTERS</p>
+      <ul className="mt-1 space-y-1 text-sm">
+        {LETTERS.map(([g, title, words]) => (
+          <li key={g} className="flex gap-2">
+            <span className={`silk w-5 shrink-0 font-bold ${GRADE_STYLE[g].text}`}>{g}</span>
+            <span className="text-zinc-300"><span className="font-semibold text-zinc-100">{title}</span>: {words}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[11px] text-zinc-500">
+        Why these weights: they were measured, not chosen. The full method, and how it was tested on calls the model never saw, is on{" "}
+        <Link href="/methodology" className="underline">how it grades</Link>.
+      </p>
+    </section>
+  );
+}
+

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Term from "@/components/Term";
 import Explain from "./Explain";
 import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
 import { scanCoinLive } from "@/lib/karma/engine/coin-live";
@@ -439,8 +440,8 @@ function VerdictStrip({ verdict, chips, provisional, life, symbol, mint }: { ver
     return (
       <div className="px-6 py-5" data-karma-verdict={verdict}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`silk border-2 border-foreground px-3 py-1.5 text-[15px] tracking-[0.08em] ${tone}`} style={{ color: life.stage === "dead" ? "#e4e4e7" : "#0f0e0b" }}>{LIFE_WORD[life.stage]}</span>
-          <span className={`silk border border-foreground px-1.5 py-0.5 text-[10px] tracking-[0.1em] ${stamp}`}>RISK · {word}</span>
+          <span className={`silk border-2 border-foreground px-3 py-1.5 text-[15px] tracking-[0.08em] ${tone}`} style={{ color: life.stage === "dead" ? "#e4e4e7" : "#0f0e0b" }}><Term k={LIFE_WORD[life.stage]}>{LIFE_WORD[life.stage]}</Term></span>
+          <span className={`silk border border-foreground px-1.5 py-0.5 text-[10px] tracking-[0.1em] ${stamp}`}><Term k={verdict === "danger" ? "RISK · DANGER" : word}>RISK · {word}</Term></span>
         </div>
         <p className="mt-2 text-[13px] text-zinc-300">{life.line}</p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
@@ -457,7 +458,7 @@ function VerdictStrip({ verdict, chips, provisional, life, symbol, mint }: { ver
   return (
     <div className="px-6 py-5" data-karma-verdict={verdict}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`silk border-2 border-foreground px-3 py-1.5 text-[15px] tracking-[0.08em] ${stamp}`}>{word}</span>
+        <span className={`silk border-2 border-foreground px-3 py-1.5 text-[15px] tracking-[0.08em] ${stamp}`}><Term k={verdict === "danger" ? "RISK · DANGER" : word}>{word}</Term></span>
         {provisional ? <span className="silk border border-zinc-600 px-1.5 py-0.5 text-[9px] tracking-[0.1em] text-zinc-500">UNDER 1H · PROVISIONAL</span> : null}
       </div>
       <ul className="mt-3 flex flex-wrap gap-1.5">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Term from "@/components/Term";
 import type { BoardRow as Row } from "@/lib/karma/data";
 import type { Grade } from "@/lib/karma/types";
 import { GRADE_STYLE, karmaColor, shortWallet, vsMarketColor } from "@/lib/karma/grade-ui";
@@ -48,7 +49,7 @@ export default function BoardRow({
           gs ? `${gs.text} ${gs.bg} ${gs.ring}` : "text-zinc-500 bg-white/5 ring-white/10"
         }`}
       >
-        {grade ?? bucket?.mark ?? "?"}
+        {grade ? <Term k={grade}>{grade}</Term> : bucket?.mark ?? "?"}
       </span>
 
       <div className="min-w-0 flex-1">

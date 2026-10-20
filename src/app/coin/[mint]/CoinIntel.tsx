@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Term from "@/components/Term";
 import Explain from "./Explain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLoading } from "./loading-dock";
@@ -270,7 +271,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   return (
     <div className="mb-5 overflow-hidden border-2 border-foreground bg-white/[0.02]">
       <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`}>
-        <p className={`silk text-2xl font-bold tracking-[0.04em] ${vs.tone}`}>{vs.word}</p>
+        <p className={`silk text-2xl font-bold tracking-[0.04em] ${vs.tone}`}><Term k={vs.word}>{vs.word}</Term></p>
         {lead(v.level, v.flags) ? <p className="mt-1 text-sm text-zinc-200">{lead(v.level, v.flags)}</p> : null}
         {v.flags.length ? (
           <ul className="mt-1 space-y-0.5 text-sm">
@@ -316,7 +317,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
                 <li key={c.wallet} className="flex items-baseline gap-3 py-1.5 text-xs">
                   <span className="w-5 shrink-0 tnum text-zinc-600">{i + 1}</span>
                   <span className={`silk w-7 shrink-0 text-center text-sm font-bold ${c.grade ? GRADE_TONE[c.grade] ?? "text-zinc-300" : "text-zinc-600"}`}>
-                    {c.grade ?? (c.scored ? "–" : "·")}
+                    {c.grade ? <Term k={c.grade}>{c.grade}</Term> : c.scored ? "–" : "·"}
                   </span>
                   <Link href={`/w/${c.wallet}`} className="min-w-0 flex-1 truncate text-zinc-200 hover:underline">
                     {c.handle ? `@${c.handle}` : short(c.wallet)}

@@ -1,4 +1,5 @@
 import type { CardCell, CardView } from "@/lib/karma/cards/model";
+import Term from "./Term";
 import { ACCENT, CARD, TONE_FILL, labelInk } from "@/lib/karma/cards/palette";
 import { clamp01, displayLines, phraseLines, squareFontCqw } from "@/lib/karma/cards/layout";
 
@@ -144,7 +145,13 @@ export default function V2Card({ card }: { card: CardView }) {
             className="flex w-full min-w-0 flex-1 flex-col items-center justify-center px-3 py-5 text-center"
             style={{ containerType: "inline-size" }}
           >
-            <Fitted text={card.hero} color={accent} maxPx={56} minPx={12} />
+            {/^[SABCDF]$/.test(card.hero) ? (
+              <Term k={card.hero} block className="w-full justify-center">
+                <Fitted text={card.hero} color={accent} maxPx={56} minPx={12} />
+              </Term>
+            ) : (
+              <Fitted text={card.hero} color={accent} maxPx={56} minPx={12} />
+            )}
             {phrase.length ? (
               <div className="mt-3 flex max-w-full flex-col items-center">
                 {phrase.map((line) => (
