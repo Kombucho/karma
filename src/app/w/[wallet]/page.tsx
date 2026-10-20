@@ -11,6 +11,7 @@ import SeenInCoins from "./SeenInCoins";
 import Avatar from "../../Avatar";
 import { xFromBio } from "@/lib/karma/sources/pump-profile";
 import SeenBefore from "./SeenBefore";
+import Relations from "./Relations";
 import {
   tradesOnFomo,
   BASE58_ADDRESS,
@@ -367,6 +368,7 @@ function Shell({
 
       {sybil ? <SybilBanner sybil={sybil} /> : null}
       <SeenBefore wallet={wallet} />
+      <Relations wallet={wallet} />
 
       {/* The card itself: dark receipt on the paper page, hard 3px rule, nothing rounded. */}
       <div className="kcard overflow-hidden">

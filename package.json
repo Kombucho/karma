@@ -45,7 +45,8 @@
     "exit-timing": "tsx scripts/exit-timing.ts",
     "coin-calls": "tsx scripts/coin-calls.ts",
     "pump-crews": "tsx scripts/pump-crews.ts",
-    "co-crews": "tsx scripts/co-crews.ts"
+    "co-crews": "tsx scripts/co-crews.ts",
+    "relations": "tsx scripts/relations.ts"
   },
   "dependencies": {
     "@solana/kit": "^8.3.0",

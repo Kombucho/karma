@@ -67,11 +67,20 @@ export interface TxBalances {
   pre: number[];
   post: number[];
   t: number | null;
-  /** Only System and Compute Budget instructions at the top level: a plain SOL transfer. Absent on old cache entries. */
+  /** Only SOL-moving programs at the top level (System, Compute Budget, Stake, Memo): a transfer, not a trade, a
+   *  launch or a lock. Absent on old cache entries. */
   plain?: boolean;
 }
 
-const PLAIN_PROGRAMS = new Set(["11111111111111111111111111111111", "ComputeBudget111111111111111111111111111111"]);
+// Stake is here on purpose: farms route seed SOL through a throwaway stake account (Initialize, then Withdraw to the
+// target) so no System transfer links purse and wallet. PUMPCAT's deployer paid 25 wallets that way in 13 txns.
+const PLAIN_PROGRAMS = new Set([
+  "11111111111111111111111111111111",
+  "ComputeBudget111111111111111111111111111111",
+  "Stake11111111111111111111111111111111111111",
+  "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+  "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo",
+]);
 
 export function txBalances(rpc: SolanaRpc, sig: string, cache: KV): Promise<TxBalances | null> {
   return once(cache, `txbal:${sig}`, undefined, async () => {
@@ -110,7 +119,7 @@ export const NON_WALLET_ACCOUNTS = new Set([
 export function outboundOf(tx: TxBalances, from: string): { recipients: string[]; out_sol: number } {
   const fIdx = tx.keys.indexOf(from);
   if (fIdx < 0 || tx.post[fIdx] - tx.pre[fIdx] >= 0) return { recipients: [], out_sol: 0 };
-  // Plain transfers only, as on the Helius path: a program call pays escrows, fee vaults and fee-share parties,
+  // Transfers only, as on the Helius path: a program call pays escrows, fee vaults and fee-share parties,
   // not wallets anyone funded (EVOLVE, 20 Oct 2026: a launchpad's fee wallet read as "seeded 28+ wallets" off its
   // Streamflow locks and creator-fee splits; 1 of the 28 held the coin, at 0.001%).
   if (tx.plain === false) return { recipients: [], out_sol: 0 };
@@ -135,8 +144,11 @@ export interface Spray {
   window_min: number | null;
 }
 
-export function sprayOf(rpc: SolanaRpc, wallet: string, cache: KV, page: SigPage, sampleTx: number, deep: boolean): Promise<Spray> {
-  return once(cache, `spray:${deep ? "deep" : "recent"}:${wallet}`, 300, async () => {
+/** Extra transactions the plain-RPC path reads when a sample lands between half the farm bar and the bar. */
+const ESCALATE_TX = 200;
+
+export function sprayOf(rpc: SolanaRpc, wallet: string, cache: KV, page: SigPage, sampleTx: number, deep: boolean, farmBar = Infinity): Promise<Spray> {
+  return once(cache, `spray2:${deep ? "deep" : "recent"}:${wallet}`, 300, async () => {
     const recipients = new Set<string>();
     let out = 0;
     let sampled = 0;
@@ -173,6 +185,27 @@ export function sprayOf(rpc: SolanaRpc, wallet: string, cache: KV, page: SigPage
         const o = outboundOf(tx, wallet);
         o.recipients.forEach((r) => recipients.add(r));
         out += o.out_sol;
+      }
+      // 40 strided transactions see a fifth of a 200-transaction purse: TURF's deployer showed 12 of the 28+ wallets it
+      // seeded. A sample already halfway to the bar earns a read of the rest of the page before it is called short.
+      if (recipients.size >= farmBar / 2 && recipients.size < farmBar && page.count > sampled) {
+        const seen = new Set(page.strided);
+        const rest = (await rpc.getSignatures(wallet, undefined, 1000).catch(() => []))
+          .map((x) => x.signature)
+          .filter((x) => !seen.has(x))
+          .slice(0, ESCALATE_TX);
+        for (let i = 0; i < rest.length; i += 20) {
+          const more = await Promise.all(rest.slice(i, i + 20).map((x) => txBalances(rpc, x, cache).catch(() => null)));
+          for (const tx of more) {
+            if (!tx) continue;
+            sampled++;
+            if (tx.t) times.push(tx.t);
+            const o = outboundOf(tx, wallet);
+            o.recipients.forEach((r) => recipients.add(r));
+            out += o.out_sol;
+          }
+          if (recipients.size >= farmBar) break;
+        }
       }
     }
     return {
@@ -225,13 +258,13 @@ export function funderGate(
    * an exchange or live faucet shows in its newest 100 txns — and the deep read is the slowest call. */
   deep = false,
 ): Promise<FunderGate> {
-  return once(cache, `gate4:${deep ? "deep" : "recent"}:${funder}`, 300, async () => {
+  return once(cache, `gate5:${deep ? "deep" : "recent"}:${funder}`, 300, async () => {
     const [balance, page] = await Promise.all([
       rpc.getBalance(funder).catch(() => null),
       sigPage(rpc, funder, cache).catch(() => null),
     ]);
     // Below the farm floor in lifetime txns it can't have sprayed a farm — skip the transaction read.
-    const spray = page && page.count >= cfg.farmRecipients ? await sprayOf(rpc, funder, cache, page, cfg.fanoutSampleTx, deep).catch(() => null) : null;
+    const spray = page && page.count >= cfg.farmRecipients ? await sprayOf(rpc, funder, cache, page, cfg.fanoutSampleTx, deep, cfg.farmRecipients).catch(() => null) : null;
     const recipients = spray?.recipients.length ?? 0;
     const sprays = recipients >= cfg.farmRecipients;
     const rich = balance !== null && balance >= cfg.exchangeBalanceSol;
