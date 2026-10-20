@@ -6,7 +6,7 @@ import BuyKarma from "./BuyKarma";
 import FortuneCookie from "./FortuneCookie";
 import HeroGallery, { type GalleryPerson } from "./HeroGallery";
 import TryOne from "./TryOne";
-import { coverageStats, getLiveLeaderboard, gradeIndex, getQuotes } from "@/lib/karma/data";
+import { coverageStats, getLiveLeaderboard, getWalletReport, gradeIndex, getQuotes } from "@/lib/karma/data";
 import { avatarUrlFor } from "@/lib/karma/grade-ui";
 import { evmChains } from "@/lib/karma/sources/evm";
 import { readCorpus } from "@/lib/karma/corpus";
@@ -70,11 +70,25 @@ export default async function Home() {
     const start = (daySeed * 7) % arr.length; // step by a prime so consecutive days don't overlap much
     return Array.from({ length: n }, (_, i) => arr[(start + i) % arr.length]);
   };
-  const withFace = (rows: typeof board.highest) => rows.filter((r) => r.handle);
+  // A face we can always load: the pump.fun picture on their report. Callers without one (X picture only, behind
+  // unavatar's daily quota) fill in only when there aren't enough with one.
+  const pumpFace = (r: (typeof board.highest)[number]) => r.avatar ?? getWalletReport(r.wallet)?.identity?.avatar_url ?? null;
+  const withFace = (rows: typeof board.highest) => {
+    const named = rows.filter((r) => r.handle);
+    const faced = named.filter((r) => pumpFace(r));
+    return faced.length >= 6 ? faced : named;
+  };
   const seen = new Set<string>();
   const gallery: GalleryPerson[] = [...rotate(withFace(board.highest), 6), ...rotate(withFace(board.shame), 6)]
     .filter((r) => !seen.has(r.wallet) && seen.add(r.wallet))
-    .map((r) => ({ handle: r.handle!, wallet: r.wallet, grade: r.grade, title: r.title, src: avatarUrlFor(r.handle) }));
+    // pump.fun's own picture first (no quota), then the X picture via unavatar (keyless, ~50 lookups a day, then 429).
+    .map((r) => ({
+      handle: r.handle!,
+      wallet: r.wallet,
+      grade: r.grade,
+      title: r.title,
+      srcs: [pumpFace(r), avatarUrlFor(r.handle)].filter((x): x is string => !!x),
+    }));
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-3 pb-16 pt-4 sm:px-5">

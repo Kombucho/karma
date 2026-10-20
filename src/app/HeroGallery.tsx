@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { imageUrl } from "@/lib/karma/image-url";
 import type { Grade } from "@/lib/karma/types";
 
 /**
@@ -14,14 +15,16 @@ export interface GalleryPerson {
   wallet: string;
   grade: Grade | null;
   title: string | null;
-  src: string | null;
+  /** Pictures to try in order (pump.fun's, then the X one); the frog when all fail. */
+  srcs: string[];
 }
 
 const ROTATE_MS = 3200;
 
 export default function HeroGallery({ people }: { people: GalleryPerson[] }) {
   const [i, setI] = useState(0);
-  const [broken, setBroken] = useState<Record<string, boolean>>({});
+  // How many of each person's pictures have failed to load.
+  const [failed, setFailed] = useState<Record<string, number>>({});
 
   useEffect(() => {
     if (people.length < 2) return;
@@ -31,7 +34,7 @@ export default function HeroGallery({ people }: { people: GalleryPerson[] }) {
 
   if (!people.length) return null;
   const p = people[i];
-  const src = p.src && !broken[p.wallet] ? p.src : "/pepe.jpg";
+  const src = imageUrl(p.srcs[failed[p.wallet] ?? 0]) ?? "/pepe.jpg";
 
   return (
     <figure className="flex flex-col border-2 border-foreground bg-foreground">
@@ -43,10 +46,10 @@ export default function HeroGallery({ people }: { people: GalleryPerson[] }) {
       <Link href={`/w/${p.wallet}`} className="group relative block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          key={p.wallet}
+          key={`${p.wallet}${src}`}
           src={src}
           alt={`@${p.handle}`}
-          onError={() => setBroken((b) => ({ ...b, [p.wallet]: true }))}
+          onError={() => setFailed((f) => (src === "/pepe.jpg" ? f : { ...f, [p.wallet]: (f[p.wallet] ?? 0) + 1 }))}
           className="animate-[fadein_.4s_ease] mx-auto h-64 w-full object-cover px-6 py-2 grayscale transition group-hover:grayscale-0"
         />
       </Link>
