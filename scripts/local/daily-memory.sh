@@ -28,7 +28,8 @@ lock=$(shasum package-lock.json | cut -d' ' -f1)
 [[ "$(cat .lock-installed 2>/dev/null)" == "$lock" ]] || { npm ci --silent && echo "$lock" > .lock-installed; }
 
 # caffeinate: keep the Mac awake for the run (it can take a couple of hours).
-caffeinate -i npm run -s side-wallets || echo "side-wallets failed (continuing)"
+# Side-wallet hunt paused 2026-10-20 (Pedro). SIDE_HUNT=1 runs it.
+if [[ "${SIDE_HUNT:-0}" == "1" ]]; then caffeinate -i npm run -s side-wallets || echo "side-wallets failed (continuing)"; else echo "side-wallet hunt paused"; fi
 npm run -s proof || echo "proof failed (continuing)"
 npm run -s co-crews || echo "co-crews failed (continuing)"
 PUMPX_MAX=400 caffeinate -i npm run -s harvest-pump-x || echo "harvest-pump-x failed (continuing)"
