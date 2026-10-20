@@ -1,4 +1,5 @@
 import type { CoinScan } from "@/lib/karma/engine/coin";
+import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
 import { scanCoinLive } from "@/lib/karma/engine/coin-live";
 import { isPlatformDeployer, migratedLead } from "@/lib/karma/cards/model";
 import { devBundleHistory } from "@/lib/karma/dev-bundle-history";
@@ -7,7 +8,7 @@ import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
-import { SESSION_COOKIE, canRead, chargeRead, clientIp, resolveAccess } from "@/lib/karma/access";
+import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess } from "@/lib/karma/access";
 import { CREDIT_USD, HOLDER_USD, botSubject, keyFrom, walletForKey } from "@/lib/karma/credits";
 
 const SCAN_TTL = 300;
@@ -59,7 +60,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
   } else {
     if (!(await canRead(access, mint, true))) return refuse();
     try {
-      scan = await scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
+      scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders()));
     } catch (e) {
       return Response.json({ error: (e as Error).message }, { status: 502 });
     }

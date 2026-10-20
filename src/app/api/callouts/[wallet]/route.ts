@@ -3,7 +3,8 @@ import { BASE58_ADDRESS, getLatestWalletReport, identityFor } from "@/lib/karma/
 import { UNPRICED_NOTE, needsRescore, scoreCallouts, type Scored } from "@/lib/karma/callouts";
 import { putStoredCallerReport } from "@/lib/karma/caller-store";
 import type { PumpIdentity } from "@/lib/karma/sources/pump-profile";
-import { SESSION_COOKIE, canFreshScan, clientIp, recordFreshScan, resolveAccess } from "@/lib/karma/access";
+import { SESSION_COOKIE, canFreshScan, clientIp, isPaying, recordFreshScan, resolveAccess } from "@/lib/karma/access";
+import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
 import { botSubject } from "@/lib/karma/credits";
 import { FactCache } from "@/lib/karma/fact-cache";
 import { withBudget } from "@/lib/karma/http";
@@ -43,7 +44,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
   }
 
   try {
-    const { value: report } = await withBudget(ROUND_MS, () =>
+    const paid = isPaying(access) || (!access && isPaying(await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip)));
+    const { value: report } = await withBudget(ROUND_MS, () => (paid ? withPaidGecko : <T,>(f: () => Promise<T>) => f())(() =>
       scoreCallouts(wallet, {
         handle: current?.handle ?? identityFor(wallet)?.handle ?? null,
         prior: (current?.tokens ?? []) as Scored[],
@@ -52,7 +54,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
         cache: new FactCache(),
         partial: true,
         reuseSettled: true,
-      }),
+      })),
     );
     const saved = await putStoredCallerReport(report);
     if (access) await recordFreshScan(access);

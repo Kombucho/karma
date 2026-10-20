@@ -153,6 +153,9 @@ export function readDecision(a: Access, fresh: boolean): "owner" | "holder" | "f
   return a.tier;
 }
 
+/** A paying request: the owner, a $KARMA holder, or one spending a credit. Only these get the paid data plans. */
+export const isPaying = (a: Access | null | undefined): boolean => !!a && (a.tier === "owner" || a.tier === "credit" || a.holder);
+
 const readKey = (a: Access, mint: string) => `read:${a.subject}:${mint}:${today()}`;
 
 /**

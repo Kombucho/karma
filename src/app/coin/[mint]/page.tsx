@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
 import { scanCoinLive } from "@/lib/karma/engine/coin-live";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,7 +33,7 @@ import ChartPanel from "./ChartPanel";
 import Paywall from "./Paywall";
 import CoinIntel from "./CoinIntel";
 import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
-import { SESSION_COOKIE, canRead, chargeRead, clientIp, resolveAccess, type Access } from "@/lib/karma/access";
+import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess, type Access } from "@/lib/karma/access";
 import { CREDIT_USD, HOLDER_USD, botSubject } from "@/lib/karma/credits";
 
 /** Chart health only makes sense once a coin has ~2 days of candles; below that it's sniper noise. */
@@ -93,7 +94,7 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
 
   // A fresh sweep spends RPC: the free allowance, then a credit, holder or not.
   if (!(await canRead(access, mint, true))) return { blocked: access };
-  const scan = await scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
+  const scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders()));
   await chargeRead(access, mint, true);
   await serverCache.set(key, scan, SCAN_TTL);
   await putStoredScan(mint, scan, scan.eligible); // accumulate; awaited so serverless doesn't cut the write
