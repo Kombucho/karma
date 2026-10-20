@@ -213,6 +213,9 @@ export interface FunderGate {
   page: SigPage | null;
 }
 
+/** Reserves past which a wallet that busy is an on-ramp, not a purse (SCORING.coin.exchangeFunderMinBalanceSol). */
+const BUSY_SERVICE_MIN_SOL = 500;
+
 export function funderGate(
   rpc: SolanaRpc,
   funder: string,
@@ -222,7 +225,7 @@ export function funderGate(
    * an exchange or live faucet shows in its newest 100 txns — and the deep read is the slowest call. */
   deep = false,
 ): Promise<FunderGate> {
-  return once(cache, `gate3:${deep ? "deep" : "recent"}:${funder}`, 300, async () => {
+  return once(cache, `gate4:${deep ? "deep" : "recent"}:${funder}`, 300, async () => {
     const [balance, page] = await Promise.all([
       rpc.getBalance(funder).catch(() => null),
       sigPage(rpc, funder, cache).catch(() => null),
@@ -234,7 +237,11 @@ export function funderGate(
     const rich = balance !== null && balance >= cfg.exchangeBalanceSol;
     const spanHours = page && page.count >= 1000 && page.newest_t && page.oldest_t ? (page.newest_t - page.oldest_t) / 3600 : null;
     const busy = spanHours !== null && spanHours <= cfg.serviceSpanHours;
-    const service = sprays && (busy || rich);
+    // A 40-transaction sample caps what "sprays" can see: an on-ramp paying one wallet per send shows ~17 distinct
+    // recipients in 17 sends and misses the bar of 20 (BmFdpr, 20 Oct 2026: 1,000 txns in 3.3h, 23.5k SOL). So a wallet
+    // that busy, holding purse-scale SOL and paying half the farm bar in its sample is a service too.
+    const onRamp = busy && recipients >= cfg.farmRecipients / 2 && balance !== null && balance >= BUSY_SERVICE_MIN_SOL;
+    const service = (sprays && (busy || rich)) || onRamp;
     return { exchange: service, balance_sol: balance, recipients, faucet: sprays && !service, spray, page, page_span_hours: spanHours };
   }) as Promise<FunderGate>;
 }
