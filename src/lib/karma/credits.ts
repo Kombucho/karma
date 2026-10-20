@@ -205,10 +205,10 @@ export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ 
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 
-/** A new API key for `wallet` (shown once; only its hash is stored). */
-export async function issueApiKey(wallet: string): Promise<string> {
+/** A new API key for `wallet` (shown once; only its hash is stored). `label` names it, e.g. an agent, for revoking. */
+export async function issueApiKey(wallet: string, label: string | null = null): Promise<string> {
   const key = `karma_${randomBytes(24).toString("base64url")}`;
-  await put(`apikey:${hashKey(key)}`, { wallet, created: new Date().toISOString() });
+  await put(`apikey:${hashKey(key)}`, { wallet, label, created: new Date().toISOString() });
   return key;
 }
 
