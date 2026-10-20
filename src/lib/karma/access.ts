@@ -155,19 +155,36 @@ export function readDecision(a: Access, fresh: boolean): "owner" | "holder" | "f
 
 const readKey = (a: Access, mint: string) => `read:${a.subject}:${mint}:${today()}`;
 
+/**
+ * Whether this visitor already paid for `mint` today. Memory first, then the store: the coin page's own panels
+ * (/now, /holders, /flow) can land on another server instance than the page did, and must not charge twice.
+ */
+async function paidToday(a: Access, mint: string): Promise<boolean> {
+  const k = readKey(a, mint);
+  if ((await serverCache.get(k)) !== undefined) return true;
+  const c = db();
+  if (!c) return false;
+  const { data } = await c.from("wallet_facts").select("key").eq("key", k).maybeSingle();
+  if (data) await serverCache.set(k, 1, 3600);
+  return !!data;
+}
+
 /** True when this visitor may read `mint` now (already paid today, or affordable). */
 export async function canRead(a: Access, mint: string, fresh: boolean): Promise<boolean> {
   if (!GATE_ON) return true;
-  if ((await serverCache.get(readKey(a, mint))) !== undefined) return true;
+  if (await paidToday(a, mint)) return true;
   return readDecision(a, fresh) !== "out";
 }
 
 /** Charges one read of `mint` (free allowance, then a credit); a coin already paid for today is not charged again. */
 export async function chargeRead(a: Access, mint: string, fresh: boolean): Promise<void> {
-  if ((await serverCache.get(readKey(a, mint))) !== undefined) return;
+  if (await paidToday(a, mint)) return;
   const d = readDecision(a, fresh);
   if (d === "free" || d === "credit") await recordFreshScan(a);
-  await serverCache.set(readKey(a, mint), 1, 86400);
+  const k = readKey(a, mint);
+  await serverCache.set(k, 1, 86400);
+  const c = db();
+  if (c) await c.from("wallet_facts").upsert({ key: k, v: { d }, exp: new Date(Date.now() + 2 * 86400_000).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "key" });
 }
 
 export const canFreshScan = (a: Access) => !GATE_ON || a.tier !== "out";

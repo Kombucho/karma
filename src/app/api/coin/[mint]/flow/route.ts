@@ -1,4 +1,5 @@
 import { BASE58_ADDRESS } from "@/lib/karma/data";
+import { gateCoinRead } from "@/lib/karma/read-gate";
 import { recentFlow } from "@/lib/karma/sources/recent-flow";
 import { serverCache, serverRpc } from "@/lib/karma/registry";
 import { platformLabel, trackPlatforms } from "@/lib/karma/platform-memory";
@@ -14,6 +15,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   const { mint } = await params;
   if (!BASE58_ADDRESS.test(mint)) return Response.json({ error: "not a Solana mint" }, { status: 400 });
   if (!allow("flow", req, 10, 60)) return tooMany();
+  const gated = await gateCoinRead(req, mint);
+  if (gated) return gated;
   const wallets = (new URL(req.url).searchParams.get("w") ?? "").split(",").filter((w) => BASE58_ADDRESS.test(w)).slice(0, 25);
   if (!wallets.length) return Response.json({ error: "no wallets" }, { status: 400 });
   const f = await recentFlow(mint, wallets, { maxPages: 10, cache: serverCache }).catch(() => null);
