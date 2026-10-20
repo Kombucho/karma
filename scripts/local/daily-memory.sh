@@ -10,7 +10,8 @@
 #   4. pump.fun X links: 400 more profiles of the follow-graph crawl (resumes from .cache, re-reads 30d-old ones)
 #   5. relationships between wallets: the lead-up rounds (no prices, the edges don't need them) over the hunt's cached
 #      trades, then every rel: row rebuilt (scripts/relations.ts; refuses to shrink by half). Lives in the store, not seed/
-#   6. seed/ results committed and pushed to main (Vercel redeploys)
+#   6. X links from GMGN's OpenAPI: wallets whose owner bound an X account on GMGN (seed/gmgn_x.json)
+#   7. seed/ results committed and pushed to main (Vercel redeploys)
 # Log: ~/Library/Logs/karma-memory.log. Run by hand: zsh scripts/local/daily-memory.sh
 set -u
 WT="${KARMA_MEMORY_WT:-$HOME/karma-memory}"
@@ -31,8 +32,10 @@ npm run -s proof || echo "proof failed (continuing)"
 npm run -s co-crews || echo "co-crews failed (continuing)"
 PUMPX_MAX=400 caffeinate -i npm run -s harvest-pump-x || echo "harvest-pump-x failed (continuing)"
 { npx tsx scripts/lead-up.ts --no-price && caffeinate -i npm run -s relations; } || echo "relations failed (continuing)"
+# X links from GMGN's OpenAPI (needs GMGN_API_KEY in the clone's .env.local): pump.fun refuses its follow graph since Oct 2026.
+GMGNX_MAX=1500 caffeinate -i npm run -s harvest-gmgn-x || echo "harvest-gmgn-x failed (continuing)"
 
-git add seed/side_wallets.json seed/proof.json seed/co_crews.json seed/pump_x.json
+git add seed/side_wallets.json seed/proof.json seed/co_crews.json seed/pump_x.json seed/gmgn_x.json
 if git diff --cached --quiet; then
   echo "no change"
 else
