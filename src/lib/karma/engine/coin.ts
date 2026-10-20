@@ -1,4 +1,5 @@
 import type { KV } from "../cache";
+import type { GmgnCoinRead } from "../sources/gmgn";
 import { lowPriority } from "../http";
 import { INFRA_OWNERS } from "../constants";
 import { SCORING, type ScoringConfig } from "../scoring.config";
@@ -256,6 +257,8 @@ export interface CoinScan {
   project_wallets?: ProjectWallet[];
   /** What the project's linked site and docs were read for: the pages, and what they say about buybacks, burns and locks. */
   project_docs?: Pick<ProjectDocs, "site" | "pages" | "mentions"> | null;
+  /** GMGN's read of the coin (live scans only): smart money and fresh wallets, holder tags, the dev's funder. */
+  gmgn?: Omit<GmgnCoinRead, "origins"> & { seeded: number } | null;
   summary: {
     top_n: number;
     /** Supply percentages over the analyzed top holders. */

@@ -226,7 +226,7 @@ export function cardImage(card: CardView, opts?: { avatar?: string }) {
           <div style={{ display: "flex", marginTop: 10, fontSize: 16, color: CARD.body }}>{ellipsize(card.quote, 180)}</div>
         ) : null}
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: "auto", paddingTop: 12, fontSize: 12, color: CARD.dim }}>
-          <div style={{ display: "flex" }}>KARMA · KARMAWTF.VERCEL.APP</div>
+          <div style={{ display: "flex" }}>KARMA · KARMAWTF.APP</div>
           <div style={{ display: "flex" }}>NOT FINANCIAL ADVICE</div>
           <div style={{ display: "flex" }}>RECEIPTS, NOT VIBES</div>
         </div>

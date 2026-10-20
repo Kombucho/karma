@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { scanCoinLive } from "@/lib/karma/engine/coin-live";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { Children, Suspense } from "react";
 import { BASE58_ADDRESS, EVM_ADDRESS } from "@/lib/karma/data";
-import { scanCoin, type CoinScan, type CoinHolder, type DevProfile, type EvmMarket, type HolderSample } from "@/lib/karma/engine/coin";
+import { type CoinScan, type CoinHolder, type DevProfile, type EvmMarket, type HolderSample } from "@/lib/karma/engine/coin";
 import type { TokenSafety } from "@/lib/karma/sources/token-safety";
 import type { HolderCluster } from "@/lib/karma/sources/holder-clusters";
 import type { EntryRead } from "@/lib/karma/sources/holder-entry";
@@ -16,7 +17,6 @@ import { coinCard } from "@/lib/karma/cards/coin-model";
 import { migratedLead } from "@/lib/karma/cards/model";
 import V2Card from "@/components/V2Card";
 import DevCard from "../../w/[wallet]/DevCard";
-import JevReadPanel from "./JevRead";
 import { coinLife, LIFE_GOOD, LIFE_WORD, type CoinLife } from "@/lib/karma/coin-life";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
@@ -28,7 +28,7 @@ import { LoadingDock } from "./loading-dock";
 import ScanTimer from "./ScanTimer";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
-import ChartReadPanel from "./ChartRead";
+import ChartPanel from "./ChartPanel";
 import Paywall from "./Paywall";
 import CoinIntel from "./CoinIntel";
 import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
@@ -93,7 +93,7 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
 
   // A fresh sweep spends RPC: the free allowance, then a credit, holder or not.
   if (!(await canRead(access, mint, true))) return { blocked: access };
-  const scan = await scanCoin(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
+  const scan = await scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
   await chargeRead(access, mint, true);
   await serverCache.set(key, scan, SCAN_TTL);
   await putStoredScan(mint, scan, scan.eligible); // accumulate; awaited so serverless doesn't cut the write
@@ -274,6 +274,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
 
       {BASE58_ADDRESS.test(mint) ? <CoinNow mint={mint} /> : null}
       <HoldersNowPanel mint={mint} hn={await holdersNow(mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} />
+      {scan.gmgn ? <MoneyPanel g={scan.gmgn} /> : null}
       {ts && ts.severity !== "clean" ? <TokenSafetyPanel ts={ts} /> : null}
       {clusters.length ? <ConnectedPanel clusters={clusters} /> : null}
       <LaunchFold old={scan.age_seconds != null && scan.age_seconds > 86400}>
@@ -390,11 +391,8 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
         </p>
       </WhyDetails>
 
-      {/* Chart and Jev's Read sit side by side. Jev's Read is only on the coin page — never on caller or dev cards. */}
-      <div className="grid grid-cols-1 border-t-2 border-foreground lg:grid-cols-2 [&>*]:min-w-0">
-        <ChartReadPanel mint={mint} chartNetwork={scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? scan.chart_ref.network : null} />
-        <JevReadPanel mint={mint} />
-      </div>
+      {/* The price chart, no forecast on it (Jev's chart read and odds came out 20 Oct 2026). */}
+      <ChartPanel mint={mint} chartNetwork={scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? scan.chart_ref.network : null} />
 
       <Footer at={scan.checked_at} />
     </Shell>
@@ -687,6 +685,59 @@ function ConnectedPanel({ clusters }: { clusters: HolderCluster[] }) {
 }
 
 /** The behaviour/market lenses: one line each, only when they have something to say. */
+const usdShort = (n: number) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${Math.round(n)}`);
+
+/**
+ * Who is accumulating and who is leaving, from GMGN's tagged holders (live scans): smart money (GMGN's smart_degen
+ * wallets) and fresh wallets in the top 100. Fresh wallets that only buy and hold a real share are the manufactured-
+ * demand shape, so that's the one that turns the panel red. A read beside the verdict, not part of it yet.
+ */
+function MoneyPanel({ g }: { g: NonNullable<CoinScan["gmgn"]> }) {
+  const { smart, fresh, counts, rates, dev } = g;
+  const lean = (x: { net_usd: number; holding: number; wallets: number }) =>
+    x.net_usd > 0 && x.holding * 2 >= x.wallets ? "accumulating" : x.holding * 2 < x.wallets ? "mostly gone" : "mixed";
+  const freshFarm = !!fresh && fresh.pct_supply >= 5 && fresh.only_buying * 2 >= fresh.wallets;
+  const tagLine = [
+    counts.kol ? `${counts.kol} KOL${counts.kol === 1 ? "" : "s"}` : null,
+    counts.sniper ? `${counts.sniper} sniper${counts.sniper === 1 ? "" : "s"}` : null,
+    counts.bundler ? `${counts.bundler.toLocaleString()} bundler wallets` : null,
+    counts.rat_trader ? `${counts.rat_trader} rat traders` : null,
+    rates.bot_degen != null && rates.bot_degen >= 0.1 ? `${Math.round(rates.bot_degen * 100)}% of traders are bots` : null,
+  ].filter(Boolean);
+  const funders = (f: { name: string; n: number }[]) => (f.length ? `, funded via ${f.map((x) => `${x.name} ×${x.n}`).join(", ")}` : "");
+  if (!smart && !fresh && !tagLine.length && !dev?.fund_from) return null;
+  return (
+    <Panel tone={freshFarm ? "bad" : "warn"} title={freshFarm ? "⚑ SMART MONEY & FRESH WALLETS" : "SMART MONEY & FRESH WALLETS"} aside="GMGN TAGS">
+      <ul className="space-y-1 text-sm text-zinc-300">
+        {smart ? (
+          <li>
+            <span className="text-zinc-500">smart money</span> · {smart.wallets} wallet{smart.wallets === 1 ? "" : "s"} traded it, {smart.holding} still hold{" "}
+            {smart.pct_supply.toFixed(2)}%: bought {usdShort(smart.bought_usd)}, sold {usdShort(smart.sold_usd)} · <span className="font-semibold">{lean(smart)}</span>
+            {funders(smart.funders)}
+          </li>
+        ) : counts.smart ? (
+          <li><span className="text-zinc-500">smart money</span> · {counts.smart} smart wallets have touched it</li>
+        ) : null}
+        {fresh ? (
+          <li className={freshFarm ? "text-red-300" : undefined}>
+            <span className="text-zinc-500">fresh wallets</span> · {fresh.wallets} in the top 100 hold {fresh.pct_supply.toFixed(1)}%, {fresh.only_buying} have only bought
+            {fresh.born_to_buy ? `, ${fresh.born_to_buy} bought within a day of being born` : ""}
+            {funders(fresh.funders)}
+            {freshFarm ? ": new wallets loading up and not selling, the shape of manufactured demand" : ""}
+          </li>
+        ) : null}
+        {tagLine.length ? <li><span className="text-zinc-500">tagged</span> · {tagLine.join(" · ")}</li> : null}
+        {dev?.fund_from || (dev?.x_tokens_launched ?? 0) > 1 ? (
+          <li>
+            <span className="text-zinc-500">dev</span> ·{dev?.fund_from ? ` first funded by ${dev.fund_from}` : ""}
+            {(dev?.x_tokens_launched ?? 0) > 1 ? `${dev?.fund_from ? ";" : ""} the coin's X account has launched ${dev!.x_tokens_launched} tokens` : ""}
+          </li>
+        ) : null}
+      </ul>
+    </Panel>
+  );
+}
+
 function LensPanel({ rows }: { rows: ({ k: string; t: string; bad: boolean } | null)[] }) {
   const live = rows.filter((r): r is { k: string; t: string; bad: boolean } => !!r);
   if (!live.length) return null;
@@ -892,15 +943,8 @@ async function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) 
 
       <WhyDetails readout={s.readout} signals={s.signals} />
 
-      {/* Chart and Jev's Read. Jev stays on the coin page only, beside the chart. */}
-      <div className="grid grid-cols-1 border-t-2 border-foreground lg:grid-cols-2 [&>*]:min-w-0">
-        {scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? (
-          <ChartReadPanel mint={scan.mint} chartNetwork={scan.chart_ref.network} />
-        ) : (
-          <div />
-        )}
-        <JevReadPanel mint={scan.mint} />
-      </div>
+      {/* The price chart, no forecast on it. */}
+      {scan.chart_ref && scan.age_seconds !== null && scan.age_seconds >= CHART_MIN_AGE_S ? <ChartPanel mint={scan.mint} chartNetwork={scan.chart_ref.network} /> : null}
 
       <Footer at={scan.checked_at} note={`${market.chain_label} · ${source}`} />
     </>

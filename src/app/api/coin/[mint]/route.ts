@@ -1,4 +1,5 @@
-import { scanCoin, type CoinScan } from "@/lib/karma/engine/coin";
+import type { CoinScan } from "@/lib/karma/engine/coin";
+import { scanCoinLive } from "@/lib/karma/engine/coin-live";
 import { isPlatformDeployer, migratedLead } from "@/lib/karma/cards/model";
 import { devBundleHistory } from "@/lib/karma/dev-bundle-history";
 import { SCORING } from "@/lib/karma/scoring.config";
@@ -58,7 +59,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
   } else {
     if (!(await canRead(access, mint, true))) return refuse();
     try {
-      scan = await scanCoin(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
+      scan = await scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
     } catch (e) {
       return Response.json({ error: (e as Error).message }, { status: 502 });
     }

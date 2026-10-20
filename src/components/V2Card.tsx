@@ -250,7 +250,7 @@ export default function V2Card({ card }: { card: CardView }) {
         className="flex flex-col items-center gap-1 border-t px-4 py-2.5 text-center text-[10px] leading-snug tracking-[0.06em] sm:flex-row sm:justify-between sm:text-left"
         style={{ borderColor: CARD.rule, color: CARD.dim }}
       >
-        <span>KARMA · KARMAWTF.VERCEL.APP</span>
+        <span>KARMA · KARMAWTF.APP</span>
         <span className="max-w-full sm:max-w-[22rem]">SIGNALS FROM ON-CHAIN RECEIPTS · NOT FINANCIAL ADVICE</span>
         <span>RECEIPTS, NOT VIBES</span>
       </div>

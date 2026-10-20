@@ -14,9 +14,9 @@
  * One wallet per wallet_stats call, one call every 2 s (GMGN bans the IP after repeated limit hits); the first refusal ends the run. State in .cache/gmgn-x.json, so a run
  * picks up where the last stopped and re-reads a wallet after GMGNX_STALE_DAYS.
  */
-import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { backgroundMayCall, gmgnGet } from "../src/lib/karma/sources/gmgn";
 
 for (const f of [".env.local", ".env"]) {
   try { process.loadEnvFile(f); } catch {}
@@ -25,7 +25,6 @@ for (const f of [".env.local", ".env"]) {
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "seed", "gmgn_x.json");
 const STATE = path.join(ROOT, ".cache", "gmgn-x.json");
-const HOST = "https://openapi.gmgn.ai";
 const KEY = process.env.GMGN_API_KEY ?? "";
 const MAX = Number(process.env.GMGNX_MAX ?? 400);
 const STALE_MS = Number(process.env.GMGNX_STALE_DAYS ?? 30) * 86_400_000;
@@ -45,27 +44,23 @@ function save(s: State): number {
   return Object.keys(links).length;
 }
 
-/** GMGN bans the IP for a while after repeated limit hits (20 Oct 2026: "IP is temporarily banned"). Go slow, stop on the first refusal. */
+/** The background pace: one call every 2 s, and only while no person is scanning (gmgn:live) and the breaker is shut. */
 const MIN_INTERVAL_MS = Number(process.env.GMGN_MIN_INTERVAL_MS ?? 2000);
 let lastAt = 0;
 let refused: string | null = null;
 
-/** GET with GMGN's auth (X-APIKEY + timestamp + client_id), one call per MIN_INTERVAL_MS. Null on any failure; a rate
- *  refusal sets `refused` and every later call returns null at once, so the run ends instead of digging the ban deeper. */
 async function gmgn<T>(sub: string, query: Record<string, string>): Promise<T | null> {
   if (refused) return null;
+  if ((await backgroundMayCall()) === "stop") {
+    refused = "GMGN breaker open";
+    return null;
+  }
   const wait = lastAt + MIN_INTERVAL_MS - Date.now();
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   lastAt = Date.now();
-  const q = new URLSearchParams({ ...query, timestamp: String(Math.floor(Date.now() / 1000)), client_id: randomUUID() });
-  const res = await fetch(`${HOST}${sub}?${q}`, { headers: { "X-APIKEY": KEY, "User-Agent": "karma-harvest/1" }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
-  if (!res) return null;
-  const j = (await res.json().catch(() => null)) as { code?: number; message?: string; data?: T } | null;
-  if (res.status === 429 || j?.code === 429) {
-    refused = j?.message ?? "rate limited";
-    return null;
-  }
-  return res.ok && j?.code === 0 ? (j.data ?? null) : null;
+  const d = await gmgnGet<T>(sub, query, false);
+  // gmgnGet returns null on a refusal and opens the shared breaker; the next backgroundMayCall sees it.
+  return d;
 }
 
 /** Wallets worth naming: graded callers, the seed's KOLs, and the wallets the lead-up rounds tied to callers. */
