@@ -107,19 +107,8 @@ interface TokenBal { owner?: string; mint: string; uiTokenAmount: { uiAmount: nu
 interface ParsedTx {
   meta: { err: unknown; preTokenBalances?: TokenBal[]; postTokenBalances?: TokenBal[] } | null;
   blockTime: number | null;
-  transaction?: { message?: { instructions?: Array<{ programId?: string }> } };
+  transaction?: { message?: { accountKeys?: Array<{ pubkey: string; signer: boolean }> } };
 }
-
-/** A payment is a plain token transfer: a buy or sell through pump.fun or a DEX moves $KARMA too, and isn't one. */
-const TRANSFER_PROGRAMS = new Set([
-  "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-  "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-  "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
-  "11111111111111111111111111111111",
-  "ComputeBudget111111111111111111111111111111",
-  "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
-  "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo",
-]);
 
 /** How far back a claim looks: payments older than this need a hand fix. */
 const CLAIM_DAYS = 30;
@@ -156,8 +145,10 @@ async function readTransfer(sig: string): Promise<Transfer | null> {
     const d = (pre.get(owner) ?? 0) - (post.get(owner) ?? 0);
     if (owner !== TREASURY && d > sent) { sent = d; from = owner; }
   }
-  const plain = (tx.transaction?.message?.instructions ?? []).every((ix) => !ix.programId || TRANSFER_PROGRAMS.has(ix.programId));
-  const t: Transfer = tx.meta.err || !plain || got <= 0 || !from ? { from: null, karma: 0, at: tx.blockTime } : { from, karma: Math.min(sent, got), at: tx.blockTime };
+  // A payment is signed by its sender. A buy or sell through pump.fun or a DEX moves $KARMA out of a pool nobody signs
+  // as, so it never counts. (Not a program allowlist: Phantom adds its own guard program to every send.)
+  const signed = !!from && (tx.transaction?.message?.accountKeys ?? []).some((k) => k.signer && k.pubkey === from);
+  const t: Transfer = tx.meta.err || !signed || got <= 0 || !from ? { from: null, karma: 0, at: tx.blockTime } : { from, karma: Math.min(sent, got), at: tx.blockTime };
   await lock(`xfer:${sig}`, t).catch(() => false);
   return t;
 }
