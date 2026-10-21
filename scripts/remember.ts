@@ -64,7 +64,7 @@ async function main() {
     seeded = await recordSightings(seeds.filter((x) => keep.has(x.wallet)));
     console.log(`  ${keep.size} funders seeded bundlers on 2+ launches (services dropped)`);
   }
-  console.log(`  ${launches} launches remembered, ${wallets} wallet rows written${rpc ? `, ${seeded} funders recorded` : ""}`);
+  console.log(`  ${launches} launches remembered, ${wallets} sightings written${rpc ? `, ${seeded} funder sightings recorded` : ""}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

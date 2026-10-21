@@ -335,3 +335,49 @@ create table if not exists site_events (
 );
 create index if not exists site_events_t on site_events (t);
 alter table site_events enable row level security;
+
+-- ─────────────────────────────────────────────────────────────────────────────────────────────────
+-- Migration 2026-10-21 · wallet memory as rows (src/lib/karma/wallet-memory.ts). Idempotent.
+--
+-- Memory lived in wallet_facts as one `seen:<wallet>` blob per wallet, written read-merge-write: two scans
+-- touching the same wallet at once kept only the last write, and any other `seen:` writer (My Karma's checks,
+-- 20-21 Oct) overwrote it. One row per sighting instead, unique on what it is (wallet, kind, coin, the other
+-- party), so a write is one insert and duplicates fall away. Never trimmed: memory is the point. ~13k rows on
+-- 21 Oct, ~250 B each. Not wallet_sightings above: that is per-scan holder history, trimmed at 90 days.
+
+create table if not exists memory_sightings (
+  wallet      text not null,
+  kind        text not null,               -- bundle | fast_exit | front_run | side_wallet | seeded | dip_seller | pump_buyer | buy_cluster
+  mint        text not null,
+  with_wallet text not null default '',    -- the other party (dev, caller, seeded wallet, cluster id); '' = none
+  at          bigint not null,             -- unix seconds of the act
+  symbol      text,
+  pct         double precision,
+  sol         double precision,
+  exited_s    double precision,
+  sig         text,                        -- the transaction that proves it (Solscan)
+  slot        bigint,                      -- the block (bundles: the creation block)
+  created_at  timestamptz not null default now(),
+  primary key (wallet, kind, mint, with_wallet)
+);
+create index if not exists memory_sightings_with_idx on memory_sightings (with_wallet) where with_wallet <> '';
+create index if not exists memory_sightings_mint_idx on memory_sightings (mint);
+alter table memory_sightings enable row level security;
+
+-- Insert new sightings; a known one only changes when it gains the signature that proves it. Returns rows written.
+create or replace function record_sightings(p jsonb) returns int language plpgsql as $$
+declare n int;
+begin
+  insert into memory_sightings as m (wallet, kind, mint, with_wallet, at, symbol, pct, sol, exited_s, sig, slot)
+  select x->>'wallet', x->>'kind', x->>'mint', coalesce(x->>'with', ''), (x->>'at')::bigint, x->>'symbol',
+         (x->>'pct')::double precision, (x->>'sol')::double precision, (x->>'exited_s')::double precision,
+         x->>'sig', (x->>'slot')::bigint
+  from jsonb_array_elements(p) x
+  on conflict (wallet, kind, mint, with_wallet) do update
+    set at = excluded.at, symbol = coalesce(excluded.symbol, m.symbol), pct = coalesce(excluded.pct, m.pct),
+        sol = coalesce(excluded.sol, m.sol), exited_s = coalesce(excluded.exited_s, m.exited_s),
+        sig = excluded.sig, slot = coalesce(excluded.slot, m.slot)
+    where m.sig is null and excluded.sig is not null;
+  get diagnostics n = row_count;
+  return n;
+end $$;
