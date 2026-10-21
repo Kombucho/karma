@@ -163,6 +163,10 @@ export const SCORING = {
     // clear it (Kimchi's dev, 21 Oct 2026: 3 of 333+ migrated, under 1% vs a typical dev's ~1 in 13). Launchpads
     // that migrate nearly everything are excluded (isPlatformDeployer).
     devFactoryLaunches: 50,
+    // One holder (not a pool, the curve, the dev or a documented project wallet) on this % of supply can sell into every
+    // buyer alone: COORDINATED whatever its label. Kimchi (21 Oct 2026): a 9-hour-old wallet on 75.3%, and the top-10
+    // line only ever said "caution". 6 of 514 recent scans have a holder over 20%, 2 over 50%.
+    whalePct: 50,
     // The live exchange gate (sources/wallet-history.ts funderGate): an exchange must spray farm-scale
     // AND hold at least this much. Binance's hot wallet ~1.23M SOL; the $Brim insider purse ~4.7k SOL
     // while spraying 47 wallets. Fan-out without this balance is a faucet, not an exchange.

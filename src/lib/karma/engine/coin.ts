@@ -17,7 +17,7 @@ import { readHolderBehavior, type HolderBehavior } from "../sources/holder-behav
 import { chartShape } from "../sources/chart-shape";
 import { evenOnlyStructure, readMarketStructure, type MarketStructure } from "../sources/market-structure";
 import { readFreshFlow, type FreshFlow } from "../sources/fresh-flow";
-import { readSiblingOverlap, type SiblingOverlap } from "../sources/sibling-overlap";
+import { readSiblingOverlap, siblingCabal, type SiblingOverlap } from "../sources/sibling-overlap";
 import type { SolanaRpc } from "../sources/solana";
 import { funderGate, sigPage, txBalances, type FunderGate } from "../sources/wallet-history";
 import type { Grade } from "../types";
@@ -1365,7 +1365,7 @@ export async function scanCoin(
   const freshAlert = ff?.severity === "alert";
   if (ff?.signal && ff.severity !== "none") bits.push(`last hour: ${ff.signal}`);
   const sib = scan.sibling_overlap;
-  const cabal = sib?.verdict === "cabal";
+  const cabal = siblingCabal(sib);
   if (sib && sib.verdict !== "none") bits.push(...sib.signals.slice(0, 1));
   const badKols = holders.filter((h) => (h.grade === "D" || h.grade === "F") && h.pct_supply >= 0.05);
   if (badKols.length)

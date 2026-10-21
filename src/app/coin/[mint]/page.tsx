@@ -11,6 +11,7 @@ import { BASE58_ADDRESS, EVM_ADDRESS } from "@/lib/karma/data";
 import { type CoinScan, type CoinHolder, type DevProfile, type EvmMarket, type HolderSample } from "@/lib/karma/engine/coin";
 import type { TokenSafety } from "@/lib/karma/sources/token-safety";
 import type { HolderCluster } from "@/lib/karma/sources/holder-clusters";
+import { siblingCabal } from "@/lib/karma/sources/sibling-overlap";
 import type { EntryRead } from "@/lib/karma/sources/holder-entry";
 import { fetchMarketRegime, type MarketRegime } from "@/lib/karma/sources/market";
 import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
@@ -290,7 +291,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
         rows={[
           ff && ff.severity !== "none" && ff.signal ? { k: "LAST HOUR", t: ff.signal, bad: ff.severity === "alert" } : null,
           hb?.signal && (hb.ecosystem_only.length || hb.reward_only.length) ? { k: "BEHAVIOUR", t: hb.signal, bad: ecoRed || rewardRed } : null,
-          sib && sib.verdict !== "none" && sib.signals[0] ? { k: "SIBLING COINS", t: sib.signals[0], bad: sib.verdict === "cabal" } : null,
+          sib && sib.verdict !== "none" && sib.signals[0] ? { k: "SIBLING COINS", t: sib.signals[0], bad: siblingCabal(sib) } : null,
           ...(ms?.signals ?? []).map((x) => ({ k: "MARKET", t: x.text, bad: x.severity === "danger" })),
         ]}
       />
