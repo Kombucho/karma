@@ -117,7 +117,7 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
       text: `${devSib.core === 1 ? "1 wallet" : `${devSib.core} wallets`} on ${devSib.core_pct_here.toFixed(1)}% here also hold${devSib.core === 1 ? "s" : ""} the same dev's ${devTag}`,
       bad: true,
     });
-  else if (sib && sib.verdict !== "none")
+  else if (!devSib && sib && sib.verdict !== "none")
     chips.push({ text: `${sib.core_wallets} wallets shared with other coins · ${(sib.core_pct_here ?? 0).toFixed(1)}%`, bad: v.sibRed });
   if (ms?.severity === "danger" && !lpPull) chips.push({ text: ms.signals.find((x) => x.severity === "danger")?.text ?? "market structure", bad: true });
   if (insiders)
