@@ -970,7 +970,7 @@ export async function scanCoin(
   holdersP.catch(() => null); // observed here so a refused coin's abandoned read never surfaces as unhandled
   const [meta, pump] = await Promise.all([
     getTokenMeta(mint, cache),
-    mint.endsWith("pump") ? pumpFunCoin(mint, cache).catch(() => null) : Promise.resolve(null),
+    pumpFunCoin(mint, cache).catch(() => null),
   ]);
   const scan: CoinScan = {
     mint,
@@ -1039,7 +1039,7 @@ export async function scanCoin(
 
   const [{ holders: raw, supplyRaw }, curve] = await Promise.all([
     holdersP,
-    mint.endsWith("pump") ? pumpFunCurveAddress(mint) : Promise.resolve(null),
+    pump ? pumpFunCurveAddress(mint) : Promise.resolve(null),
   ]);
   const poolAddrs = new Set(meta.pools.map((p) => p.address));
   const pct = (amt: bigint) => (supplyRaw > 0n ? Number((amt * 1_000_000n) / supplyRaw) / 10_000 : 0);
@@ -1436,7 +1436,10 @@ export async function scanCoin(
   // A connected-wallet cluster among the holders (the $Brim case) is manufactured demand, whatever the
   // wallets' age — this is what turns "12 real traders" into "4 faces, one actor".
   const connected = clusters.length > 0;
-  const manufactured = farmScale || funderBundles > 0 || serialLauncher || connected || cohortHit || ecoRed || rewardRed || marketRed || freshAlert || cabal;
+  // Past its first day a coin's launch history is a caution, not the call (solanaVerdict's `old`): the readout must not
+  // open "Manufactured" on a CAUTION card ($b, 21 Oct: 13 days old, a factory dev and nothing else red).
+  const launchRed = serialLauncher && (scan.age_seconds ?? 0) <= 86400;
+  const manufactured = farmScale || funderBundles > 0 || launchRed || connected || cohortHit || ecoRed || rewardRed || marketRed || freshAlert || cabal;
   const readout: string[] = [];
 
   if (manufactured) {
@@ -1452,7 +1455,7 @@ export async function scanCoin(
         (snipersHold
           ? `snipers who bought in the first ${cfg.coin.entrySniperSeconds / 60} minutes still hold ${en!.sniper_pct.toFixed(1)}%`
           : `${en!.cohort_pct.toFixed(1)}% of the top book is insider-shaped (snipers, wallets born to buy, bags routed in)`),
-      serialLauncher &&
+      launchRed &&
         (pattern === "factory"
           ? `the dev is a launch factory (${dev!.launches}${dev!.launches_capped ? "+" : ""} coins launched, ${dev!.graduated ?? 0} graduated)`
           : `the dev has launched ${dev!.launches}${dev!.launches_capped ? "+" : ""} coins with none graduating`),

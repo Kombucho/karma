@@ -38,18 +38,28 @@ export interface PumpCoin {
 
 /** A pump.fun mint's core facts. Immutable-ish, short-cached (mcap/complete drift). Null off pump.fun or on error. */
 export async function pumpFunCoin(mint: string, cache: KV): Promise<PumpCoin | null> {
-  if (!mint.endsWith("pump")) return null;
+  // Any Solana mint, not only the "…pump" vanity ones: pump.fun also launches plain mints ($b, Cr8kuN…, 21 Oct: a
+  // TTWO-quoted PumpSwap pool, so the SOL-only DEX read saw no pool and the scan refused a live coin).
+  if (mint.startsWith("0x")) return null;
   const key = `pump_coin:${mint}`;
-  const hit = await cache.get<PumpCoin>(key);
-  if (hit) return hit;
+  const hit = await cache.get<PumpCoin | null>(key);
+  if (hit !== undefined && (hit !== null || !mint.endsWith("pump"))) return hit;
   try {
     const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, 8000);
+    // Not a pump.fun coin: remembered a day, so plain mints don't pay a pump.fun round trip on every scan.
+    if (res?.status === 404 && !mint.endsWith("pump")) await cache.set(key, null, 86400);
     if (!res?.ok) return null; // transient — don't cache the miss
     const c = (await res.json()) as {
       creator?: string; created_timestamp?: number; complete?: boolean; usd_market_cap?: number;
       pool_address?: string; bonding_curve?: string; quote_mint?: string; canonical_pool_liquidity_usd?: number;
-      ath_market_cap?: number; total_supply?: number; base_decimals?: number;
+      ath_market_cap?: number; total_supply?: number; base_decimals?: number; program?: string;
     };
+    // pump.fun keeps a record for coins it never launched too (BONK: program "non_launchpad", its "bonding_curve" a
+    // Raydium pool): a plain mint counts only when pump.fun launched it.
+    if (!mint.endsWith("pump") && c.program !== "pump") {
+      await cache.set(key, null, 86400);
+      return null;
+    }
     const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
     const coin: PumpCoin = {
       creator: c.creator ?? null,
