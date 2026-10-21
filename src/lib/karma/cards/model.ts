@@ -1,5 +1,5 @@
 import { shortWallet } from "../grade-ui";
-import { hadTwoXShot, isBadForFollower, launchPattern, isCallerLoss, isDumped, isQuiet, isRugged, isTraderRecord, scoredTrust } from "../engine/rules";
+import { hadTwoXShot, isBadForFollower, launchBase, launchPattern, isCallerLoss, isDumped, isQuiet, isRugged, isTraderRecord, scoredTrust } from "../engine/rules";
 import { DEV_PRIORS, TRUST_PRIORS, TRUST_TRADER, TRUST_V5 } from "../scoring.config";
 import type { Grade } from "../types";
 import type { TokenReceipt, Trust } from "../data";
@@ -492,13 +492,20 @@ export function missingWithoutPending(card: CardView, tokens: TokenReceipt[]): s
  * 70 launches / 69 migrated is the shape. A short perfect record is not: twenty launches is the floor.
  * The rate is not a personal shipping grade.
  */
-export function isPlatformDeployer(launches: number, migrated: number): boolean {
+export function isPlatformDeployer(launches: number, migrated: number, base: number | null = launches): boolean {
   if (launches < 20) return false;
-  return migrated / launches >= 0.85;
+  return migrated / (base ?? launches) >= 0.85;
 }
 
-export function migratedLead(migrated: number, launches: number, capped = false): string {
-  return `${migrated} of ${launches}${capped ? "+" : ""} migrated`;
+/** "5 of 8", "23 of 100 checked" (a sample of a big dev's launches, rules.launchBase), or "at least 23 of 624". */
+export function migratedCount(migrated: number, launches: number, capped = false, read?: number | null): string {
+  const base = launchBase(launches, capped, read);
+  if (base === launches) return `${migrated} of ${launches}`;
+  return base ? `${migrated} of ${base} checked` : `at least ${migrated} of ${launches}`;
+}
+
+export function migratedLead(migrated: number, launches: number, capped = false, read?: number | null): string {
+  return `${migratedCount(migrated, launches, capped, read)} migrated`;
 }
 
 export interface DevBundleCell {
@@ -512,6 +519,8 @@ export interface DevCardInput {
   wallet: string;
   launches: number | null;
   capped: boolean;
+  /** Launches actually read: the base of graduated and alive (rules.launchBase). Absent on older records. */
+  read?: number | null;
   graduated: number | null;
   alive: number | null;
   /** This coin only. Null on a wallet page. */
@@ -546,13 +555,17 @@ const DEV_TONE_WORD: Record<string, string> = {
   unknown: "not scanned",
 };
 
-function launchSentence(migrated: number, launches: number, capped: boolean): string {
+function launchSentence(migrated: number, launches: number, capped: boolean, read?: number | null): string {
   if (launches === 1 && !capped) {
     return migrated === 1
       ? "Launched 1 coin, and it reached a public market."
       : "Launched 1 coin. It has not reached a public market.";
   }
-  return `${migrated} of ${launches}${capped ? "+" : ""} launches reached a public market.`;
+  const base = launchBase(launches, capped, read);
+  if (base === launches) return `${migrated} of ${launches} launches reached a public market.`;
+  return base
+    ? `${launches} launches. Of the ${base} Karma could check, ${migrated} reached a public market.`
+    : `${launches} launches. At least ${migrated} reached a public market.`;
 }
 
 /**
@@ -568,10 +581,11 @@ function launchSentence(migrated: number, launches: number, capped: boolean): st
 export function devCard(input: DevCardInput): CardView {
   const launches = input.launches;
   const migrated = input.graduated ?? 0;
-  const platform = launches != null && launches > 0 && isPlatformDeployer(launches, migrated);
-  const pattern = launchPattern({ launches, graduated: migrated });
+  const base = launches != null && launches > 0 ? launchBase(launches, input.capped, input.read) : null;
+  const platform = launches != null && launches > 0 && isPlatformDeployer(launches, migrated, base);
+  const pattern = launchPattern({ launches, graduated: migrated, launches_capped: input.capped, launches_read: input.read });
   const serial = pattern !== null && !platform;
-  const rate = launches ? migrated / launches : 0;
+  const rate = launches ? migrated / (base ?? launches) : 0;
 
   const cells: CardCell[] = input.history.map((row) => ({
     tone: bundleTone(row.pct_bundled),
@@ -584,7 +598,7 @@ export function devCard(input: DevCardInput): CardView {
   if (launches != null && launches > 0) {
     bars.push({
       label: "Reached a public market?",
-      countLabel: migratedLead(migrated, launches, input.capped),
+      countLabel: migratedLead(migrated, launches, input.capped, input.read),
       fill: clamp01(rate),
       tick: DEV_PRIORS.graduation.p,
       tickLabel: `most devs: ${aboutOneIn(DEV_PRIORS.graduation.p)}`,
@@ -593,8 +607,8 @@ export function devCard(input: DevCardInput): CardView {
   if (input.alive != null && launches) {
     bars.push({
       label: "Still trading?",
-      countLabel: `${input.alive} of ${launches}${input.capped ? "+" : ""}`,
-      fill: clamp01(input.alive / launches),
+      countLabel: migratedCount(input.alive, launches, input.capped, input.read),
+      fill: clamp01(input.alive / (base ?? launches)),
       tick: null,
       tickLabel: "",
     });
@@ -644,11 +658,11 @@ export function devCard(input: DevCardInput): CardView {
       ? input.holdsPct != null
         ? `${input.holdsPct.toFixed(1)}%`
         : "—"
-      : `${migrated} of ${launches}${input.capped ? "+" : ""}`;
+      : migratedCount(migrated, launches, input.capped, input.read);
   const accent: CardAccent = !platform && !serial && rate >= 0.5 ? "good" : "warn";
   const score =
     launches != null && launches > 0
-      ? launchSentence(migrated, launches, input.capped)
+      ? launchSentence(migrated, launches, input.capped, input.read)
       : input.holdsPct != null
         ? `They hold ${input.holdsPct.toFixed(1)}% of this coin.`
         : "";

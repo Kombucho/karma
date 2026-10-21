@@ -1,4 +1,4 @@
-import { launchPattern } from "./rules";
+import { graduatedPhrase, launchPattern } from "./rules";
 import type { KV } from "../cache";
 import type { GmgnCoinRead } from "../sources/gmgn";
 import { lowPriority } from "../http";
@@ -117,9 +117,11 @@ export interface DevProfile {
   age_days: number | null;
   /** Coins this dev has ever launched on pump.fun (null off pump.fun / on error). */
   launches: number | null;
-  /** True when the launch count hit the fetch cap — the real number is at least `launches`. */
+  /** True when Karma read only a sample of the launches (`launches` itself is pump.fun's full count). */
   launches_capped: boolean;
-  /** How many of those graduated the bonding curve. Zero across many launches is the serial-rugger tell. */
+  /** How many launches Karma read: the base of `graduated` and `alive` (rules.launchBase). Absent on older scans. */
+  launches_read?: number | null;
+  /** How many of the read launches graduated the bonding curve. Zero across many launches is the serial-rugger tell. */
   graduated: number | null;
   /** How many of those still carry a non-trivial market cap right now. */
   alive: number | null;
@@ -1150,6 +1152,7 @@ export async function scanCoin(
           age_days: devAge,
           launches: devStats?.launches ?? null,
           launches_capped: devStats?.capped ?? false,
+          launches_read: devStats?.read ?? null,
           graduated: devStats?.graduated ?? null,
           alive: devStats?.alive ?? null,
           fanout: fo,
@@ -1406,13 +1409,13 @@ export async function scanCoin(
   const pattern = launchPattern(dev, cfg);
   const serialLauncher = pattern !== null;
   if (dev && dev.launches !== null && dev.launches > 1) {
-    const cap = dev.launches_capped ? "+" : "";
+    const grad = graduatedPhrase({ ...dev, launches: dev.launches });
     bits.push(
       pattern === "factory"
-        ? `the dev has launched ${dev.launches}${cap} coins, ${dev.graduated ?? 0} graduated — a launch factory, not a builder`
+        ? `the dev has launched ${dev.launches} coins, ${grad} — a launch factory, not a builder`
         : pattern === "serial"
-          ? `the dev has launched ${dev.launches}${cap} coins and graduated none — a serial launcher, not a builder`
-          : `the dev has launched ${dev.launches}${cap} coins, ${dev.graduated ?? 0} graduated`,
+          ? `the dev has launched ${dev.launches} coins, ${grad} — a serial launcher, not a builder`
+          : `the dev has launched ${dev.launches} coins, ${grad}`,
     );
   }
   if (dev && dev.holds_pct >= 5)
@@ -1457,8 +1460,8 @@ export async function scanCoin(
           : `${en!.cohort_pct.toFixed(1)}% of the top book is insider-shaped (snipers, wallets born to buy, bags routed in)`),
       launchRed &&
         (pattern === "factory"
-          ? `the dev is a launch factory (${dev!.launches}${dev!.launches_capped ? "+" : ""} coins launched, ${dev!.graduated ?? 0} graduated)`
-          : `the dev has launched ${dev!.launches}${dev!.launches_capped ? "+" : ""} coins with none graduating`),
+          ? `the dev is a launch factory (${dev!.launches} coins launched, ${graduatedPhrase({ ...dev!, launches: dev!.launches! })})`
+          : `the dev has launched ${dev!.launches} coins, ${graduatedPhrase({ ...dev!, launches: dev!.launches! })}`),
       farmScale && "the deployer farmed its own holders",
       funderBundles > 0 && `${funderBundles} funder-linked bundle${funderBundles > 1 ? "s" : ""} sit at the top of the book`,
     ].filter(Boolean).join(", and ");

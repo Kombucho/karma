@@ -23,6 +23,7 @@ interface Dev {
   wallet?: string;
   launches?: number;
   capped?: boolean;
+  read?: number;
   graduated?: number;
   settled?: number;
   dumps?: number;
@@ -43,6 +44,7 @@ export interface DevSeed {
   wallet: string;
   launches: number | null;
   capped: boolean;
+  read?: number | null;
   graduated: number | null;
   alive: number | null;
   holdsPct: number | null;
@@ -118,6 +120,7 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
     wallet,
     launches,
     capped: fromApi ? !!dev!.capped : !!seed?.capped,
+    read: fromApi ? (dev!.read ?? null) : (seed?.read ?? null),
     graduated,
     alive: seed?.alive ?? aliveFromRecent,
     holdsPct: seed?.holdsPct ?? null,

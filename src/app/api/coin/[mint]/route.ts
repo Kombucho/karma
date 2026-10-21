@@ -2,6 +2,7 @@ import type { CoinScan } from "@/lib/karma/engine/coin";
 import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
 import { scanCoinLive } from "@/lib/karma/engine/coin-live";
 import { isPlatformDeployer, migratedLead } from "@/lib/karma/cards/model";
+import { launchBase } from "@/lib/karma/engine/rules";
 import { devBundleHistory } from "@/lib/karma/dev-bundle-history";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
@@ -84,8 +85,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
       ...scan,
       dev: {
         ...scan.dev,
-        migrated: launches != null ? migratedLead(migrated, launches, scan.dev.launches_capped) : null,
-        platform_like: launches != null && isPlatformDeployer(launches, migrated),
+        migrated: launches != null ? migratedLead(migrated, launches, scan.dev.launches_capped, scan.dev.launches_read) : null,
+        platform_like: launches != null && isPlatformDeployer(launches, migrated, launchBase(launches, scan.dev.launches_capped, scan.dev.launches_read)),
         bundle_history: history?.rows ?? [],
         bundle_history_note: history?.note ?? "Bundle history unavailable.",
       },

@@ -241,10 +241,12 @@ export interface PumpDevStats {
   launches: number;
   /** True when the count hit our fetch cap — the real number is at least this. */
   capped: boolean;
-  /** How many graduated the bonding curve (pump's `complete`). */
+  /** How many graduated the bonding curve (pump's `complete`), among the `read` coins. */
   graduated: number;
-  /** How many still carry a non-trivial market cap right now. */
+  /** How many still carry a non-trivial market cap right now, among the `read` coins. */
   alive: number;
+  /** Coins actually read: the base of `graduated` and `alive` (pump.fun serves a sample of a big dev's launches). */
+  read: number;
 }
 
 /**
@@ -307,6 +309,7 @@ export async function pumpFunDevStats(dev: string, cache: KV, aliveMcapUsd = 500
       capped: got.total > coins.length,
       graduated: coins.filter((c) => c.complete).length,
       alive: coins.filter((c) => (c.usd_market_cap ?? 0) >= aliveMcapUsd).length,
+      read: coins.length,
     };
     await cache.set(key, stats, 3600);
     return stats;

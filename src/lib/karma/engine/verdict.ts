@@ -1,4 +1,4 @@
-import { launchPattern } from "./rules";
+import { graduatedPhrase, launchPattern } from "./rules";
 import { entryCohort } from "../sources/holder-entry";
 import { SCORING } from "../scoring.config";
 import { projectBagText, teamBag as teamBagOf } from "../sources/project-wallets";
@@ -131,8 +131,8 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
   if (serialLauncher)
     chips.push({
       text: v.pattern === "factory"
-        ? `launch-factory dev: ${dev!.launches}${dev!.launches_capped ? "+" : ""} coins launched, ${dev!.graduated ?? 0} graduated`
-        : `dev: ${dev!.launches}${dev!.launches_capped ? "+" : ""} launched, 0 graduated`,
+        ? `launch-factory dev: ${dev!.launches} coins launched, ${graduatedPhrase({ ...dev!, launches: dev!.launches! })}`
+        : `dev: ${dev!.launches} launched, ${graduatedPhrase({ ...dev!, launches: dev!.launches! })}`,
       bad: true,
     });
   if (devBag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });

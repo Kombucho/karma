@@ -92,7 +92,11 @@ check("70/69 is a platform", isPlatformDeployer(70, 69), true);
 check("10/70 is not", isPlatformDeployer(70, 10), false);
 check("19/19 is too small to call a platform", isPlatformDeployer(19, 19), false);
 check("migrated lead", migratedLead(10, 70), "10 of 70 migrated");
-check("capped lead", migratedLead(10, 70, true), "10 of 70+ migrated");
+// pump.fun's launch total is exact; graduated is counted over the coins read (rules.launchBase).
+check("capped lead, sample size unknown, is a floor", migratedLead(10, 70, true), "at least 10 of 70 migrated");
+check("sampled lead counts over the sample", migratedLead(23, 624, true, 100), "23 of 100 checked migrated");
+check("a launchpad read through a sample is still a launchpad", isPlatformDeployer(5000, 95, 100), true);
+check("without the sample it reads as 2%", isPlatformDeployer(5000, 95), false);
 
 const platform = devCard({
   wallet: "Platform1111111111111111111111111111111111",
@@ -136,8 +140,15 @@ const tiny = devCard({
   launches: 350, capped: true, graduated: 1, alive: null, holdsPct: null, ageLabel: null,
   history: [], historyNote: "none stored",
 });
-check("a small count stays the count", tiny.score, "1 of 350+ launches reached a public market.");
-check("capped hero keeps the plus", tiny.hero, "1 of 350+");
+check("a capped count without its sample is a floor", tiny.score, "350 launches. At least 1 reached a public market.");
+check("capped hero without its sample is a floor", tiny.hero, "at least 1 of 350");
+const sampled = devCard({
+  wallet: "Samp1111111111111111111111111111111111111",
+  launches: 624, capped: true, read: 100, graduated: 23, alive: null, holdsPct: null, ageLabel: null,
+  history: [], historyNote: "none stored",
+});
+check("sampled score names the sample", sampled.score, "624 launches. Of the 100 Karma could check, 23 reached a public market.");
+check("sampled hero counts over the sample", sampled.hero, "23 of 100 checked");
 const oneLaunch = devCard({
   wallet: "One11111111111111111111111111111111111111",
   launches: 1, capped: false, graduated: 1, alive: 1, holdsPct: 0, ageLabel: "6d old",

@@ -18,7 +18,7 @@ import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { evmChips, evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
 import { coinCard } from "@/lib/karma/cards/coin-model";
-import { migratedLead } from "@/lib/karma/cards/model";
+import { migratedCount } from "@/lib/karma/cards/model";
 import V2Card from "@/components/V2Card";
 import DevCard from "../../w/[wallet]/DevCard";
 import { coinLife, LIFE_GOOD, LIFE_WORD, type CoinLife } from "@/lib/karma/coin-life";
@@ -245,7 +245,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
   } = glance;
   const chips = solanaChips(scan, s, glance);
 
-  const devValue = !dev ? "—" : dev.launches === null ? `${dev.holds_pct.toFixed(1)}%` : migratedLead(dev.graduated ?? 0, dev.launches, dev.launches_capped);
+  const devValue = !dev ? "—" : dev.launches === null ? `${dev.holds_pct.toFixed(1)}%` : migratedCount(dev.graduated ?? 0, dev.launches, dev.launches_capped, dev.launches_read);
   const devLabel = !dev ? "dev" : dev.launches === null ? "dev holds" : "migrated";
   // Past the first day the launch is history: lead with what the price and the trading are doing now.
   const life = scan.age_seconds != null && scan.age_seconds > 86400 ? await coinLife(mint, serverCache).catch(() => null) : null;
@@ -817,6 +817,7 @@ function devSeed(dev: DevProfile) {
     wallet: dev.wallet,
     launches: dev.launches,
     capped: dev.launches_capped,
+    read: dev.launches_read,
     graduated: dev.graduated,
     alive: dev.alive,
     holdsPct: dev.holds_pct,
