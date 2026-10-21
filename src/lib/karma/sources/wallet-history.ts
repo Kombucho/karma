@@ -1,5 +1,6 @@
 import type { KV } from "../cache";
 import type { RpcTransaction, SolanaRpc } from "./solana";
+import { JITO_TIP_ACCOUNTS, TIP_SERVICES } from "./terminals";
 
 /**
  * The shared reads a coin scan makes about a wallet, fetched ONCE per wallet no matter how many lenses
@@ -105,7 +106,11 @@ export function txBalances(rpc: SolanaRpc, sig: string, cache: KV): Promise<TxBa
   });
 }
 
-/** Program accounts SOL touches in passing — never a funder, never a "wallet it funded". */
+/**
+ * Accounts SOL touches in passing — never a funder, never a "wallet it funded". Tip accounts too: a tip is a plain
+ * System transfer, so a deployer's Jito or Sender tips were read as wallets it seeded (21 Oct 2026: 77 of 726 stored
+ * fan-outs listed one, PUMPCAT's 28-wallet farm held 5; none crossed the 20-wallet bar on its own).
+ */
 export const NON_WALLET_ACCOUNTS = new Set([
   "11111111111111111111111111111111", // System
   "ComputeBudget111111111111111111111111111111",
@@ -113,6 +118,8 @@ export const NON_WALLET_ACCOUNTS = new Set([
   "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", // SPL Token
   "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", // Token-2022
   "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", // Associated Token
+  ...JITO_TIP_ACCOUNTS,
+  ...Object.keys(TIP_SERVICES),
 ]);
 
 /** Where SOL went out of `from` in one transaction: distinct recipients and SOL sent. */

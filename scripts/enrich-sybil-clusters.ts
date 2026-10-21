@@ -23,6 +23,7 @@ import { INFRA_OWNERS } from "../src/lib/karma/constants";
 import { scanCoin, type CoinHolder, type WalletRegistry } from "../src/lib/karma/engine/coin";
 import { SCORING } from "../src/lib/karma/scoring.config";
 import { SolanaRpc } from "../src/lib/karma/sources/solana";
+import { NON_WALLET_ACCOUNTS } from "../src/lib/karma/sources/wallet-history";
 
 for (const f of [".env.local", ".env"]) {
   try { process.loadEnvFile(f); } catch {}
@@ -98,7 +99,20 @@ async function main() {
 
   console.log(`\nKarma · sybil-cluster enrichment  (${mints.length} mint${mints.length === 1 ? "" : "s"})\n`);
 
-  const byId = new Map<string, Cluster>(existing.map((c) => [c.id, c]));
+  // Clusters on file keep what they were found with until a rescan refreshes them: strip accounts that are never
+  // wallets (tip accounts were read as seeded wallets until 21 Oct 2026), in case the rescan below fails.
+  for (const c of existing) {
+    const kept = c.members.filter((m) => !NON_WALLET_ACCOUNTS.has(m));
+    const dropped = c.members.length - kept.length;
+    if (!dropped) continue;
+    c.members = kept;
+    c.member_count_estimate -= dropped;
+    c.evidence = c.evidence.replace(/seeded (\d+)/, (_, n) => `seeded ${Number(n) - dropped}`);
+  }
+  // A farm is 20+ seeded wallets: one that only got there on tip accounts is no longer one (PUMPCAT: 11 of its 28).
+  const kept = existing.filter((c) => c.kind !== "deployer-farm" || c.member_count_estimate >= SCORING.coin.farmRecipients);
+  for (const c of existing) if (!kept.includes(c)) console.log(`  ✗ ${c.id}: ${c.member_count_estimate} wallets without tip accounts, under the ${SCORING.coin.farmRecipients}-wallet bar`);
+  const byId = new Map<string, Cluster>(kept.map((c) => [c.id, c]));
 
   for (const mint of mints) {
     let scan;
