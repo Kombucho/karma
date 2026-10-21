@@ -1,3 +1,4 @@
+import { launchPattern } from "./rules";
 import type { KV } from "../cache";
 import type { GmgnCoinRead } from "../sources/gmgn";
 import { lowPriority } from "../http";
@@ -1402,13 +1403,16 @@ export async function scanCoin(
   }
   // The dev's own record — the strongest single tell on a coin too fresh to have any other history.
   const dev = scan.dev;
-  const serialLauncher = !!dev && dev.launches !== null && dev.launches >= 3 && (dev.graduated ?? 0) === 0;
+  const pattern = launchPattern(dev, cfg);
+  const serialLauncher = pattern !== null;
   if (dev && dev.launches !== null && dev.launches > 1) {
     const cap = dev.launches_capped ? "+" : "";
     bits.push(
-      serialLauncher
-        ? `the dev has launched ${dev.launches}${cap} coins and graduated none — a serial launcher, not a builder`
-        : `the dev has launched ${dev.launches}${cap} coins, ${dev.graduated ?? 0} graduated`,
+      pattern === "factory"
+        ? `the dev has launched ${dev.launches}${cap} coins, ${dev.graduated ?? 0} graduated — a launch factory, not a builder`
+        : pattern === "serial"
+          ? `the dev has launched ${dev.launches}${cap} coins and graduated none — a serial launcher, not a builder`
+          : `the dev has launched ${dev.launches}${cap} coins, ${dev.graduated ?? 0} graduated`,
     );
   }
   if (dev && dev.holds_pct >= 5)
@@ -1448,7 +1452,10 @@ export async function scanCoin(
         (snipersHold
           ? `snipers who bought in the first ${cfg.coin.entrySniperSeconds / 60} minutes still hold ${en!.sniper_pct.toFixed(1)}%`
           : `${en!.cohort_pct.toFixed(1)}% of the top book is insider-shaped (snipers, wallets born to buy, bags routed in)`),
-      serialLauncher && `the dev has launched ${dev!.launches}${dev!.launches_capped ? "+" : ""} coins with none graduating`,
+      serialLauncher &&
+        (pattern === "factory"
+          ? `the dev is a launch factory (${dev!.launches}${dev!.launches_capped ? "+" : ""} coins launched, ${dev!.graduated ?? 0} graduated)`
+          : `the dev has launched ${dev!.launches}${dev!.launches_capped ? "+" : ""} coins with none graduating`),
       farmScale && "the deployer farmed its own holders",
       funderBundles > 0 && `${funderBundles} funder-linked bundle${funderBundles > 1 ? "s" : ""} sit at the top of the book`,
     ].filter(Boolean).join(", and ");

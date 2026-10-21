@@ -1,5 +1,5 @@
 import { shortWallet } from "../grade-ui";
-import { hadTwoXShot, isBadForFollower, isCallerLoss, isDumped, isQuiet, isRugged, isTraderRecord, scoredTrust } from "../engine/rules";
+import { hadTwoXShot, isBadForFollower, launchPattern, isCallerLoss, isDumped, isQuiet, isRugged, isTraderRecord, scoredTrust } from "../engine/rules";
 import { DEV_PRIORS, TRUST_PRIORS, TRUST_TRADER, TRUST_V5 } from "../scoring.config";
 import type { Grade } from "../types";
 import type { TokenReceipt, Trust } from "../data";
@@ -104,6 +104,7 @@ export const CALLER_TIER: Record<Grade, string> = {
 export const DEV_TIERS = {
   platform: "PLATFORM",
   repeat: "REPEAT LAUNCHES",
+  factory: "LAUNCH FACTORY",
   first: "FIRST LAUNCH",
   ships: "SHIPS",
   mixed: "MIXED SHIPPER",
@@ -568,7 +569,8 @@ export function devCard(input: DevCardInput): CardView {
   const launches = input.launches;
   const migrated = input.graduated ?? 0;
   const platform = launches != null && launches > 0 && isPlatformDeployer(launches, migrated);
-  const serial = launches != null && launches >= 3 && migrated === 0 && !platform;
+  const pattern = launchPattern({ launches, graduated: migrated });
+  const serial = pattern !== null && !platform;
   const rate = launches ? migrated / launches : 0;
 
   const cells: CardCell[] = input.history.map((row) => ({
@@ -630,7 +632,7 @@ export function devCard(input: DevCardInput): CardView {
       : platform
         ? DEV_TIERS.platform
         : serial
-          ? DEV_TIERS.repeat
+          ? pattern === "factory" ? DEV_TIERS.factory : DEV_TIERS.repeat
           : launches <= 1
             ? DEV_TIERS.first
             : rate >= 0.5

@@ -1,3 +1,4 @@
+import { launchPattern } from "./rules";
 import { entryCohort } from "../sources/holder-entry";
 import { SCORING } from "../scoring.config";
 import { projectBagText, teamBag as teamBagOf } from "../sources/project-wallets";
@@ -23,7 +24,8 @@ export function solanaVerdict(scan: CoinScan, s: Summary) {
   // A deployer farm hides in the long tail (pct_bundled stays 0), so it must drive the alarm on its own.
   const farm = isFarmFanout(scan.creator_fanout);
   const dev = scan.dev;
-  const serialLauncher = !!dev && dev.launches !== null && dev.launches >= 3 && (dev.graduated ?? 0) === 0;
+  const pattern = launchPattern(dev);
+  const serialLauncher = pattern !== null;
   const devBag = !!dev && dev.holds_pct >= 5;
   const clusters = scan.holder_clusters ?? [];
   const ts = scan.token_safety;
@@ -71,7 +73,7 @@ export function solanaVerdict(scan: CoinScan, s: Summary) {
           : "clean";
 
   return {
-    verdict, kols, badKols, bundles, farm, dev, serialLauncher, devBag, clusters, ts, hs, clusterPct, connectedPct,
+    verdict, kols, badKols, bundles, farm, dev, pattern, serialLauncher, devBag, clusters, ts, hs, clusterPct, connectedPct,
     crowdFake, en, cohort, snipersHold, insiders, freshWave, hb, ecoRed, rewardRed, ecoAmber, ms, lpPull, ff, sib, lensRed, lensAmber,
     projectBag, teamBag,
   };
@@ -95,7 +97,8 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
   if (ff && ff.severity !== "none") chips.push({ text: `last hour: ${ff.fresh_count} fresh wallets buying`, bad: ff.severity === "alert" });
   if (ecoRed || ecoAmber)
     chips.push({ text: `${hb!.ecosystem_only.length} top holders are launchpad insiders · ${hb!.ecosystem_only_pct.toFixed(1)}%`, bad: ecoRed });
-  if (sib && sib.verdict !== "none") chips.push({ text: `${sib.core_wallets} wallets shared with other coins`, bad: sib.verdict === "cabal" });
+  if (sib && sib.verdict !== "none")
+    chips.push({ text: `${sib.core_wallets} wallets shared with other coins · ${(sib.core_pct_here ?? 0).toFixed(1)}%`, bad: sib.verdict === "cabal" });
   if (ms?.severity === "danger" && !lpPull) chips.push({ text: ms.signals.find((x) => x.severity === "danger")?.text ?? "market structure", bad: true });
   if (insiders)
     chips.push({
@@ -105,7 +108,13 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
   if (freshWave) chips.push({ text: `fresh-wallet wave · ${cohort!.wave_count} wallets born to buy hold ${cohort!.wave_pct.toFixed(1)}%`, bad: true });
   if (bundles.size) chips.push({ text: `${bundles.size} sybil bundle${bundles.size > 1 ? "s" : ""} · ${s.pct_bundled.toFixed(1)}%`, bad: true });
   if (farm) chips.push({ text: "deployer farms its own holders", bad: true });
-  if (serialLauncher) chips.push({ text: `dev: ${dev!.launches}${dev!.launches_capped ? "+" : ""} launched, 0 graduated`, bad: true });
+  if (serialLauncher)
+    chips.push({
+      text: v.pattern === "factory"
+        ? `launch-factory dev: ${dev!.launches}${dev!.launches_capped ? "+" : ""} coins launched, ${dev!.graduated ?? 0} graduated`
+        : `dev: ${dev!.launches}${dev!.launches_capped ? "+" : ""} launched, 0 graduated`,
+      bad: true,
+    });
   if (devBag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });
   if (badKols.length) chips.push({ text: `${badKols.length} graded larper${badKols.length > 1 ? "s" : ""} · ${s.pct_bad_kol.toFixed(1)}%`, bad: true });
   if (crowdFake) chips.push({ text: `crowd ~${Math.round(hs!.manufactured_pct * 100)}% manufactured`, bad: true });
@@ -118,7 +127,9 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
     if (s.pct_kol > 0) chips.push({ text: `known callers hold ${s.pct_kol.toFixed(1)}%`, bad: false });
     chips.push({ text: `${s.holder_count.toLocaleString()} holders · top 10 hold ${s.top10_pct.toFixed(0)}%`, bad: false });
   }
-  return chips;
+  // The flags that set the verdict lead: the card's lead sentence is the first line, and a minor caution listed first
+  // read as the reason (Kimchi, 21 Oct: "2 wallets shared with other coins" on 0.5% led a verdict set by snipers on 76.5%).
+  return [...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)];
 }
 
 /**

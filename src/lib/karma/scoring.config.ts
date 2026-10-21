@@ -159,6 +159,10 @@ export const SCORING = {
     // Linked wallets (one funder, bundled) must hold at least this % of supply together to call a coin COORDINATED;
     // below it they're a caution flag. Was any size, which made nearly every coin "coordinated" (2026-10-15).
     coordinatedMinPct: 5,
+    // A dev with this many launches is a launch factory, a bot shipping coins, not a builder: graduating a few doesn't
+    // clear it (Kimchi's dev, 21 Oct 2026: 3 of 333+ migrated, under 1% vs a typical dev's ~1 in 13). Launchpads
+    // that migrate nearly everything are excluded (isPlatformDeployer).
+    devFactoryLaunches: 50,
     // The live exchange gate (sources/wallet-history.ts funderGate): an exchange must spray farm-scale
     // AND hold at least this much. Binance's hot wallet ~1.23M SOL; the $Brim insider purse ~4.7k SOL
     // while spraying 47 wallets. Fan-out without this balance is a faucet, not an exchange.

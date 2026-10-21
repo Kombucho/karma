@@ -677,3 +677,15 @@ export function aggregate(wallet: string, tokens: TokenResult[], pending: number
     },
   };
 }
+
+/**
+ * The dev launches coins as a pattern, not a project: 3+ launches with none graduated, or a launch factory
+ * (devFactoryLaunches+ launches, whatever graduated). A launchpad that migrates nearly everything is neither.
+ */
+export function launchPattern(dev: { launches: number | null; graduated: number | null } | null | undefined, cfg: ScoringConfig = SCORING): "factory" | "serial" | null {
+  if (!dev || dev.launches === null) return null;
+  const grad = dev.graduated ?? 0;
+  if (dev.launches >= 20 && grad / dev.launches >= 0.85) return null; // a launchpad (isPlatformDeployer)
+  if (dev.launches >= cfg.coin.devFactoryLaunches) return "factory";
+  return dev.launches >= 3 && grad === 0 ? "serial" : null;
+}
