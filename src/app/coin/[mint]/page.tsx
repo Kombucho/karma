@@ -35,6 +35,8 @@ import ChartPanel from "./ChartPanel";
 import Paywall from "./Paywall";
 import CoinIntel from "./CoinIntel";
 import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
+import { after } from "next/server";
+import { rememberCheck } from "@/lib/karma/checks";
 import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess, type Access } from "@/lib/karma/access";
 import { CREDIT_USD, HOLDER_USD, botSubject } from "@/lib/karma/credits";
 
@@ -91,6 +93,7 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
   if (cached) {
     if (!(await canRead(access, mint, false))) return { blocked: access };
     await chargeRead(access, mint, false);
+    after(() => rememberCheck(access.wallet, cached)); // the profile's history, after the response
     return cached;
   }
 
@@ -98,6 +101,7 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
   if (!(await canRead(access, mint, true))) return { blocked: access };
   const scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders()));
   await chargeRead(access, mint, true);
+  after(() => rememberCheck(access.wallet, scan)); // the profile's history, after the response
   await serverCache.set(key, scan, SCAN_TTL);
   await putStoredScan(mint, scan, scan.eligible); // accumulate; awaited so serverless doesn't cut the write
   await recordScanRun(scan, "page"); // append-only wallet history

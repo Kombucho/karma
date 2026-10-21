@@ -41,14 +41,25 @@ export default function Credits({
 
   return (
     <div className="mt-8 space-y-6">
-      <section className="border-2 border-foreground px-5 py-4">
-        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">1 · SIGN IN</p>
+      <section className={wallet ? "border-4 border-foreground px-5 py-5 shadow-[5px_5px_0_0_var(--foreground)]" : "border-2 border-foreground px-5 py-4"}>
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">{wallet ? "YOUR CREDITS" : "1 · SIGN IN"}</p>
         {wallet ? (
-          <p className="mt-2 text-sm text-zinc-300">
-            signed in as <span className="font-mono">{wallet.slice(0, 4)}…{wallet.slice(-4)}</span> ·{" "}
-            <span className="font-semibold">{fmt(credits)} credit{credits === 1 ? "" : "s"}</span> ·{" "}
-            <button onClick={() => run("out", async () => { await signOut(); router.refresh(); })} className="cursor-pointer text-xs underline">sign out</button>
-          </p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={`text-6xl font-bold leading-none ${credits > 0 ? "text-[#1f7a4d]" : ""}`}>{fmt(credits)}</p>
+              <p className="mt-2 text-sm text-zinc-400">
+                {credits > 0
+                  ? `credits left: ${fmt(credits)} fresh scan${credits === 1 ? "" : "s"}, worth $${(credits * creditUsd).toFixed(2)}.`
+                  : "no credits yet: send $KARMA below, then claim."}
+              </p>
+            </div>
+            <p className="text-right text-xs text-zinc-500">
+              signed in as <span className="font-mono text-zinc-300">{wallet.slice(0, 4)}…{wallet.slice(-4)}</span>
+              <br />
+              your checked coins live in <span className="text-zinc-300">MY KARMA</span>, bottom right ·{" "}
+              <button onClick={() => run("out", async () => { await signOut(); router.refresh(); })} className="cursor-pointer underline">sign out</button>
+            </p>
+          </div>
         ) : (
           <>
             <p className="mt-2 text-sm text-zinc-400">sign a message with the wallet you&apos;ll pay from. no transaction, no fees.</p>
@@ -60,7 +71,7 @@ export default function Credits({
       </section>
 
       <section className="border-2 border-foreground px-5 py-4">
-        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">2 · SEND $KARMA</p>
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">{wallet && credits > 0 ? "TOP UP · SEND $KARMA" : "2 · SEND $KARMA"}</p>
         <p className="mt-2 text-sm text-zinc-400">
           from that wallet, send $KARMA to the Karma treasury. any amount works: every ${creditUsd.toFixed(2)} of $KARMA is one fresh scan
           {price ? `, at today's price of $${price.toPrecision(2)} a token` : ""}.
@@ -96,7 +107,7 @@ export default function Credits({
       </section>
 
       <section className="border-2 border-foreground px-5 py-4">
-        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">3 · CLAIM</p>
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">{wallet && credits > 0 ? "THEN CLAIM" : "3 · CLAIM"}</p>
         <p className="mt-2 text-sm text-zinc-400">once the transfer confirms, Karma reads it off the chain and adds the credits to your wallet. each transfer counts once.</p>
         <button
           onClick={() =>
@@ -118,10 +129,11 @@ export default function Credits({
         >
           {busy === "claim" ? "READING THE CHAIN…" : "I'VE SENT IT, CLAIM"}
         </button>
+        {note ? <p className="mt-3 border-l-2 border-foreground pl-3 text-sm font-semibold text-zinc-200">{note}</p> : null}
       </section>
 
       <section className="border-2 border-foreground px-5 py-4">
-        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">4 · API KEY (OPTIONAL)</p>
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">API KEY (OPTIONAL)</p>
         <p className="mt-2 text-sm text-zinc-400">
           a key spends this wallet&apos;s credits: one per fresh scan, nothing for a scan someone ran in the last 30 minutes.
         </p>
@@ -134,7 +146,6 @@ export default function Credits({
           </button>
         )}
       </section>
-      {note ? <p className="text-sm text-zinc-300">{note}</p> : null}
     </div>
   );
 }

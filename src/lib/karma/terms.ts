@@ -23,6 +23,8 @@ export const TERMS: Record<string, { says: string; anchor?: string }> = {
   BLEEDING: { says: "Down 30% or more in the last 24 hours." },
   COOLING: { says: "Down 10 to 30% in the last 24 hours." },
   STEADY: { says: "Not moving much either way." },
+  // The corner profile (My Karma).
+  "IF YOU APED": { says: "A pretend $100 buy of each coin you checked, at its price when Karma checked it, traded by simple rules: sell half at 2× (your $100 back), sell the rest when it falls 40% from its high, sell everything if it halves first, 2% fees a trade. Peaked: the highest it went after your check. Now: where it is today. Not your real trades." },
   // Caller grades.
   S: { says: "Chad: rarely sells into followers, and followers did clearly better than usual. Needs 15+ settled calls.", anchor: "grade-math" },
   A: { says: "Solid: followers did better than with a typical caller. Needs 10+ settled calls.", anchor: "grade-math" },

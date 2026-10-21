@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Silkscreen, Press_Start_2P } from "next/font/google";
 import KarmaAnalytics from "./KarmaAnalytics";
+import MyKarma from "./MyKarma";
 import "./globals.css";
 
 /**
@@ -115,6 +116,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             LIKE THE PROJECT? BUY $KARMA →
           </Link>
         </div>
+        <MyKarma />
         <KarmaAnalytics />
       </body>
     </html>

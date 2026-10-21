@@ -6,6 +6,8 @@ import { devBundleHistory } from "@/lib/karma/dev-bundle-history";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { getStoredScan, putStoredScan } from "@/lib/karma/db";
 import { recordScanRun } from "@/lib/karma/history";
+import { after } from "next/server";
+import { rememberCheck } from "@/lib/karma/checks";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
 import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess } from "@/lib/karma/access";
@@ -69,6 +71,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
     await putStoredScan(mint, scan, scan.eligible);
     await recordScanRun(scan, "api"); // append-only wallet history
   }
+  after(() => rememberCheck(access.wallet, scan)); // the profile's history, after the response
 
   // The dev block leads with migrated count and the last-10 bundle history. History reads stored
   // scans only here — a fresh scan of ten other mints does not belong on this request.
