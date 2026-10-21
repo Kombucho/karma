@@ -1,0 +1,760 @@
+{
+ "night": 1,
+ "date": "2026-10-21",
+ "material": "1,662 coins Karma store + Dexter (scans, 628 caller calls with pre-buyers, hunter reads, sweep reads), 2026-05-05..2026-10-21; split by coin first-seen, alternating 6h blocks; dream 673 coins / wake 989",
+ "fragments": [
+  {
+   "image": "One wallet sits in the pre-call tape of more than half of all calls. It stands behind fifty different callers from 3 July to 12 October, 1293.9 SOL bought in total, and still has a second figure walking half a step behind it, 9PQNbk, present in 27 of its calls. Eleven of its appearances wear a cat's face: CATE, CALLCAT, SOLCAT, Polycat, CatGPT, 67cat, knightcat, Catastrophic, 341.1 SOL.",
+   "traces": [
+    "ARu4n5mFdZogZAravu7CcizaojWnS6oqka37gdLT5SZn",
+    "9PQNbkKHFCwcZVB8h48SRPEmKZgKUz28dyCMJfMedSJ7",
+    "MENSA CFPkPq1eYPR8GLzEo59wUbbMioX4bshaTQiSGzTSpump 10.212 SOL, 669 s, 03 Jul",
+    "CATE Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump 32.078 / 3.401 / 52.085 SOL",
+    "sum sol_bought_before 1293.9",
+    "bought_again_after=1 in 116, s_after_call_first_sell=-1 in 39"
+   ],
+   "count": "1 wallet in 153 of 297 caller_calls, 135 coins, 50 handles; cat-named: 8 coins, 11 calls",
+   "id": "condensation-1",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "Two wallets that buy in the same second and leave in the same second, one always carrying about two thirds of the other's weight. They walk through 32 calls of 21 handles over seven days. In the Ecat call both sold at second 62; in the brubowsky call both sold at second 9; in the faposhi__ call neither ever sold.",
+   "traces": [
+    "47du2vFgZhzXR2nk4xXtuKqE8dAWXXSWsNTHNx54jjWK",
+    "Bck5r87KG8Ak9WhyGQpHn5SqvyuB6tTHQAMCzoxjsBU2",
+    "Ecat: 0.655 vs 0.393 SOL, s_before 0 and 0, s_after_call_first_sell 62 and 62",
+    "brubowsky: 0.951 vs 0.571, s_before 391 and 390, sell 9 and 9",
+    "ratios 0.69 (15 times), 0.68 (4), 0.6 (3), 0.52 (3)"
+   ],
+   "count": "2 wallets, 32 shared calls (30 coins), 31 within 1 s on entry, 24 identical sell second, 05-12 Oct",
+   "id": "condensation-2",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "A pair where the second wallet is the first one doubled, or tripled. 0.049 beside 0.099, 0.099 beside 0.198, 0.198 beside 0.099 on the other day. Thirty times out of 34 they left at the identical second, in coins named CATANA, rupert, and a row of unnamed ones.",
+   "traces": [
+    "DiJF3L3796seiwyjmwfTz9wHUCCP5kmeMQM6kDzzjXax",
+    "2zMj6wNqNKSa3dG8ioUDi71P2uijKiojLwEizVGKWRjG",
+    "CATANA call by OrangeSBS: 0.049 vs 0.099 SOL, entry 20 s and 20 s, sold at 293 and 293",
+    "rupert call by himothy: 0.099 vs 0.198, 431 s and 431 s",
+    "ratio 3.02 (11 times), 2.0 (5), 1.49 (4), 3.0 (4)"
+   ],
+   "count": "2 wallets, 34 shared calls, 34 coins, 16 handles, 20 Sep to 12 Oct, 30 identical sell seconds",
+   "id": "condensation-3",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "A ruler that shaves every round number by the same sliver. Half a SOL arrives as 0.494, one as 0.988, two as 1.976, five as 4.941. Nine wallets each put in exactly 1.976 into CHARLEY under cousincrypt0; nine each put exactly 1.957 into Altai under Schoen_xyz. Exact round amounts (0.5, 1, 2, 5, 0.1, 0.2) number 292, the shaved ones 11,047.",
+   "traces": [
+    "0.494 x 698 entries, 538 wallets, 157 coins, 48 handles (03 Jul to 12 Oct)",
+    "0.988 x 732 entries, 571 wallets",
+    "4.941 x 42 wallets, 32 coins",
+    "1.976 CHARLEY 8eaTKu... x9, Altai Gyk9Z9... 1.957 x9, Tschuna 95ccfn... 2.448 x8",
+    "nominal x0.9882: 0.05 (1780), 0.1 (3151), 0.2 (871), 0.5 (874), 1.0 (877), 2.0 (154)"
+   ],
+   "count": "11,047 of 49,876 pre-buys of 0.04+ SOL on the shaved ruler; 8,194 wallets, 225 coins, 55 handles",
+   "id": "condensation-4",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "Eleven wallets handed one purse from the same router, arriving in a nineteen-second window three and a half days after the coin's birth. They rank 1, 2, 3, 4, 5, 6, 9, 11, 13, 14, 19 and hold 2.4111, 2.4111, 2.2985, 2.2985, 2.2825 ... down to 1.9931 percent. Rank 1 and rank 2 are the same number to four decimals; rank 3 and 4 as well.",
+   "traces": [
+    "router 7D546tLXReFtdhECi2cwBBFk3DnT2cfdD8tMJkqX2WrR",
+    "coin Memento 7yZp5z...",
+    "after_launch_s 340384 to 340403",
+    "pct sum 24.58",
+    "holders 4cjjFZwz, 4t6P7csy, 3HN8KAef, 2yL7Kf7m, 6Vt8Usox"
+   ],
+   "count": "1 router, 11 routed_in wallets, 1 coin, 19 seconds, 24.58% of supply",
+   "id": "condensation-5",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "Small routers whose children are clones of each other down to the fourth decimal. XTO: nine children, each 0.0992 percent, every one entering at second 288. MrBeast: fourteen children, each 0.0466 percent, entering between 203 and 213 seconds, ranks 11 to 16. ATFS: seventeen children, pairs of 0.0395 percent sharing 612 and 385 seconds.",
+   "traces": [
+    "router G93gEVFma58APRgsAEqftcxbXGKh5iQqE1Z4Q1DzHYBf (XTO, dev role too)",
+    "router Hff9dadL87qHn5quyLoWEmM7LVp597N6rySmgbMLH9Jp (MrBeast, dev role too)",
+    "router 4u2yXDAt3e96TjJdPVtibEXBBQt3zqJ7P1sUFGfqKvKz (ATFS)",
+    "pct 0.0992 / 0.0466 / 0.0395",
+    "after_launch_s 288 / 203-213 / 385,612"
+   ],
+   "count": "3 routers, 40 children (9 + 14 + 17), 3 coins, 18-20 Oct",
+   "id": "condensation-6",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "A purse that has never once sold. It buys CATE on two consecutive days, Morty, fone, TOAD, and five different callers' HeeHaw tapes inside six hours; every sold column reads zero and every first_sell reads minus one. Between buys it appears as the funder-purse behind holders in CATE, BOTTLE, Creatures and SAPLING.",
+   "traces": [
+    "DAqCpTpQN1JNCDYLXWir28q1J2eXSufiNNADsSnUQTBZ",
+    "pre rows: TOAD 10.279 SOL 1330 s, CATE 0.986 and 8.301, Morty 1.635, fone 0.188, HeeHaw 0.08 / 0.925 / 2.166 / 7.91 and one more",
+    "cluster_purse in CATE Ai66LH, BOTTLE rc5QqC, Creatures 5AmtC7, SAPLING 63dz3R",
+    "funded_holders FPLXEqws..., 9y4poQCn..., DF4ToGmw..., 6sP3Ff7Y..., 4u5rkW6U..., FupRc3St..., DZfxLGkY..., 5zFKBT45..., 2ZWbB4yD..., Ekxf5dqd..., 6dhXWunn...",
+    "hunter_read EokFhx 27 Sep also carries it"
+   ],
+   "count": "1 wallet, 10 pre rows over 5 coins, 0 sells, 9 bought_again; 4 cluster_purse scans, 11 funded holders; 13 Aug to 20 Oct",
+   "id": "condensation-7",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "Forty-nine chairs at one table. Every holder of the VortexDeployer.com coin was funded by the same wallet, each seat between 1.01 and 1.98 percent, all aged 1.2 days, all marked bundle_member, together 73.5 percent of the coin.",
+   "traces": [
+    "funder GuN4CpHahyeHbQ5KsN3es4XZE3xmLi9BnpQqvRu8AtFv",
+    "coin Ham46f8JY1CmXqerYPJAZGcXnNhW9LGbuUKT24PKpump (Vortex)",
+    "creator GvWEm9wsUYAYk8BJX786whoBE7obxBs7qNz4iWt9u8T",
+    "pct min 1.0107, max 1.9819",
+    "age_days 1.2"
+   ],
+   "count": "1 funder, 49 wallets, 1 coin, 73.5% of supply, scanned 24 Sep",
+   "id": "condensation-8",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "One six-day-old funding wallet hands five snipers into five coins made by five different creators, and the sniper wallet 5saKfRSn... appears in three of them already at zero percent, arriving at second 56, 38 and 105 after launch. A fourth sniper arrives at second 9, a fifth at second 61 in FSD. Next door the same days, the Caramel coin has a different funder-descendant at 0.35 percent.",
+   "traces": [
+    "funder Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6",
+    "sniper 5saKfRSnWXNuSnsVySAgiSmAypUAYu3iiDs2DDgAKEQi in 5791XW (creator 5799pEMA...), FqWgxc (creator AGoG7wom...), DveRU8 (creator D7T6oCuw...)",
+    "GgxLvauV26pcq1HPfq1iDuwXf8RzAvyHNCmaQczc3kkH in EZPspw (creator 4HXb7ivg...) at 9 s",
+    "7TSj8mGm3yBNTNiEDePJzdxpnFzpEiPZQUxwcU5e8gen in FSD 7FHjxH... at 61 s",
+    "Caramel 63UjR7 holder 53WFD2QN... pct 0.35"
+   ],
+   "count": "1 funder, 6 funded-wallet rows, 6 coins, 4 sniper wallets, all pct 0, 16-20 Oct",
+   "id": "condensation-9",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "A KOL wallet that is bound to the creators' shelf. mickeymantled holds rank 10, 4, 3, 7, 12 in five different coins in five scans, each time as a launch-window buyer at 397 to 1889 seconds; Musclecat and Caramel were both launched by creator 7ufmve (who has seven coins between 14 and 20 Oct). On 10 Oct the same wallet buys Altai for 22.529 SOL at 15:01:31 in _logjam's tape and again for 22.529 SOL at 15:01:34 in collectible's tape.",
+   "traces": [
+    "9z332Pxs4xaz7CdE4sYPEHu9a9qrxcUTkbvMXVo1q1Q8",
+    "handle mickeymantled",
+    "creator 7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL: Musclecat 89SbHF, Caramel 63UjR7, Tengu FoV6Pi, DLf1LC, EGyiNd, 28ZWxb, Gm25nq",
+    "Altai Gyk9Z9 22.529 SOL, rank 9 and 12 in s_before",
+    "pct 1.4324, 1.7747, 2.4441, 1.6837, 1.2057"
+   ],
+   "count": "1 wallet, 5 holder scans + 7 pre rows over 11 coins; 1 creator with 7 coins; same-amount pair 3 seconds apart",
+   "id": "condensation-10",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "A launchpad deployer with 837 launches carrying a shopping basket through other people's coins. Before its own coin was ever scanned it bought Dickcoin, an unnamed one, Joe, QUBE, CNL, LDOGE and Sniff, under seven different callers, from 0.001 SOL to 2.371 SOL; it sold into Dickcoin at second 625. A second dev, beecat's with 282 launches and the handle CryptoRilsio, buys TIGRINO and an unnamed coin in the same weeks.",
+   "traces": [
+    "EqiFgyNw6kgrmYstWyrP8VjKhka7XEmKTZzHSmwpr1Zb (dev launches 837, graduated 0) coin 6z7hUe...",
+    "pre rows: Dickcoin 5iaqy3 0.498, 7Hrhz5 0.988, Joe 14ssrq 0.003, QUBE BhbX78 0.002, CNL 6B5r5d 2.371, LDOGE 8H1Q6W 0.001, Sniff 8h4Cy6 2.015",
+    "4fZFcK8ms3bFMpo1ACzEUz8bH741fQW4zhAMGd5yZMHu beecat 7SfXzn (launches 282, graduated 5, holds 0.8751) TIGRINO 0.396, 6nH8rs 8.001",
+    "callers goatedondsticks, Hashbergers, Yennii56, MemeRetire, CookerFlips, TheMisterFrog, nyhrox, OrangeSBS"
+   ],
+   "count": "2 creator wallets, 9 pre rows outside their own coins, 9 coins, 26 Aug to 12 Oct",
+   "id": "condensation-11",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "A caller who is also a buyer and also a holder, a name worn by one wallet in fourteen coins. _logjam called TRAILCAM, BLACKMAN, JUDE, CRAWL, Ecat, Vent, HeeHaw, Altai, Mouse and DOPE; as the wallet it was in Plumber's pre tape at 30.552 SOL and AM's at 17.778; it holds DOPE at 1.1007 percent the day after calling it, and holds neet at rank 3 as a routed_in kol entering 40,921,572 seconds after launch from the router 5fkAwNVp... Alongside, Dior100x's wallet holds OSPREY, FTR and called DOPE the same afternoon.",
+   "traces": [
+    "AH39BneW9UeWxQysUcwogQrYFdPvJuRVZ5w4ccq9SKfL",
+    "5fkAwNVpT8A1UHEnY62VEFpqgagdoP8FYrv5ideiQp5c routed_to AH39Bne...",
+    "neet Ce2gx9, pct 1.3145, after_launch_s 40921572",
+    "DOPE 33jENU call 11 Oct 18:08:12, scan 12 Oct 06:46:40 pct 1.1007",
+    "87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ (Dior100x): OSPREY 1.7775, FTR 1.5029, DOPE call 11 Oct 15:02:40"
+   ],
+   "count": "1 wallet in 14 mints (10 as caller, 2 pre, 2 holder scans); 2 callers meet at DOPE",
+   "id": "condensation-12",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "Seven holders in six coins, one funder behind all of them, and each coin is the child of a different week: OSPREY and PINCHA on 13 Oct, Creatures on 16 Oct, NIKO and CBUCKS on 19 Oct (two seats), Buddy on 20 Oct. Rank-shaped sleepers at 1.6991, 1.1377, 0.5174, 1.6174, 0.9964, 0.9436, 0.2633 percent. The CBUCKS pair arrive 13 seconds apart, routed from different wallets, 877,603 and 877,616 seconds after launch.",
+   "traces": [
+    "funder BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
+    "OSPREY FCVohF 2MALVySL..., PINCHA EZ7RFL EvLgxnNa..., Creatures 5AmtC7 FVb66Fd7... (36 s, sniper), NIKO 26xxKz CPWkk7mu..., CBUCKS DtcicP 7cNcR41v... and Cz33kmEF..., Buddy BqP2ET FigzspeC...",
+    "CBUCKS routed_from A2XqEiR1... and BeEN5iWB...",
+    "entry_t 1791903948, 1791910216, 1792167573, 1792337631, 1792191775, 1792191762"
+   ],
+   "count": "1 funder, 7 wallets, 6 coins, 13-20 Oct",
+   "id": "condensation-13",
+   "mechanism": "condensation"
+  },
+  {
+   "image": "A staircase made of one footstep repeated: a single wallet buys 0.049, 0.099, 0.148, 0.198, 0.247 SOL, multiples of 0.0495, in 46 different coins and never stands off the stairs. A second wallet does the same on 0.099 and 0.198.",
+   "traces": [
+    "DiJF3L3796seiwyjmwfTz9wHUCCP5kmeMQM6kDzzjXax",
+    "sol_bought_before 0.049 x23, 0.099 x10, 0.148 x6, 0.198 x5, 0.247 x1, 0.05 x1",
+    "s_before_call_first_buy ranges from 4 (iTAgcK, CLAUDEPERP) to 1327 (A69dhs, Biddy)",
+    "GjKjTmzuoAMdxmKHJpQp9PTJLNuvN1SBXAEARr4GEB1c: 0.099 x17, 0.198 x7 over 24 coins"
+   ],
+   "count": "46 appearances for DiJF3L37, 24 for GjKjTmzu",
+   "id": "displacement-1",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "A wall at 900 seconds with a crowd pressed against it. First sells after a call thicken toward the wall, a few dozen at each second from 841 to 894, and nothing exists on the far side.",
+   "traces": [
+    "s_after_call_first_sell max = 900 over 10186 sells",
+    "bucket 850-899: 1090; 800-849: 953; 0-49: 787; 900-949: 15",
+    "849 x36, 888 x36, 857 x35, 894 x32, 890 x30, 881 x30"
+   ],
+   "count": "10186 first-sell values, 1105 of them in 850-900",
+   "id": "displacement-2",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Twenty wallets in a row, each holding exactly 0.9881 percent, each exactly 74.9 days old, all sniper and launch_window, filing in over eighteen seconds from 1792293291 to 1792293309.",
+   "traces": [
+    "5ScKWLCTQhLsUbvNWEbQUXqJn4mduCmNTdXh3qQpump (USWR)",
+    "pct 0.9881 x20",
+    "age_days 74.9 x20",
+    "entry_t 1792293291, 1792293292, 1792293294, 1792293299, 1792293300, 1792293301, 1792293305, 1792293309"
+   ],
+   "count": "20 wallets",
+   "id": "displacement-3",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Forty-one holders of one coin carry the identical number 0.0332 percent, and thirty-two of them share the age 24.3 days, as if cut from one sheet. Beside it, 18 wallets of XTO hold 0.0992 each at age 32.9, nine entering at the same second 1792294564.",
+   "traces": [
+    "rQkzN8Zv... (ATFS): pct 0.0332 x41, age_days 24.3 x32",
+    "QT3pn4hktqTRQS5jEPUuKqv2SLw6xEUEgnbLthkpump (XTO): pct 0.0992 x18, age_days 32.9 x18, entry_t 1792294564 x9",
+    "Ham46f8J... (Vortex): age_days 1.2 x49, all bundle_member"
+   ],
+   "count": "41 + 32 in ATFS, 18 in XTO, 49 in Vortex",
+   "id": "displacement-4",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Five unrelated coins inhale inside one 19-second breath at the end of the file: NUYANCAT at second 1792503948, Metaverse at 1792503950 with nine wallets on the same second, BABYBATON at 1792503954-956, a coin named 's' at 951, 961, 966, Buddy with seven wallets on 1792503967. No wallet is shared between them.",
+   "traces": [
+    "HPfXBhTS... NUYANCAT entry_t 1792503948 x4, 1792503949 x1",
+    "3r6FtjbuCJF5mVtPgQf9FL8wa9AKATuRG4oo3FsVpump Metaverse entry_t 1792503950 x9",
+    "AqC7we... BABYBATON 1792503954, 1792503955 x2, 1792503956 x2",
+    "4soPxZ... 's' 1792503951, 1792503961, 1792503966",
+    "BqP2ETnV... Buddy 1792503967 x7"
+   ],
+   "count": "5 coins, about 30 sightings, 19 seconds",
+   "id": "displacement-5",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Fourteen wallets in MrBeast each hold exactly 0.0466 percent, and eleven of them bought inside three seconds, 1792503518 to 1792503521, two hundred seconds after the top two holders.",
+   "traces": [
+    "HuxQEmZL6gX8axmxriRVyDb4fqjNAMiUiaZZevs5pump (MrBeast)",
+    "pct 0.0466 x14, entry_t 1792503518 x4, 1792503519 x4, 1792503520 x2+, 1792503521 x3",
+    "top holders 4G9JAz 13.3109 and 6tzAKf 0.2388 at 1792503315"
+   ],
+   "count": "14 wallets",
+   "id": "displacement-6",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Two callers say the same word at the same second. MemeRetire and sambati_ call the coin ':)' at 1791737648, and 253 of their wallet lists are the same wallet with the same numbers, record for record. In another coin, TOAD, CryptoCurb calls twice at 1787408645, once with an empty list and once with 23.",
+   "traces": [
+    "AWdcytXBP5QFyT7n2aUVsSopZvLCZkrXfakCmwhZpump",
+    "at 1791737648 for both; pre lengths 254 and 253; 253 wallets in common, 253 identical pre rows",
+    "TOAD, handle CryptoCurb, t 1787408645, pre lengths 0 and 23"
+   ],
+   "count": "253 identical rows; 2 records for TOAD",
+   "id": "displacement-7",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Eight mirrors: each of eight sweep files has a twin named 'more-' that reflects it exactly, row for row, down to every decimal.",
+   "traces": [
+    "2026-10-16T1255.json 18/18, 2026-10-17T0823.json 18/18, 2026-10-18T1444.json 25/25, 2026-10-18T1930.json 25/25, 2026-10-19T0715.json 17/17, 2026-10-19T1323.json 17/17, 2026-10-19T1944.json 18/18, 2026-10-20T0823.json 13/13",
+    "t 1792333173 shared by 50 rows, 1792350654 by 50 rows"
+   ],
+   "count": "8 pairs, 151 rows identical",
+   "id": "displacement-8",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Names worn as masks: a wallet beginning PUMPRL sits in the pre-call crowd of six coins, GngLTJ... ending 888888 in two, and wallets ending 8888 in three more, as if the address itself were a signature stamped over the trades.",
+   "traces": [
+    "PUMPRLSwFoD9Sf1S4mMHKGTQtddLHif3oSqB5F1scdS in 401si(k), Offchain, Catastrophic, CoC, LARKSPUR, Glorp",
+    "GngLTJSgUqdrgqFyJqpe3xuPqjkKoBbZeo2HMv888888 in DOPE, Chada",
+    "6RA7wCnG8ZnL6wh3GLNZqXNyGCK1d77vdkri87XF8888, 886SZPjJHAm3KkgwgfKS7r3bNQgb7mENcdjAvHxc8888, 4h86ZQ6iNUvyNK9XN7GKdLZdtDCBmKD5uLS1boD28888",
+    "PUMPSBEZ6rNP6TXqG4VHtj1WNAU3G4Moj2R8qv3VWMM in Idiot"
+   ],
+   "count": "6 + 2 + 3 + 1 wallet appearances",
+   "id": "displacement-9",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "The clock stops at midnight: 69 of Dexter's 211 scans are stamped 00:00:00Z exactly, 48 of them on the single instant 2026-10-17T00:00:00Z, while the rest sit on fixed times like 08:23, 14:44, 19:30 with every second zero. One coin, Ai66LH, is read eleven times and its market cap walks 62835217, 70153414, 72104533, 72448861, 70587194, 68276210, 67428430, 65711735, 62224922, 58058229, 56571432.",
+   "traces": [
+    "dexter_scan t mod 60 = 0 for all 211",
+    "scanned_at 2026-10-17T00:00:00Z x48, 2026-10-18T14:44:00Z x16, 2026-10-18T19:30:00Z x15",
+    "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump (11 reads)"
+   ],
+   "count": "69 at midnight, 11 reads of Ai66LH",
+   "id": "displacement-10",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Seventy-seven hunter reads, every one on a Sunday, 37 in the 14th hour and 20 each in the 16th and 17th, and 21 of them stop counting at exactly 1000 holders as if the counter ran out of fingers.",
+   "traces": [
+    "hunter_read t weekday 6 x77; hours 14 x37, 16 x20, 17 x20",
+    "features.holders_seen == 1000 x21 (e.g. 8Vte25 age_s 428083, HSUMi4 age_s 317136, 4G5YDq, 9GTFD2)",
+    "triggers: migration x27, dex-boost 10 x11, dex-profile x14"
+   ],
+   "count": "77 reads, 21 at the 1000 ceiling",
+   "id": "displacement-11",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "SOL amounts lean toward nines and eights: of 60085 pre-call buys, the last digit of the third decimal is 9 in 8798 and 8 in 8434 but 2 in only 4228, and the three most common amounts are 0.098 (1580), 0.049 (1517) and 0.099 (1438), each one just short of a round tenth.",
+   "traces": [
+    "last-digit counts: 9 8798, 8 8434, 0 7280, 2 4228",
+    "0.098 x1580, 0.049 x1517, 0.099 x1438, 0.196 x761, 0.198 x736, 0.988 x732, 0.494 x698"
+   ],
+   "count": "60085 buys measured",
+   "id": "displacement-12",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "Karma's first-scan clock keeps Tuesdays: 60 of 108 stored scans fall on one weekday, and in the sightings, 55 wallets enter at after_launch_s = 0, nine of them in the single coin Metaverse.",
+   "traces": [
+    "karma_store_scan t weekday 1 x60 of 108",
+    "sightings with after_launch_s 0 x55 over 52 wallets",
+    "3r6FtjbuCJF5mVtPgQf9FL8wa9AKATuRG4oo3FsVpump x9"
+   ],
+   "count": "60 scans, 55 sightings",
+   "id": "displacement-13",
+   "mechanism": "displacement"
+  },
+  {
+   "image": "A staircase of purchases that all stop one step short of the round number. 0.098 SOL, 0.099 SOL and 0.097 SOL fill 3,202 rows. The step called 0.1 holds 133. The same shape repeats one rung down at 0.049 (1,517 rows), at 0.198 (736) and at 0.988 (732).",
+   "traces": [
+    "caller_call.pre.sol_bought_before = 0.098 (1,580 rows, 1,433 distinct wallets, 170 coins)",
+    "sol_bought_before = 0.099 (1,438 rows, 1,167 wallets)",
+    "sol_bought_before = 0.097 (184 rows)",
+    "sol_bought_before = 0.1 (133 rows)",
+    "sol_bought_before = 0.049 (1,517), 0.198 (736), 0.988 (732), 0.494 (698)",
+    "total pre rows: 60,085 across 297 calls"
+   ],
+   "count": "3,202 rows at 0.097-0.099 against 133 at 0.1, out of 60,085 pre-buyer rows",
+   "id": "repressed-1",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "A crowd that weighs nothing. More than a third of every pre-call guest list is dust, and together they carry two in a hundred of the SOL. Under them sits a basement of people who walked in with zero: 453 rows where sol_bought_before is 0, 67 of them in one room (AJ7AeBpm...) in which nobody sold, before or after.",
+   "traces": [
+    "caller_call.pre rows with sol_bought_before < 0.1: 22,552 of 60,085 (37.5%)",
+    "SOL held by those rows: 1,060.7 of 56,371.1",
+    "rows with sol_bought_before == 0: 453 (325 wallets, 129 coins)",
+    "mint AJ7AeBpm8v4qDrj51WUjq8BuefsVHGSdLxCNmf6fpump, caller ihateoop, 216 pre rows, 67 with sol_bought_before 0, first buys 14 to 53 s before the call (36 s: 11 wallets, 37 s: 8, 21 s: 6, 35 s: 6), sol_sold_before 0 and sol_sold_15min_after 0 for all 67",
+    "sol_sold_before > 0 with sol_bought_before == 0: 46 rows, 40 wallets"
+   ],
+   "count": "22,552 dust rows; 453 zero-SOL rows; 67 zero-SOL wallets in AJ7AeBpm",
+   "id": "repressed-2",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "A shadow that buys at 0.687 of its owner's size, in the same second, again and again. Wallet Bck5r87K... never appears in a pre-list without 47du2vFg... beside it, and in 26 of 30 shared coins their first buys share the exact second. Wallet DiJF3L37... walks a step behind 2zMj6wNq... at one third, one half, two thirds of its size. Three more, AA3r25VT..., HDUApJgL... and HwEKcgZh..., appear in exactly the same 9 coins and all three enter in the identical second all 9 times, with sizes within a tenth of each other.",
+   "traces": [
+    "47du2vFgZhzXR2nk4xXtuKqE8dAWXXSWsNTHNx54jjWK (46 coins) / Bck5r87KG8Ak9WhyGQpHn5SqvyuB6tTHQAMCzoxjsBU2 (30 coins, all 30 shared): same s_before_call_first_buy in 26, ratio of sizes median 0.687, 14 at 0.69",
+    "2zMj6wNqNKSa3dG8ioUDi71P2uijKiojLwEizVGKWRjG (35 coins) / DiJF3L3796seiwyjmwfTz9wHUCCP5kmeMQM6kDzzjXax (46): 34 shared, same second in 25, ratios 0.33 (15 coins) and 0.5 (8)",
+    "AA3r25VTmVGWjQNCPZnuJkqGBcrCgtfkB6jZtDUSBYYt, HDUApJgLvgydExUht2MpEwfGmB1z8ifBHm2HjRF2d7Ce, HwEKcgZhVgyQMsw12eQH3JLotGBxqVdbiTEbHeFATXPR: 9 coins each, 9 of 9 identical seconds (352, 13, 276, 906, 41, 131, ...), sol 1.07 / 0.965 / 0.891 in the first"
+   ],
+   "count": "7 wallets, 3 groups; 26/30, 25/34 and 9/9 same-second entries",
+   "id": "repressed-3",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "Two wallets that both start with five s's and arrive as a pair. ssssswdk4... and sssssDdMN... sit in 40 and 43 pre-lists, 31 of them the same list, from the first call to the last in an identical span of seconds. A second pair, 9999huSC... and 88887QrR..., shares 12 coins. In Karma's store the s-twins enter beecat in the same second (entry_t 1792154484, 4 s after launch) and enter HzqkZfBU two seconds apart, both then holding 0%.",
+   "traces": [
+    "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E: 40 coins, calls 1788223304 to 1791776647, median 313 s before the call, sol_sold_before > 0 in 38",
+    "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d: 43 coins, same first and last call times, median 352 s, sol_sold_before > 0 in 34; 31 coins shared, same-second first buy in 1",
+    "9999huSCf6QpepPHQVFLZ9smhsbwkV4XWPLboiy9qqRj (20 coins, sold15 in 0) and 88887QrRZPZmsstEXsoXXB8E7nbmUDde4Gp5s7jG3ENu (18 coins): 12 shared",
+    "karma_store_scan 7SfXzngjetQiBvJKLzzE3DaywNx5e2SxrRVD7huZpump (beecat): sssssD rank 11 pct 1.3839, sssssw rank 19 pct 0.4057, both entry_t 1792154484",
+    "karma_store_scan HzqkZfBU7dGURerrcXwJdFq3WQtptjf757hUK8V7pump: sssssD rank 4 pct 0 entry_t 1792373532, sssssw rank 5 pct 0 entry_t 1792373530"
+   ],
+   "count": "4 wallets, 31 + 12 shared coins",
+   "id": "repressed-4",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "Ghosts in the top ranks. Wallets listed first, second, fourth, with 0 percent of the supply, and the list keeps them. CBK7NUMC... was rank 1, 2, 4 and 12 in four coins, always 0, always bought within 5 to 18 seconds of launch. DYXDDrZC... did the same in four others. Both stand in EgT5LjQE... at once, ranks 12 and 7, both 0, both 5 seconds after launch.",
+   "traces": [
+    "karma_store_scan sightings with a rank and pct == 0: 320, in 40 of 108 scans, 295 distinct wallets, 21 of them rank 1, deepest rank 19, 208 carry the sniper role",
+    "CBK7NUMCEfPefh89k6MytyGhqidKqsauw92ovKrsT1Eu: 8AHi5SSfAwsBpAcScb21fb6E1zu2pUkSWaagkqAepump rank 1 (18 s), H4BoNfFtW3jHm4jkbyGERGmh3pP4CocFdrVcjqdApump rank 2 (8 s), HEF4jFRVhhnQk4CdUgYbRy2dSXoZTCfkJNhycsPtpump rank 4 (7 s), EgT5LjQEMa4aNVpAbbcdeQyAhikAyPa7WoVjY5trpump rank 12 (5 s)",
+    "DYXDDrZCLZVeak72eoPg7DgjYz1sW7tMaLY8PusDymQw: EWxuKWRi5KconoGPCTr2uo8jMwmakvgAspZFUsKZpump rank 3, EZPspwF8Fv6wZFXWf5TS3fnKaqBgBVHyD3RxxbTcpump rank 10, 6z7hUeGJu6AtRsdUZD6DxamXiZoNNqxmarcWjn8apump rank 5, EgT5LjQEMa... rank 7",
+    "ARu4n5mFdZogZAravu7CcizaojWnS6oqka37gdLT5SZn: pct 0 at rank 4, 10, 10 in Karma scans and named in the pre-list of 135 of 238 called coins"
+   ],
+   "count": "320 zero-percent ranked sightings, 295 wallets, 40 coins",
+   "id": "repressed-5",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "Walls of identical numbers. USWR has twenty wallets each holding exactly 0.9881%, spread cv 3.4e-16, every one 74.9 days old, entering 22 to 30 seconds after launch, no funder named. ATFS has forty-one wallets at 0.0332%, all 20.6 days old, at ranks 10 to 50. XTO has eighteen at 0.0992%. MrBeast has fourteen at 0.0466%. A nameless coin has six at 0.0419%, all 27.3 days old.",
+   "traces": [
+    "USWR 5ScKWLCTQhLsUbvNWEbQUXqJn4mduCmNTdXh3qQpump: 20 sightings pct 0.9881, ranks 1-20, age_days 74.9, market_structure.even cv 3.3707813722047068e-16, group_pct 19.762, group_size 20",
+    "ATFS rQkzN8ZvvVn3sonN4kBH6tHDwxQSG88nrRLBHphpump: 41 sightings pct 0.0332 (plus 6 at 0.0395), age_days 20.6",
+    "XTO QT3pn4hktqTRQS5jEPUuKqv2SLw6xEUEgnbLthkpump: 18 sightings pct 0.0992",
+    "MrBeast HuxQEmZL6gX8axmxriRVyDb4fqjNAMiUiaZZevs5pump: 14 sightings pct 0.0466, roles holder/launch_window/routed_in",
+    "C54wJMbzGCHrHfPAmLyrJNSEgtQ7CmhbQeh5fGhpump: 6 sightings pct 0.0419, age_days 27.3"
+   ],
+   "count": "99 wallets in 5 coins sharing a repeated exact percent",
+   "id": "repressed-6",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "A deployer whose odometer runs and whose trophy count shrinks. Wallet 7ufmve7Z... shows launches 70, 541, 546, 592, 592, 592, 603 across seven coins while graduated reads 4, 25, 25, 25, 25, 25, 24. Four of the seven coins have no name and no logo. Wallet 4HXb7ivg... ticks 4029, 4030, 4030, 4030 while graduated goes 11, 9, 9, 9.",
+   "traces": [
+    "7ufmve7ZSFCzuNcKRunYrGtyb2Ka1MXzkWwf7jZhVsmL, dev holds_pct 0 each time: 89SbHFg9k4fCmFEYhgwsxWdgopQPyPMHqzUKK16spump (Musclecat 70/4), Gm25nqhifqgRv2TsLSjECrKJUeX4UHeYYy1QV2DTpump (541/25, no name), 63UjR7d4xfCDjBqAwS2fJWaZPz7JfN32WtbzSAX3pump (Caramel 546/25), FoV6PirGWo82XtC9QdcXy9ezEo3LKKjWAJrTt8GFpump (Tengu 592/25), DLf1LCfaLo5zsvmS7x7LHG5JtBGdi1VcoeCEVJCrpump (592/25, no name), EGyiNdr4miSzT9VUFT9nKh9zFs7PJ9Kax8iJ7md7pump (592/25, no name), 28ZWxbCgYgPy3xff1V4ekQFCUN1b2h1SjgTm7gphpump (603/24, no name)",
+    "4HXb7ivgvjbHC3TBesmmD9LovH8tmTv9DZsq12GMvEpU: 9dgnsEuF... (Parabolic 4029/11), 9H83wAf9..., EZPspwF8..., DesKJFLq... (Leia) 4030/9"
+   ],
+   "count": "2 deployers, 11 coins, 7 for 7ufmve",
+   "id": "repressed-7",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "One small wallet in nine coins, never more than four hundredths of a percent, adding up to 0.156% of everything. 8psNvWTr... holds 0.0001% of one coin and 0.0407% of another. In two of the deployer's coins (DLf1LCfa..., EGyiNdr4...) it arrived routed from the same address, GZP9SgXR..., 1,777 and 1,618 seconds after launch.",
+   "traces": [
+    "8psNvWTrdNTiVRNzAgsou9kETXNJm2SXZyaKuJraVRtf in HmHjsh3biZpApcdJbFcv4ZYqen38XcSMN2RLJdwhpump (rank 3, 0.0407), DLf1LCfaLo5zsvmS7x7LHG5JtBGdi1VcoeCEVJCrpump (7, 0.0022), BqieUGPxJMMgrPun2AyPj6iTT3hAZJf6fRTi7ZZypump (12, 0.0001), DveRU8t37J9iSDt2eVLLR53AzJWiK1bfMiCRvR4Hpump (1, 0.0014), 63dz3RGFGaobG4MpRzFpkeFMuWzPfmC6EfuqSQY9pump (9, 0.0034), 3zyZDepVANEF73xim1onA2mjepWwRfDz6DBJE1TQpump (4, 0.0034), EGyiNdr4miSzT9VUFT9nKh9zFs7PJ9Kax8iJ7md7pump (1, 0.0014), 9QEf1zjq5LcXyzcguU1wMykNYZDb8Dhe1VBdGhTNpump (2, 0.0019), 7FHjxHLEhgmrRJRUG6HHDVHBcsFkLGDewpJbHxQXpump (3, 0.0014)",
+    "routed_from GZP9SgXRnJkGcDqLKchumR3WDU7PpdBvcqyTBg9jgPYf in DLf1LCfa (after_launch_s 1777) and EGyiNdr4 (1618)",
+    "DveRU8t37J... also holds jAMA86tTu5ZpGkTVujqq5kp5KNENmUQuaC8indYP2D6 at rank 11, pct 0, 11 s after launch"
+   ],
+   "count": "1 wallet, 9 coins, 9 sightings",
+   "id": "repressed-8",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "A coin shown without a face. 44 of 108 scans have name null, and every one of those 44 also has logo null; 69 scans have no logo. The 39 logos that exist all sit on cdn.dexscreener.com. In all 108 scans the headline market cap is empty. The 4 coins named like addresses on the web are the only ones with a dot: familiars.family, VortexDeployer.com, bottle.capital, sapling.ventures.",
+   "traces": [
+    "karma_store_scan scan.name null: 44 of 108; scan.logo_url null: 69; name null and logo null together: 44 (37 refreshed later, 7 not)",
+    "logo host cdn.dexscreener.com: 39",
+    "headline.mcap_usd null: 108 of 108; sniper_pct and insider_shaped_pct also null in 4",
+    "names ending in a dot-suffix: familiars.family, VortexDeployer.com (Ham46f8JY1CmXqerYPJAZGcXnNhW9LGbuUKT24PKpump), bottle.capital, sapling.ventures",
+    "scan.name 'dev is followed by pmarca' (symbol PMARCA)"
+   ],
+   "count": "44 nameless scans, 108 empty mcap headlines",
+   "id": "repressed-9",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "One funder knocking on three doors. APhyMCpY... funds clusters of 3, 3, 5, 2 and 5 wallets in five coins read in the 27 September hunter session between 14:44 and 16:15, then shows up in Karma as the bundle_purse of Irene, as the funder behind a PINCHA holder, and in Dexter as a purse holding 231.72 SOL behind 13.14% of ARC and 231.66 SOL behind 27.43% of JELLYJELLY.",
+   "traces": [
+    "APhyMCpYjQ9RdEBn8cs4ifyBXjxAS5JtM3wYpWMJjsY5",
+    "hunter_read: GAqBdwSUX9DoXupoU4TAqUXU1XHL4nzWzJEqPRH6pump (3 members, 4.71%), CpLXbcTAR5sZCBApRFJEb8NyyQvpm75ExAPH67dkpump (3, 3.76%), 4mEA93VSAbG1vcPoaBF722mw8VZFsxbEVFLg15uPpump (5, 9.4%), 6nSM2HxvaetyDrUYjjAUKwgWGi8CGjmboLee7wcHeKN4 (2, 3.13%), 7QiyCnBd4g4d4qY7byX5SeqvtpSmmdhB849qoCiHpump (5, 3.72%)",
+    "karma_store_scan: 6VdcMnBTCj4tJVwtNdJZNzWeYmxzMnygVSzcfY35pump (Irene) role bundle_purse; EZ7RFLpHv14NK8b6wQuRefLvspYTy1TFpj5756TKpump (PINCHA)",
+    "dexter_scan: ARC 61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump (wallets 2, pct_supply 13.14, purse_sol 231.72), JELLYJELLY FeR8VBqNRSUD5NtXAj2n3j1dAHkZHfyDktKuLXD4pump (wallets 7, 27.43, 231.66)"
+   ],
+   "count": "1 wallet, 9 coins, 3 sources",
+   "id": "repressed-10",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "A crew that sits in the biggest rooms and the smallest ones with the same number tattooed on its arm. Crew 4, tier pattern, is recorded in 27 coins in 53 rows, from BAN (51.69% held) down to CARDS (0.18%), through BONK, WIF, TRUMP, PENGU, FARTCOIN, MOODENG and POPCAT. Every one of the 53 rows says together_on_coins 5.",
+   "traces": [
+    "dexter_scan.karma_crews_holding crew 4, tier pattern: 53 rows, 27 distinct mints",
+    "together_on_coins = 5 in 53 of 53; wallets_here 2 (43 rows) or 1 (10 rows); pct_held from 0.18 to 51.69",
+    "examples: BAN 9PR7nCP9DpcUotnDPVLUBUZKu5WAYkwrCUx9wDnSpump, BONK DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263, WIF EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm, CARDS CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+    "27 of the 29 dexter coins with any crew listed carry it; 105 mints in all"
+   ],
+   "count": "27 coins, 53 rows, 1 crew id",
+   "id": "repressed-11",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "Numbers that stop at a ceiling and sit there. Windows of exactly 1800 seconds. Trade lists of 1000, 999, 998. Holder lists of 1000. The record keeps the stopping point as if it were a quantity.",
+   "traces": [
+    "caller_call: at - from_at == 1800 in 10 calls, >= 1798 in 16; pre rows with s_before_call_first_buy >= 1800: 7; trades == 1000 in 84 of 288 calls, trades % 100 == 0 in 180",
+    "sweep_read precall features.trades: 999 (49 reads), 1000 (16), 998 (8), 997 (5) of 299 non-empty reads",
+    "hunter_read holders_seen == 1000: 21 of 77; entry_gaps_cv null: 37 of 77",
+    "karma_store_scan holder_sample.members tx_capped true with tx_count 1000: 8"
+   ],
+   "count": "84 + 73 + 21 + 8 reads or rows resting on a cap",
+   "id": "repressed-12",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "A null that wears the shape of a hand still on the coin. dev_sold_out is null in exactly 134 reads and dev_team is above zero in every one of them. In 88 other reads dev_sold_out says true while dev_team is above zero. wash reads false in 587 of 587. insider is null in 380 reads and 0 in 185. HAMSTER is read seven times between 36.7 and 212 hours old with no pair, no liquidity, no exit-impact value and a null insider, while bundler sits at 0.5806.",
+   "traces": [
+    "sweep_read gmgn.dev_sold_out null: 134 (dev_team > 0 in 134 of 134); True with dev_team > 0: 88; False with dev_team > 0: 80",
+    "gmgn.wash False: 587 of 587 reads, 140 mints; gmgn.insider null: 380, 0: 185",
+    "exit_impact_top10_price_left_pct null: 7, pair null: 21, liquidity_usd null: 7",
+    "HAMSTER DioisRY2M15WKza2te7pCvEAe7B1EVp4N1ZrM6tn52Sp: 7 reads 2026-10-04 to 2026-10-11, mcap 765,488 to 1,825,015, holders 2,220 to 2,445, bundler 0.5806, dev_sold_out True, dev_team 0",
+    "earliest-rug-features.json: 53 screen rows with all four fields null; 12 spot rows with renounced_mint = renounced_freeze_account = 1 and locked_ratio 0 in 8"
+   ],
+   "count": "134 null dev_sold_out reads; 587 wash false; 7 HAMSTER reads",
+   "id": "repressed-13",
+   "mechanism": "repressed"
+  },
+  {
+   "image": "Callers who arrive after they called. In 11 of 224 recorded calls the caller's own first buy is time-stamped 8 to 15 minutes after the call itself. nyhrox -895 s on Gffw364r..., Limfork -892 s on Chada and -788 s on SURVIVOR, himothy -850 s on ai, cousincrypt0 -792 s on wheelsmith. Caller wallets also turn up in each other's pre-lists: Limfork's wallet BQVz7fQ1... stands before four other callers' calls.",
+   "traces": [
+    "caller_call at - caller_first < 0: 11 of 224 non-null; examples nyhrox Gffw364rz4r93aYum3BHynoi5iw1gsq2m4P2Py6gpump (-895), Limfork Cs8bPDCFzGHWi1aw5ziHqvqGANQ9KNaVPDdsH2a6pump (-892), himothy 8oDatNBDRsQPjeNKELDT3QAnt84Go6RevnUDc2Sepump (-850), cousincrypt0 EHpaxq... wheelsmith (-792), Limfork GwEYaH... SURVIVOR (-788), Dior100x BcMfdU... JOEVER (-651)",
+    "caller_first null: 64 calls; ok false: 9 calls with no pre list",
+    "caller wallets inside other callers' pre-lists: 19 wallets, 32 appearances; BQVz7fQ1WsQmSTMY3umdPEPPTm1sdcBcX9sP7o6kPRmB (Limfork) 4, 87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ (Dior100x) 3, 6qudAN2kV8mtCcYJxb5QQ6Vr15itdHHdeVbYm99NKMhy (MemeRetire) 3"
+   ],
+   "count": "11 calls with a negative gap; 19 caller wallets in others' lists",
+   "id": "repressed-14",
+   "mechanism": "repressed"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "from": [
+    "condensation-1",
+    "condensation-12",
+    "repressed-14",
+    "displacement-7"
+   ],
+   "latent": "A small set of 'house' wallets sits in the pre-call crowd of a large share of calls across many unrelated callers: market infrastructure (a bot, sniper or relayer that buys everything callers touch), not a follower of any one caller. A satellite wallet that trails a hub is its second hand. Cat names (CATE, SOLCAT...) are probably pareidolia from 8 of 135 coins and are tested only as a side null. Callers whose own wallets sit in other callers' pre-lists form a mutual-promotion web. Duplicate calls (MemeRetire and sambati_ at the same second with 253 identical rows) are a relay artefact: they must be collapsed first or every hub count is inflated.",
+   "operational": "Step 0 dedupe: two caller_call records on the same mint with |at1-at2|<=5 s and Jaccard(pre wallets)>=0.9 count as one call (keep the first). Step 1 per wallet w over deduped calls: n_calls(w), n_handles(w), frac(w)=n_calls/total_calls. HUB = frac>=0.20 AND n_calls>=20 AND n_handles>=10. SATELLITE of hub h = wallet s with n_calls(s)>=10 and P(s in call | h in call)>=0.8 and P(h in call | s in call)<=0.5 (it trails, it does not lead). Report: number of hubs, their summed sol_bought_before, hub coverage = share of calls containing at least one hub. Cat side-test: share of hub appearances whose coin name (symbol) matches /cat/i versus the share among all pre-rows. Web test: set C = caller wallets (caller field). Count appearances of a C-wallet in a pre-list of a call by a DIFFERENT handle, and reciprocity = number of ordered handle pairs (A,B) with A-wallet in B's pre AND B-wallet in A's pre.",
+   "replication_test": "Dream defines the hubs (thresholds above, fixed now). In the waking half: (a) number of wake-hub wallets that were already dream-hubs, versus the number expected if hub identity were redrawn; (b) hub coverage in wake >=0.30 of deduped calls; (c) hub count with the thresholds applied fresh. Null: for each call keep len(pre) and replace its wallets by random draws without replacement from the pool of all pre wallets of that half (wallet-shuffle across calls, per-call counts kept), recompute hubs and coverage 1000 times. Pass if real hub count and real coverage exceed the null 99th percentile, and the dream-to-wake overlap is non-zero (null overlap ~0). Reciprocity: same shuffle, pass if real > null 99th percentile.",
+   "outcome_test": "On wake_labels: calls with a hub present vs absent, compare share WIN, share RUG/DUMP, and in pre rows bought_again_after and s_after_call_first_sell<=60. Hubs behaving like infrastructure predicts: no difference in label (they buy everything), but the hub's own rows have a faster first-sell (median s_after_call_first_sell hub rows vs other rows) -- test with Mann-Whitney, p<0.01.",
+   "kills_it": "Hub count under the real data is within the shuffle null range (a wallet in >=20% of calls is just a popular early-buyer population); or dream hubs are absent from the waking half (overlap 0 and wake hubs different wallets: then hubs are time-local, not infrastructure); or after dedupe the top wallet falls below 20% of calls."
+  },
+  {
+   "id": "H2",
+   "from": [
+    "condensation-2",
+    "condensation-3",
+    "displacement-1",
+    "repressed-3"
+   ],
+   "latent": "One operator runs several wallets with a fixed size ratio, entering in the same second and leaving in the same second (copy-trade slaves or a split purse). The size ratio is a fingerprint (about 0.69, 0.5, 0.33, 2.0, 3.0), 'the first one doubled'. Single-wallet staircases of 0.0495 multiples are the same ruler as H3 (fee skim), not a separate thing, and are folded into the ratio test after dividing by 0.9882. The prediction is that if the operator is one mind, the tied wallets exit as one and sell blocks are correlated, so the tape's crowd is smaller than its wallet count.",
+   "operational": "Over deduped calls (H1 step 0) and pre rows with sol_bought_before>=0.04: for every wallet pair (a,b) co-present in >=8 calls, compute for each shared call: d_in = |s_before_call_first_buy_a - s_before_call_first_buy_b|; r = sol_bought_before_b/sol_bought_before_a (a is the larger, orient so r<=1); same_sell = (s_after_call_first_sell_a == s_after_call_first_sell_b and both !=-1). SHADOW PAIR = >=8 shared calls AND fraction(d_in<=1) >= 0.70 AND fraction of calls with r within 3% (relative) of the pair's modal r >= 0.70. Also compute exclusivity: P(b in call | a in call)>=0.9. Report n pairs, handles per pair (>=5 required), and fraction same_sell among shared calls where both sold. Trios: same logic on groups of >=3 wallets with identical entry second in >=8 shared calls.",
+   "replication_test": "Dream fixes the pair list. Waking: apply the same detector fresh; count SHADOW PAIRS in wake. Null (two parts): (i) entry-time shuffle: within each call permute s_before_call_first_buy among its pre rows, recompute pair detector 500 times; (ii) size shuffle: permute sol_bought_before within call. Pass if real pair count in wake > null 99th pct for both, and if >=1 wake pair exists whose wallets appear in no dream pair (structure generalises, not just recurrence). Also test dream-pair wallets reappearing in wake calls at all.",
+   "outcome_test": "Calls containing >=1 shadow pair vs none: share of pre rows with s_after_call_first_sell<=60 and with bought_again_after=0; label rates (WIN/RUG/DUMP). Expected if the operator is a copy-bot: tied wallets sell at the same second (same_sell fraction >=0.5 vs <0.05 for random co-present pairs matched on entry second).",
+   "kills_it": "Detector finds <3 pairs in wake, or the real count is inside the shuffle null (shared s_before differences of <=1 s arise because many wallets buy in the first seconds at the 1 s resolution of a popular coin), or ratio concentration disappears once entry second is matched at random (the ratio is carried by the entry second alone)."
+  },
+  {
+   "id": "H3",
+   "from": [
+    "condensation-4",
+    "displacement-12",
+    "repressed-1",
+    "displacement-1"
+   ],
+   "latent": "Partly an artefact and partly real. The 0.9882 multiplier is a fixed routing fee: someone's terminal takes about 1.18% off every nominal 0.05, 0.1, 0.2, 0.5, 1, 2, 5 SOL buy, and exact round amounts are buys that took a different route. The real content is not the ruler but who sits behind it: the fraction of the crowd that arrives through the fee-taking route is a trait of a coin/caller audience (a 'terminal crowd' vs a 'raw crowd'), and the shaved wallets may behave differently on exit. The last-digit lean toward 8 and 9 in displacement-12 is the same effect and is dropped as a separate fragment.",
+   "operational": "Row is SHAVED if sol_bought_before>=0.04 and exists nominal n in {0.05,0.1,0.2,0.5,1,2,5,10} with |sol - 0.9882*n| <= 0.0015*n; EXACT if |sol - n| <= 0.0015*n. Also tolerate multiples k*0.04941 (k=1..6, tolerance 0.001). Per call: shaved_share = SHAVED/(rows with sol>=0.04). Per handle: mean shaved_share over its calls. Per wallet: for wallets with >=4 rows, fraction SHAVED (persistence). Tests: T1 coin heterogeneity = variance of shaved_share across calls with >=30 qualifying rows. T2 wallet persistence = share of wallets with >=4 rows whose SHAVED fraction is >=0.8 or <=0.2. T3 handle effect = between-handle variance (handles with >=4 calls).",
+   "replication_test": "Fix tolerance and nominal set now. Waking: recompute T1, T2, T3. Null for T1/T3: shuffle SHAVED labels across all pre rows in the half preserving each call's row count (rows redistributed across calls); for T2: shuffle label within wallet-agnostic pool preserving wallet row counts. Pass if real T1, T2 and T3 exceed null 99th pct in BOTH halves (dream computed now, wake later), and the overall SHAVED rate in wake is within +-25% (relative) of dream's (the fee route is stable in time).",
+   "outcome_test": "Calls with shaved_share in top tercile (computed on rows, within half) vs bottom tercile: label WIN rate and fraction of pre rows selling within 120 s after the call (s_after_call_first_sell in [0,120]); SHAVED rows vs EXACT rows within the same call: sold-within-120s rate (paired within call, Wilcoxon).",
+   "kills_it": "Shaved share is distributed across calls exactly as the row-shuffle null (it is a population constant: everyone uses the route), and shaved rows exit no differently from exact rows. Then it is a pure collection/fee artefact and gets no further attention."
+  },
+  {
+   "id": "H4",
+   "from": [
+    "condensation-5",
+    "condensation-6",
+    "condensation-8",
+    "displacement-3",
+    "displacement-4",
+    "displacement-6",
+    "repressed-6"
+   ],
+   "latent": "Walls of clones: a coin whose holder list contains many wallets with an identical supply share (to 4 decimals), often the same age_days, entering in a seconds-wide window, often from one router or funder, is a manufactured holder base (a minting script handed identical bags), at three scales: big (0.99% x20, USWR), small (0.03-0.10% x14-41, ATFS, XTO, MrBeast) and funded-cohort (49 chairs, Vortex, 73.5%). The strangeness kept: scale-invariance of the pattern (bags of 1% and bags of 0.04% have the same structure), and the claim that the existing Karma flags (bundle_member, cluster) may miss the small-bag versions.",
+   "operational": "Per karma_store_scan, over sightings with pct>0: WALL = value v (rounded 4 dp) with multiplicity m(v)>=8; wall_size = m; wall_pct = m*v. Features: age_unity = share of wall members with identical age_days (1 dp); entry_span = max-min of detail.entry_t over members (seconds); funder_unity = share of wall members with the same detail.funder or routed_from; flagged = share with role bundle_member or cluster_member. Report: wall rate per half, and incremental miss rate = share of wall coins where flagged<0.5. Cohort variant: >=10 sightings with identical funder and identical age_days.",
+   "replication_test": "Fix m>=8 now. Null: per scan, redraw each sighting's pct from the pool of pct values of sightings with the same rank in OTHER scans of the same half (rank-conditional rejection of identity), recompute max multiplicity 1000 times; also shuffle age_days within scan. Pass if wake wall rate >= 2% of scans (dream: 5/108, 4.6%) while null P(m>=8) < 0.001, AND wake wall members show age_unity>=0.7 and entry_span<=60 s in >=60% of wall coins (null: same stats on shuffled age/entry).",
+   "outcome_test": "Karma trade simulation return (wake_labels, $100 in) and verdict for wall coins vs coins matched on age of coin and holder count: mean return and share of RUG/dump; and the incremental part: wall coins with flagged<0.5 vs flagged>=0.5. Expect wall coins to be worse than matched coins, below -7% per coin baseline of the app (-7 per $100).",
+   "kills_it": "Wake wall rate <1% (the dream walls were a few coin-specific events from three scripts); or walls exist but age_unity is at null level (equal pct by coincidence of the supply formula, e.g. identical token amounts from a fixed airdrop); or wall coins' returns are indistinguishable from matched coins."
+  },
+  {
+   "id": "H5",
+   "from": [
+    "repressed-2"
+   ],
+   "latent": "Rows in the pre-call crowd with sol_bought_before 0 (or dust) are people who hold tokens without paying SOL in the window: gifted, transferred or airdropped holders. A room where many wallets 'bought' at 0 SOL and none sold is a manufactured crowd passed to the caller's tape. 37.5% of rows carrying 2% of SOL is the long tail of any crowd and is only a base rate, so the testable thing is the zero-spend rooms.",
+   "operational": "Over deduped calls: ZERO row = sol_bought_before==0. zero_share(call) = ZERO rows / rows. GIFTED ROOM = zero_share>=0.15 AND ZERO rows >=10. Row-level: P(no sell) = P(s_after_call_first_sell==-1 and sol_sold_before==0 and sol_sold_15min_after==0) for ZERO rows vs matched dust rows (0<sol<0.1) in the same call. Room-level: first-buy second spread: for ZERO rows, std of s_before_call_first_buy vs other rows.",
+   "replication_test": "Fix thresholds now. Waking: (a) count of gifted rooms and callers behind them (>=3 distinct handles needed or it is one caller's habit); (b) paired within-call difference in P(no sell) ZERO vs matched dust, Wilcoxon across rooms. Null: within each call, shuffle ZERO label among rows with sol<0.1 and recompute the difference 1000 times. Pass if real difference > null 99th pct in both halves and >=3 handles.",
+   "outcome_test": "Gifted rooms vs other calls: label RUG/DUMP/LOSS share and the share of the crowd selling within 15 min (sum sol_sold_15min_after / sum sol_bought_before). Hypothesis direction: gifted rooms look calm early (few sells) but end worse.",
+   "kills_it": "Zero-share >=0.15 rooms are just one or two callers' habit (handle count <3), or ZERO rows sell at the same rate as matched dust rows (zero is a rounding artefact of tiny buys under 0.0005 SOL)."
+  },
+  {
+   "id": "H6",
+   "from": [
+    "condensation-7",
+    "condensation-9",
+    "condensation-13",
+    "repressed-10",
+    "repressed-5"
+   ],
+   "latent": "Funding wallets that spawn sleepers across coins launched by different creators: one funder -> a handful of wallets, each arriving as a sniper within a minute of launch, sitting at pct 0 or a rank-shaped sliver, in five unrelated coins in the same week. The ghosts (rank 1-4, pct 0, entry 5-18 s) are wallets that were first in and already out, still listed; the same wallet recurring across coins as a ghost is a trading bot, not a holder. A purse that never sells (DAqCpT) is the opposite sign: a funder that only accumulates. The strangeness kept: it is the funder, not the sleeper, that is the persistent object, and it crosses sources (hunter_read, Karma, Dexter).",
+   "operational": "Using karma_store_scan sightings: GHOST = rank<=20 and pct==0. Wallet-level: n_coins_ghost(w), distinct creators (scan.creator) for those coins. FUNDER HUB = detail.funder (or cluster_purse / funded_holders / routed_from source) value present in sightings of >=3 coins with >=3 distinct creators. For each FUNDER HUB: n_funded_wallets, fraction with after_launch_s<=120, fraction with pct==0. Cross-source: count funder addresses that appear in >=2 of {karma_store_scan funder/purse fields, hunter_read funder cluster fields, dexter_scan purse fields} in the same half.",
+   "replication_test": "Fix now: GHOST recurrence = number of wallets with n_coins_ghost>=3. Null: shuffle ghost labels among sightings with the same rank bucket (1-5, 6-10, 11-20) across coins within the half, preserving per-coin ghost counts, 1000 times, recompute recurrence and funder-hub count (shuffle funder labels across sightings, preserving per-coin funded counts). Pass if wake recurrence and funder-hub count > null 99th pct, AND at least one funder hub of the waking half is also a dream-half funder (identity recurrence is allowed: wallets recur).",
+   "outcome_test": "Coins with a recurring ghost or funder-hub sleeper present vs matched coins: Karma $100 trade return and verdict RUG/dump share (wake_labels), and sweep_later ret24 where available. Predicted sign: negative, but the real prediction is interpretation-only (the app may already flag it as sniper).",
+   "kills_it": "Ghost recurrence at null level (rank<=20 pct 0 wallets are random fast flippers), or funder hubs do not reappear in the waking half and funder-creator spread <3 after excluding one-script clusters."
+  },
+  {
+   "id": "H7",
+   "from": [
+    "condensation-10",
+    "condensation-11",
+    "repressed-7",
+    "repressed-8"
+   ],
+   "latent": "Creator-shelf binding: some wallets are customers of a specific serial deployer (mickeymantled in 5 of creator 7ufmve's coins; 8psNv in nine coins, routed from the same address), and some deployers shop other people's coins (the 837-launch deployer buying Dickcoin, QUBE, CNL). The dev-launch odometer vs 'graduated' shrinking is a snapshot artefact of pump's counters and is dropped. The testable core: holders are not exchangeable across creators; they are loyal to a creator.",
+   "operational": "Over karma_store_scan with scan.creator known: for each wallet appearing in sightings of >=3 coins (not router, not pool, not dev): loyalty L(w) = max over creators of (coins of creator c containing w)/(coins containing w). Creators with >=3 coins in the half form candidate shelves. Also dev-as-shopper: for creator wallets (scan.creator and dev role) count appearances in pre-lists of calls on coins they did not create (n_other), and the SOL spent.",
+   "replication_test": "Fix now: LOYAL wallet = L>=0.6 and >=3 coins and >=2 coins from a creator with >=3 coins. Null: shuffle creator labels among coins keeping each creator's coin count? (per-creator count is the confounder: a serial deployer holds many coins so any holder is trivially in them). Preserve it: permute sightings' coin membership among coins of the same launch day (day buckets) and recompute L. Pass if the number of LOYAL wallets in wake > null 99th pct. Shopper test: share of creators with n_other>=1 vs null shuffle of creator labels among pre-list wallets (keeping per-wallet counts); pass if > null 99th pct.",
+   "outcome_test": "Coins from shelves with LOYAL wallets present vs same-creator coins without: Karma trade return and mcap-at-scan; creators with n_other>=3 vs rest: dev_sold/dump signals in dexter dev record (dev dumps count) from wake_labels.",
+   "kills_it": "LOYAL count within the same-day shuffle null (serial deployers launch on a single day so overlap is only time), or n_other creators appear at base-rate (every wallet that is active enough shows up in a pre-list)."
+  },
+  {
+   "id": "H8",
+   "from": [
+    "repressed-14",
+    "condensation-12"
+   ],
+   "latent": "Call-then-buy: in 11 of 224 calls the caller's own first buy is 8-15 minutes after the call, as if some callers announce first and fill later; the same handles recur (nyhrox, Limfork, himothy, cousincrypt0, Dior100x). The caller is a participant in the crowd he calls, and some caller wallets stand inside other callers' tapes, which makes them the cross-caller pre-crowd. Caller-first null means the first buy was not found, an artefact (64 calls).",
+   "operational": "gap = at - caller_first (caller_first non-null). LATE = gap <= -480 (the call precedes the first own buy by >=8 min); EARLY = gap >= 60. Per handle with >=5 non-null calls: late_rate. Test A: handle heterogeneity of late_rate vs binomial. Test B: P(late | previous call of the same handle was late).",
+   "replication_test": "Fix thresholds now. Null: shuffle LATE labels across calls (preserving the half's overall late rate), recompute chi-square handle heterogeneity and the autocorrelation in B 1000 times. Pass if wake heterogeneity > null 99th pct (note: base rate ~5%, needs >=100 non-null calls in wake; if fewer, verdict is 'no power', not failure) and the dream-late handles have a higher late_rate in wake than the other handles (one-sided Fisher, p<0.05).",
+   "outcome_test": "LATE calls vs EARLY calls: label WIN/RUG/DUMP shares and the fraction of pre rows selling in 15 min. Prediction: LATE calls are announcements into a crowd that is already in (higher sell fraction) and worse for followers.",
+   "kills_it": "Late-handle heterogeneity at binomial level and dream-late handles no more late in wake; or LATE is concentrated on coins where trades==1000 (history truncated -> caller_first mis-timed)."
+  },
+  {
+   "id": "H9",
+   "from": [
+    "repressed-4",
+    "displacement-9"
+   ],
+   "latent": "Vanity addresses as an operator's signature: wallets whose address starts or ends with a ground run (sssss, 8888, 888888, 9999, 88887, PUMP) come in twin pairs that appear together, from the first call to the last in an identical span, i.e. the grind tool makes several addresses for one operator, and the operator reuses them. The strangeness kept: the visible shape of the address tells you the operator before behaviour does. 'Names worn as masks' on single wallets is probably pareidolia, tested by the null.",
+   "operational": "VANITY wallet = first 5 chars all the same character, or last 4 chars all the same character, or startswith 'PUMP' (case-sensitive), or last 6 all '8' . In pre rows of deduped calls and sightings: for pairs of VANITY wallets sharing the same run character class and prefix/suffix type (e.g. both sssss prefix), compute Jaccard of their call sets and the same-second fraction of entry among shared calls (|d_in|<=2 s). Also baseline: Jaccard of random non-vanity wallet pairs with equal coin counts.",
+   "replication_test": "Fix now. Waking: (a) the number of VANITY wallets with n_calls>=5 and the number of same-class pairs with Jaccard>=0.4; null: shuffle the VANITY flag among wallets with the same n_calls (stratified by n_calls bucket) 1000 times; pass if real pair count > null 99th pct. (b) Does a pair class from dream (sssss) reappear: count wake pairs sharing a dream prefix (ok identity recurrence). Also a placebo of equal-length non-vanity prefixes.",
+   "outcome_test": "Calls where >=1 VANITY wallet is in the tape vs no: fraction of pre rows with s_after_call_first_sell<=60 and bought_again_after. VANITY rows' own sell rate vs matched non-vanity rows in the same call.",
+   "kills_it": "Number of same-class pairs with Jaccard>=0.4 in wake <=2, or real pair count inside the stratified null (vanity is just a property of any frequent wallet because ground addresses are only used by bots which are in many tapes -- then it reduces to H1)."
+  },
+  {
+   "id": "H10",
+   "from": [
+    "displacement-2",
+    "displacement-11",
+    "repressed-12",
+    "displacement-5",
+    "displacement-8",
+    "displacement-10",
+    "displacement-13",
+    "repressed-9",
+    "repressed-11",
+    "repressed-13"
+   ],
+   "latent": "Dropped as artefacts of how the data was collected, kept only as control: 900 s wall in s_after_call_first_sell (the post-call window is 15 minutes and the pile-up before it is truncation of a trade page capped at ~1000 trades), 1800 s window and 1000/999/998 trade/holder caps (API page limits), Sunday hunter reads (one session on 27 Sep), midnight Dexter stamps (batch job), Tuesday Karma scans and the 19-second burst at the end of the file (collection clock), 'more-' mirror sweep files (duplicates), nameless scans with null logo (metadata not fetched, dexscreener host only), empty mcap headlines (field never filled), crew 4 together_on_coins=5 (constant per crew), dev_sold_out null with dev_team>0 (GMGN field semantics). Kept as one testable control: the 900 s pile-up is a censoring effect of capped trade lists, not a behavioural rush to sell before the window ends.",
+   "operational": "Control only. Among deduped calls: CAPPED = trades>=998. For pre rows with s_after_call_first_sell>0: share in [800,900] vs [0,100]. Compute ratio R = share[800,900]/share[0,100] separately for CAPPED and NOT-CAPPED calls. Also fraction of the 'more-' mirrored sweep rows removed before any sweep_read statistic is used (dedupe by file+row).",
+   "replication_test": "Dream: compute R for CAPPED and NOT-CAPPED. Waking: same. Null: permute CAPPED labels across calls 1000 times. Pass (artefact confirmed) if R_capped - R_notcapped is above the null 99th pct in both halves; then every later hypothesis must exclude seconds >=800 from the sell-timing outcome features (this is a hygiene rule, written now: exclude s_after_call_first_sell >=800 from all medians).",
+   "outcome_test": "none",
+   "kills_it": "R is equal in capped and not-capped calls: then the pile-up before 900 s is not a truncation artefact and becomes a real 'late sell wave' hypothesis (a wave of first sells 14-15 minutes after the call) to be treated separately."
+  }
+ ],
+ "censor": [
+  {
+   "id": "H1",
+   "ruling": "known",
+   "reason": "Every-caller and copy bots are already filtered by memory (karma-wallet-memory: 'every-caller bots (memory-backed)'); co-crews drops wallets in >40 coins as bots; terminals.ts fingerprints bot platforms/relayers (Fomo relayer in karma-fomo); karma-lead-up-rounds measured precedes/follows (81 vs 1.4 null) with scouts/front_runner roles. Dedupe of simultaneous duplicate calls is a collection artefact handled as step 0."
+  },
+  {
+   "id": "H2",
+   "ruling": "novel",
+   "reason": "Existing peer groups use Jaccard of call sets (lead-up) and bag-size rotation across coins (sibling lens), plus the nyhrox front-runner pair. A fixed size-ratio fingerprint (0.69, 0.5, 0.33) with same-second entry and exit for one operator is not in memory or code. Caveat: 1 s entry resolution makes the null the real test."
+  },
+  {
+   "id": "H3",
+   "ruling": "artefact",
+   "reason": "0.9882 is a routing-fee skim (about 1.2%) on nominal preset amounts, the same fee-wallet/router fingerprint terminals.ts already uses to identify platforms (Karma ignores multiples of 0.05 as app presets in dissect.ts). The ruler comes from how amounts are recorded, not from market behaviour; the platform angle is known."
+  },
+  {
+   "id": "H4",
+   "ruling": "known",
+   "reason": "Uniform-amount and shared-funder bundle gate plus deployer fan-out (karma-sybil-bundle-detection), sibling lens 'rotation rule: 5+ shared wallets at one bag size' (karma-crews-across-coins), identical-buy clusters in coin dissection (karma-coin-dissection), all-ages holder clusters. Same idea at coin level; only the small-bag miss-rate question is new, and that is a threshold check, not a new pattern."
+  },
+  {
+   "id": "H5",
+   "ruling": "artefact",
+   "reason": "sol_bought_before=0 rows are holders whose buy fell outside the capped trade-page window or who received tokens by transfer; the field only covers the scanned window (trades capped near 1000, from_at limits). Zero spend reflects collection coverage and rounding of dust, not a distinct gifted-crowd behaviour. Transferred and seeded holders are already covered by deployer fan-out."
+  },
+  {
+   "id": "H6",
+   "ruling": "known",
+   "reason": "Funder clustering, purses (funder of 3+ block-0 buyers on 3+ launches; 'none real found in 544'), co-crews across coins (wallets in 3+ coins, shared first funder = proven), walletFunderDeep with funderGate, launch-block/sniper sightings in wallet memory. Ghost = fast in-and-out sniper, which is the fast_exit sighting."
+  },
+  {
+   "id": "H7",
+   "ruling": "known",
+   "reason": "sibling-overlap.ts and the sibling cabal rule (core wallet holding 5%+ here that also sits in a coin the same dev launched, commit 7754ec1) are exactly holders loyal to a creator; Dev Karma and the deployer fan-out cover the dev side. The dev-as-shopper count is a small variant, not a new idea."
+  },
+  {
+   "id": "H8",
+   "ruling": "novel",
+   "reason": "Nothing in memory or Karma code examines callers whose own first buy comes minutes after the call, or per-handle heterogeneity of that lag. Callout-first scoring uses pump positions, not this gap. Caution: caller_first is null in 64 calls and is mis-timed where trades are truncated at 1000, so the capped-coin kill condition must be applied first."
+  },
+  {
+   "id": "H9",
+   "ruling": "novel",
+   "reason": "No grep hit for vanity or ground-address logic in Karma or Dexter; wallet memory links wallets by behaviour and funder, never by address shape. Likely collapses to H1 if vanity addresses are just bots, but the idea itself is unmeasured."
+  },
+  {
+   "id": "H10",
+   "ruling": "artefact",
+   "reason": "By its own definition a control: the 900 s pile-up and the 1000/998 caps come from the 15-minute post-call window and the trade-page limit (karma-data-source-constraints, dissect.ts 25-page max); the other items are collection clock, mirrored sweep files and unfilled fields. Keep it only as the hygiene rule excluding seconds >=800."
+  }
+ ],
+ "ego": [
+  {
+   "id": "H2",
+   "script": "/private/tmp/claude-501/-Users-Pedro-Desktop-03-Code-Karma/23874beb-37ec-4b84-9a9e-4cf08080a3a9/scratchpad/dream2/tests/H2.py",
+   "dream_half": "7 shadow pairs (287 deduped calls, 1689 candidate pairs with >=8 shared calls, >=5 handles each). 13 trios. Ratios mostly ~1.0 (6 of 7), one 0.2. Same_sell 12/12 among both-sold shared calls. Null (500 shuffles, seed 20261021): entry-time null mean 0.00, p99 0, max 0; size null mean 0.00, p99 0, max 0; p<0.002 for both.",
+   "waking_half": "12 shadow pairs (314 calls, 2069 candidate pairs), 11 trios. Entry-time shuffle: null mean 0.00, 95th pct 0, 99th pct 0, max 0, p<0.002. Size shuffle: identical (0, 0, 0). Real 12 > p99 for both. 9 of 12 wake pairs share no wallet with any dream pair; 2 dream pairs recur as wake pairs, and all 13 dream-pair wallets reappear in wake calls. Same_sell 27/30 = 0.90 for shadow pairs vs 97/667 = 0.145 for non-shadow co-present pairs with entry d<=1 and both sold. Ratios: 8 near 1.0, plus 0.331 and 0.689, which match the predicted 0.33 and 0.69 fingerprints. 6 of the 12 pairs are one 4-wallet clique (D2AM..., 7 handles), so about 7 independent operators.",
+   "outcome": "Wake, calls with a shadow pair (n=89) vs none (n=225), difference with 90% bootstrap CI: WIN -0.167 [-0.242,-0.096]; RUG +0.160 [+0.058,+0.268]; DUMP +0.060 [-0.032,+0.156]. Fast sell (<=60 s) share -0.018 [-0.038,+0.006]; bought_again=0 share -0.001 [-0.020,+0.016]. Dream: RUG +0.222 [+0.101,+0.344]; WIN -0.044 [-0.149,+0.068]. The predicted fast-sell and no-rebuy effects are not there. The label effect is real in both halves for RUG. Wake RUG z is about 2.5, p about 0.013, which is about 0.04 after Bonferroni x3; WIN z is about 3.7.",
+   "verdict": "replicates",
+   "note": "Strongest of the three, but read with caveats. (1) The shuffle nulls are 0 everywhere, so they are nearly trivial: random permutation within a call destroys the burst of same-second bot entries. They show only that the pairs are not chance. (2) Most pairs have ratio 1.0, meaning equal-size twin bots. Only two wake pairs (0.331, 0.689) and one dream pair (0.2) carry a non-trivial ratio, so the 'fixed non-unit ratio fingerprint' idea rests on 3 pairs. (3) The same_sell result is strong (0.90 vs 0.145) but built on small counts of both-sold shared calls (30 in wake). (4) The outcome that separates is WIN/RUG share, not the predicted fast-sell or no-rebuy, so shadow-pair calls are worse for followers for a reason the hypothesis did not name. Calls containing shadow pairs may also be bot-heavy coins, which I did not control for. Dedup rule: first call per (mint,caller), ok and pre non-empty. H1 step 0 was not supplied, so this is my reading."
+  },
+  {
+   "id": "H8",
+   "script": "/private/tmp/claude-501/-Users-Pedro-Desktop-03-Code-Karma/23874beb-37ec-4b84-9a9e-4cf08080a3a9/scratchpad/dream2/tests/H8.py",
+   "dream_half": "7 LATE (gap<=-480) of 224 non-null caller_first = 3.1%. 22 handles with >=5 non-null calls (161 calls). Test A chi-square 32.1 vs null mean 20.9, p95 31.3, p99 38.4, p=0.044 (1000 shuffles). Test B P(late|prev late) = 0/4, null mean 0.022, p=1.0 (no power). 6 dream-late handles: CryptoGodJohn, Dior100x, Limfork, cousincrypt0, himothy, nyhrox.",
+   "waking_half": "11 LATE of 254 non-null = 4.3% (power OK, >=100). 22 handles with >=5 non-null calls (196 calls). Test A chi-square 54.4 vs null mean 20.7, p95 32.5, p99 40.9, p=0.001, above p99. Test B P(late|prev late) = 1/8 = 0.125, null mean 0.045, p95 0.167, p=0.138 (n=8, no power). Dream-late handles in wake: late 7/36 = 19.4% vs other handles 4/218 = 1.8%, one-sided Fisher p=0.00014 (about 0.0004 after Bonferroni x3). LATE on trades==1000: 4/84 vs 7/170 elsewhere, so no truncation concentration.",
+   "outcome": "Wake, LATE (n=11; labels n=9) vs EARLY (gap>=60, n=104; labels n=89), 90% bootstrap CI: share of pre rows selling within 15 min -0.027 [-0.083,+0.026], the wrong sign for the prediction and CI includes 0. RUG +0.418 [+0.173,+0.640]. WIN -0.126 [-0.360,+0.130]. DUMP -0.101 [-0.157,-0.056], but LATE has zero DUMPs so the bootstrap interval is degenerate. Dream: sell share -0.052 [-0.095,-0.004], the wrong sign. RUG +0.220 [-0.099,+0.527]; n=7 LATE.",
+   "verdict": "replicates_no_outcome",
+   "note": "The handle-level propensity to announce first and fill later replicates: heterogeneity is above the null p99 in wake and the dream-late handles are 11x more often late in wake (19% vs 1.8%). The mechanism 'LATE calls enter a crowd already in and so see more selling' is not supported: the sell share is lower for LATE in both halves. The RUG excess in wake rests on 9 labelled calls, so I do not count it as a separating outcome. The RUG excess in dream has a CI that includes 0, and Fisher on 7/9 vs 32/89 gives p of about 0.03, or about 0.09 after Bonferroni. Test B (serial dependence) is untestable at this size (4 and 8 pairs). Dream heterogeneity was only p=0.044. 60 to 70 calls have null caller_first, an artefact the hypothesis already flags."
+  },
+  {
+   "id": "H9",
+   "script": "/private/tmp/claude-501/-Users-Pedro-Desktop-03-Code-Karma/23874beb-37ec-4b84-9a9e-4cf08080a3a9/scratchpad/dream2/tests/H9.py",
+   "dream_half": "20 VANITY wallets of 41,073 (4 with n_calls>=5: 2 sssss, 1 66666, 1 PUMP). Same-class pairs with Jaccard>=0.4: 1 (sssss pair ssssswdk / sssssDdM, J=0.60, 33 shared coins, same-second (<=2 s) in 4 of 31). Stratified-flag null (1000 shuffles): mean 0.018, p95 0, p99 1, p=0.018. Placebo same-4-char-prefix non-vanity pairs: 0.",
+   "waking_half": "13 VANITY wallets of 42,744 (4 with n_calls>=5, the same 4 as dream: sssss x2, 66666, PUMP). Same-class pairs with Jaccard>=0.4: 1 (the same ssssswdk / sssssDdM pair, J=0.67, 52 shared coins, same-second (<=2 s) in 19 of 48). Null mean 0.019, 95th pct 0, 99th pct 1, p=0.019. The real count 1 is not above the null p99 of 1. Placebo prefix pairs: 0. Dream 'sssss' class reappears: 1 of 1 wake pairs. All 4 dream VANITY wallets reappear in wake. Non-vanity baseline: 0.08% of wallet pairs reach J>=0.4.",
+   "outcome": "Not formally tested, since the kill criterion was met. Wake, calls with a VANITY wallet (n=96) vs none (n=218): fast-sell share +0.025 [0.000,+0.051]; bought_again -0.002 [-0.020,+0.015]; WIN -0.110 [-0.187,-0.026]; RUG -0.090 [-0.197,+0.013]; DUMP +0.228 [+0.137,+0.324]. Within-call vanity minus non-vanity fast-sell +0.106 [+0.062,+0.153]. Dream: DUMP +0.086 [-0.001,+0.183], WIN +0.001 [-0.101,+0.111], within-call +0.069 [+0.022,+0.124].",
+   "verdict": "fails",
+   "note": "The kill criterion is met: wake has 1 pair (kill threshold is <=2), and 1 is not above the stratified null p99. The whole hypothesis rests on a single twin pair, ssssswdk and sssssDdM. It is genuinely strong (J 0.6 and 0.67, recurring across both halves) but it is one pair, not a pattern. Only 4 VANITY wallets have n>=5 in each half, which is too few to test a class-level claim. With the pair counted, the null p is about 0.019, and it cannot survive Bonferroni x3 (0.057). Vanity wallets in a tape do sell fast relative to others in the same call, and wake DUMP is +0.23 higher. That effect has CI excluding 0 in wake but is not significant in dream, and is not backed by structure, so it is not reported as a replication. The vanity rule is as specified: first 5 chars the same, last 4 the same, PUMP prefix, or last 6 all '8'."
+  }
+ ],
+ "leak_monitor": [
+  {
+   "id": "H2",
+   "leak": "flawed",
+   "problem": "I reran tests/H2.py and the numbers reproduce. The structure holds up and the outcome reading does not. (1) The reported nulls are trivial: the shuffles give 0 everywhere. I built a harder null that swaps wallet identities among rows in the same call and 3 s entry bin, which keeps the bot bursts and per-call counts. Entry-only pairs (same second, no ratio) are fully explained by bursts: real 43 (dream) and 47 (wake) against null means of 34 and 38. The full detector, which adds a per-wallet constant size ratio, gives a null mean of 0.00 to 0.01 (max 1) against real 7 and 12. So the pairs are real (equal-size twin bots entering in the same second), but the evidence is the wallet-consistent size ratio, not the entry time. (2) Coin leak: the pair wallets recur across halves by design (13 of 13 dream-pair wallets appear in wake calls, 2 pairs recur exactly). 6 of the 12 wake pairs are one 4-wallet clique, which is 11 calls, so about 7 independent operators, and none of the clique pairs have both-sold calls. The same_sell evidence rests on 6 pairs. (3) The outcome claim is confounded. Shadow calls have a median tape of 346 vs 173 (dream) and 259 vs 148 (wake), and 54% vs 23% (dream) and 43% vs 28% (wake) of them sit on trades==1000 coins. Non-shadow calls that contain just as many frequent wallets (>= the shadow median) show the same labels. Dream RUG 0.49 vs 0.556 for shadow, wake RUG 0.594 vs 0.524, wake WIN 0.125 vs 0.095. The RUG and WIN gap therefore comes from bot-heavy tapes, not from shadow pairs. The Bonferroni-corrected wake RUG effect (~0.04) also mostly vanishes after this control. (4) The pre-registered predictions (fast sell, no rebuy) are absent. The same_sell test (0.90 vs 0.145 for matched same-second co-present pairs, 0.19 in the dream half) is the only outcome that survives, and it uses a post-call field only as the outcome. That is legitimate, but 0.145 is above the <0.05 control the hypothesis expected, and the counts are small. (5) The 0.2 ratio, 0.331 and 0.689 pairs make the non-unit-ratio fingerprint rest on 3 pairs.",
+   "corrected_verdict": "replicates"
+  },
+  {
+   "id": "H8",
+   "leak": "flawed",
+   "problem": "The handle-level lateness trait is real but weaker than reported, and the outcome claim is not supported. (1) Censoring: caller_first is only observed inside a roughly 900 s post-call window. The minimum gap is -891 s and the 1st percentile is -837 to -851 s, so the LATE threshold of <= -480 sits in the censored tail. The 60 to 64 calls with null caller_first (20%) are probably the same population or later, and the late handles have a higher null rate (0.28 vs 0.17). LATE is therefore a truncated tail, not a clean class. A handle-to-wallet mis-binding would look the same. (2) Non-independence: the Fisher test treats 36 calls from 6 handles as independent. At handle level, 3 of 6 dream-late handles have a wake LATE call, against 4 of 42 other handles: Fisher p=0.033, about 0.10 after Bonferroni x3, not 0.00014. The signal is carried by 3 handles (Dior100x median gap -507 s, nyhrox, himothy). Dropping one of them still leaves p<0.01 at call level, so a trait exists but it is concentrated. Handle recurrence across halves is the actual pattern here, not a flaw, but it is what makes the Fisher result automatic. (3) The chi-square null shuffles LATE across calls and ignores handle clustering. It is acceptable for heterogeneity, but dream is only p=0.044 and the wake value is partly one handle. (4) Outcome confound: the RUG excess in wake (9 labelled LATE calls) is a handle effect. The same LATE handles' non-late calls have a RUG rate of 0.606 (n=33) against 0.34 to 0.41 elsewhere. 6 of the 11 wake LATE calls fall on 10 to 12 Oct. The sell-share mechanism has the wrong sign in both halves. (5) Time leak: LATE and caller_first are post-call information, so they can only describe a handle trait and cannot predict a given call. Test B has no power (n=4 and 8).",
+   "corrected_verdict": "replicates_no_outcome"
+  },
+  {
+   "id": "H9",
+   "leak": "clean",
+   "problem": "I reran tests/H9.py and it reproduces. The kill criterion is met (wake has 1 pair, the threshold is <=2, and the stratified null p99 is 1). The whole hypothesis is one wallet pair, ssssswdk and sssssDdM. The same wallets appear in both halves (4 of 4 vanity wallets with n>=5 recur), so the 'replication' of that pair is automatic and the pair is a single operator seen twice, not an independent confirmation. A stratified null p of 0.019 is also not corrected for the 3 hypotheses. The pair itself is real (J 0.60 to 0.67, 33 and 52 shared coins, 19 of 48 entries within 2 s in wake). Class-level vanity claims lack power with only 4 wallets. The vanity DUMP and fast-sell differences (wake DUMP +0.23, dream +0.09 with a CI that includes 0) were not tested, and they carry the same bot-heavy-tape confound as H2 (vanity wallets are frequent bots, and tapes that contain them are larger). I would not report them as a finding.",
+   "corrected_verdict": "fails"
+  }
+ ],
+ "superego": [
+  {
+   "id": "H2",
+   "plain": "Some groups of wallets buy the same coin in the same second, in matching sizes, and sell together, which looks like one person running several wallets.",
+   "harm": "Real risk. Most of the 12 pairs are equal-size twins, and 6 of them are one 4-wallet clique, so about 7 independent operators. A person who copy-trades with a friend, or a legitimate bot user, could be called one operator and a fake crowd. The evidence is the steady size ratio, not the entry time, and it rests on a handful of both-sold calls. The apparent link to losing calls is explained by bot-heavy coins, so it must not be said that these wallets make a call worse. Guard: show only as a factual line such as 'these wallets bought within the same second in matching sizes on N coins and sold together on M'. Never use 'same person', 'cabal' or 'fake crowd'. Require at least 8 shared calls and a same-sell count. Show it on the coin or wallet-memory page, never as a grade penalty or a label on a wallet's own page.",
+   "use": "Describe the tie as a pair seen together in wallet memory and on the coin page, and count such a pair as one voice when the page says how many separate buyers are in a crowd. Do not use it to predict outcomes or change grades, because the outcome gap is explained by coin type.",
+   "ruling": "admit_with_guard"
+  },
+  {
+   "id": "H8",
+   "plain": "A few callers often post a call and only buy their own coin 8 to 15 minutes later.",
+   "harm": "Moderate. It is a habit of a few handles, carried mostly by 3 of them. The measure is cut off at about 15 minutes and could come from a wrong handle-to-wallet link, so calling someone a late filler could be wrong. Their bad results are a handle effect, not a late-call effect. The time sequence only exists after the call, so it cannot warn anyone in advance. Guard: if shown at all, say 'this caller's own buy was found N minutes after the call, in X of Y calls' as a fact on that caller's page. No label, no grade change, no warning to followers.",
+   "use": "Nothing yet. Keep it as a note in the journal. It could later feed a plain fact line on a caller page if the handle-to-wallet link is confirmed. It must not be used for a grade, a prediction or a follower warning.",
+   "ruling": "keep_in_journal"
+  }
+ ],
+ "recurrence_watch": [
+  "H2 fixed-ratio same-second twins (admit with guard)",
+  "H8 late-filling callers (journal)",
+  "condensation-1 ARu4n5 house wallet in 153/297 calls",
+  "sssss vanity pair",
+  "0.9882 shaved ruler (terminal fee)"
+ ]
+}
