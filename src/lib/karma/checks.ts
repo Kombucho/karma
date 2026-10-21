@@ -5,7 +5,8 @@ import { coinVerdict, type Verdict } from "./engine/verdict";
 import type { CoinScan } from "./engine/coin";
 
 /**
- * The coins a signed-in wallet has checked, for its profile: one `seen:<wallet>` row in wallet_facts, newest first.
+ * The coins a signed-in wallet has checked, for its profile: one `checks:<wallet>` row in wallet_facts, newest first.
+ * Not `seen:`: that key is wallet memory (wallet-memory.ts), and the two shapes overwrote each other until 21 Oct.
  * A coin keeps its first check (the "if you'd aped then" price) and its latest verdict. Capped at MAX coins.
  */
 
@@ -52,7 +53,7 @@ export async function mcapNow(mint: string): Promise<number | null> {
 export async function checksOf(wallet: string): Promise<Check[]> {
   const c = db();
   if (!c) return [];
-  const { data } = await c.from("wallet_facts").select("v").eq("key", `seen:${wallet}`).maybeSingle();
+  const { data } = await c.from("wallet_facts").select("v").eq("key", `checks:${wallet}`).maybeSingle();
   return ((data?.v as { coins?: Check[] } | undefined)?.coins ?? []).slice(0, MAX);
 }
 
@@ -69,6 +70,6 @@ export async function rememberCheck(wallet: string | null, scan: CoinScan): Prom
       ? { ...prev, symbol: prev.symbol ?? scan.symbol, verdict: prev.verdict ?? verdict, mcap: prev.mcap ?? (await mcapNow(scan.mint)), last: now }
       : { mint: scan.mint, symbol: scan.symbol, at: now, verdict, mcap: await mcapNow(scan.mint), last: now };
     const next = [entry, ...coins.filter((x) => x.mint !== scan.mint)].slice(0, MAX);
-    await c.from("wallet_facts").upsert({ key: `seen:${wallet}`, v: { coins: next }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    await c.from("wallet_facts").upsert({ key: `checks:${wallet}`, v: { coins: next }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
   } catch {}
 }

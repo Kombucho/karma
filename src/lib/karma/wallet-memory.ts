@@ -109,7 +109,10 @@ export async function listSightings(): Promise<Map<string, Sighting[]>> {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await c.from("wallet_facts").select("key, v").like("key", "seen:%").order("key").range(from, from + 999);
     if (error) throw new Error(`wallet memory read failed at row ${from}: ${error.message}`);
-    for (const r of data ?? []) out.set(String(r.key).slice(5), (r.v as { sightings: Sighting[] }).sightings ?? []);
+    for (const r of data ?? []) {
+      const s = (r.v as { sightings?: Sighting[] }).sightings;
+      if (Array.isArray(s)) out.set(String(r.key).slice(5), s); // not memory: a stray row of another shape
+    }
     if (!data || data.length < 1000) break;
   }
   return out;
