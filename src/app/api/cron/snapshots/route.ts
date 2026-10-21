@@ -75,7 +75,8 @@ export async function GET(req: Request) {
             return;
           }
           // Holder count and launch time ride along for the coin timeline (pump.fun coins; null elsewhere).
-          const [n, coin] = await Promise.all([pumpFunHolderCount(mint), pumpFunCoin(mint, serverCache).catch(() => null)]);
+          const coin = await pumpFunCoin(mint, serverCache).catch(() => null);
+          const n = await pumpFunHolderCount(mint, !!coin);
           const launch_t = coin?.created_ms ? Math.floor(coin.created_ms / 1000) : null;
           const { status } = await snapshotTopHolders(serverRpc, mint, Math.floor(Date.now() / 1000), { n, launch_t });
           if (status === "written") snapped++;

@@ -105,7 +105,8 @@ const WICK_MAX: Record<PumpInterval, number> = { "1m": 3, "5m": 3, "15m": 3, "1h
  * candles from launch: 1m reaches ~16h, 5m ~3.5 days, 1h ~41 days. `t` in unix seconds. Empty on error.
  */
 export async function pumpFunCandles(mint: string, createdMs: number, interval: PumpInterval, cache: KV): Promise<PumpCandle[]> {
-  if (!mint.endsWith("pump") && !mint.startsWith("0x")) return [];
+  // A plain mint has candles only if pump.fun launched it (pumpFunCoin's record, a miss cached a day).
+  if (!mint.endsWith("pump") && !mint.startsWith("0x") && !(await pumpFunCoin(mint, cache).catch(() => null))) return [];
   const key = `pump_candles:${mint}:${interval}`;
   const hit = await cache.get<PumpCandle[]>(key);
   if (hit) return hit;
@@ -131,9 +132,12 @@ export async function pumpFunCandles(mint: string, createdMs: number, interval: 
   }
 }
 
-/** The coin's whole holder count from pump.fun (what its page shows). Null off pump.fun or on error. */
-export async function pumpFunHolderCount(mint: string): Promise<number | null> {
-  if (!mint.endsWith("pump")) return null;
+/**
+ * The coin's whole holder count from pump.fun (what its page shows). Null off pump.fun or on error. `launched`: the
+ * caller already knows pump.fun launched it (a plain mint with a pumpFunCoin record); a "…pump" mint always is.
+ */
+export async function pumpFunHolderCount(mint: string, launched = mint.endsWith("pump")): Promise<number | null> {
+  if (!launched) return null;
   const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/token-holders/${mint}/count`, 6000).catch(() => null);
   if (!res?.ok) return null;
   const j = (await res.json().catch(() => null)) as { holderCount?: number } | null;
