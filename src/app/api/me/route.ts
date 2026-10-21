@@ -30,7 +30,7 @@ const HOUR: Timeframe = { timeframe: "hour", aggregate: 1, seconds: 3600 };
  */
 async function tradeOf(c: Check, now: number, gmgn: { left: number }): Promise<Trade | null> {
   const sol = !c.mint.startsWith("0x");
-  const launch = c.mint.endsWith("pump") ? await pumpFunLaunch(c.mint, serverCache).catch(() => null) : null;
+  const launch = await pumpFunLaunch(c.mint, serverCache).catch(() => null);
   if (launch) {
     const t = simulate(await pumpFunCandles(c.mint, launch.created_ms, intervalFor(c.at, now), serverCache), c.at);
     if (t) return t;
