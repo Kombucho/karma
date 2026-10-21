@@ -23,6 +23,8 @@ export const TERMS: Record<string, { says: string; anchor?: string }> = {
   BLEEDING: { says: "Down 30% or more in the last 24 hours." },
   COOLING: { says: "Down 10 to 30% in the last 24 hours." },
   STEADY: { says: "Not moving much either way." },
+  // The coin, now.
+  "TWIN WALLETS": { says: "Two wallets that, on many coins and for many different callers, buy in the same second in matching sizes and sell in the same second. Karma counts them as one buyer. It doesn't say anything about the coin itself.", anchor: "twin-wallets" },
   // The dev card.
   "LAUNCH FACTORY": { says: "This dev has launched 50 or more coins. That's a bot or a shop shipping coins in bulk, not someone building one project: a few of them graduating doesn't change that. Expect this coin to be dropped like the others." },
   // The corner profile (My Karma).

@@ -66,6 +66,7 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
       { id: "purse", term: "Purse (funder)", means: "The wallet that paid a new wallet its first SOL. One purse behind many 'buyers' is the tell of a fake crowd." },
       { id: "side-wallet", term: "Side wallet", means: "A second wallet a caller uses, proven when they fund it or move money to and from it." },
       { id: "front-runner", term: "Front-runner", means: "A wallet that keeps buying in the minutes before a particular caller posts, then sells after: it knows what's coming." },
+      { id: "twin-wallets", term: "Twin wallets", means: "Two wallets that buy the same coin in the same second, in the same proportion every time (often equal sizes), and sell in the same second, across many different callers' coins. One person or one bot running two wallets.", matters: "Karma counts a twin pair as one buyer when it says how many wallets bought, so a crowd isn't made to look bigger. It's not a warning about the coin: coins with twins in them didn't end any differently once bot-heavy coins were compared like for like." },
       { id: "copy-bot", term: "Copy bot", means: "A wallet that buys within seconds of a caller's own buy, call after call: it's copying their trades automatically." },
       { id: "pattern-proven", term: "Pattern vs proven", means: "Pattern: it keeps happening, far more than chance. Proven: a transaction shows the tie." },
     ],

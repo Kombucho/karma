@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Explain from "./Explain";
+import Term from "@/components/Term";
 import { useEffect, useState } from "react";
 import type { CoinNow as Now } from "@/lib/karma/coin-now";
 import { useLoading } from "./loading-dock";
@@ -73,7 +74,11 @@ export default function CoinNow({ mint }: { mint: string }) {
         </p>
         {dis ? (
           <p className="mt-1 text-xs text-zinc-400">
-            {dis.flow.buyers} wallets bought, {dis.flow.sellers} sold ({sol(dis.flow.buy_sol)} in, {sol(dis.flow.sell_sol)} out) since {hhmm(dis.from)} UTC.{" "}
+            {dis.flow.buyers} wallets bought
+            {dis.flow.voices != null && dis.flow.voices < dis.flow.buyers ? (
+              <> ({dis.flow.voices} separate buyers: {dis.flow.twin_pairs === 1 ? "one pair" : `${dis.flow.twin_pairs} pairs`} of <Term k="TWIN WALLETS">twin wallets</Term> counted once)</>
+            ) : null}
+            , {dis.flow.sellers} sold ({sol(dis.flow.buy_sol)} in, {sol(dis.flow.sell_sol)} out) since {hhmm(dis.from)} UTC.{" "}
             {dis.flow.top5_buy_share >= 0.5 ? (
               <span className="text-amber-400">The top 5 buyers did {Math.round(dis.flow.top5_buy_share * 100)}% of the buying: a few wallets, not a crowd.</span>
             ) : (
