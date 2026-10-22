@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { devBoard, type DevRow } from "@/lib/karma/dev-board";
 import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
+import { DEV_PRIORS } from "@/lib/karma/scoring.config";
 
 export const metadata: Metadata = {
   title: "The devs — Karma",
-  description: "Every pump.fun dev Karma has graded, on their launches: did they sell into the people who bought, and did they bundle.",
+  description: "Every pump.fun dev Karma has graded, on their launches: did anyone buy them, did the dev sell into those buyers, and did they bundle.",
 };
 
 /**
@@ -14,11 +15,12 @@ export const metadata: Metadata = {
  */
 export const revalidate = 300;
 
-export type Tab = "dumpers" | "clean" | "rest";
+export type Tab = "dumpers" | "clean" | "factories" | "rest";
 const TABS: { key: Tab; label: string; sub: string; pick: (r: DevRow) => boolean; sort: (a: DevRow, b: DevRow) => number }[] = [
   { key: "dumpers", label: "Serial dumpers", sub: "devs who sell into their own launch buyers, far more than the dev norm. worst first.", pick: (r) => r.grade === "D" || r.grade === "F", sort: (a, b) => a.karma - b.karma },
-  { key: "clean", label: "Clean devs", sub: "rarely sold into their buyers, rarely bundled. best first.", pick: (r) => r.grade === "S" || r.grade === "A", sort: (a, b) => b.karma - a.karma },
-  { key: "rest", label: "Around the norm", sub: "graded B or C: about what a typical pump.fun dev does.", pick: (r) => r.grade === "B" || r.grade === "C", sort: (a, b) => a.karma - b.karma },
+  { key: "clean", label: "Clean devs", sub: "their launches drew buyers, and they rarely sold into them or bundled. best first.", pick: (r) => r.grade === "S" || r.grade === "A", sort: (a, b) => b.karma - a.karma || b.drew - a.drew },
+  { key: "factories", label: "Launch factories", sub: "20 or more launches and almost none drew buyers. nobody to sell into isn't a clean record. most launches first.", pick: (r) => r.factory, sort: (a, b) => b.settled - a.settled },
+  { key: "rest", label: "Around the norm", sub: "graded B or C: about what a typical pump.fun dev does, or too few launches drew buyers to tell.", pick: (r) => (r.grade === "B" || r.grade === "C") && !r.factory, sort: (a, b) => a.karma - b.karma },
 ];
 
 function ago(t: number | null): string {
@@ -42,7 +44,8 @@ export async function DevsView({ tab: t }: { tab: Tab }) {
     <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10">
       <h1 className="text-2xl font-bold tracking-tight">The devs</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        graded on their launches, not on calls: did they sell into the people who bought their coin, and did they bundle the launch. {all.length} devs so far.
+        graded on their launches, not on calls: did anyone buy them (a launch drew buyers once it passed ${DEV_PRIORS.drewBuyersAth / 1000}k), did the dev sell into
+        those buyers, and did they bundle the launch. {all.length} devs so far.
       </p>
 
       <div className="mt-4 flex gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-1">
@@ -76,8 +79,8 @@ export async function DevsView({ tab: t }: { tab: Tab }) {
                   <p className="truncate text-xs text-zinc-500">{r.verdict}</p>
                 </div>
                 <div className="hidden shrink-0 gap-4 text-right text-xs tnum sm:flex">
+                  <Stat v={`${r.drew}/${r.settled}`} k="drew buyers" />
                   <Stat v={`${r.dumps}/${r.bought}`} k="sold into" />
-                  <Stat v={`${r.graduated}/${r.launches}${r.capped ? "+" : ""}`} k="migrated" />
                   <Stat v={ago(r.last_launch)} k="last launch" />
                 </div>
                 <span className="w-10 shrink-0 text-right text-lg font-bold tnum">{r.karma}</span>
@@ -89,8 +92,8 @@ export async function DevsView({ tab: t }: { tab: Tab }) {
         )}
       </div>
       <p className="mt-6 text-xs text-zinc-500">
-        a dev appears here once anyone looks them up, plus the devs the dev norm was measured on. the grade is against the dev norm,
-        not the caller one. <Link href="/methodology" className="underline">how it&apos;s built</Link>
+        a dev appears here once anyone looks them up. the grade is against the dev norm, not the caller one: once a launch draws
+        buyers, most devs sell into them about half the time. <Link href="/methodology" className="underline">how it&apos;s built</Link>
       </p>
     </main>
   );
