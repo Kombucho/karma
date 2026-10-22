@@ -42,10 +42,10 @@ async function main() {
   for (const [i, r] of todo.entries()) {
     try {
       const next = await devReport(serverRpc, r.wallet, serverCache);
-      const to = next?.trust ? (next.trust.factory ? "factory" : next.trust.grade) : "ungraded";
+      const to = next?.trust ? next.trust.grade : (next?.standing?.kind ?? "ungraded");
       const k = `${r.trust?.grade ?? "-"}→${to}`;
       moved[k] = (moved[k] ?? 0) + 1;
-      console.log(`${i + 1}/${todo.length} ${r.wallet.slice(0, 6)} ${k}${next?.trust ? ` ${next.trust.karma} · ${next.trust.verdict}` : ""}`);
+      console.log(`${i + 1}/${todo.length} ${r.wallet.slice(0, 6)} ${k}${next?.trust ? ` ${next.trust.karma} · ${next.trust.verdict}` : next?.standing ? ` · ${next.standing.text}` : ""}`);
     } catch (e) {
       failed++;
       console.log(`${i + 1}/${todo.length} ${r.wallet.slice(0, 6)} failed: ${e instanceof Error ? e.message : e}`);

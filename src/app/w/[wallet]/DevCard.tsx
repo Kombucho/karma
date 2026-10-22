@@ -37,9 +37,8 @@ interface Dev {
     confidence: string;
     floored: boolean;
     dump_vs_market: number;
-    ship_capped?: boolean;
-    factory?: boolean;
   } | null;
+  standing?: { kind: string; label: string; text: string } | null;
   recent?: Array<Launch & Partial<FullLaunch>>;
 }
 
@@ -133,6 +132,7 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
     bought: fromApi ? (dev!.bought ?? null) : null,
     settled: fromApi && dev!.drew != null ? (dev!.settled ?? null) : null,
     drew: fromApi ? (dev!.drew ?? null) : null,
+    standing: fromApi ? (dev!.standing ?? null) : null,
     history: history?.rows ?? [],
     historyNote:
       history?.note ??
