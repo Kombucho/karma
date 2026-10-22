@@ -30,6 +30,12 @@ const message = (wallet: string, host: string, issuedAt: string) =>
 /** Signs in with the browser's wallet. Throws a readable error when there is none or the user cancels. */
 export async function signInWithWallet(): Promise<string> {
   const w = injected();
+  if (!w && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    // A phone's normal browser has no wallet in it: reopen this page inside Phantom's own browser, where it does.
+    const here = encodeURIComponent(window.location.href);
+    window.location.href = `https://phantom.app/ul/browse/${here}?ref=${encodeURIComponent(window.location.origin)}`;
+    throw new Error("opening this page in Phantom… sign in from there.");
+  }
   if (!w) throw new Error("no Solana wallet found in this browser. install Phantom, Backpack or Solflare.");
   const res = await w.connect();
   const pk = (res && "publicKey" in res ? res.publicKey : w.publicKey)?.toString();
