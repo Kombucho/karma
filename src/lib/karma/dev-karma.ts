@@ -63,8 +63,13 @@ export function classifyLaunch(c: PumpCoin, p: PumpPos | undefined, nowMs: numbe
   const bought = !!p && p.amountBought > 0;
   const soldFrac = bought ? (p!.isExited ? 1 : Math.max(0, Math.min(1, 1 - p!.amountHeld / p!.amountBought))) : null;
   const pnl = p ? (p.realizedPnlUsd ?? p.pnlUsd ?? null) : null;
-  const drew = settled && (c.ath_market_cap ?? 0) >= DEV_PRIORS.drewBuyersAth;
-  const dumped = drew && bought && (soldFrac ?? 0) >= 0.8 && (pnl ?? 0) > 0 && vsAth !== null && vsAth <= 0.2;
+  const soldOut = bought && (soldFrac ?? 0) >= 0.8;
+  // Buyers were there if the coin passed drewBuyersAth, or if the dev sold out at a real profit: that money came from them.
+  const drew = settled && ((c.ath_market_cap ?? 0) >= DEV_PRIORS.drewBuyersAth || (soldOut && (pnl ?? 0) >= DEV_PRIORS.drewBuyersDevProfit));
+  // A dump: the dev sold out at a profit and the coin didn't go on: it fell 80%+ from its high, or it's back under
+  // drewBuyersAth. A small coin that peaked at $9k reads 60% of its high forever with nobody trading; it is still dead.
+  const dead = (vsAth !== null && vsAth <= 0.2) || (c.usd_market_cap ?? 0) < DEV_PRIORS.drewBuyersAth;
+  const dumped = drew && soldOut && (pnl ?? 0) > 0 && dead;
   return {
     mint: c.mint, name: c.name ?? null, symbol: c.symbol ?? null, created: Math.floor(c.created_timestamp / 1000), settled,
     graduated: !!c.complete, mcap_usd: c.usd_market_cap ?? null, ath_usd: c.ath_market_cap ?? null, vs_ath: vsAth,
@@ -125,27 +130,25 @@ export interface DevStanding {
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
 /**
- * Dev karma is graded against the dev norm, as caller karma is against the caller norm. The raw score of a dev
- * who dumps and bundles at exactly the norm's rates is ~74/100, which on the caller scale would read S, though
- * an average pump.fun dev is nothing to trust. So the raw score is mapped onto the shared scale by anchors set
- * at multiples of the norm: ≤0.25× its rates on both axes is S, ≤0.5× A, ≤0.75× B, ≤1.25× C (the norm sits in C),
- * ≤1.5× D, worse is F. Since dev-v2 the dump norm is 48% of launches with buyers, so F is selling into more than ~73%
- * of them after shrinkage: a long record of it, not a bad week. Anchors move with the priors, so a recalibration re-grades on its own.
+ * Dev karma sits on the shared scale by anchors on the shrunk dump rate (DEV_PRIORS.dumpAnchors): sold into buyers on
+ * ≤20% of launches that had them is S, ≤40% A, ≤60% B, ≤80% C, ≤93% D, more is F. Since dev-v4 a dump includes a
+ * profitable sell-out on a coin that then went nowhere, and the dev norm is ~82%: most pump.fun devs do it nearly every
+ * time, so the letter is absolute, not relative to them. Bundling at the norm is folded into every anchor.
  */
-const rawAtNorm = (k: number) => {
-  const { dump, bundle, weights } = DEV_PRIORS;
-  return 100 * (1 - clamp01(k * dump.p)) ** weights.dumpExp * (1 - clamp01(k * bundle.p)) ** weights.bundleExp;
+const rawAt = (d: number) => {
+  const { bundle, weights } = DEV_PRIORS;
+  return 100 * (1 - clamp01(d)) ** weights.dumpExp * (1 - bundle.p) ** weights.bundleExp;
 };
-const NORM_MULTIPLES = { S: 0.25, A: 0.5, B: 0.75, C: 1.25, D: 1.5 } as const;
+/** dev-v4: anchors are dump rates, not multiples of a norm that is itself ~82% (DEV_PRIORS.dumpAnchors). */
 function onSharedScale(raw: number): number {
   const g = SCORING.trustGrades;
   const pts: Array<[number, number]> = [
     [0, 0],
-    [rawAtNorm(NORM_MULTIPLES.D), g.D],
-    [rawAtNorm(NORM_MULTIPLES.C), g.C],
-    [rawAtNorm(NORM_MULTIPLES.B), g.B],
-    [rawAtNorm(NORM_MULTIPLES.A), g.A],
-    [rawAtNorm(NORM_MULTIPLES.S), g.S],
+    [rawAt(DEV_PRIORS.dumpAnchors.D), g.D],
+    [rawAt(DEV_PRIORS.dumpAnchors.C), g.C],
+    [rawAt(DEV_PRIORS.dumpAnchors.B), g.B],
+    [rawAt(DEV_PRIORS.dumpAnchors.A), g.A],
+    [rawAt(DEV_PRIORS.dumpAnchors.S), g.S],
     [100, 100],
   ];
   for (let i = 1; i < pts.length; i++) {
@@ -226,14 +229,16 @@ export function devTrust(m: { dumps: number; bought: number; bundles: number; ch
   const dx = d / P.dump.p;
   const bx = b / P.bundle.p;
   const drewLine = `${m.drew} of ${m.settled} launches drew buyers`;
+  // The dump norm is ~82%, so the words follow the letter's anchors, not multiples of the norm.
+  const A = P.dumpAnchors;
   const verdict =
-    dx >= 1.4
-      ? `Sold into ${plural(m.dumps, "launch", "launches")} that then died, of ${m.bought} they held that drew buyers. ${dx.toFixed(1)}× the dev norm.`
+    d > A.C
+      ? `Sold out at a profit on ${m.dumps} of ${m.bought} launches that had buyers, and the coin died after.`
       : bx >= 1.5
         ? `${plural(m.bundles, "launch", "launches")} of ${m.checked} checked had insiders holding ≥${P.bundleShare}% out of the creation block.`
-        : dx <= 0.7 && bx <= 0.7
-              ? `${drewLine}; sold into ${m.dumps} of ${m.bought} held. Cleaner than the dev norm.`
-              : `${drewLine}; sold into ${m.dumps} of ${m.bought} held, ${plural(m.bundles, "bundled", "bundled")} of ${m.checked} checked. About the dev norm.`;
+        : d <= A.B
+          ? `${drewLine}; sold into ${m.dumps} of ${m.bought} held. Most devs do it about 4 times in 5.`
+          : `${drewLine}; sold into ${m.dumps} of ${m.bought} held, ${plural(m.bundles, "bundled", "bundled")} of ${m.checked} checked.`;
 
   return {
     karma,
@@ -270,11 +275,8 @@ export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs 
   const coins = got.coins as PumpCoin[];
   if (!coins.length) return null;
 
-  // The dev's own bag matters only where there were buyers to sell into, plus the latest launches the wallet page lists.
-  const shown = new Set([...coins].sort((a, b) => b.created_timestamp - a.created_timestamp).slice(0, 12).map((c) => c.mint));
-  const settledCoins = coins.filter(
-    (c) => !!c.created_timestamp && nowMs - c.created_timestamp >= DAY_MS && ((c.ath_market_cap ?? 0) >= DEV_PRIORS.drewBuyersAth || shown.has(c.mint)),
-  );
+  // The dev's bag on every settled launch: a profitable sell-out under drewBuyersAth still means buyers paid the dev.
+  const settledCoins = coins.filter((c) => !!c.created_timestamp && nowMs - c.created_timestamp >= DAY_MS);
   const pos = new Map<string, PumpPos>();
   for (let i = 0; i < settledCoins.length; i += 40) {
     const qs = settledCoins.slice(i, i + 40).map((c) => `mints=${c.mint}`).join("&");
