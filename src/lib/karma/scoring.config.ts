@@ -346,19 +346,36 @@ export const TRUST_TRADER = {
  * Graduation is displayed, never scored. Set by `npm run dev-calibrate`.
  */
 export const DEV_PRIORS = {
-  // Measured 2026-10-13 (`npm run dev-calibrate` + `dev-calibrate-bundles`, seed/dev_sample.json). Dump axis:
-  // 93 devs with ≥3 held settled launches, 10,886 launches, 1,176 dumps. Bundle axis: 127 devs, their 3 latest
-  // settled launches each, 364 checked, 16 bundled: rare, and concentrated in a few devs (hence tau ≫ p).
-  // Changing `version` re-scores every stored dev report.
-  version: "dev-v1-2026-10-13",
-  sample: { devs: 93, launches: 10886, as_of: "2026-10-13" },
-  // Dump reliability measured 2026-10-15 on dev_sample.json: split-half Spearman-Brown 0.95 (63 devs with ≥12 launches),
-  // inflated by a few bot-like devs with near-constant rates. The honest number is the held-out one: devs in the
-  // lowest third of early dump rate dump on 1.3% of later launches, the highest third on 22.7%. Not a score input.
-  dump: { p: 0.108, tau: 0.134, reliability: 0.95 },
+  // v2, 2026-10-22. v1 counted a dump over every launch the dev held a bag in, and almost all of those never drew a
+  // buyer: there was nobody to sell into, so a dev with 1,295 dead launches read 0 of 250 "sold into" and graded S.
+  // Across the 1,322 stored dev reports, v1's S devs had a 0.5% graduation rate and a median launch ATH of $3.3k (the
+  // launch price), its F devs 46% and $15k: the letter ran backwards against what buyers got. Dumps happen where buyers
+  // are: 34 in 5,446 held launches that stayed under $8k ATH, 558 in 1,243 that passed $10k.
+  // Both axes below are measured on the stored reports' latest 12 launches (looked-up devs, so skewed to devs people
+  // check), method of moments across devs. Changing `version` re-scores every stored dev report.
+  version: "dev-v2-2026-10-22",
+  sample: { devs: 1322, launches: 7625, as_of: "2026-10-22" },
+  /** A settled launch DREW BUYERS when its all-time high reached this (USD): about 3× pump.fun's launch price. */
+  drewBuyersAth: 10_000,
+  // Dump axis, over held launches that drew buyers: 227 devs with ≥2, 955 launches, 462 dumps. Selling into buyers is
+  // what most pump.fun devs do once there are buyers.
+  dump: { p: 0.484, tau: 0.15, reliability: 0 },
   // Bundles stay unmeasured: 509 launches checked, almost no dev has 3+, so no split-half is possible yet.
   bundle: { p: 0.044, tau: 0.153, reliability: 0 },
-  /** Displayed only: pump.fun's `complete` flag, across 11,784 settled launches from the sample. */
+  // Ship axis: settled launches that drew buyers. 836 devs with ≥3, 7,146 launches, 1,191 drew buyers.
+  ship: { p: 0.167, tau: 0.218, reliability: 0 },
+  /**
+   * A ceiling, never a promotion: clean on dumps and bundles proves little when nobody bought. The shrunk ship rate
+   * against the norm caps the letter: below 1.5× the norm no S, below 0.75× no A, below 0.4× no B. A LAUNCH FACTORY
+   * (≥20 settled launches, under 0.25× the norm) is said so outright and sits at C at best.
+   */
+  shipCeiling: [
+    { below: 0.4, grade: "C" as const },
+    { below: 0.75, grade: "B" as const },
+    { below: 1.5, grade: "A" as const },
+  ],
+  factory: { minSettled: 20, belowNorm: 0.25 },
+  /** Displayed only: pump.fun's `complete` flag, across 11,784 settled launches from the v1 sample. */
   graduation: { p: 0.075 },
   weights: { dumpExp: 2, bundleExp: 1.5 },
   /** A launch counts once it's this old: outcomes are still moving before that. */

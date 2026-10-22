@@ -28,6 +28,7 @@ interface Dev {
   settled?: number;
   dumps?: number;
   bought?: number;
+  drew?: number;
   trust?: {
     grade: Grade;
     title: string;
@@ -36,6 +37,8 @@ interface Dev {
     confidence: string;
     floored: boolean;
     dump_vs_market: number;
+    ship_capped?: boolean;
+    factory?: boolean;
   } | null;
   recent?: Array<Launch & Partial<FullLaunch>>;
 }
@@ -128,6 +131,8 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
     trust: fromApi ? (dev!.trust ?? null) : null,
     dumps: fromApi ? (dev!.dumps ?? null) : null,
     bought: fromApi ? (dev!.bought ?? null) : null,
+    settled: fromApi && dev!.drew != null ? (dev!.settled ?? null) : null,
+    drew: fromApi ? (dev!.drew ?? null) : null,
     history: history?.rows ?? [],
     historyNote:
       history?.note ??

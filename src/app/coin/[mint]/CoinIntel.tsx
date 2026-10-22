@@ -54,6 +54,7 @@ interface DevSummary {
   settled?: number;
   dumps?: number;
   bought?: number;
+  drew?: number;
   bundles?: number;
   checked?: number;
   trust?: { grade: string; title: string; karma: number; graduation_rate: number; verdict: string } | null;
@@ -433,7 +434,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
             </span>
           </div>
           <p className="mt-1.5 text-xs text-zinc-500">
-            {dev.trust ? `${dev.trust.karma}/100 · ` : ""}dumped {dev.dumps} of {dev.bought} held · bundled {dev.bundles} of {dev.checked} checked
+            {dev.trust ? `${dev.trust.karma}/100 · ` : ""}{dev.drew != null ? `${dev.drew} of ${dev.settled} drew buyers · ` : ""}sold into {dev.dumps} of {dev.bought} held · bundled {dev.bundles} of {dev.checked} checked
             {dev.trust ? ` · ${Math.round(dev.trust.graduation_rate * 100)}% graduated` : ""} ·{" "}
             <Link href={`/w/${dev.wallet}`} className="underline">
               full dev card

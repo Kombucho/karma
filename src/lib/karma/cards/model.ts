@@ -534,9 +534,15 @@ export interface DevCardInput {
     confidence: string;
     floored?: boolean;
     dump_vs_market: number;
+    ship_capped?: boolean;
+    factory?: boolean;
   } | null;
   dumps?: number | null;
+  /** Held launches that drew buyers (the "sold into" base). On v1 reports, every held launch. */
   bought?: number | null;
+  /** Settled launches, and those whose ATH reached DEV_PRIORS.drewBuyersAth. */
+  settled?: number | null;
+  drew?: number | null;
   history: DevBundleCell[];
   historyNote: string;
 }
@@ -613,6 +619,15 @@ export function devCard(input: DevCardInput): CardView {
       tickLabel: "",
     });
   }
+  if (input.drew != null && input.settled) {
+    bars.push({
+      label: "Did anyone buy?",
+      countLabel: `${input.drew} of ${input.settled} drew buyers`,
+      fill: clamp01(input.drew / input.settled),
+      tick: DEV_PRIORS.ship.p,
+      tickLabel: `most devs: ${aboutOneIn(DEV_PRIORS.ship.p)}`,
+    });
+  }
   if (input.dumps != null && input.bought != null && input.bought > 0 && input.trust) {
     bars.push({
       label: "Sold into their buyers?",
@@ -637,6 +652,10 @@ export function devCard(input: DevCardInput): CardView {
     lines.push("This wallet migrates almost everything it deploys. That fits a launchpad, so this is not one person's shipping record.");
   } else if (input.trust?.floored) {
     lines.push("The letter is capped: they sold into buyers more often than most devs.");
+  } else if (input.trust?.factory) {
+    lines.push("A launch factory: almost none of their launches drew buyers, so a clean record here proves nothing.");
+  } else if (input.trust?.ship_capped) {
+    lines.push("The letter is capped: too few of their launches drew buyers to vouch for them.");
   }
   if (cells.length && input.historyNote) lines.push(input.historyNote);
 

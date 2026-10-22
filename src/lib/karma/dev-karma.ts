@@ -14,9 +14,12 @@ import type { SolanaRpc } from "./sources/solana";
  * A caller's record is their calls; a dev's record is their launches. pump.fun lists every coin a wallet
  * created and, through user-positions, the dev's own bag on each: bought how much, holds how much, in profit
  * or not. Two axes move the grade, shrunk toward the dev population exactly like caller trust:
- *   dumped:  the dev sold ≥80% of their bag in profit and the coin is now ≥80% under its all-time high
+ *   dumped:  on a launch that drew buyers, the dev sold ≥80% of their bag in profit and the coin is now ≥80% under
+ *            its all-time high
  *   bundled: other wallets ended the creation block holding ≥20% of supply (the launch check)
- * Graduation rate is shown beside it and never scored: shipping one winner doesn't excuse dumping on the rest.
+ * A third axis caps the letter, never lifts it: how many launches drew buyers at all (ATH ≥ DEV_PRIORS.drewBuyersAth).
+ * A launch nobody bought can't be dumped on, so a dev whose coins all die on the curve has a spotless record that
+ * proves nothing. Graduation rate is shown beside it and never scored.
  */
 
 const DAY_MS = DEV_PRIORS.settleMs;
@@ -40,6 +43,8 @@ export interface DevLaunch {
   ath_usd: number | null;
   /** Now vs all-time high, 0–1. */
   vs_ath: number | null;
+  /** Settled, and its all-time high reached DEV_PRIORS.drewBuyersAth: there were buyers to sell into. */
+  drew_buyers: boolean;
   dev_bought: boolean;
   dev_sold_frac: number | null;
   dev_pnl_usd: number | null;
@@ -56,11 +61,12 @@ export function classifyLaunch(c: PumpCoin, p: PumpPos | undefined, nowMs: numbe
   const bought = !!p && p.amountBought > 0;
   const soldFrac = bought ? (p!.isExited ? 1 : Math.max(0, Math.min(1, 1 - p!.amountHeld / p!.amountBought))) : null;
   const pnl = p ? (p.realizedPnlUsd ?? p.pnlUsd ?? null) : null;
-  const dumped = settled && bought && (soldFrac ?? 0) >= 0.8 && (pnl ?? 0) > 0 && vsAth !== null && vsAth <= 0.2;
+  const drew = settled && (c.ath_market_cap ?? 0) >= DEV_PRIORS.drewBuyersAth;
+  const dumped = drew && bought && (soldFrac ?? 0) >= 0.8 && (pnl ?? 0) > 0 && vsAth !== null && vsAth <= 0.2;
   return {
     mint: c.mint, name: c.name ?? null, symbol: c.symbol ?? null, created: Math.floor(c.created_timestamp / 1000), settled,
     graduated: !!c.complete, mcap_usd: c.usd_market_cap ?? null, ath_usd: c.ath_market_cap ?? null, vs_ath: vsAth,
-    dev_bought: bought, dev_sold_frac: soldFrac, dev_pnl_usd: pnl, dumped, block0_others_pct: null, bundled: null,
+    drew_buyers: drew, dev_bought: bought, dev_sold_frac: soldFrac, dev_pnl_usd: pnl, dumped, block0_others_pct: null, bundled: null,
   };
 }
 
@@ -76,8 +82,10 @@ export interface DevReport {
   settled: number;
   /** Graduated launches among every launch read (not just settled ones). */
   graduated: number;
+  /** Settled launches that drew buyers (the ship axis). Absent on v1 reports. */
+  drew?: number;
   dumps: number;
-  /** Settled launches where the dev held a bag (the dump axis's denominator). */
+  /** Settled launches that drew buyers and where the dev held a bag (the dump axis's denominator). */
   bought: number;
   bundles: number;
   /** Launches the launch check covered (the bundle axis's denominator). */
@@ -95,6 +103,13 @@ export interface DevReport {
     dump_vs_market: number;
     bundle_vs_market: number;
     graduation_rate: number;
+    /** Shrunk share of settled launches that drew buyers, and that against the dev norm. */
+    ship_rate: number;
+    ship_vs_market: number;
+    /** The letter was held down because too few launches drew buyers. */
+    ship_capped: boolean;
+    /** ≥20 settled launches and almost none drew buyers. */
+    factory: boolean;
     evidence_weight: number;
     confidence: "low" | "medium" | "high";
     verdict: string;
@@ -137,8 +152,13 @@ function onSharedScale(raw: number): number {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export function devTrust(m: { dumps: number; bought: number; bundles: number; checked: number; graduated: number; settled: number }): DevReport["trust"] {
-  if (m.bought + m.checked === 0) return null;
+const ORDER: Grade[] = ["S", "A", "B", "C", "D", "F"];
+const worse = (a: Grade, b: Grade): Grade => (ORDER.indexOf(a) >= ORDER.indexOf(b) ? a : b);
+/** The highest karma a grade can show, so the number never outranks the letter it's capped to. */
+const topOf = (g: Grade): number => (g === "S" ? 100 : SCORING.trustGrades[ORDER[ORDER.indexOf(g) - 1] as keyof typeof SCORING.trustGrades] - 1);
+
+export function devTrust(m: { dumps: number; bought: number; bundles: number; checked: number; graduated: number; settled: number; drew: number }): DevReport["trust"] {
+  if (m.settled + m.checked === 0) return null;
   const P = DEV_PRIORS;
   const dObs = m.bought ? m.dumps / m.bought : P.dump.p;
   const bObs = m.checked ? m.bundles / m.checked : P.bundle.p;
@@ -146,7 +166,7 @@ export function devTrust(m: { dumps: number; bought: number; bundles: number; ch
   const b = shrink(bObs, m.checked, P.bundle);
   const { dumpExp, bundleExp } = P.weights;
   const rawKarma = 100 * (1 - clamp01(d)) ** dumpExp * (1 - clamp01(b)) ** bundleExp;
-  const karma = Math.round(onSharedScale(rawKarma));
+  const integrityKarma = Math.round(onSharedScale(rawKarma));
 
   // 95% band by the delta method, as for callers: each axis's posterior variance through the score's slope.
   const sdD = posteriorSd(m.bought, P.dump);
@@ -156,37 +176,57 @@ export function devTrust(m: { dumps: number; bought: number; bundles: number; ch
   const sdK = Math.sqrt((dk_dd * sdD) ** 2 + (dk_db * sdB) ** 2);
 
   // Integrity floor: dumping on buyers well above the dev norm caps the grade, whatever bundling looks like.
-  const raw = gradeFromKarma(karma);
+  const raw = gradeFromKarma(integrityKarma);
   const f = SCORING.integrityFloor;
   const breached = d / P.dump.p >= f.dumpVsMarket || b / P.bundle.p >= f.rugVsMarket;
-  const order: Grade[] = ["S", "A", "B", "C", "D", "F"];
-  const grade = breached && order.indexOf(raw) < order.indexOf(f.cappedGrade) ? f.cappedGrade : raw;
+  const floored = breached ? worse(raw, f.cappedGrade) : raw;
+  // Ship ceiling: a clean record over launches nobody bought is no record.
+  const s = shrink(m.settled ? m.drew / m.settled : P.ship.p, m.settled, P.ship);
+  const sx = s / P.ship.p;
+  const factory = m.settled >= P.factory.minSettled && sx < P.factory.belowNorm;
+  const ceiling = P.shipCeiling.find((c) => sx < c.below)?.grade ?? "S";
+  const grade = worse(floored, ceiling);
+  const shipCapped = grade !== floored;
+  const karma = Math.min(integrityKarma, topOf(grade));
 
   const noise = (P.dump.p * (1 - P.dump.p)) / Math.max(m.bought, 1);
   const evidence = m.bought ? P.dump.tau ** 2 / (P.dump.tau ** 2 + noise) : 0;
   const dx = d / P.dump.p;
   const bx = b / P.bundle.p;
+  const drewLine = `${m.drew} of ${m.settled} launches drew buyers`;
   const verdict =
     dx >= 1.4
-      ? `Sold into ${plural(m.dumps, "launch", "launches")} that then died, of ${m.bought} they held. ${dx.toFixed(1)}× the dev norm.`
+      ? `Sold into ${plural(m.dumps, "launch", "launches")} that then died, of ${m.bought} they held that drew buyers. ${dx.toFixed(1)}× the dev norm.`
       : bx >= 1.5
         ? `${plural(m.bundles, "launch", "launches")} of ${m.checked} checked had insiders holding ≥${P.bundleShare}% out of the creation block.`
-        : dx <= 0.7 && bx <= 0.7
-          ? `${plural(m.dumps, "dump", "dumps")}, ${plural(m.bundles, "bundled launch", "bundled launches")}. Cleaner than the dev norm on both.`
-          : `${plural(m.dumps, "dump", "dumps")} in ${m.bought} held launches, ${plural(m.bundles, "bundled", "bundled")} of ${m.checked} checked. About the dev norm.`;
+        : factory
+          ? m.drew
+            ? `Launch factory: only ${drewLine}. Too few buyers to show how this dev treats them.`
+            : `Launch factory: ${drewLine}. Nobody bought, so there was nobody to sell into.`
+          : m.drew === 0
+            ? `${m.drew} of ${m.settled} launches drew buyers: nobody to sell into yet, so nothing to vouch for.`
+            : shipCapped || sx < P.shipCeiling[0].below
+            ? `${drewLine}, too few to vouch for. Sold into ${m.dumps} of the ${m.bought} they held.`
+            : dx <= 0.7 && bx <= 0.7
+              ? `${drewLine}; sold into ${m.dumps} of ${m.bought} held. Cleaner than the dev norm.`
+              : `${drewLine}; sold into ${m.dumps} of ${m.bought} held, ${plural(m.bundles, "bundled", "bundled")} of ${m.checked} checked. About the dev norm.`;
 
   return {
     karma,
-    karma_low: Math.round(onSharedScale(Math.max(0, rawKarma - 1.96 * sdK))),
-    karma_high: Math.round(onSharedScale(Math.min(100, rawKarma + 1.96 * sdK))),
+    karma_low: Math.min(karma, Math.round(onSharedScale(Math.max(0, rawKarma - 1.96 * sdK)))),
+    karma_high: Math.min(topOf(grade), Math.round(onSharedScale(Math.min(100, rawKarma + 1.96 * sdK)))),
     grade,
     title: GRADE_TITLES[grade],
-    floored: grade !== raw,
+    floored: floored !== raw,
     dump_rate: d,
     bundle_rate: b,
     dump_vs_market: dx,
     bundle_vs_market: bx,
     graduation_rate: m.settled ? m.graduated / m.settled : 0,
+    ship_rate: s,
+    ship_vs_market: sx,
+    ship_capped: shipCapped,
+    factory,
     evidence_weight: evidence,
     confidence: evidence >= 0.7 ? "high" : evidence >= 0.45 ? "medium" : "low",
     verdict,
@@ -210,7 +250,11 @@ export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs 
   const coins = got.coins as PumpCoin[];
   if (!coins.length) return null;
 
-  const settledCoins = coins.filter((c) => nowMs - c.created_timestamp >= DAY_MS);
+  // The dev's own bag matters only where there were buyers to sell into, plus the latest launches the wallet page lists.
+  const shown = new Set([...coins].sort((a, b) => b.created_timestamp - a.created_timestamp).slice(0, 12).map((c) => c.mint));
+  const settledCoins = coins.filter(
+    (c) => nowMs - c.created_timestamp >= DAY_MS && ((c.ath_market_cap ?? 0) >= DEV_PRIORS.drewBuyersAth || shown.has(c.mint)),
+  );
   const pos = new Map<string, PumpPos>();
   for (let i = 0; i < settledCoins.length; i += 40) {
     const qs = settledCoins.slice(i, i + 40).map((c) => `mints=${c.mint}`).join("&");
@@ -234,8 +278,9 @@ export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs 
   const counts = {
     settled: settled.length,
     graduated: settled.filter((l) => l.graduated).length,
+    drew: settled.filter((l) => l.drew_buyers).length,
     dumps: settled.filter((l) => l.dumped).length,
-    bought: settled.filter((l) => l.dev_bought).length,
+    bought: settled.filter((l) => l.drew_buyers && l.dev_bought).length,
     bundles: checked.filter((l) => l.bundled).length,
     checked: checked.length,
   };
