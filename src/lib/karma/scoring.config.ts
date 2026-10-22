@@ -353,17 +353,25 @@ export const DEV_PRIORS = {
   // are: 34 in 5,446 held launches that stayed under $8k ATH, 558 in 1,243 that passed $10k.
   // Both axes below are measured on the stored reports' latest 12 launches (looked-up devs, so skewed to devs people
   // check), method of moments across devs. Changing `version` re-scores every stored dev report.
-  version: "dev-v3-2026-10-22",
+  version: "dev-v4-2026-10-22",
   sample: { devs: 1322, launches: 7625, as_of: "2026-10-22" },
-  /** A settled launch DREW BUYERS when its all-time high reached this (USD): about 3× pump.fun's launch price. */
+  /** A settled launch DREW BUYERS when its all-time high reached this (USD): about 3× pump.fun's launch price… */
   drewBuyersAth: 10_000,
-  // Dump axis, over held launches that drew buyers: 227 devs with ≥2, 955 launches, 462 dumps. Selling into buyers is
-  // what most pump.fun devs do once there are buyers.
-  dump: { p: 0.484, tau: 0.15, reliability: 0 },
+  /**
+   * …or when the dev sold out (≥80%) at this profit or more (USD): the money came from buyers. dev-v4: DxwD sold 100%
+   * of launch after launch at $550-1,000 profit on coins peaking at $7-10k, under the ATH bar, and graded S on 1 of 44.
+   * 571 of the 1,326 profitable sell-outs in the stored launches peaked under $10k (median dev profit $205).
+   */
+  drewBuyersDevProfit: 100,
+  // Dump axis, over held launches that drew buyers (dev-v4: a profitable sell-out on a coin now 80% off its high or back
+  // under drewBuyersAth): 332 devs with ≥2, 1,632 launches, 1,339 dumps. Of 113 devs with ≥5, the median did it every time.
+  dump: { p: 0.82, tau: 0.212, reliability: 0 },
+  /** Shrunk dump rate at each letter's floor. Absolute: the norm is ~82%, so multiples of it can't reach D or F. */
+  dumpAnchors: { S: 0.2, A: 0.4, B: 0.6, C: 0.8, D: 0.93 },
   // Bundles stay unmeasured: 509 launches checked, almost no dev has 3+, so no split-half is possible yet.
   bundle: { p: 0.044, tau: 0.153, reliability: 0 },
-  // Ship axis: settled launches that drew buyers. 836 devs with ≥3, 7,146 launches, 1,191 drew buyers.
-  ship: { p: 0.167, tau: 0.218, reliability: 0 },
+  // Ship axis: settled launches that drew buyers (dev-v4 definition). 945 devs with ≥3, 8,616 launches, 1,845 drew buyers.
+  ship: { p: 0.214, tau: 0.262, reliability: 0 },
   /**
    * Who isn't graded as a dev, and why (dev-v3, 2026-10-22). A grade is one person's record, read off enough launches
    * that had buyers to sell into:

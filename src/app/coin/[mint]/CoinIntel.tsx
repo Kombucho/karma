@@ -136,7 +136,13 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   // DANGER on the launch alone takes a bundle by the Dev Karma bar: other wallets ending block 0 with ≥20%.
   const atLaunch = old ? "at launch, " : "";
   if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: old ? "careful" : "danger", text: `${atLaunch}other wallets grabbed ${insiders.toFixed(0)}% of the coin the instant it launched, alongside the dev` });
-  else if (sc && sc.points >= 25) flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}the launch shows signs of insiders buying with the dev${insiders ? ` (${insiders.toFixed(0)}% to other wallets)` : ""}` });
+  else if (sc && sc.points >= 25) {
+    // Name what fired: the score also trips on co-signing or buyers who were out within the slot, when the share left
+    // at the end rounds to 0% (it read "insiders buying with the dev (0% to other wallets)").
+    const fired = sc.rows.find((r) => r.fired)?.label.toLowerCase();
+    const detail = insiders >= 1 ? `${insiders.toFixed(0)}% to other wallets` : fired;
+    flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}the launch shows signs of insiders buying with the dev${detail ? ` (${detail})` : ""}` });
+  }
   else if (sc) flags.push({ level: "ok", text: "clean launch: nobody but the dev bought in the first instant" });
 
   // Who holds it now, from the coin's last holder scan (Karma's memory on each top holder).

@@ -99,7 +99,7 @@ export async function DevsView({ tab: t }: { tab: Tab }) {
       <p className="mt-6 text-xs text-zinc-500">
         a dev appears here once anyone looks them up. a letter needs {DEV_PRIORS.minJudged} launches that drew buyers with the dev holding a bag;
         {" "}{all.filter((r) => r.standing === "too_few").length} devs don&apos;t have that yet and {all.filter((r) => r.standing === "launchpad").length} are launchpads, so they aren&apos;t listed. the grade is
-        against the dev norm, not the caller one: once a launch draws buyers, most devs sell into them about half the time. <Link href="/methodology" className="underline">how it&apos;s built</Link>
+        against the dev norm, not the caller one: once a launch draws buyers, most devs sell out at a profit and let it die about 4 times in 5. <Link href="/methodology" className="underline">how it&apos;s built</Link>
       </p>
     </main>
   );

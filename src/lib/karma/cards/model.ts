@@ -105,6 +105,7 @@ export const DEV_TIERS = {
   platform: "PLATFORM",
   repeat: "REPEAT LAUNCHES",
   factory: "LAUNCH FACTORY",
+  service: "LAUNCH SERVICE",
   first: "FIRST LAUNCH",
   ships: "SHIPS",
   mixed: "MIXED SHIPPER",
@@ -201,6 +202,8 @@ export function aboutShare(p: number): string {
 
 export function aboutOneIn(p: number): string {
   if (!Number.isFinite(p) || p <= 0) return "uncommon";
+  // Above half, "1 in N" stops reading: 82% is "about 4 in 5", not "about 1 in 2".
+  if (p > 0.55) return `about ${Math.round(p * 5)} in 5`;
   return `about 1 in ${Math.max(2, Math.round(1 / p))}`;
 }
 
@@ -589,7 +592,11 @@ export function devCard(input: DevCardInput): CardView {
   const migrated = input.graduated ?? 0;
   const base = launches != null && launches > 0 ? launchBase(launches, input.capped, input.read) : null;
   const platform = launches != null && launches > 0 && isPlatformDeployer(launches, migrated, base);
-  const pattern = launchPattern({ launches, graduated: migrated, launches_capped: input.capped, launches_read: input.read });
+  // The grade's standing (dev-karma devStanding) names a factory or a service when the report has one; the launch-count
+  // pattern is the fallback for older reports. It called any 50+ launch dev a factory, an F dev who sold into 36 of 44 included.
+  const graded = input.standing !== undefined || !!input.trust;
+  const counted = launchPattern({ launches, graduated: migrated, launches_capped: input.capped, launches_read: input.read });
+  const pattern = !graded ? counted : input.standing?.kind === "factory" ? "factory" : counted ? "serial" : null;
   const serial = pattern !== null && !platform;
   const rate = launches ? migrated / (base ?? launches) : 0;
 
@@ -663,7 +670,7 @@ export function devCard(input: DevCardInput): CardView {
       : platform
         ? DEV_TIERS.platform
         : serial
-          ? pattern === "factory" ? DEV_TIERS.factory : DEV_TIERS.repeat
+          ? pattern === "factory" ? DEV_TIERS.factory : input.standing?.kind === "service" ? DEV_TIERS.service : DEV_TIERS.repeat
           : launches <= 1
             ? DEV_TIERS.first
             : rate >= 0.5
