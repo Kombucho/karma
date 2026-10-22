@@ -3,9 +3,9 @@
 # daily run as a backstop); this adds the hourly beat. A non-200 is echoed, never fails the job.
 name: snapshots
 
+# Manual only: vercel.json runs /api/cron/snapshots once a day (06:50 UTC). This used to fire hourly on top of that,
+# about 4.5 min of function time a run, and Karma's free plan was paused for CPU on 2026-10-22.
 on:
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
 
 concurrency:
