@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { DEV_PRIORS } from "./scoring.config";
-import type { DevReport } from "./dev-karma";
+import type { DevReport, DevStanding } from "./dev-karma";
 import type { Grade } from "./types";
 
 /**
@@ -12,9 +12,10 @@ import type { Grade } from "./types";
 
 export interface DevRow {
   wallet: string;
-  grade: Grade;
+  /** Null when the dev has a standing instead of a letter. */
+  grade: Grade | null;
   title: string;
-  karma: number;
+  karma: number | null;
   launches: number;
   capped: boolean;
   settled: number;
@@ -24,7 +25,8 @@ export interface DevRow {
   graduated: number;
   bundles: number;
   checked: number;
-  factory: boolean;
+  /** No letter: launchpad, factory, service, too_few. Null when graded. */
+  standing: DevStanding["kind"] | null;
   verdict: string;
   last_launch: number | null;
 }
@@ -34,11 +36,12 @@ async function fromStore(): Promise<DevRow[]> {
   if (!c) return [];
   const { data } = await c.from("wallet_facts").select("v").like("key", "devrep:%").limit(5000).then((r) => r, () => ({ data: null }));
   return ((data ?? []) as Array<{ v: DevReport | { not_a_dev: true } }>).flatMap(({ v }) => {
-    if (!v || "not_a_dev" in v || !v.trust || v.model !== DEV_PRIORS.version) return [];
+    if (!v || "not_a_dev" in v || v.model !== DEV_PRIORS.version || !(v.trust || v.standing)) return [];
+    const t = v.trust;
     return [{
-      wallet: v.wallet, grade: v.trust.grade, title: v.trust.title, karma: v.trust.karma, launches: v.launches, capped: v.capped,
+      wallet: v.wallet, grade: t?.grade ?? null, title: t?.title ?? v.standing!.label, karma: t?.karma ?? null, launches: v.launches, capped: v.capped,
       settled: v.settled, drew: v.drew ?? 0, dumps: v.dumps, bought: v.bought, graduated: v.graduated, bundles: v.bundles, checked: v.checked,
-      factory: v.trust.factory, verdict: v.trust.verdict, last_launch: v.recent?.[0]?.created ?? null,
+      standing: v.standing?.kind ?? null, verdict: t?.verdict ?? v.standing!.text, last_launch: v.recent?.[0]?.created ?? null,
     }];
   });
 }

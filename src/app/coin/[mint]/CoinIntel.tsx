@@ -58,6 +58,7 @@ interface DevSummary {
   bundles?: number;
   checked?: number;
   trust?: { grade: string; title: string; karma: number; graduation_rate: number; verdict: string } | null;
+  standing?: { kind: string; label: string; text: string } | null;
 }
 
 /** A famous coin has hundreds of callers; the top holders are graded first (ScoreHolders), then a few callers. */
@@ -128,6 +129,7 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   if (t?.grade === "F") flags.push({ level: "danger", text: `the dev who launched it has a bad record (graded F): ${why(t.verdict)}` });
   else if (t?.grade === "D") flags.push({ level: "careful", text: `the dev who launched it has a weak record (graded D): ${why(t.verdict)}` });
   else if (t) flags.push({ level: "ok", text: `the dev has a ${t.grade} record over ${dev!.launches} launch${dev!.launches === 1 ? "" : "es"}` });
+  else if (dev?.is_dev && dev.standing?.kind === "factory") flags.push({ level: "careful", text: `the dev is a launch factory: ${why(dev.standing.text.replace(/^Launch factory: /, "").replace(/\. Not graded.*$/, ""))}` });
 
   const sc = launch?.available ? launch.score : undefined;
   const insiders = launch?.others_pct ?? 0;
@@ -430,7 +432,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
           <div className="flex items-baseline gap-3 text-sm">
             <span className={`silk text-xl font-bold ${dev.trust ? GRADE_TONE[dev.trust.grade] ?? "" : "text-zinc-600"}`}>{dev.trust?.grade ?? "–"}</span>
             <span className="min-w-0 flex-1 text-zinc-300">
-              {dev.trust ? dev.trust.verdict : "Launches too fresh to grade yet."}
+              {dev.trust ? dev.trust.verdict : (dev.standing?.text ?? "Launches too fresh to grade yet.")}
             </span>
           </div>
           <p className="mt-1.5 text-xs text-zinc-500">

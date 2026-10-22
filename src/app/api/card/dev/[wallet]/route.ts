@@ -43,12 +43,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ wallet: 
           confidence: report.trust.confidence,
           floored: report.trust.floored,
           dump_vs_market: report.trust.dump_vs_market,
-          ship_capped: report.trust.ship_capped,
-          factory: report.trust.factory,
         }
       : null,
     dumps: report.dumps,
     bought: report.bought,
+    standing: report.standing ?? null,
     settled: report.drew != null ? report.settled : null,
     drew: report.drew ?? null,
     history: history.rows,

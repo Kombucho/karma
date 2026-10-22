@@ -353,7 +353,7 @@ export const DEV_PRIORS = {
   // are: 34 in 5,446 held launches that stayed under $8k ATH, 558 in 1,243 that passed $10k.
   // Both axes below are measured on the stored reports' latest 12 launches (looked-up devs, so skewed to devs people
   // check), method of moments across devs. Changing `version` re-scores every stored dev report.
-  version: "dev-v2-2026-10-22",
+  version: "dev-v3-2026-10-22",
   sample: { devs: 1322, launches: 7625, as_of: "2026-10-22" },
   /** A settled launch DREW BUYERS when its all-time high reached this (USD): about 3× pump.fun's launch price. */
   drewBuyersAth: 10_000,
@@ -365,15 +365,17 @@ export const DEV_PRIORS = {
   // Ship axis: settled launches that drew buyers. 836 devs with ≥3, 7,146 launches, 1,191 drew buyers.
   ship: { p: 0.167, tau: 0.218, reliability: 0 },
   /**
-   * A ceiling, never a promotion: clean on dumps and bundles proves little when nobody bought. The shrunk ship rate
-   * against the norm caps the letter: below 1.5× the norm no S, below 0.75× no A, below 0.4× no B. A LAUNCH FACTORY
-   * (≥20 settled launches, under 0.25× the norm) is said so outright and sits at C at best.
+   * Who isn't graded as a dev, and why (dev-v3, 2026-10-22). A grade is one person's record, read off enough launches
+   * that had buyers to sell into:
+   *   launchpad: ≥20 launches and ≥85% migrated (the card's isPlatformDeployer).
+   *   factory:   ≥20 settled launches, shrunk drew-buyers rate under 0.25× the norm: their coins die unbought.
+   *   service:   ≥1,000 launches: a deploy service or a bot. 99 of 1,359 stored devs, and all 3 v2 S devs and 12 of
+   *              its 17 A devs (7qS9: 3,697 launches, rarely buys its own; 9RrK: 5,037, buys and sells 100% each time).
+   *   too few:   under 5 held launches that drew buyers: not enough to judge. 310 of 1,359 stored devs clear it.
    */
-  shipCeiling: [
-    { below: 0.4, grade: "C" as const },
-    { below: 0.75, grade: "B" as const },
-    { below: 1.5, grade: "A" as const },
-  ],
+  minJudged: 5,
+  serviceLaunches: 1000,
+  launchpad: { minLaunches: 20, migrated: 0.85 },
   factory: { minSettled: 20, belowNorm: 0.25 },
   /** Displayed only: pump.fun's `complete` flag, across 11,784 settled launches from the v1 sample. */
   graduation: { p: 0.075 },

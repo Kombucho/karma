@@ -534,9 +534,9 @@ export interface DevCardInput {
     confidence: string;
     floored?: boolean;
     dump_vs_market: number;
-    ship_capped?: boolean;
-    factory?: boolean;
   } | null;
+  /** Why the dev has no letter (launchpad, factory, service, too few), from devStanding. */
+  standing?: { kind: string; label: string; text: string } | null;
   dumps?: number | null;
   /** Held launches that drew buyers (the "sold into" base). On v1 reports, every held launch. */
   bought?: number | null;
@@ -652,10 +652,8 @@ export function devCard(input: DevCardInput): CardView {
     lines.push("This wallet migrates almost everything it deploys. That fits a launchpad, so this is not one person's shipping record.");
   } else if (input.trust?.floored) {
     lines.push("The letter is capped: they sold into buyers more often than most devs.");
-  } else if (input.trust?.factory) {
-    lines.push("A launch factory: almost none of their launches drew buyers, so a clean record here proves nothing.");
-  } else if (input.trust?.ship_capped) {
-    lines.push("The letter is capped: too few of their launches drew buyers to vouch for them.");
+  } else if (input.standing && input.standing.kind !== "launchpad") {
+    lines.push(input.standing.text);
   }
   if (cells.length && input.historyNote) lines.push(input.historyNote);
 
