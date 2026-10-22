@@ -42,8 +42,34 @@ export async function signInWithWallet(): Promise<string> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ wallet: pk, issuedAt, signature: btoa(String.fromCharCode(...sig)) }),
   });
-  if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "sign-in failed");
+  const j = (await r.json().catch(() => ({}))) as { error?: string; welcome?: string | null };
+  if (!r.ok) throw new Error(j.error ?? "sign-in failed");
+  if (j.welcome) showWelcome(j.welcome);
   return pk;
+}
+
+/** The one-time note a wallet gets on its first sign-in (lib/karma/welcome.ts), over whatever page signed in. */
+function showWelcome(text: string): void {
+  const back = document.createElement("div");
+  back.setAttribute("role", "dialog");
+  back.setAttribute("aria-modal", "true");
+  back.style.cssText = "position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(20,18,15,.55)";
+  const box = document.createElement("div");
+  box.style.cssText =
+    "max-width:420px;width:100%;background:var(--background,#efece2);color:var(--foreground,#14120f);border:2px solid currentColor;box-shadow:6px 6px 0 currentColor;padding:22px 22px 18px;font-family:inherit;text-align:center";
+  const p = document.createElement("p");
+  p.textContent = text;
+  p.style.cssText = "margin:0 0 18px;font-size:18px;line-height:1.45";
+  const ok = document.createElement("button");
+  ok.textContent = "OK";
+  ok.style.cssText = "border:2px solid currentColor;background:var(--foreground,#14120f);color:var(--background,#efece2);padding:8px 28px;font:inherit;letter-spacing:.1em;cursor:pointer";
+  const close = () => back.remove();
+  ok.onclick = close;
+  back.onclick = (e) => { if (e.target === back) close(); };
+  box.append(p, ok);
+  back.append(box);
+  document.body.append(back);
+  ok.focus();
 }
 
 export async function signOut(): Promise<void> {
