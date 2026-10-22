@@ -3,13 +3,14 @@ import { BASE58_ADDRESS } from "@/lib/karma/data";
 import {
   SESSION_COOKIE, SESSION_DAYS, clientIp, resolveAccess, signInMessage, signSession, verifyWalletSignature,
 } from "@/lib/karma/access";
+import { takeWelcome } from "@/lib/karma/welcome";
 
 /**
  * Wallet sign-in for hold-to-scan. The client asks its wallet to sign signInMessage() (no
  * transaction, no fees), posts it here, and gets an HMAC'd session cookie naming the wallet.
  *
  *   GET    → the caller's current access (tier, used/daily), for the paywall UI
- *   POST   → { wallet, issuedAt, signature (base64) } → sets the cookie
+ *   POST   → { wallet, issuedAt, signature (base64) } → sets the cookie, plus a one-time `welcome` note if one waits
  *   DELETE → signs out
  */
 export const dynamic = "force-dynamic";
@@ -52,7 +53,8 @@ export async function POST(req: Request) {
     path: "/",
     maxAge: SESSION_DAYS * 86400,
   });
-  return Response.json(view(await resolveAccess(token, clientIp(h))));
+  const [access, welcome] = await Promise.all([resolveAccess(token, clientIp(h)), takeWelcome(wallet)]);
+  return Response.json({ ...view(access), welcome });
 }
 
 export async function DELETE() {
