@@ -82,6 +82,11 @@ export default function Credits({
         </p>
         <p className="mt-3 break-all font-mono text-xs text-zinc-200">{treasury}</p>
         <button onClick={() => navigator.clipboard.writeText(treasury)} className="mt-1 cursor-pointer text-xs underline">copy address</button>
+        <p className="mt-3 text-sm text-zinc-200">
+          these links <b>send</b> $KARMA, they don&apos;t buy it: the wallet needs $KARMA in it first, or Phantom answers
+          &quot;invalid link&quot;. no $KARMA yet?{" "}
+          <a href={`https://pump.fun/coin/${mint}`} target="_blank" rel="noopener noreferrer" className="underline">buy it on pump.fun</a> first.
+        </p>
         <ul className="mt-3 space-y-1 text-sm text-zinc-300">
           {PACKS.map((usd) => {
             const n = tokens(usd);
@@ -100,10 +105,6 @@ export default function Credits({
             );
           })}
         </ul>
-        <p className="mt-3 text-xs text-zinc-500">
-          no $KARMA yet?{" "}
-          <a href={`https://pump.fun/coin/${mint}`} target="_blank" rel="noopener noreferrer" className="underline">buy it on pump.fun</a>.
-        </p>
       </section>
 
       <section className="border-2 border-foreground px-5 py-4">
