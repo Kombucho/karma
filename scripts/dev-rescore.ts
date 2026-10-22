@@ -20,7 +20,8 @@ async function main() {
   const { DEV_PRIORS } = await import("../src/lib/karma/scoring.config");
 
   const limit = Number(process.argv[2]) || Infinity;
-  const GAP_MS = 2000;
+  // pump.fun bans an IP for a while past ~1,000 requests an hour; dev-v4 reads every settled launch, so slow down here.
+  const GAP_MS = Number(process.env.DEV_RESCORE_GAP_MS) || 2000;
   const c = db();
   if (!c) throw new Error("no database configured");
 
