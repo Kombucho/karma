@@ -39,6 +39,7 @@ import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
 import { after } from "next/server";
 import { rememberCheck } from "@/lib/karma/checks";
 import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess, type Access } from "@/lib/karma/access";
+import { finishNow, prewarmNow } from "@/lib/karma/coin-now";
 import { CREDIT_USD, HOLDER_USD, botSubject } from "@/lib/karma/credits";
 
 /** Chart health only makes sense once a coin has ~2 days of candles; below that it's sniper noise. */
@@ -100,12 +101,18 @@ async function getScan(mint: string): Promise<CoinScan | { blocked: Access }> {
 
   // A fresh sweep spends RPC: the free allowance, then a credit, holder or not.
   if (!(await canRead(access, mint, true))) return { blocked: access };
-  const scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders()));
+  // The page's "now" read starts with the scan (same GeckoTerminal scope) and is stored once the scan is in.
+  let warm: Promise<unknown> = Promise.resolve();
+  const scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => {
+    warm = prewarmNow(mint, serverCache);
+    return scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
+  });
   await chargeRead(access, mint, true);
   after(() => rememberCheck(access.wallet, scan)); // the profile's history, after the response
   await serverCache.set(key, scan, SCAN_TTL);
   await putStoredScan(mint, scan, scan.eligible); // accumulate; awaited so serverless doesn't cut the write
   await recordScanRun(scan, "page"); // append-only wallet history
+  after(() => finishNow(mint, scan, serverCache, warm));
   // Dated top-holder snapshot: the next look can say who arrived, who left, who's adding and who's selling.
   if (scan.eligible)
     await recordSnapshot(mint, scan.holders, scan.checked_at, {

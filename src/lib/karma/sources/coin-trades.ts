@@ -131,9 +131,10 @@ const rpc = () => (rpcP ??= import("../registry").then((m) => m.serverRpc));
  * Exact, newest first. A settled read is cached 5 minutes; null when the chain couldn't be read.
  */
 export async function walletCoinTrades(wallet: string, mint: string, since: number, cache: KV, deadline = Infinity): Promise<CoinTrade[] | null> {
-  const key = `wct2:${wallet}:${mint}:${Math.floor(since / 300)}`;
-  const hit = await cache.get<CoinTrade[]>(key);
-  if (hit) return hit;
+  // One read serves any window inside the one it read (the scan's prewarm and the coin page's read a minute later).
+  const key = `wct3:${wallet}:${mint}`;
+  const hit = await cache.get<{ since: number; trades: CoinTrade[] }>(key);
+  if (hit && hit.since <= since) return hit.trades.filter((t) => t.at >= since);
   const r = await rpc();
   const accts = await r.call<{ value: Array<{ pubkey: string }> }>("getTokenAccountsByOwner", [wallet, { mint }, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }]).catch(() => null);
   if (!accts) return null;
@@ -179,7 +180,7 @@ export async function walletCoinTrades(wallet: string, mint: string, since: numb
     }
   }
   out.sort((a, b) => b.at - a.at);
-  await cache.set(key, out, TTL_S);
+  await cache.set(key, { since, trades: out }, TTL_S);
   return out;
 }
 

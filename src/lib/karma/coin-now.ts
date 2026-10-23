@@ -12,6 +12,8 @@ import { coinTimeline, type Timeline } from "./coin-timeline";
 import { isFarmFanout } from "./engine/coin";
 import { crewsAmong } from "./co-crews";
 import { walletsCoinTrades } from "./sources/coin-trades";
+import { gmgnTopHolders } from "./sources/gmgn";
+import { db } from "./db";
 
 /**
  * A coin, now: the bins the coin page leads with once the launch is history.
@@ -249,4 +251,63 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
     if (l.length) linked[w] = l;
   }
   return { linked, age_s: launch ? Math.floor(Date.now() / 1000) - launch : scan.age_seconds, holders_n: scan.summary?.holder_count ?? null, scanned_at: scan.checked_at, holders, insiders, dissection: dis, graded, timeline };
+}
+
+// ── Overlap with the scan ────────────────────────────────────────────────────────────────────────────────────
+// A fresh coin used to wait twice: ~2 min for the scan, then ~1.7 min more for this read, which the page asks for
+// only after the scan renders (measured live 23 Oct 2026: 114 + 106 s). Its slow parts don't need the scan: the day's
+// trades, the candles, the top holders' own trades. So they start with the scan, the finished read is stored
+// (`coinnow:<mint>`, 5 minutes), and the /now route serves that copy, or waits for one being built, instead of
+// starting over on whichever instance the page's request lands on.
+
+const NOW_TTL_MS = 5 * 60_000;
+const PENDING_MS = 4 * 60_000;
+const key = (mint: string) => `coinnow:${mint}`;
+type StoredNow = { at: number; now?: CoinNow; pending?: boolean };
+
+async function readStoredNow(mint: string): Promise<StoredNow | null> {
+  const c = db();
+  if (!c) return null;
+  const { data } = await c.from("wallet_facts").select("v").eq("key", key(mint)).maybeSingle().then((r) => r, () => ({ data: null }));
+  return (data?.v as StoredNow | undefined) ?? null;
+}
+
+async function writeStoredNow(mint: string, v: StoredNow): Promise<void> {
+  await db()?.from("wallet_facts").upsert({ key: key(mint), v, exp: new Date(Date.now() + NOW_TTL_MS).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "key" }).then(() => undefined, () => undefined);
+}
+
+/**
+ * Start the slow reads for a coin being scanned. Returns the promise for after(): await it, then finishNow.
+ * Best effort throughout: a failure here only means the page's read does the work itself, as before.
+ */
+export function prewarmNow(mint: string, cache: KV): Promise<unknown> {
+  if (mint.startsWith("0x")) return Promise.resolve();
+  void writeStoredNow(mint, { at: Date.now(), pending: true });
+  const since = Math.floor(Date.now() / 1000) - 24 * 3600;
+  return Promise.allSettled([
+    dissect(mint, cache),
+    coinTimeline(mint, cache),
+    gmgnTopHolders(mint, cache).then((rows) =>
+      rows ? walletsCoinTrades(rows.filter((r) => r.addr_type === 0).slice(0, 20).map((r) => r.address), mint, since, cache, Date.now() + 90_000) : null,
+    ),
+  ]);
+}
+
+/** After the scan: build the read on the warm caches and store it for the page's request. */
+export async function finishNow(mint: string, scan: CoinScan, cache: KV, warm: Promise<unknown>): Promise<void> {
+  if (!scan.eligible || !scan.holders?.length) return writeStoredNow(mint, { at: Date.now() });
+  await warm.catch(() => undefined);
+  const now = await coinNow(mint, scan, cache).catch(() => null);
+  await writeStoredNow(mint, now ? { at: Date.now(), now } : { at: Date.now() });
+}
+
+/** The stored read when fresh; when one is being built, wait for it (up to `waitMs`). Null: build it here. */
+export async function storedNow(mint: string, scannedAt: number, waitMs = 150_000): Promise<CoinNow | null> {
+  const until = Date.now() + waitMs;
+  for (;;) {
+    const s = await readStoredNow(mint).catch(() => null);
+    if (s?.now && Date.now() - s.at < NOW_TTL_MS && s.now.scanned_at >= scannedAt) return s.now;
+    if (!s?.pending || Date.now() - s.at > PENDING_MS || Date.now() > until) return null;
+    await new Promise((r) => setTimeout(r, 3000));
+  }
 }

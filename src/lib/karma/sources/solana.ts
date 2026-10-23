@@ -54,6 +54,11 @@ const FALLBACKS: { url: string; label: string; rps: number; archival: boolean }[
 const DEAD_FOR_MS = 10 * 60_000;
 const UNREACHABLE_FOR_MS = 2 * 60_000;
 const deadUntil = new Map<string, number>();
+/** Failures in a row per endpoint. A secondary that fails FLAKY_AFTER calls running sits out FLAKY_FOR_MS: on
+ *  23 Oct the keyless mainnet-beta failed 46 of 51 calls in one coin scan and held it up 92 s retrying them. */
+const failStreak = new Map<string, number>();
+const FLAKY_AFTER = 4;
+const FLAKY_FOR_MS = 2 * 60_000;
 
 /** One native SOL movement in a Helius-parsed transaction. */
 export interface EnhancedTx {
@@ -122,6 +127,8 @@ export class SolanaRpc {
   heliusKey?: string;
   /** A secondary node fails fast (one retry, 8s timeout) so the primary picks the call up quickly. */
   maxRetries = 6;
+  /** A keyless fallback: benched for a while after FLAKY_AFTER failures in a row. */
+  benchable = false;
   private readonly enhancedLimiter = new RateLimiter(1000 / HELIUS_ENHANCED_RPS);
   /**
    * Tighter budgets for single methods. Measured 11 Oct 2026 on Alchemy free: getTransaction holds 10/s
@@ -153,6 +160,7 @@ export class SolanaRpc {
         const fb = new SolanaRpc(f.url, f.label, f.rps, cache);
         fb.archival = f.archival;
         fb.maxRetries = 1;
+        fb.benchable = true;
         return fb;
       });
       // "url|rps|method=rps,url|rps" — each extra free-tier provider adds its own budget to the pool;
@@ -245,9 +253,20 @@ export class SolanaRpc {
   private async callDirect<T>(method: string, params: unknown[] | Record<string, unknown>): Promise<T> {
     if (this.isDead()) throw new Error(`${method}: ${this.label} out of quota`);
     try {
-      return await this.callOnce<T>(method, params);
+      const out = await this.callOnce<T>(method, params);
+      failStreak.delete(this.url);
+      return out;
     } catch (e) {
       this.markIfSpent(e);
+      if (this.benchable) {
+        const n = (failStreak.get(this.url) ?? 0) + 1;
+        failStreak.set(this.url, n);
+        if (n >= FLAKY_AFTER && !this.isDead()) {
+          console.warn(`[rpc] ${this.label} failed ${n} calls running, skipping it for ${FLAKY_FOR_MS / 60_000} min`);
+          deadUntil.set(this.url, Date.now() + FLAKY_FOR_MS);
+          failStreak.delete(this.url);
+        }
+      }
       // A secondary node that can't be reached at all (timeout, refused, blocked) sits out briefly too,
       // so a dead fallback costs one 8s timeout per scan rather than one per call.
       if (this.maxRetries < 6 && e instanceof Error && (e.name === "TimeoutError" || e.name === "TypeError"))

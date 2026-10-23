@@ -12,6 +12,7 @@ import { rememberCheck } from "@/lib/karma/checks";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
 import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess } from "@/lib/karma/access";
+import { finishNow, prewarmNow } from "@/lib/karma/coin-now";
 import { CREDIT_USD, HOLDER_USD, botSubject, keyFrom, walletForKey } from "@/lib/karma/credits";
 
 const SCAN_TTL = 300;
@@ -62,8 +63,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
     await chargeRead(access, mint, false);
   } else {
     if (!(await canRead(access, mint, true))) return refuse();
+    // The coin page's "now" read starts with the scan (same paid or keyless GeckoTerminal scope) and is stored after.
+    let warm: Promise<unknown> = Promise.resolve();
     try {
-      scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders()));
+      scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => {
+        warm = prewarmNow(mint, serverCache);
+        return scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
+      });
     } catch (e) {
       return Response.json({ error: (e as Error).message }, { status: 502 });
     }
@@ -71,6 +77,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
     await serverCache.set(key, scan, SCAN_TTL);
     await putStoredScan(mint, scan, scan.eligible);
     await recordScanRun(scan, "api"); // append-only wallet history
+    const done = scan;
+    after(() => finishNow(mint, done, serverCache, warm));
   }
   after(() => rememberCheck(access.wallet, scan)); // the profile's history, after the response
 

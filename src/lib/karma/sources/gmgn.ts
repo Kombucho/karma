@@ -165,15 +165,23 @@ const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : n
  * the scan does). Fresh wallets are read off the top 100, where GMGN tags them. Cached 5 minutes. Null without a key,
  * with the breaker open, or when GMGN doesn't know the coin.
  */
+const topInFlight = new Map<string, Promise<GmgnHolderRow[] | null>>();
+
 export async function gmgnTopHolders(mint: string, cache: KV): Promise<GmgnHolderRow[] | null> {
   if (!KEY() || mint.startsWith("0x")) return null;
   const key = `gmgn_top:${mint}`;
   const hit = await cache.get<GmgnHolderRow[] | null>(key);
   if (hit !== undefined) return hit;
-  const d = await gmgnGet("/v1/market/token_top_holders", { chain: "sol", address: mint, limit: "100" });
-  const rows = d ? rowsOf(d) : null;
-  if (rows) await cache.set(key, rows, 300);
-  return rows;
+  // The scan and the page's "now" prewarm ask at once: one paced call serves both.
+  const running = topInFlight.get(mint);
+  if (running) return running;
+  const p = gmgnGet("/v1/market/token_top_holders", { chain: "sol", address: mint, limit: "100" }).then(async (d) => {
+    const rows = d ? rowsOf(d) : null;
+    if (rows) await cache.set(key, rows, 300);
+    return rows;
+  });
+  topInFlight.set(mint, p);
+  return p.finally(() => topInFlight.delete(mint));
 }
 
 /** Each top holder's birth and first funder, for the scan's caches. */
@@ -329,15 +337,26 @@ export const SERVICE_NAME = /binance|coinbase|okx|bybit|kraken|kucoin|gate\.io|b
 export async function seedScanCaches(origins: GmgnCoinRead["origins"], cache: KV): Promise<{ seeded: number; services: Set<string> }> {
   let seeded = 0;
   const services = new Set<string>();
-  for (const [w, o] of Object.entries(origins)) {
-    if (o.funder && o.funder_name && SERVICE_NAME.test(o.funder_name)) services.add(o.funder);
-    if (o.born && (await cache.get(`origin:${w}`)) === undefined) {
-      await cache.set(`origin:${w}`, { t: o.born, sig: o.sig });
-      seeded++;
-    }
-    if (o.funder && (await cache.get(`funder:${w}`)) === undefined) await cache.set(`funder:${w}`, { funder: o.funder, funded_sol: o.funded_sol });
-    if (o.funder && (await cache.get(`clfunder:${w}`)) === undefined) await cache.set(`clfunder:${w}`, { funder: o.funder });
-  }
+  // Every wallet at once: the fact cache folds the reads and the writes into a few queries each. One wallet at a
+  // time was ~600 round trips in a row, the scan's first ~70 s (measured 23 Oct 2026).
+  await Promise.all(
+    Object.entries(origins).map(async ([w, o]) => {
+      if (o.funder && o.funder_name && SERVICE_NAME.test(o.funder_name)) services.add(o.funder);
+      const [origin, funder, clfunder] = await Promise.all([
+        o.born ? cache.get(`origin:${w}`) : null,
+        o.funder ? cache.get(`funder:${w}`) : null,
+        o.funder ? cache.get(`clfunder:${w}`) : null,
+      ]);
+      const writes: Promise<void>[] = [];
+      if (o.born && origin === undefined) {
+        writes.push(cache.set(`origin:${w}`, { t: o.born, sig: o.sig }));
+        seeded++;
+      }
+      if (o.funder && funder === undefined) writes.push(cache.set(`funder:${w}`, { funder: o.funder, funded_sol: o.funded_sol }));
+      if (o.funder && clfunder === undefined) writes.push(cache.set(`clfunder:${w}`, { funder: o.funder }));
+      await Promise.all(writes);
+    }),
+  );
   return { seeded, services };
 }
 
