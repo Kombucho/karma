@@ -1,5 +1,7 @@
 export const WSOL_MINT = "So11111111111111111111111111111111111111112";
 export const PUMP_FUN_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+/** pump.fun's fee program: a coin whose creator fees are shared points its curve's creator at a config this program owns. */
+export const PUMP_FEE_PROGRAM = "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ";
 
 /** Infra owners that must never be "scored" as holders: burn, AMM authorities, lockers. */
 export const INFRA_OWNERS = new Set([

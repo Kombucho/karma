@@ -1,6 +1,7 @@
-import { address, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
+import { address, getAddressDecoder, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
 import type { KV } from "../cache";
-import { PUMP_FUN_PROGRAM } from "../constants";
+import { PUMP_FEE_PROGRAM, PUMP_FUN_PROGRAM } from "../constants";
+import type { SolanaRpc } from "./solana";
 import { pumpFrontFetch } from "./pump-http";
 
 /** The pump.fun bonding curve account for a mint (PDA of ["bonding-curve", mint]). GeckoTerminal uses it as the pool id. */
@@ -10,6 +11,41 @@ export async function pumpFunCurveAddress(mint: string): Promise<string> {
     seeds: [new TextEncoder().encode("bonding-curve"), getAddressEncoder().encode(address(mint))],
   });
   return pda;
+}
+
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+let rpcP: Promise<SolanaRpc> | null = null;
+const rpc = () => (rpcP ??= import("../registry").then((m) => m.serverRpc));
+
+/**
+ * A pump.fun coin's creator and curve state read from the chain: the bonding curve account (8-byte discriminator,
+ * five u64 reserves/supply, `complete` at 48, `creator` at 49..81). pump.fun's own record went behind a Cloudflare
+ * challenge on 22 Oct 2026; this is one getAccountInfo, two when the creator's fees are shared.
+ *
+ * Measured 23 Oct 2026 against 28 launches pump.fun had attributed: the curve's creator is the dev who signed the
+ * create, except (a) a deploy service's launches, where it names the service's user rather than the service, and
+ * (b) shared creator fees, where it's a config owned by pump.fun's fee program holding the mint at 11 and the dev
+ * (its admin) at 43. Coins older than the creator field carry the System program there: null.
+ */
+export async function pumpCurveOnChain(mint: string): Promise<{ creator: string | null; complete: boolean; supply: number | null } | null> {
+  const r = await rpc();
+  const acct = await r.call<{ value: { data: [string, string] } | null }>("getAccountInfo", [await pumpFunCurveAddress(mint), { encoding: "base64" }]);
+  if (!acct.value) return null;
+  const b = Buffer.from(acct.value.data[0], "base64");
+  if (b.length < 49) return null;
+  const dec = getAddressDecoder();
+  const complete = b[48] === 1;
+  const supply = Number(b.readBigUInt64LE(40)) / 1e6 || null;
+  let creator: string | null = b.length >= 81 ? dec.decode(b.subarray(49, 81)) : null;
+  if (creator === SYSTEM_PROGRAM) creator = null;
+  if (creator) {
+    const owner = await r.call<{ value: { owner: string; data: [string, string] } | null }>("getAccountInfo", [creator, { encoding: "base64" }]).catch(() => null);
+    if (owner?.value?.owner === PUMP_FEE_PROGRAM) {
+      const cfg = Buffer.from(owner.value.data[0], "base64");
+      creator = cfg.length >= 75 && dec.decode(cfg.subarray(11, 43)) === mint ? dec.decode(cfg.subarray(43, 75)) : null;
+    }
+  }
+  return { creator, complete, supply };
 }
 
 export const PUMP_HEADERS = {
@@ -48,7 +84,16 @@ export async function pumpFunCoin(mint: string, cache: KV): Promise<PumpCoin | n
     const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, 8000);
     // Not a pump.fun coin: remembered a day, so plain mints don't pay a pump.fun round trip on every scan.
     if (res?.status === 404 && !mint.endsWith("pump")) await cache.set(key, null, 86400);
-    if (!res?.ok) return null; // transient — don't cache the miss
+    if (!res?.ok) {
+      // pump.fun refusing us (403 challenge since 22 Oct 2026) or down: the creator and curve state from the chain.
+      // No launch time, mcap or ATH there; the DEX read supplies those.
+      if (res?.status === 404) return null;
+      const chain = await pumpCurveOnChain(mint).catch(() => null);
+      if (!chain) return null;
+      const coin: PumpCoin = { creator: chain.creator, created_ms: null, complete: chain.complete, market_cap_usd: null, supply: chain.supply };
+      await cache.set(key, coin, 300);
+      return coin;
+    }
     const c = (await res.json()) as {
       creator?: string; created_timestamp?: number; complete?: boolean; usd_market_cap?: number;
       pool_address?: string; bonding_curve?: string; quote_mint?: string; canonical_pool_liquidity_usd?: number;
