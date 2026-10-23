@@ -12,7 +12,7 @@ import { db } from "./db";
  * Table: wallet_facts (db/schema.sql). Missing table or any DB error turns the durable tier off for the
  * process and the cache behaves exactly like MemoryCache.
  */
-const DURABLE = /^(origin|funder|clfunder|entrytx|hbledger1|delta2|wtrades):/;
+const DURABLE = /^(origin|funder|clfunder|entrytx|hbledger1|delta2|wtrades|launcht):/;
 
 export class FactCache implements KV {
   private readonly mem = new MemoryCache();

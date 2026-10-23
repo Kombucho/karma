@@ -85,7 +85,9 @@ export default function CoinNow({ mint }: { mint: string }) {
               <span>The top 5 buyers did {Math.round(dis.flow.top5_buy_share * 100)}% of the buying: broad.</span>
             )}{" "}
             {dis.flow.new_holders} wallets only bought.
-            {!dis.complete ? <span className="text-zinc-600"> Busy coin: read back to {hhmm(dis.from)} UTC.</span> : null}
+            {dis.source === "geckoterminal" && dis.full_from && !dis.complete ? (
+              <span className="text-zinc-600"> Busy coin: every trade since {hhmm(dis.full_from)} UTC, only the bigger ones ($50 and up) before that.</span>
+            ) : !dis.complete ? <span className="text-zinc-600"> Busy coin: read back to {hhmm(dis.from)} UTC.</span> : null}
           </p>
         ) : null}
       </Box>
@@ -127,6 +129,7 @@ export default function CoinNow({ mint }: { mint: string }) {
                   <span className={!h.day ? "text-zinc-600" : net < -0.5 ? "text-red-400" : net > 0.5 ? "text-green-400" : "text-zinc-400"}>
                     {!h.day ? "quiet" : net < -0.5 ? `sold ${sol(h.day.sell_sol - h.day.buy_sol)}` : net > 0.5 ? `added ${sol(net)}` : "traded flat"}
                   </span>
+                  {h.day?.paid_by ? <span className="text-amber-400"> · <Term k="PAID BY">paid by</Term> <Link href={`/w/${h.day.paid_by}`} className="hover:underline">{short(h.day.paid_by)}</Link></span> : null}
                   {" · "}
                   <span className={h.verdict === "bad" ? "text-red-400" : h.verdict === "good" ? "text-green-400" : "text-zinc-500"}>{h.tags.slice(0, 2).join(" · ") || "no record"}</span>
                 </div>
@@ -160,6 +163,7 @@ export default function CoinNow({ mint }: { mint: string }) {
                     <td className="pl-3 text-right text-zinc-400">{h.entry_mcap ? `≈${usd(h.entry_mcap)}` : "–"}</td>
                     <td className={`pl-3 text-right ${!h.day ? "text-zinc-600" : net < -0.5 ? "text-red-400" : net > 0.5 ? "text-green-400" : "text-zinc-400"}`}>
                       {!h.day ? "quiet" : net < -0.5 ? `sold ${sol(h.day.sell_sol - h.day.buy_sol)}` : net > 0.5 ? `added ${sol(net)}` : "traded flat"}
+                      {h.day?.paid_by ? <span className="text-amber-400"> · <Term k="PAID BY">paid by</Term> <Link href={`/w/${h.day.paid_by}`} className="hover:underline">{short(h.day.paid_by)}</Link></span> : null}
                     </td>
                     <td className={`pl-3 ${h.verdict === "bad" ? "text-red-400" : h.verdict === "good" ? "text-green-400" : "text-zinc-500"}`}>{h.tags.slice(0, 2).join(" · ") || "no record"}</td>
                   </tr>
@@ -267,7 +271,7 @@ function HowItAged({ t }: { t: NonNullable<Now["timeline"]> }) {
         ))}
       </ul>
       <p className="mt-2 text-[11px] text-zinc-600">
-        Market cap at each mark from pump.fun&apos;s own price (bonding curve and pool as one); move is since the mark before, high and volume
+        Market cap at each mark from the coin&apos;s USD price, bonding curve and pool as one (pump.fun&apos;s candles, or GeckoTerminal&apos;s while pump.fun is closed to Karma); move is since the mark before, high and volume
         in between. Holders: the book Karma snapshotted nearest that mark, judged with what Karma knows today
         {t.first_book ? `; Karma's first book is from ${dur(t.first_book - t.launch_t)} after launch` : "; no book stored yet"}.
       </p>

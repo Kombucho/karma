@@ -1,7 +1,9 @@
 import { address, getAddressDecoder, getAddressEncoder, getProgramDerivedAddress } from "@solana/kit";
-import type { KV } from "../cache";
+import { MemoryCache, type KV } from "../cache";
 import { PUMP_FEE_PROGRAM, PUMP_FUN_PROGRAM } from "../constants";
 import type { SolanaRpc } from "./solana";
+import { getCandles, gtTokenPools, type Timeframe } from "./geckoterminal";
+import { gmgnCreatedTokens, gmgnPumpRecord } from "./gmgn";
 import { pumpFrontFetch } from "./pump-http";
 
 /** The pump.fun bonding curve account for a mint (PDA of ["bonding-curve", mint]). GeckoTerminal uses it as the pool id. */
@@ -85,12 +87,24 @@ export async function pumpFunCoin(mint: string, cache: KV): Promise<PumpCoin | n
     // Not a pump.fun coin: remembered a day, so plain mints don't pay a pump.fun round trip on every scan.
     if (res?.status === 404 && !mint.endsWith("pump")) await cache.set(key, null, 86400);
     if (!res?.ok) {
-      // pump.fun refusing us (403 challenge since 22 Oct 2026) or down: the creator and curve state from the chain.
-      // No launch time, mcap or ATH there; the DEX read supplies those.
+      // pump.fun refusing us (403 challenge since 22 Oct 2026) or down: the creator and curve state from the chain
+      // (the curve account is the proof pump.fun launched it), launch time, price, ATH and pool from GMGN's record.
       if (res?.status === 404) return null;
-      const chain = await pumpCurveOnChain(mint).catch(() => null);
+      const [chain, g] = await Promise.all([pumpCurveOnChain(mint).catch(() => null), gmgnPumpRecord(mint, cache).catch(() => null)]);
       if (!chain) return null;
-      const coin: PumpCoin = { creator: chain.creator, created_ms: null, complete: chain.complete, market_cap_usd: null, supply: chain.supply };
+      const supply = chain.supply ?? g?.supply ?? null;
+      const coin: PumpCoin = {
+        creator: chain.creator ?? g?.creator ?? null,
+        created_ms: g?.created_ms ?? null,
+        complete: chain.complete,
+        // GMGN prices off its own supply; pump.fun's mcap is price × whole supply, so re-price on the chain's.
+        market_cap_usd: g?.price_usd != null && supply ? g.price_usd * supply : (g?.market_cap_usd ?? null),
+        pool_address: chain.complete ? (g?.pool_address ?? null) : await pumpFunCurveAddress(mint),
+        quote_mint: g?.quote_mint ?? null,
+        liquidity_usd: g?.liquidity_usd ?? null,
+        ath_market_cap_usd: g?.ath_market_cap_usd != null && g.supply && supply ? (g.ath_market_cap_usd / g.supply) * supply : null,
+        supply,
+      };
       await cache.set(key, coin, 300);
       return coin;
     }
@@ -160,7 +174,7 @@ export async function pumpFunCandles(mint: string, createdMs: number, interval: 
       `https://swap-api.pump.fun/v2/coins/${mint}/candles?interval=${interval}&limit=1000&currency=USD&createdTs=${createdMs}`,
       8000,
     );
-    if (!res?.ok) return [];
+    if (!res?.ok) return candlesElsewhere(mint, createdMs, interval, cache);
     const rows = (await res.json()) as Array<{ timestamp: number; open: string; high: string; low: string; close: string; volume: string }>;
     const wick = WICK_MAX[interval];
     const out = (Array.isArray(rows) ? rows : [])
@@ -178,13 +192,67 @@ export async function pumpFunCandles(mint: string, createdMs: number, interval: 
 }
 
 /**
+ * The pools a pump.fun coin's price lives in, for GeckoTerminal: the deepest DEX pool and the bonding curve (any quote:
+ * a paired-asset curve isn't at the SOL curve's address, so it's taken from GeckoTerminal's list, the SOL curve PDA
+ * when GeckoTerminal lists none).
+ */
+export async function candlePools(mint: string, cache: KV): Promise<string[]> {
+  const all = await gtTokenPools(mint, cache).catch(() => []);
+  const dex = all.find((p) => p.dex !== "pump-fun");
+  const curve = all.find((p) => p.dex === "pump-fun")?.address ?? (mint.endsWith("pump") ? await pumpFunCurveAddress(mint) : null);
+  return [...new Set([dex?.address, curve].filter((x): x is string => !!x))];
+}
+
+const GT_TF: Record<PumpInterval, Timeframe> = {
+  "1m": { timeframe: "minute", aggregate: 1, seconds: 60 },
+  "5m": { timeframe: "minute", aggregate: 5, seconds: 300 },
+  "15m": { timeframe: "minute", aggregate: 15, seconds: 900 },
+  "1h": { timeframe: "hour", aggregate: 1, seconds: 3600 },
+  "4h": { timeframe: "hour", aggregate: 4, seconds: 14_400 },
+  // GeckoTerminal has no 6h: 4h candles stand in (more of them, same span).
+  "6h": { timeframe: "hour", aggregate: 4, seconds: 14_400 },
+  "12h": { timeframe: "hour", aggregate: 12, seconds: 43_200 },
+};
+
+/**
+ * The same series when pump.fun's candles can't be read: GeckoTerminal's USD candles for the bonding curve (it indexes
+ * every pump.fun curve, dex "pump-fun") and the coin's SOL pools after graduation, one call per pool, merged by time
+ * (the busier pool's candle wins a shared slot): two keyless calls a series. Up to 1000 candles from launch, like pump.fun's. Cached 5 minutes.
+ */
+async function candlesElsewhere(mint: string, createdMs: number, interval: PumpInterval, cache: KV): Promise<PumpCandle[]> {
+  if (mint.startsWith("0x")) return [];
+  const key = `alt_candles:${mint}:${interval}`;
+  const hit = await cache.get<PumpCandle[]>(key);
+  if (hit) return hit;
+  const tf = GT_TF[interval];
+  const now = Math.floor(Date.now() / 1000);
+  const from = createdMs > 0 ? Math.floor(createdMs / 1000) : now - 1000 * tf.seconds;
+  const to = Math.min(now, from + 1000 * tf.seconds);
+  const pools = await candlePools(mint, cache);
+  const series = await Promise.all(pools.map((p) => getCandles(p, mint, tf, from, to, cache, 1, "usd").catch(() => [])));
+  const slot = new Map<number, PumpCandle>();
+  for (const s of series) for (const c of s) {
+    const prev = slot.get(c.t);
+    if (!prev || c.v > prev.v) slot.set(c.t, { t: c.t, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v });
+  }
+  const wick = WICK_MAX[interval];
+  const out = [...slot.values()]
+    .filter((r) => r.o > 0 && r.c > 0)
+    .map((r) => ({ ...r, h: Math.min(r.h, Math.max(r.o, r.c) * wick), l: Math.max(r.l, Math.min(r.o, r.c) / wick) }))
+    .sort((a, b) => a.t - b.t);
+  if (out.length) await cache.set(key, out, 300);
+  return out;
+}
+
+/**
  * The coin's whole holder count from pump.fun (what its page shows). Null off pump.fun or on error. `launched`: the
  * caller already knows pump.fun launched it (a plain mint with a pumpFunCoin record); a "…pump" mint always is.
  */
-export async function pumpFunHolderCount(mint: string, launched = mint.endsWith("pump")): Promise<number | null> {
+export async function pumpFunHolderCount(mint: string, launched = mint.endsWith("pump"), cache: KV = new MemoryCache()): Promise<number | null> {
   if (!launched) return null;
   const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/token-holders/${mint}/count`, 6000).catch(() => null);
-  if (!res?.ok) return null;
+  // Refused (Cloudflare since 22 Oct 2026): GMGN's holder count, the same whole-coin number.
+  if (!res?.ok) return res?.status === 404 ? null : ((await gmgnPumpRecord(mint, cache, false).catch(() => null))?.holders ?? null);
   const j = (await res.json().catch(() => null)) as { holderCount?: number } | null;
   return typeof j?.holderCount === "number" ? j.holderCount : null;
 }
@@ -316,13 +384,23 @@ export async function creatorCoins(
   wallet: string,
   fetcher: (url: string) => Promise<Response | null>,
   maxPages = 12,
-): Promise<{ coins: CreatedCoin[]; total: number } | null> {
+  cache: KV = new MemoryCache(),
+): Promise<{ coins: CreatedCoin[]; total: number; graduated?: number } | null> {
   const coins: CreatedCoin[] = [];
   let total = 0;
   for (let page = 0; page < maxPages; page++) {
     const res = await fetcher(`https://frontend-api-v3.pump.fun/coins-v2/user-created-coins/${wallet}?offset=${page * CREATED_PAGE}&limit=${CREATED_PAGE}`).catch(() => null);
     if (!res?.ok) {
-      if (page === 0) return null;
+      // pump.fun refusing (Cloudflare since 22 Oct 2026): GMGN's list of the wallet's launches, ~100 newest, with the
+      // whole count and graduations beside it.
+      if (page === 0) {
+        // GMGN files launches under the wallet that signed the create; a coin a deploy service launched for this
+        // wallet (the curve's creator) is filed under the service (DwKr8s…, 23 Oct: curve creator 2BgbhH, GMGN 0 coins,
+        // deployer HfuZ4E with 1,846). So none there is "unknown", never "no launches".
+        const g = await gmgnCreatedTokens(wallet, cache).catch(() => null);
+        if (!g?.total) return null;
+        return { coins: [...g.coins].sort((a, b) => b.created_timestamp - a.created_timestamp).map((c) => ({ ...c, program: c.program ?? undefined, symbol: c.symbol ?? undefined })), total: g.total, graduated: g.graduated };
+      }
       break;
     }
     const j = (await res.json().catch(() => null)) as { count?: number; coins?: CreatedCoin[] } | null;
@@ -346,7 +424,7 @@ export async function pumpFunDevStats(dev: string, cache: KV, aliveMcapUsd = 500
   const hit = await cache.get<PumpDevStats>(key);
   if (hit) return hit;
   try {
-    const got = await creatorCoins(dev, (u) => pumpFrontFetch(u, 8000), 2);
+    const got = await creatorCoins(dev, (u) => pumpFrontFetch(u, 8000), 2, cache);
     if (!got) return null;
     const coins = got.coins;
     const stats: PumpDevStats = {
@@ -384,7 +462,7 @@ export async function pumpFunRecentLaunches(dev: string, cache: KV, limit = 10):
   if (hit !== undefined) return hit;
   try {
     // Unordered pages: read them all (to a cap) so "recent" really is the newest.
-    const got = await creatorCoins(dev, (u) => pumpFrontFetch(u, 8000), 5);
+    const got = await creatorCoins(dev, (u) => pumpFrontFetch(u, 8000), 5, cache);
     if (!got) return null;
     const coins = got.coins as Array<{
       mint?: string;
@@ -420,6 +498,13 @@ export async function pumpFunCoinRecord(mint: string, cache: KV): Promise<{ name
   const hit = await cache.get<{ name: string | null; symbol: string | null; image: string | null } | null>(key);
   if (hit !== undefined) return hit;
   const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${mint}`, 4000).catch(() => null);
+  if (res?.status === 403) {
+    // Refused (Cloudflare since 22 Oct 2026): GMGN's name, symbol and logo, cached like a miss so it's retried soon.
+    const g = await gmgnPumpRecord(mint, cache).catch(() => null);
+    const rec = g && (g.name || g.symbol) ? { name: g.name, symbol: g.symbol, image: g.image } : null;
+    if (rec) await cache.set(key, rec, 300);
+    return rec;
+  }
   if (!res) return null; // transient: don't cache
   const c = res.ok ? ((await res.json().catch(() => null)) as Record<string, unknown> | null) : null;
   const str = (v: unknown) => (typeof v === "string" && v ? v : null);
@@ -451,4 +536,36 @@ export async function pumpFunBoard(
     complete: !!c.complete,
     created_timestamp: Number(c.created_timestamp ?? 0),
   }));
+}
+
+/**
+ * Launch times (unix s) and creators for pump.fun coins without pump.fun: GeckoTerminal indexes each bonding curve as a
+ * pool, and the curve pool's creation is the launch; up to 30 curves a call. The creator from the curve account.
+ * Neither ever changes, so each is kept for good (`launcht:`, durable). A coin GeckoTerminal doesn't know is left out.
+ */
+export async function pumpLaunchTimes(mints: string[], cache: KV): Promise<Map<string, { created: number; creator: string | null }>> {
+  const out = new Map<string, { created: number; creator: string | null }>();
+  const todo: string[] = [];
+  for (const m of mints) {
+    const hit = await cache.get<{ created: number; creator: string | null }>(`launcht:${m}`);
+    if (hit) out.set(m, hit);
+    else if (!m.startsWith("0x")) todo.push(m);
+  }
+  const curves = new Map<string, string>();
+  for (const m of todo) curves.set(await pumpFunCurveAddress(m), m);
+  const { gtJson } = await import("./geckoterminal");
+  const list = [...curves.keys()];
+  for (let i = 0; i < list.length; i += 30) {
+    const j = await gtJson<{ data?: Array<{ attributes?: { address?: string; pool_created_at?: string } }> }>(`/networks/solana/pools/multi/${list.slice(i, i + 30).join(",")}`).catch(() => null);
+    await Promise.all((j?.data ?? []).map(async (p) => {
+      const mint = curves.get(p.attributes?.address ?? "");
+      const t = p.attributes?.pool_created_at ? Math.floor(Date.parse(p.attributes.pool_created_at) / 1000) : NaN;
+      if (!mint || !Number.isFinite(t)) return;
+      const chain = await pumpCurveOnChain(mint).catch(() => null);
+      const v = { created: t, creator: chain?.creator ?? null };
+      out.set(mint, v);
+      if (chain) await cache.set(`launcht:${mint}`, v);
+    }));
+  }
+  return out;
 }

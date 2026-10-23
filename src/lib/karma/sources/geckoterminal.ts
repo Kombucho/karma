@@ -149,3 +149,29 @@ async function fetchOhlcv(pool: string, mint: string, tf: Timeframe, before: num
     throw err;
   }
 }
+
+export interface GtPool { address: string; dex: string; reserve_usd: number; quote: string }
+
+/**
+ * Every pool GeckoTerminal has for a mint, deepest first, whatever it's paired against (SOL, USDC, PUMP, or another
+ * coin on pump.fun's paired-asset curves, whose curve isn't the SOL curve's address). One call, cached 10 minutes.
+ */
+export async function gtTokenPools(mint: string, cache: KV): Promise<GtPool[]> {
+  const key = `gt_pools:${mint}`;
+  const hit = await cache.get<GtPool[]>(key);
+  if (hit) return hit;
+  type P = { attributes?: { address?: string; reserve_in_usd?: string }; relationships?: { dex?: { data?: { id?: string } }; quote_token?: { data?: { id?: string } } } };
+  const j = await gtJson<{ data?: P[] }>(`/networks/solana/tokens/${mint}/pools?page=1`, { retries: 2, timeoutMs: 10_000 }).catch(() => null);
+  if (!j) return [];
+  const pools = (j.data ?? [])
+    .map((p) => ({
+      address: p.attributes?.address ?? "",
+      dex: p.relationships?.dex?.data?.id ?? "",
+      reserve_usd: Number(p.attributes?.reserve_in_usd) || 0,
+      quote: (p.relationships?.quote_token?.data?.id ?? "").replace(/^solana_/, ""),
+    }))
+    .filter((p) => p.address)
+    .sort((a, b) => b.reserve_usd - a.reserve_usd);
+  await cache.set(key, pools, 600);
+  return pools;
+}

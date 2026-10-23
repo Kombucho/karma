@@ -11,6 +11,7 @@ import { pumpFunCandles, pumpFunLaunch } from "./sources/pumpfun";
 import { coinTimeline, type Timeline } from "./coin-timeline";
 import { isFarmFanout } from "./engine/coin";
 import { crewsAmong } from "./co-crews";
+import { walletsCoinTrades } from "./sources/coin-trades";
 
 /**
  * A coin, now: the bins the coin page leads with once the launch is history.
@@ -35,7 +36,8 @@ export interface NowHolder {
   via: string | null;
   entry_mcap: number | null;
   /** Their last day, from the trades read. */
-  day: { buy_sol: number; sell_sol: number; net_tokens: number } | null;
+  /** paid_by: another wallet signed and paid for this holder's trades (a relayer, or a wallet buying into it). */
+  day: { buy_sol: number; sell_sol: number; net_tokens: number; paid_by?: string | null } | null;
   links: string[];
 }
 export interface InsiderGroup { label: string; wallets: number; pct: number; note: string }
@@ -150,6 +152,25 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
   ]);
   const rows = (hn?.rows ?? []).slice(0, 20);
   const en = scan.holder_entry ?? null;
+  // The day's trades came from GeckoTerminal (pump.fun's feed refused since 22 Oct 2026), where a holder's mid-size
+  // trades before the latest stretch can be missing, or nothing was read: each listed holder's last day from its own
+  // token account instead, exact. Holders the chain read didn't reach keep the trade-list sums.
+  const chainDay = !mint.startsWith("0x") && (!dis || dis.source)
+    ? await walletsCoinTrades(rows.map((r) => r.wallet), mint, Math.floor(Date.now() / 1000) - 24 * 3600, cache, Date.now() + 20_000).catch(() => new Map())
+    : new Map();
+  const dayOf = (w: string): NowHolder["day"] => {
+    const ts = chainDay.get(w);
+    if (!ts) return dis?.wallets[w] ?? null;
+    const d: NonNullable<NowHolder["day"]> = { buy_sol: 0, sell_sol: 0, net_tokens: 0, paid_by: null };
+    const payers = new Map<string, number>();
+    for (const t of ts) {
+      if (t.buy) d.buy_sol += t.sol; else d.sell_sol += t.sol;
+      d.net_tokens += (t.buy ? 1 : -1) * (t.tokens ?? 0);
+      if (t.via) payers.set(t.via, (payers.get(t.via) ?? 0) + t.sol);
+    }
+    d.paid_by = [...payers].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    return d.buy_sol + d.sell_sol >= 0.3 ? d : null;
+  };
   const entry = new Map((en?.entries ?? []).map((e) => [e.wallet, e]));
   const launch = en?.launch_t ?? (scan.age_seconds != null ? scan.checked_at - scan.age_seconds : null);
 
@@ -209,7 +230,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
       wallet: r.wallet, pct: r.pct, handle: r.handle, verdict: r.verdict, tags: r.tags,
       in_after_s: e?.after_launch_s ?? null, via: e?.via ?? null,
       entry_mcap: entryMcap(e?.entry_t),
-      day: dis?.wallets[r.wallet] ?? null,
+      day: dayOf(r.wallet),
       links,
     };
   });
