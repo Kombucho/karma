@@ -13,6 +13,7 @@ import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/k
 import { allow, tooMany } from "@/lib/karma/throttle";
 import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess } from "@/lib/karma/access";
 import { finishNow, prewarmNow } from "@/lib/karma/coin-now";
+import { traced, type Trace } from "@/lib/karma/trace";
 import { CREDIT_USD, HOLDER_USD, botSubject, keyFrom, walletForKey } from "@/lib/karma/credits";
 
 const SCAN_TTL = 300;
@@ -58,6 +59,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
       await serverCache.set(key, scan, SCAN_TTL);
     }
   }
+  let trace: Trace | null = null;
   if (scan) {
     if (!(await canRead(access, mint, false))) return refuse();
     await chargeRead(access, mint, false);
@@ -66,10 +68,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
     // The coin page's "now" read starts with the scan (same paid or keyless GeckoTerminal scope) and is stored after.
     let warm: Promise<unknown> = Promise.resolve();
     try {
-      scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => {
+      const run = () => (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => {
         warm = prewarmNow(mint, serverCache);
         return scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
       });
+      // The owner gets where the scan's time went (lib/karma/trace.ts); nobody else's scan is traced.
+      if (access.tier === "owner") {
+        const t = await traced(run);
+        scan = t.out;
+        trace = t.trace;
+      } else scan = await run();
     } catch (e) {
       return Response.json({ error: (e as Error).message }, { status: 502 });
     }
@@ -101,8 +109,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ mint: s
     };
   }
 
-  return Response.json(body, {
+  return Response.json(trace ? { ...body, trace } : body, {
     status: scan.eligible ? 200 : 422,
-    headers: { "cache-control": `public, s-maxage=${SCAN_TTL}, stale-while-revalidate=60` },
+    // A traced answer is the owner's: never on the shared CDN.
+    headers: { "cache-control": trace ? "private, no-store" : `public, s-maxage=${SCAN_TTL}, stale-while-revalidate=60` },
   });
 }
