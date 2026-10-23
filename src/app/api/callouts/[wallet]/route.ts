@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { BASE58_ADDRESS, getLatestWalletReport, identityFor } from "@/lib/karma/data";
-import { UNPRICED_NOTE, needsRescore, scoreCallouts, type Scored } from "@/lib/karma/callouts";
+import { CalloutsUnavailable, UNPRICED_NOTE, needsRescore, scoreCallouts, type Scored } from "@/lib/karma/callouts";
 import { putStoredCallerReport } from "@/lib/karma/caller-store";
 import type { PumpIdentity } from "@/lib/karma/sources/pump-profile";
 import { SESSION_COOKIE, canFreshScan, clientIp, isPaying, recordFreshScan, resolveAccess } from "@/lib/karma/access";
@@ -69,6 +69,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
       computed_at: report.computed_at,
     });
   } catch (e) {
+    // A caller on file whose callout list pump.fun won't serve (403 since 22 Oct 2026): the stored report stands as
+    // it is, and the page says nothing rather than "reload".
+    if (e instanceof CalloutsUnavailable && current) return Response.json({ status: "fresh", done: true, stale: true, computed_at: current.computed_at });
     // The callout list itself failed (pump.fun rate limit / outage). Never record that as "not a caller".
     return Response.json({ status: "error", error: (e as Error).message }, { status: 502 });
   }
