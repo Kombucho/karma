@@ -3,7 +3,7 @@ import { MemoryCache, type KV } from "../cache";
 import { PUMP_FEE_PROGRAM, PUMP_FUN_PROGRAM } from "../constants";
 import type { SolanaRpc } from "./solana";
 import { getCandles, gtTokenPools, type Timeframe } from "./geckoterminal";
-import { gmgnCreatedTokens, gmgnPumpRecord } from "./gmgn";
+import { gmgnCreatedTokens, gmgnKline, gmgnPumpRecord, type GmgnResolution } from "./gmgn";
 import { pumpFrontFetch } from "./pump-http";
 
 /** The pump.fun bonding curve account for a mint (PDA of ["bonding-curve", mint]). GeckoTerminal uses it as the pool id. */
@@ -198,10 +198,24 @@ export async function pumpFunCandles(mint: string, createdMs: number, interval: 
  */
 export async function candlePools(mint: string, cache: KV): Promise<string[]> {
   const all = await gtTokenPools(mint, cache).catch(() => []);
-  const dex = all.find((p) => p.dex !== "pump-fun");
+  let dex = all.find((p) => p.dex !== "pump-fun")?.address;
+  if (!all.length) {
+    // GeckoTerminal refused (its keyless limit, shared by Vercel's IPs): DexScreener's SOL pools instead.
+    const { getTokenMeta } = await import("./dexscreener");
+    const meta = await getTokenMeta(mint, cache).catch(() => null);
+    dex = [...(meta?.pools ?? [])].filter((p) => p.dexId !== "pumpfun").sort((a, b) => b.liquidityUsd - a.liquidityUsd)[0]?.address;
+  }
   const curve = all.find((p) => p.dex === "pump-fun")?.address ?? (mint.endsWith("pump") ? await pumpFunCurveAddress(mint) : null);
-  return [...new Set([dex?.address, curve].filter((x): x is string => !!x))];
+  return [...new Set([dex, curve].filter((x): x is string => !!x))];
 }
+
+/** GMGN's resolution for each pump.fun interval (no 6h or 12h there: the next one up that keeps the span). */
+const GMGN_RES: Record<PumpInterval, { res: GmgnResolution; s: number }> = {
+  "1m": { res: "1m", s: 60 }, "5m": { res: "5m", s: 300 }, "15m": { res: "15m", s: 900 }, "1h": { res: "1h", s: 3600 },
+  "4h": { res: "4h", s: 14_400 }, "6h": { res: "4h", s: 14_400 }, "12h": { res: "1d", s: 86_400 },
+};
+/** GMGN serves the newest 100 candles of a window per call. */
+const GMGN_PER_CALL = 100;
 
 const GT_TF: Record<PumpInterval, Timeframe> = {
   "1m": { timeframe: "minute", aggregate: 1, seconds: 60 },
@@ -226,17 +240,45 @@ async function candlesElsewhere(mint: string, createdMs: number, interval: PumpI
   if (hit) return hit;
   const tf = GT_TF[interval];
   const now = Math.floor(Date.now() / 1000);
+  // Callers that don't know the launch (the scan's market read passes 0) get it from the coin record.
+  if (!(createdMs > 0)) createdMs = (await pumpFunCoin(mint, cache).catch(() => null))?.created_ms ?? 0;
   const from = createdMs > 0 ? Math.floor(createdMs / 1000) : now - 1000 * tf.seconds;
   const to = Math.min(now, from + 1000 * tf.seconds);
-  const pools = await candlePools(mint, cache);
-  const series = await Promise.all(pools.map((p) => getCandles(p, mint, tf, from, to, cache, 1, "usd").catch(() => [])));
-  const slot = new Map<number, PumpCandle>();
-  for (const s of series) for (const c of s) {
-    const prev = slot.get(c.t);
-    if (!prev || c.v > prev.v) slot.set(c.t, { t: c.t, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v });
+  // A coin whose whole life fits one GMGN call (most coins people scan are hours or days old) reads there: one keyed
+  // call, where GeckoTerminal's keyless limit on Vercel's shared IPs refused most calls and its retries held fresh
+  // scans up 35-40 s (measured 26 Oct 2026). Older coins read GeckoTerminal first (1,000 candles a call, one retry),
+  // GMGN's newest 100 when it refuses.
+  const g = GMGN_RES[interval];
+  const young = createdMs > 0 && now - from <= GMGN_PER_CALL * g.s * 2;
+  // GMGN returns buckets that start inside the window, so it opens on the launch's bucket boundary (or the launch
+  // hour and day go missing, with the peak in them); a second call reaches back past the newest 100.
+  const viaGmgn = async () => {
+    const start = from - (from % g.s);
+    const got = new Map<number, PumpCandle>();
+    let end = now;
+    for (let page = 0; page < 2 && end > start; page++) {
+      const cs = await gmgnKline(mint, start, end, g.res, cache).catch(() => []);
+      for (const c of cs) got.set(c.t, { t: c.t, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v });
+      if (cs.length < GMGN_PER_CALL) break;
+      end = cs[0].t - 1;
+    }
+    return [...got.values()];
+  };
+  let rows: PumpCandle[] = young ? await viaGmgn() : [];
+  if (!rows.length) {
+    const pools = await candlePools(mint, cache);
+    let refused = false;
+    const series = await Promise.all(pools.map((p) => getCandles(p, mint, tf, from, to, cache, 1, "usd", 1).catch(() => { refused = true; return []; })));
+    const slot = new Map<number, PumpCandle>();
+    for (const s of series) for (const c of s) {
+      const prev = slot.get(c.t);
+      if (!prev || c.v > prev.v) slot.set(c.t, { t: c.t, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v });
+    }
+    rows = [...slot.values()];
+    if (!rows.length && (refused || !pools.length) && !young) rows = await viaGmgn();
   }
   const wick = WICK_MAX[interval];
-  const out = [...slot.values()]
+  const out = rows
     .filter((r) => r.o > 0 && r.c > 0)
     .map((r) => ({ ...r, h: Math.min(r.h, Math.max(r.o, r.c) * wick), l: Math.max(r.l, Math.min(r.o, r.c) / wick) }))
     .sort((a, b) => a.t - b.t);

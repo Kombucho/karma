@@ -369,7 +369,8 @@ export type GmgnResolution = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
  * One paced call, so callers cap how many they make per request. Empty when GMGN has nothing or refuses.
  */
 export async function gmgnKline(mint: string, from: number, to: number, resolution: GmgnResolution, cache: KV): Promise<Array<{ t: number; o: number; h: number; l: number; c: number; v: number }>> {
-  const key = `gmgn_kline:${mint}:${resolution}:${from}`;
+  // The window's end is part of the key (to the minute): a second page ends where the first began.
+  const key = `gmgn_kline:${mint}:${resolution}:${from}:${Math.floor(to / 60)}`;
   const hit = await cache.get<Array<{ t: number; o: number; h: number; l: number; c: number; v: number }>>(key);
   if (hit) return hit;
   const d = await gmgnGet<{ list?: Array<{ time: number; open: string; high: string; low: string; close: string; volume: string }> }>(
