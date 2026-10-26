@@ -106,7 +106,8 @@ export async function coinDay(mint: string, windowS: number, cache: KV): Promise
       }
     }
   }
-  if (!read) return null;
+  // The deepest pool unread is no read: an answering curve with no trades since graduation isn't the coin's day.
+  if (!read || !perPool[0]?.size) return null;
   const reach = new Map<number, number>();
   for (const u of TIERS) if (perPool.every((m) => m.has(u))) reach.set(u, Math.max(...perPool.map((m) => m.get(u)!)));
   const sizes = TIERS.filter((u) => reach.has(u)).map((u) => ({ usd: u, from: reach.get(u)! }));

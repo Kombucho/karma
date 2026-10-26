@@ -8,25 +8,28 @@ import { useLoading } from "./loading-dock";
 
 /**
  * The fast half of a coin page, shown while the holder scan (a minute of RPC) is still running:
- *   WHO CALLED IT: every pump.fun caller of the coin, newest first, with their Karma
+ *   WHO BOUGHT IT: the latest people buying the coin (bots left out), newest first, with what Karma knows of each
  *   THE LAUNCH:    what happened in the creation block (Kombucho/check-skills, read-only)
- * Callers we've never scored get scored in the background (a few per visit), so the panel fills in with use.
+ * Buyers we've never graded get graded in the background (a few per visit), so the panel fills in with use.
+ * It replaced WHO CALLED IT: pump.fun's callout list sits behind a Cloudflare challenge since 22 Oct 2026, and no
+ * public source has calls.
  */
 
-interface Caller {
+interface Buyer {
   wallet: string;
   handle: string | null;
-  at: number;
-  mcap_usd: number | null;
-  multiple: number | null;
-  max_multiple: number | null;
-  thesis: string | null;
-  scored: boolean;
-  karma: number | null;
+  last_buy: number;
+  buys: number;
+  bought_sol: number;
+  sold_sol: number;
   grade: string | null;
-  title: string | null;
-  calls: number;
+  karma: number | null;
+  kind: string | null;
+  verdict: "bad" | "good" | "unknown";
+  tags: string[];
+  unchecked: boolean;
 }
+interface Buyers { buyers: Buyer[]; bots: number; seen: number; full_from: number; read_at: number }
 
 interface Launch {
   available: boolean;
@@ -61,7 +64,7 @@ interface DevSummary {
   standing?: { kind: string; label: string; text: string } | null;
 }
 
-/** A famous coin has hundreds of callers; the top holders are graded first (ScoreHolders), then a few callers. */
+/** The top holders are graded first (ScoreHolders), then a few of the latest buyers. */
 const BACKGROUND_SCORES = 3;
 /** The grading route allows 8 calls a minute per visitor. */
 const SCORE_GAP_MS = 8000;
@@ -69,17 +72,7 @@ const HOLDERS_SCORED_EVENT = "karma:holders-scored";
 const GRADE_TONE: Record<string, string> = {
   S: "text-emerald-300", A: "text-emerald-300", B: "text-lime-300", C: "text-amber-300", D: "text-orange-400", F: "text-red-400",
 };
-/** Fresh coin: minutes after launch. Older than a day: how long ago, since who is calling it now is the point. */
-function when(at: number, launchedAt: number | null): string {
-  const now = Date.now() / 1000;
-  if (launchedAt && now - launchedAt < 86400) return `+${Math.max(0, Math.round((at - launchedAt) / 60))}m`;
-  const ago = Math.max(0, now - at);
-  return ago < 3600 ? `${Math.round(ago / 60)}m ago` : ago < 86400 ? `${Math.round(ago / 3600)}h ago` : `${Math.round(ago / 86400)}d ago`;
-}
-
 const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
-const usdK = (n: number | null) => (n === null ? "" : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}k`);
-const mult = (x: number | null) => (x === null ? "–" : `${x.toFixed(x >= 10 ? 0 : 1)}×`);
 
 function Box({ title, aside, tone, children }: { title: string; aside?: string; tone?: "bad" | "warn"; children: React.ReactNode }) {
   const rule = tone === "bad" ? "border-l-4 border-l-red-500" : tone === "warn" ? "border-l-4 border-l-amber-500" : "";
@@ -120,7 +113,7 @@ const DAY_S = 86_400;
  * Past a day, the launch is history: who holds the supply now decides the risk. So for a coin older than a day the
  * creation-block flags drop one level (and say "at launch"), and the current holder record counts in full.
  */
-function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch | null, list: Caller[], callersPending: boolean, holders: HolderRecordSummary | null) {
+function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch | null, list: Buyer[], callersPending: boolean, holders: HolderRecordSummary | null) {
   const flags: Array<{ level: Level; text: string }> = [];
   const launchedAt = launch?.creation?.block_time ?? null;
   const old = launchedAt !== null && Date.now() / 1000 - launchedAt > DAY_S;
@@ -158,13 +151,14 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
   const crew = launch?.crew ?? [];
   if (crew.length) flags.push({ level: "danger", text: `the wallets that bought at launch are a known crew: ${crew[0].shared.length} of them bought ${crew.length} other launch${crew.length === 1 ? "" : "es"} together before` });
 
-  // Newest first: who is pushing the coin now. On a fresh coin these are also the first callers.
+  // Newest first: who is buying it now. A buyer with a bad record (dumping, bundling, front-running, a D or F) is
+  // there to sell to the next people in, so three in the latest ten is a danger, one or two a caution.
   const lastTen = list.slice(0, 10);
-  const lateBad = lastTen.filter((c) => c.grade === "D" || c.grade === "F").length;
-  const lateGraded = lastTen.filter((c) => c.grade).length;
-  if (lateBad >= 2) flags.push({ level: "danger", text: `${lateBad} of the ${lastTen.length} latest people pushing it have a record of selling on their followers (graded D or F)` });
-  else if (lateBad === 1) flags.push({ level: "careful", text: `1 of the ${lastTen.length} latest people pushing it has a record of selling on their followers (graded D or F)` });
-  else if (lateGraded) flags.push({ level: "ok", text: `${lateGraded} of the latest people pushing it ${lateGraded === 1 ? "has" : "have"} a record, none of them bad` });
+  const lateBad = lastTen.filter((c) => c.verdict === "bad").length;
+  const lateKnown = lastTen.filter((c) => c.verdict !== "unknown").length;
+  if (lateBad >= 3) flags.push({ level: "danger", text: `${lateBad} of the ${lastTen.length} latest buyers have a bad record (dumping, bundling, front-running or a D/F grade)` });
+  else if (lateBad) flags.push({ level: "careful", text: `${lateBad} of the ${lastTen.length} latest buyers ${lateBad === 1 ? "has" : "have"} a bad record (dumping, bundling, front-running or a D/F grade)` });
+  else if (lateKnown) flags.push({ level: "ok", text: `${lateKnown} of the latest buyers ${lateKnown === 1 ? "has" : "have"} a record, none of them bad` });
 
   const danger = flags.filter((f) => f.level === "danger").length;
   const careful = flags.filter((f) => f.level === "careful").length;
@@ -177,7 +171,8 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
 }
 
 export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: boolean }) {
-  const [callers, setCallers] = useState<{ total: number; callers: Caller[]; capped?: boolean; remembered?: number } | null | "error">(null);
+  // EVM coins: the latest-buyers read is Solana's (GeckoTerminal's Solana trades), so the box says so from the start.
+  const [buyers, setBuyers] = useState<Buyers | null | "error">(evm ? "error" : null);
   // The launch-block read is Solana's (slot 0 buyers, Jito tips); an EVM coin's dev card sits in the scan below.
   const [launch, setLaunch] = useState<Launch | null>(evm ? { available: false, reason: "launch block read is Solana-only for now" } : null);
   const [showAll, setShowAll] = useState(false);
@@ -185,21 +180,24 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   const [holders, setHolders] = useState<HolderRecordSummary | null>(null);
   const scoring = useRef(false);
   const [inFlight, setInFlight] = useState<Set<string>>(new Set());
-  useLoading("callers", "who called it (pump.fun callouts)", callers === null);
+  useLoading("buyers", "who bought it (the latest buyers)", buyers === null && !evm);
   useLoading("launch", "the launch block", launch === null);
-  useLoading("grading-callers", "grading the latest callers", inFlight.size > 0);
+  useLoading("grading-buyers", "grading the latest buyers", inFlight.size > 0);
 
-  const loadCallers = useCallback(
-    () =>
-      fetch(`/api/coin/${mint}/callers`)
-        .then((r) => (r.ok ? r.json() : "error"))
-        .then((j) => setCallers(j))
-        .catch(() => setCallers("error")),
-    [mint],
+  // `again` skips the 30 s CDN copy, so a buyer graded in the background shows at once.
+  const loadBuyers = useCallback(
+    (again = 0) =>
+      evm
+        ? Promise.resolve()
+        : fetch(`/api/coin/${mint}/buyers${again ? `?r=${again}` : ""}`)
+            .then((r) => (r.ok ? r.json() : "error"))
+            .then((j) => setBuyers(j))
+            .catch(() => setBuyers("error")),
+    [mint, evm],
   );
 
   useEffect(() => {
-    loadCallers();
+    loadBuyers();
     fetch(`/api/coin/${mint}/holders`)
       .then((r) => r.json())
       .then((j: HolderRecordSummary) => setHolders(j))
@@ -209,7 +207,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
         .then((r) => r.json())
         .then((j: Launch) => setLaunch(j))
         .catch(() => setLaunch({ available: false, reason: "launch check unavailable" }));
-  }, [mint, loadCallers, evm]);
+  }, [mint, loadBuyers, evm]);
 
   // The dev's own record, once the launch check has named them.
   const devWallet = launch?.creation?.fee_payer ?? null;
@@ -222,10 +220,11 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
       .catch(() => setDev({ is_dev: null, wallet: devWallet }));
   }, [devWallet]);
 
-  // Score the latest unscored callers in the background, then refresh: the panel fills in as people use it.
+  // Grade the latest buyers Karma knows nothing about, biggest buys first, then refresh: the panel fills in with use.
+  // A wallet with no callouts is graded on its own buys (on-chain), like any looked-up wallet.
   useEffect(() => {
-    if (scoring.current || !callers || callers === "error") return;
-    const todo = callers.callers.slice(0, 10).filter((c) => !c.scored).slice(0, BACKGROUND_SCORES);
+    if (scoring.current || !buyers || buyers === "error") return;
+    const todo = buyers.buyers.slice(0, 10).filter((c) => c.unchecked && !c.grade).sort((a, b) => b.bought_sol - a.bought_sol).slice(0, BACKGROUND_SCORES);
     scoring.current = true;
     if (!todo.length) return;
     (async () => {
@@ -243,25 +242,24 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
           const r = await fetch(`/api/callouts/${c.wallet}`, { method: "POST" }).then((x) => x.json(), () => null);
           if (!r || r.done || r.status === "fresh" || r.status === "error" || r.status === "gated") break;
         }
-        await loadCallers();
+        await loadBuyers(Date.now());
       }
       setInFlight(new Set());
     })();
-  }, [callers, loadCallers]);
+  }, [buyers, loadBuyers]);
 
-  const list = callers && callers !== "error" ? callers.callers : [];
-  const graded = list.filter((c) => c.grade);
-  const bad = graded.filter((c) => c.grade === "D" || c.grade === "F");
+  const list = buyers && buyers !== "error" ? buyers.buyers : [];
+  const known = list.filter((c) => c.verdict !== "unknown");
+  const bad = list.filter((c) => c.verdict === "bad");
   const lastTen = list.slice(0, 10);
-  const earlyBad = lastTen.filter((c) => c.grade === "D" || c.grade === "F");
-  const shown = showAll ? list : list.slice(0, 8);
+  const lateBad = lastTen.filter((c) => c.verdict === "bad");
+  const shown = showAll ? list : list.slice(0, 10);
 
   const sc = launch?.available ? launch.score : undefined;
-  const launchedAt = launch?.creation?.block_time ?? null;
   const launchTone = sc ? (sc.points >= 50 ? "bad" : sc.points >= 25 ? "warn" : undefined) : undefined;
 
   const devPending = !!devWallet && dev === null;
-  const v = verdictOf(dev, devPending || (launch === null), launch, list, callers === null, holders);
+  const v = verdictOf(dev, devPending || (launch === null), launch, list, buyers === null, holders);
   const vs = VERDICT_STYLE[v.level];
   // Once the read is finished, log it (the server keeps it only if it changed) and show how the verdict moved.
   const [history, setHistory] = useState<VerdictEntry[]>([]);
@@ -291,7 +289,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-sm text-zinc-500">{v.pending ? "reading the dev, the launch block and the callers…" : "no dev record, launch check or graded callers for this coin."}</p>
+          <p className="mt-1 text-sm text-zinc-500">{v.pending ? "reading the dev, the launch block and the latest buyers…" : "no dev record, launch check or graded callers for this coin."}</p>
         )}
         {v.pending && v.flags.length ? <p className="mt-1 text-[11px] text-zinc-500">still reading…</p> : null}
         <VerdictTrail history={history} />
@@ -300,61 +298,60 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
         </p>
       </div>
       <Box
-        title="WHO CALLED IT"
-        tone={earlyBad.length ? "bad" : bad.length ? "warn" : undefined}
-        aside={callers && callers !== "error" ? `${list.length} CALLER${list.length === 1 ? "" : "S"} · ${graded.length} GRADED` : undefined}
+        title="WHO BOUGHT IT"
+        tone={lateBad.length >= 3 ? "bad" : bad.length ? "warn" : undefined}
+        aside={buyers && buyers !== "error" ? `LATEST ${list.length} · ${known.length} ON RECORD` : undefined}
       >
-        {callers === null ? (
-          <p className="text-xs text-zinc-500">reading pump.fun callouts…</p>
-        ) : callers === "error" ? (
-          <p className="text-xs text-zinc-500">pump.fun callouts didn&apos;t load. Refresh to retry.</p>
+        {buyers === null ? (
+          <p className="text-xs text-zinc-500">reading the latest trades…</p>
+        ) : buyers === "error" ? (
+          <p className="text-xs text-zinc-500">{evm ? "The latest buyers are read on Solana coins for now." : "The coin's trades didn't load. Refresh to retry."}</p>
         ) : !list.length ? (
-          <p className="text-sm text-zinc-400">Nobody has called this coin on pump.fun.</p>
+          <p className="text-sm text-zinc-400">Nobody has bought this coin in the last day{buyers.bots ? ` except ${buyers.bots} bot${buyers.bots === 1 ? "" : "s"}` : ""}.</p>
         ) : (
           <>
-            {earlyBad.length ? (
-              <p className="mb-2 text-sm text-red-300">
-                {earlyBad.length} of the latest {lastTen.length} callers grade D or F: they have a record of dumping on the people who follow them.
+            {lateBad.length ? (
+              <p className={`mb-2 text-sm ${lateBad.length >= 3 ? "text-red-300" : "text-amber-300"}`}>
+                {lateBad.length} of the latest {lastTen.length} buyers {lateBad.length === 1 ? "has" : "have"} a bad record: they tend to sell to whoever buys after them.
               </p>
-            ) : graded.length ? (
-              <p className="mb-2 text-sm text-zinc-300">
-                {bad.length ? `${bad.length} graded caller${bad.length === 1 ? "" : "s"} below C, none among the latest ten.` : "No D or F caller among the ones we've graded."}
-              </p>
-            ) : null}
+            ) : known.length ? (
+              <p className="mb-2 text-sm text-zinc-300">{known.length} of these buyers {known.length === 1 ? "is" : "are"} on record, none with a bad one.</p>
+            ) : (
+              <p className="mb-2 text-sm text-zinc-400">None of the latest buyers is on Karma&apos;s record yet.</p>
+            )}
             <ul className={`divide-y divide-white/10 ${showAll && list.length > 12 ? "max-h-[32rem] overflow-y-auto pr-1" : ""}`}>
-              {shown.map((c, i) => (
-                <li key={c.wallet} className="flex items-baseline gap-3 py-1.5 text-xs">
-                  <span className="w-5 shrink-0 tnum text-zinc-600">{i + 1}</span>
-                  <span className={`silk w-7 shrink-0 text-center text-sm font-bold ${c.grade ? GRADE_TONE[c.grade] ?? "text-zinc-300" : "text-zinc-600"}`}>
-                    {c.grade ? <Term k={c.grade}>{c.grade}</Term> : c.scored ? "–" : "·"}
-                  </span>
-                  <Link href={`/w/${c.wallet}`} className="min-w-0 flex-1 truncate text-zinc-200 hover:underline">
-                    {c.handle ? `@${c.handle}` : short(c.wallet)}
-                    <span className="ml-2 text-zinc-500">
-                      {c.grade ? `${c.karma}/100 · ${c.calls} calls` : c.scored ? "too thin to grade" : inFlight.has(c.wallet) ? "scoring…" : "not scored yet"}
+              {shown.map((c) => (
+                <li key={c.wallet} className="py-1.5 text-xs">
+                  <div className="flex items-baseline gap-3">
+                    <span className={`silk w-7 shrink-0 text-center text-sm font-bold ${c.grade ? GRADE_TONE[c.grade] ?? "text-zinc-300" : "text-zinc-600"}`}>
+                      {c.grade ? <Term k={c.grade}>{c.grade}</Term> : "·"}
                     </span>
-                  </Link>
-                  <span className="shrink-0 whitespace-nowrap tnum text-zinc-500">
-                    {when(c.at, launchedAt)} {usdK(c.mcap_usd)}
-                  </span>
-                  <span className="w-28 shrink-0 whitespace-nowrap text-right tnum text-zinc-400">
-                    {mult(c.multiple)} <span className="text-zinc-600">pk {mult(c.max_multiple)}</span>
-                  </span>
-                  {showAll && c.thesis ? <span className="sr-only">{c.thesis}</span> : null}
+                    <Link href={`/w/${c.wallet}`} className="min-w-0 flex-1 truncate text-zinc-200 hover:underline">
+                      {c.handle ? `@${c.handle}` : short(c.wallet)}
+                      <span className="ml-2 text-zinc-500">
+                        {c.grade ? `${c.kind === "apes" ? "trader" : "caller"} · ${c.karma}/100` : inFlight.has(c.wallet) ? "grading…" : c.unchecked ? "not graded yet" : "no grade"}
+                      </span>
+                    </Link>
+                    <span className="shrink-0 whitespace-nowrap tnum text-zinc-500">{ago(c.last_buy)}</span>
+                    <span className="w-24 shrink-0 whitespace-nowrap text-right tnum text-zinc-300">
+                      {c.bought_sol} SOL{c.sold_sol ? <span className="text-zinc-500"> · sold {c.sold_sol}</span> : null}
+                    </span>
+                  </div>
+                  {c.tags.length ? (
+                    <p className={`ml-10 mt-0.5 text-[11px] ${c.verdict === "bad" ? "text-red-400" : c.verdict === "good" ? "text-green-400" : "text-zinc-500"}`}>{c.tags.slice(0, 3).join(" · ")}</p>
+                  ) : null}
                 </li>
               ))}
             </ul>
             {list.length > shown.length ? (
               <button onClick={() => setShowAll(true)} className="mt-1 text-xs text-zinc-500 underline hover:text-zinc-300">
-                scroll the whole callout history ({list.length})
+                show all {list.length}
               </button>
             ) : null}
             <p className="mt-2 text-[11px] text-zinc-600">
-              Newest first. When they called (after launch on a fresh coin, how long ago on an older one) and market cap at the
-              call; now and peak as a multiple of the call price.
-              {callers.capped
-                ? ` pump.fun shows only a coin's top 100 callouts; Karma keeps every one it has seen${callers.remembered ? ` (${callers.remembered} more remembered here)` : ""}, plus the calls of callers it has on file.`
-                : ""}
+              Newest buy first, over the last day; SOL bought and sold in that time. Bots are left out
+              {buyers.bots ? ` (${buyers.bots} wallet${buyers.bots === 1 ? "" : "s"} trading it ${15}+ times)` : ""}. Karma grades a few new buyers each
+              visit, so the list fills in as people look.
             </p>
           </>
         )}
