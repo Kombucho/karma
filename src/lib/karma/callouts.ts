@@ -1,3 +1,4 @@
+import { db } from "./db";
 import { MemoryCache, type KV } from "./cache";
 import { DeadlineError, RateLimiter, HttpError } from "./http";
 import { MINUTE_15, getCandles, gtJson } from "./sources/geckoterminal";
@@ -15,6 +16,7 @@ import { trackPlatforms } from "./platform-memory";
 import { fetchPumpProfile, type PumpIdentity } from "./sources/pump-profile";
 import { creatorCoins } from "./sources/pumpfun";
 import { onchainTrades } from "./sources/onchain-trades";
+import { gmgnKline } from "./sources/gmgn";
 
 /**
  * Callout-first scoring core, shared by the offline sweep (scripts/score-from-callouts.ts) and the live
@@ -67,7 +69,7 @@ export interface PumpCallout {
 // TokenResult plus audit flags: which source produced the trajectory, and the
 // caller-book overlay that distinguishes a dumper from a caller who got rugged too.
 export type Scored = TokenResult & {
-  price_source?: "geckoterminal" | "pumpfun";
+  price_source?: "geckoterminal" | "gmgn" | "pumpfun";
   caller_book?: boolean;      // did we have the wallet's own position for this token
   caller_exited?: boolean;
   caller_pnl_usd?: number | null;
@@ -237,6 +239,23 @@ async function fetchCalloutPage(url: string): Promise<{ callouts?: PumpCallout[]
  * not a caller) from a transient failure (rate-limit/5xx → THROWS, so main() skips it for
  * a re-run instead of silently branding a real caller "not a caller").
  */
+/**
+ * Callouts imported from outside pump.fun's API (wallet_facts `calls:<wallet>`, durable): since the 22 Oct 2026
+ * Cloudflare challenge the callout list only reaches Karma as exports Pedro collects in his own browser session
+ * (first: pumpfun_callouts_2026-10-26.xlsx, 21,106 callouts of 567 wallets; scripts/import-callouts.ts). The call
+ * price is the export's market cap at the call over pump's 1B supply, in SOL at the import day's price.
+ */
+export interface ImportedCalls { v: 1; source: string; collected_at: string; callouts: PumpCallout[] }
+export const IMPORTED_KEY = (wallet: string) => `calls:${wallet}`;
+
+export async function importedCallouts(wallet: string): Promise<ImportedCalls | null> {
+  const c = db();
+  if (!c) return null;
+  const { data } = await c.from("wallet_facts").select("v").eq("key", IMPORTED_KEY(wallet)).maybeSingle().then((r) => r, () => ({ data: null }));
+  const v = data?.v as ImportedCalls | undefined;
+  return v?.v === 1 && Array.isArray(v.callouts) ? v : null;
+}
+
 export async function fetchCallouts(wallet: string, since: number): Promise<PumpCallout[]> {
   // pump.fun's callout API ignores `offset` (returns the same page), so dedupe by mint and
   // stop as soon as a page adds nothing new — otherwise the same calls get multiplied per page.
@@ -247,8 +266,14 @@ export async function fetchCallouts(wallet: string, since: number): Promise<Pump
     try {
       data = await fetchCalloutPage(url);
     } catch (e) {
-      if (offset === 0) throw e;        // first page failed → propagate, don't fake "no calls"
-      break;                             // later page failed → keep what we have
+      if (offset === 0) {
+        // pump.fun refused: the wallet's imported callouts, when an export carried it. Otherwise propagate, never
+        // fake "no calls".
+        const imported = await importedCallouts(wallet).catch(() => null);
+        if (!imported) throw e;
+        data = { callouts: imported.callouts };
+        offset = 500;
+      } else break;                      // later page failed → keep what we have
     }
     const raw = data.callouts ?? [];
     let added = 0;
@@ -551,7 +576,8 @@ export async function evaluateCallout(
       candles = await evmCandles(callout.coinMint, callTime - 900, rangeEnd, cache);
     } else if (meta.pools.length) {
       for (const pool of meta.pools.slice(0, cfg.maxPoolsPerToken)) {
-        candles.push(...(await getCandles(pool.address, callout.coinMint, MINUTE_15, callTime - 900, rangeEnd, cache)));
+        // One retry: GMGN stands behind GeckoTerminal now, so a keyless 429 moves on rather than backing off.
+        candles.push(...(await getCandles(pool.address, callout.coinMint, MINUTE_15, callTime - 900, rangeEnd, cache, 4, "token", 1)));
         r.pools.push(pool.address);
         // One pool already spanning entry → +24h settles the call; the next pool would be a wasted request
         // against GeckoTerminal's ~28/min, the floor on every scan.
@@ -563,6 +589,20 @@ export async function evaluateCallout(
     // Out of time is not "no price": let the live route keep it unsettled so the next look prices it.
     if (e instanceof DeadlineError) throw e;
     // indexer hiccup — fall through to the pump.fun upside-only path
+  }
+
+  // GeckoTerminal couldn't span the day (its keyless limit refuses most calls from shared IPs, measured 26 Oct 2026):
+  // GMGN's 15-minute candles, one call for the 100 buckets from the one before the call to +24h45m (GMGN returns the
+  // newest 100 of a window, so the window is cut to fit). GMGN prices in USD, the grade in SOL: converted at
+  // today's SOL price, which leaves every ratio the grade uses exact.
+  let source: "geckoterminal" | "gmgn" = "geckoterminal";
+  if (!evm && solPrice && !(candles.length && new PriceSeries(candles, coverage).priceAt(callTime + DAY) !== null)) {
+    const start = callTime - (callTime % 900) - 900;
+    const g = await gmgnKline(callout.coinMint, start, start + 99 * 900, "15m", cache).catch(() => []);
+    if (g.length) {
+      candles = g.map((c) => ({ t: c.t, o: c.o / solPrice, h: c.h / solPrice, l: c.l / solPrice, c: c.c / solPrice, v: c.v, res: 900, pool: "gmgn" }));
+      source = "gmgn";
+    }
   }
 
   let gecko24h = false;
@@ -580,12 +620,13 @@ export async function evaluateCallout(
       const peak = series.maxIn(callTime, Math.min(now, callTime + DAY));
       r.peak_price_after_entry = peak;
       r.copy_peak_multiple = peak !== null && entry > 0 ? peak / entry : r.copy_peak_multiple;
-      r.notes.push("24h trajectory from GeckoTerminal");
-      r.price_source = "geckoterminal";
+      r.notes.push(source === "gmgn" ? "24h trajectory from GMGN" : "24h trajectory from GeckoTerminal");
+      r.price_source = source;
       r.status = "scored";
       gecko24h = true;
       // The first hour at minute resolution, for the call timeline. Best effort: a miss never blocks the label.
-      const pool = candles.find((c) => c.t <= callTime + 3600)?.pool ?? r.pools[0];
+      // Not in a bulk re-grade (KARMA_BATCH): it would double the calls, and the grade doesn't use it.
+      const pool = source === "gmgn" || process.env.KARMA_BATCH === "1" ? null : (candles.find((c) => c.t <= callTime + 3600)?.pool ?? r.pools[0]);
       if (pool) r.path_1m = (await firstHourPath(pool, callout.coinMint, callTime, entry, cache).catch(() => null)) ?? undefined;
     }
   }

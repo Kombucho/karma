@@ -12,7 +12,7 @@ import { db } from "./db";
  * Table: wallet_facts (db/schema.sql). Missing table or any DB error turns the durable tier off for the
  * process and the cache behaves exactly like MemoryCache.
  */
-const DURABLE = /^(origin|funder|clfunder|entrytx|hbledger1|delta2|wtrades|launcht):/;
+const DURABLE = /^(origin|funder|clfunder|entrytx|hbledger1|delta2|wtrades|launcht|gkline):/;
 
 /** Reads and writes arriving within BATCH_MS go to the table as one query: a coin scan asks for a few hundred facts
  *  at once (measured 23 Oct 2026: 328 one-row reads, 60-70 in flight, the scan's first 45 s gone before any RPC). */

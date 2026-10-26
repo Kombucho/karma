@@ -50,7 +50,7 @@ export interface CoinCaller {
   calls: number;
 }
 
-interface PumpCoinCallout {
+export interface PumpCoinCallout {
   userId: string;
   createdAt: number;
   marketCap?: number | null;
@@ -83,7 +83,7 @@ const MAX_REMEMBERED = 5000;
  * Merge this look's callouts into the coin's remembered ones (wallet_facts `coincalls:<mint>`), newest numbers winning
  * for a callout seen before. Returns the union. Best effort: a store failure returns just this look.
  */
-async function rememberCallouts(mint: string, fresh: PumpCoinCallout[]): Promise<PumpCoinCallout[]> {
+export async function rememberCallouts(mint: string, fresh: PumpCoinCallout[]): Promise<PumpCoinCallout[]> {
   const c = db();
   if (!c) return fresh;
   try {
