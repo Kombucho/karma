@@ -107,7 +107,7 @@ async function priceRatios(mint: string, times: number[], cache: KV): Promise<Ma
   const read = async (tf: typeof HOUR, from: number, to: number, pages: number) => {
     const byT = new Map<number, { o: number; c: number }>();
     for (const pool of pools) {
-      const cs = await getCandles(pool, mint, tf, from, to, cache, pages, "usd").catch(() => []);
+      const cs = await getCandles(pool, mint, tf, from, to, cache, pages, "usd", 1).catch(() => []);
       for (const c of cs) if (!byT.has(c.t)) byT.set(c.t, { o: c.o, c: c.c });
     }
     return [...byT].sort((a, b) => a[0] - b[0]);
@@ -288,7 +288,7 @@ export function prewarmNow(mint: string, cache: KV): Promise<unknown> {
     dissect(mint, cache),
     coinTimeline(mint, cache),
     gmgnTopHolders(mint, cache).then((rows) =>
-      rows ? walletsCoinTrades(rows.filter((r) => r.addr_type === 0).slice(0, 20).map((r) => r.address), mint, since, cache, Date.now() + 90_000) : null,
+      rows ? walletsCoinTrades(rows.filter((r) => r.addr_type === 0).slice(0, 20).map((r) => r.address), mint, since, cache, Date.now() + 25_000) : null,
     ),
   ]);
 }

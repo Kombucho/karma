@@ -61,7 +61,7 @@ function toTrade(mint: string, t: GtTrade, solUsd: number | null): CoinTrade | n
 
 async function poolTier(pool: string, usd: number): Promise<GtTrade[] | null> {
   const q = usd > 0 ? `?trade_volume_in_usd_greater_than=${usd}` : "";
-  const j = await gtJson<{ data?: GtTrade[] }>(`/networks/solana/pools/${pool}/trades${q}`, { retries: 3, timeoutMs: 12_000 }).catch((e) => { console.warn(`[coin-trades] ${pool.slice(0, 6)} $${usd}+: ${String(e).slice(0, 60)}`); return null; });
+  const j = await gtJson<{ data?: GtTrade[] }>(`/networks/solana/pools/${pool}/trades${q}`, { retries: 1, timeoutMs: 12_000 }).catch((e) => { console.warn(`[coin-trades] ${pool.slice(0, 6)} $${usd}+: ${String(e).slice(0, 60)}`); return null; });
   return j ? (j.data ?? []) : null;
 }
 
