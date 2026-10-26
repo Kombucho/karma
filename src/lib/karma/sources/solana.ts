@@ -163,12 +163,14 @@ export class SolanaRpc {
         fb.benchable = true;
         return fb;
       });
-      // "url|rps|method=rps,url|rps" — each extra free-tier provider adds its own budget to the pool;
-      // method=rps caps a method the provider throttles harder than the rest.
+      // "url|rps|method=rps|recent,url|rps" — each extra free-tier provider adds its own budget to the pool;
+      // method=rps caps a method the provider throttles harder than the rest; "recent" marks a node that keeps only
+      // about a month (Shyft free, measured 26 Oct 2026), kept off history reads so old wallets don't look newborn.
       for (const entry of (SOLANA_RPC_EXTRA_URLS ?? "").split(",").map((e) => e.trim()).filter(Boolean)) {
         const [url, rps, ...caps] = entry.split("|");
         const peer = new SolanaRpc(url, "peer RPC", Number(rps ?? 5), cache);
         for (const cap of caps) {
+          if (cap === "recent") { peer.archival = false; continue; }
           const [method, methodRps] = cap.split("=");
           peer.methodLimiters.set(method, new RateLimiter(1000 / Number(methodRps)));
         }
@@ -209,7 +211,7 @@ export class SolanaRpc {
       // With the primary dead, the archival fallbacks join the pool for history, so a peer's capped method
       // (Alchemy's getSignaturesForAddress) gets mainnet-beta's ~1/s on top instead of queueing alone.
       const extra = HISTORY_METHODS.has(method) && this.isDead() ? this.fallbacks.filter((f) => f.archival) : [];
-      const live = [this, ...this.peers, ...extra].filter((p) => !p.isDead());
+      const live = [this, ...this.peers, ...extra].filter((p) => !p.isDead() && (p.archival || !HISTORY_METHODS.has(method)));
       const best = live.length ? live.reduce((a, b) => (b.limiterFor(method).backlogMs() < a.limiterFor(method).backlogMs() ? b : a)) : this;
       if (best !== this) return best.callDirect<T>(method, params).catch(() => this.withFallbacks<T>(method, params));
     }
