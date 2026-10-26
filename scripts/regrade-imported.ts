@@ -28,7 +28,7 @@ const STATE = ".cache/regrade-imported.json";
 type State = { done: Record<string, { at: string; grade: string | null; karma: number | null; calls: number; priced: number; gmgn: number; error?: string; unpriced?: number; passes?: number; linked?: number; rev?: number }> };
 /** A wallet whose calls couldn't all be priced (GMGN refused mid-wallet) goes round again, up to this many times. */
 const MAX_PASSES = 3;
-const REV = 2;
+const REV = 3;
 const load = (): State => { try { return JSON.parse(readFileSync(STATE, "utf8")) as State; } catch { return { done: {} }; } };
 const save = (s: State) => { mkdirSync(".cache", { recursive: true }); writeFileSync(STATE, JSON.stringify(s, null, 1)); };
 
@@ -56,7 +56,7 @@ async function main() {
   }
   const state = load();
   // rev: the grading revision a wallet was last done with. 2 (26 Oct): linked wallets, and stored exits kept when
-  // trades weren't read. Wallets done before it go round once more.
+  // trades weren't read. 3: grade pending. Wallets done before it go round once more.
   const todo = wallets.filter((w) => !state.done[w] || state.done[w].error || (state.done[w].rev ?? 0) < REV || ((state.done[w].unpriced ?? 0) > 0 && (state.done[w].passes ?? 1) < MAX_PASSES));
   console.log(`${wallets.length} imported wallets, ${todo.length} to grade (re-run the script for wallets left with unpriced calls)`);
   const solPrice = await fetchSolPrice();
