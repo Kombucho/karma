@@ -135,7 +135,7 @@ export default function MethodologyPage() {
         <Sin
           tag="SOLD INTO YOU"
           weight="honesty — weighted heaviest, and it floors the letter on its own"
-          body={`callers buy a minute or two before they post. we read their own trades: if half their bag is gone within 30 minutes of the call, at a profit, the people buying the call were their exit. ${pc(TRUST_V5.sold.p)} of calls look like that. it is the most consistent thing a caller does: the ones who do it keep doing it.`}
+          body={`callers buy a minute or two before they post. we read their own trades: if half their bag is gone within 30 minutes of the call, at a profit, the people buying the call were their exit. a second wallet doesn't hide it: a wallet the caller sent SOL to, or gave its first SOL, that bought before the call and sold into it counts as the caller selling. ${pc(TRUST_V5.sold.p)} of calls look like that. it is the most consistent thing a caller does: the ones who do it keep doing it.`}
         />
         <Sin
           tag="YOUR MONEY"
@@ -193,9 +193,11 @@ export default function MethodologyPage() {
         <Sin tint="amber" tag="TRADERS" weight="NO PUBLIC CALLS · THEIR BUYS ARE THE CALLS"
           body="a wallet with no callouts is graded on its own buys, priced the same way. on apps like Fomo every buy is pushed to followers who copy it, so a buy really is a call: those are tagged Fomo calls, read from Fomo's gas relayer on-chain. undoxxed wallets stay undoxxed." />
         <Sin tint="red" tag="MEMORY" weight="SEPARATE FROM THE GRADE · EVERY ROW LINKS TO THE CHAIN"
-          body="every launch block, every caller's calls and every coin opened is written down per wallet. a crew is wallets that bought 3+ launches' creation blocks together and cashed out in seconds. a side wallet is named only past a hard bar: 10+ of one caller's calls over 2+ weeks, bots filtered, proven when there's a direct transfer between the two." />
+          body="every launch block, every caller's calls and every coin opened is written down per wallet. a crew is wallets that bought 3+ launches' creation blocks together and cashed out in seconds. a side wallet is named only past a hard bar: 10+ of one caller's calls over 2+ weeks, bots filtered, proven when there's a direct transfer between the two. a side wallet found by pattern alone is shown on the wallet page and doesn't move the grade; the grade counts linked wallets, the ones a transfer from the caller proves." />
         <Sin tint="green" tag="COINS" weight="WHO HOLDS IT NOW BEATS WHO BOUGHT AT LAUNCH"
           body="past day one, the risk is who sits on the supply today. every top holder is checked against everything above, the book is summed into a share held by bad records, clean ones and unknowns, top holders' last-24h selling is read from the trades, and an hourly snapshot shows who's arriving and who's leaving." />
+        <Sin tint="green" tag="DATA" weight="WHERE IT COMES FROM"
+          body="the solana chain itself for trades, funders and holders. GeckoTerminal, DexScreener and GMGN for prices and candles. pump.fun for callouts and launches. GMGN also labels the wallets in a coin's holder list (bundler, insider, sniper, smart money, KOL, fresh wallet, whale, bot): Karma keeps every label it reads, per wallet and coin, so a wallet labelled a bundler on one coin is shown as one on the next." />
       </div>
 
       {/* Single closing line to /audit. */}

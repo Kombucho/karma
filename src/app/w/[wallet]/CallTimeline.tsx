@@ -88,12 +88,15 @@ function verdict(t: Row): { head: string; tone: string; sub: string } {
     : t.copy_return_24h != null ? `Followers a day later: ${signed(t.copy_return_24h)}` : "";
   if (t.status !== "scored") return { head: "Still open", tone: CARD.dim, sub: "Settles 24h after the call" };
   const died = t.max_drop_from_peak_24h != null && t.max_drop_from_peak_24h <= -0.8;
+  if (!ex && t.linked_exit?.half_out_s != null) return { head: `Sold into you ${dur(t.linked_exit.half_out_s)}, from a linked wallet`, tone: TONE_FILL.dump, sub: day };
   if (!ex) {
     const word = t.label === "DUMP" ? "Sold into you" : died ? "Died" : quiet(t) ? "Went quiet" : t.label === "WIN" ? "Hit 2×" : t.label === "LOSS" ? "Lost" : "Held";
     return { head: `${word} · read from their position`, tone: t.label === "DUMP" ? TONE_FILL.dump : CARD.muted, sub: day };
   }
   const at = ex.half_out_s;
   const px = ex.sell_vs_buy != null ? `, ${times(ex.sell_vs_buy)}` : "";
+  const lx = t.linked_exit;
+  if (ex.act !== "sold_into" && lx?.half_out_s != null) return { head: `Sold into you ${dur(lx.half_out_s)}, from a linked wallet`, tone: TONE_FILL.dump, sub: day };
   if (ex.act === "sold_into" && at != null) return { head: `Sold into you ${dur(at)}${px}`, tone: TONE_FILL.dump, sub: day };
   if (ex.act === "out_first" && at != null) return { head: `Out ${dur(at)}, no window for you`, tone: TONE_FILL.rug, sub: day };
   if (ex.act === "took_profit" && at != null) return { head: `Took profit ${dur(at)}${px}`, tone: CARD.ink, sub: day };
@@ -311,6 +314,20 @@ function Detail({ t }: { t: Row }) {
         {stat("Your best exit", t.copy_peak_multiple != null ? times(t.copy_peak_multiple) : "–")}
         {stat("10 min before the call", pre !== null ? (pre < 0.8 ? `already ran ${times(1 / pre)}` : pre > 1.25 ? `was ${times(pre)} higher` : "about the same") : "–")}
       </div>
+      {t.linked_exit ? (
+        <p className="mt-3 text-[12px] leading-snug" style={{ color: CARD.body }}>
+          A <a href="/glossary#linked-wallet" className="underline">linked wallet</a>,{" "}
+          <a href={`/w/${t.linked_exit.wallet}`} className="underline">{t.linked_exit.wallet.slice(0, 4)}…{t.linked_exit.wallet.slice(-4)}</a>, bought{" "}
+          {t.linked_exit.first_buy_s != null ? dur(t.linked_exit.first_buy_s).replace(" before", " before the call") : "before the call"} and sold half of it{t.linked_exit.half_out_s != null ? ` at ${dur(t.linked_exit.half_out_s)}` : ""}
+          {t.linked_exit.sell_vs_buy != null ? ` at ${times(t.linked_exit.sell_vs_buy)} its buy` : ""}. This caller{" "}
+          {t.linked_exit.how === "sent" && t.linked_exit.sent_tx ? (
+            <>sent it {t.linked_exit.sent_sol} SOL (<a href={`https://solscan.io/tx/${t.linked_exit.sent_tx}`} target="_blank" rel="noreferrer" className="underline">the transfer</a>)</>
+          ) : (
+            "gave it its first SOL"
+          )}
+          , so the sale counts as theirs.
+        </p>
+      ) : null}
     </aside>
   );
 }

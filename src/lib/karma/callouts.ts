@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { MemoryCache, type KV } from "./cache";
-import { DeadlineError, RateLimiter, HttpError } from "./http";
+import { DeadlineError, RateLimiter, HttpError, withBudget } from "./http";
 import { MINUTE_15, getCandles, gtJson } from "./sources/geckoterminal";
 import { getTokenMeta } from "./sources/dexscreener";
 import { PriceSeries } from "./engine/prices";
@@ -17,6 +17,7 @@ import { fetchPumpProfile, type PumpIdentity } from "./sources/pump-profile";
 import { creatorCoins } from "./sources/pumpfun";
 import { onchainTrades } from "./sources/onchain-trades";
 import { gmgnKline } from "./sources/gmgn";
+import { linkedFor, type LinkedWallet } from "./linked-wallets";
 
 /**
  * Callout-first scoring core, shared by the offline sweep (scripts/score-from-callouts.ts) and the live
@@ -77,8 +78,26 @@ export type Scored = TokenResult & {
   held_through_rug?: boolean; // rugged AND the caller ate it too (victim, not perpetrator)
   venue?: "fomo" | "other";   // apes only: the app that placed the buy (by fee payer)
   caller_exit?: CallerExit;   // what the caller did with their own bag around the call (engine/exit.ts)
+  linked_exit?: LinkedExit;   // a wallet the caller paid that bought before the call and sold into it (linked-wallets.ts)
   path_1m?: Array<number | null>; // first hour, minute by minute, vs the call price (engine/first-hour.ts)
 };
+
+/** A linked wallet's exit that counts as the caller's: bought before the call, sold into its buyers at a profit. */
+export type LinkedExit = CallerExit & { wallet: string; how: LinkedWallet["how"]; sent_sol: number; sent_tx: string | null };
+/** One linked wallet with its trades on the call's coin. Undefined list = not read this time (keep what was found). */
+type LinkedView = LinkedWallet & { trades: WalletTrade[] };
+/** A linked wallet's buy counts only if it came before the call (a minute of skew for post and trade racing). */
+const LINKED_BUY_BEFORE_S = 60;
+
+function linkedExitOf(r: Scored, linked: LinkedView[]): LinkedExit | undefined {
+  for (const l of linked) {
+    if (!r.entry_time || !l.trades.length) continue;
+    const ex = callerExit(l.trades, r.entry_time, r);
+    if (dumpedOnYou(ex.act) && ex.first_buy_s !== null && ex.first_buy_s <= LINKED_BUY_BEFORE_S)
+      return { ...ex, wallet: l.wallet, how: l.how, sent_sol: Math.round(l.sol * 100) / 100, sent_tx: l.tx };
+  }
+  return undefined;
+}
 
 // One position (caller book) from pump.fun's own portfolio API — no Helius needed.
 export interface PumpPosition {
@@ -136,15 +155,26 @@ export async function fetchSolPrice(): Promise<number | null> {
  * alongside followers (RUG, victim). Clean profit-taking on a coin that survived is
  * never penalised. Falls back to price-only labelFor when we have no position.
  */
-function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof SCORING, trades?: WalletTrade[]): void {
-  // The caller's own exit, timed against the call: the integrity read whenever their trades show the coin.
-  const exit = trades && r.entry_time ? callerExit(trades, r.entry_time, r) : undefined;
-  if (exit && exit.act !== "no_position") r.caller_exit = exit;
-  else delete r.caller_exit;
+function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof SCORING, trades?: WalletTrade[], linked?: LinkedView[]): void {
+  // The caller's own exit, timed against the call: the integrity read whenever their trades show the coin. Trades
+  // not read this time (out of reach, or the walk ran out of time) keep the exit read before: on 26 Oct a re-grade
+  // that reached 189 trades erased 16 timed "sold into you" calls and lifted a C to an A.
+  if (trades && r.entry_time) {
+    const exit = callerExit(trades, r.entry_time, r);
+    if (exit.act !== "no_position") r.caller_exit = exit;
+    else delete r.caller_exit;
+  }
+  // A wallet the caller paid selling into the call is the caller selling into it (unread this time: keep the last read).
+  if (linked) {
+    const lx = linkedExitOf(r, linked);
+    if (lx) r.linked_exit = lx;
+    else if (r.linked_exit && linked.some((l) => l.wallet === r.linked_exit!.wallet)) delete r.linked_exit;
+  }
+  const timed = r.caller_exit && dumpedOnYou(r.caller_exit.act) ? r.caller_exit : r.linked_exit ?? r.caller_exit;
   if (!pos) {
     r.label = labelFor(r, cfg);
     r.caller_book = false;
-    if (r.caller_exit) timedLabel(r, r.caller_exit, cfg);
+    if (timed) timedLabel(r, timed, cfg);
     return;
   }
 
@@ -165,7 +195,7 @@ function labelWithCaller(r: Scored, pos: PumpPosition | undefined, cfg: typeof S
   if (ret >= cfg.win.minCopyReturn24h) { r.label = "WIN"; return; }
 
   // 2. Timed: the caller's trades say when and at what price they got out (engine/exit.ts).
-  if (r.caller_exit) { timedLabel(r, r.caller_exit, cfg); return; }
+  if (timed) { timedLabel(r, timed, cfg); return; }
 
   //    Untimed fallback: the caller cashed out into a ≥50% fall → DUMP. Caller won, follower lost.
   if ((collapsed || midCollapse) && exitedProfit) { r.label = "DUMP"; return; }
@@ -547,6 +577,7 @@ export async function evaluateCallout(
   cache: KV,
   now: number,
   trades?: WalletTrade[],
+  linked?: LinkedView[],
 ): Promise<Scored> {
   const cfg = SCORING;
   const callTime = Math.floor(callout.createdAt / 1000);
@@ -577,7 +608,8 @@ export async function evaluateCallout(
     } else if (meta.pools.length) {
       for (const pool of meta.pools.slice(0, cfg.maxPoolsPerToken)) {
         // One retry: GMGN stands behind GeckoTerminal now, so a keyless 429 moves on rather than backing off.
-        candles.push(...(await getCandles(pool.address, callout.coinMint, MINUTE_15, callTime - 900, rangeEnd, cache, 4, "token", 1)));
+        // A bulk re-grade from one IP gets nothing but 429s from the keyless tier: no retry there (GT_RETRIES).
+        candles.push(...(await getCandles(pool.address, callout.coinMint, MINUTE_15, callTime - 900, rangeEnd, cache, 4, "token", Number(process.env.GT_RETRIES ?? 1))));
         r.pools.push(pool.address);
         // One pool already spanning entry → +24h settles the call; the next pool would be a wasted request
         // against GeckoTerminal's ~28/min, the floor on every scan.
@@ -635,7 +667,7 @@ export async function evaluateCallout(
   overlayCallerBook(r, pos, solPrice);
 
   if (gecko24h) {
-    labelWithCaller(r, pos, cfg, trades);
+    labelWithCaller(r, pos, cfg, trades, linked);
     if (r.held_through_rug) r.notes.push("caller held/lost through the rug — victim, not dumper");
     return r;
   }
@@ -748,7 +780,12 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
     // The caller's trades time each exit against its call. Best effort: without them the untimed rule labels.
     const trades = apes
       ? apes.trades
-      : await fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES, opts.cache).catch(() => null);
+      : await (process.env.KARMA_BATCH === "1"
+          // A bulk re-grade has no round budget, and a busy wallet's 90 days took up to 7 minutes to walk (26 Oct):
+          // the walk gets its own (the trade log is durable, so the next look carries on from where it stopped).
+          ? withBudget(Number(process.env.KARMA_TRADES_MS ?? 90_000), () => fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES, opts.cache)).then((r) => r.value)
+          : fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES, opts.cache)
+        ).catch(() => null);
     const byMint = trades ? tradesByMint(trades) : null;
     // A call older than the oldest trade we reached can't be timed: unknown, never "didn't buy".
     const reach = trades ? trades.reach : Infinity;
@@ -756,6 +793,18 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
       byMint && c.createdAt / 1000 - 3600 >= reach ? byMint.get(c.coinMint) ?? [] : byMint?.get(c.coinMint);
     log(`  caller trades ${trades ? trades.length : "unavailable"}`);
     const solPrice = opts.solPrice !== undefined ? opts.solPrice : await fetchSolPrice();
+    // Wallets the caller paid, and what they did on the called coins: a sale from one counts as the caller's.
+    const solCalls = callouts.filter((c) => !isEvm(c.coinMint)).map((c) => ({ mint: c.coinMint, at: Math.floor(c.createdAt / 1000) }));
+    const link = process.env.KARMA_LINKED === "0" || !solCalls.length
+      ? null
+      : await linkedFor(wallet, since - DAY, solCalls, opts.cache, Number(process.env.KARMA_LINKED_MS ?? (process.env.KARMA_BATCH === "1" ? 60_000 : 15_000)), solPrice).catch(() => null);
+    if (link) log(`  linked wallets ${link.linked.length}${link.linked.length ? ` (${link.linked.map((l) => `${l.wallet.slice(0, 4)} ${l.how}${l.sol ? ` ${l.sol.toFixed(1)} SOL` : ""}`).join(", ")})` : ""}`);
+    const linkedFor_ = (c: PumpCallout): LinkedView[] | undefined => {
+      if (!link) return undefined;
+      const read = link.linked.filter((l) => link.trades.get(l.wallet)?.has(c.coinMint));
+      if (read.length < link.linked.length && !read.length) return undefined;
+      return read.map((l) => ({ ...l, trades: link.trades.get(l.wallet)!.get(c.coinMint)! }));
+    };
     let pathsFilled = 0;
     for (const [i, c] of callouts.entries()) {
       // A settled call's 24h window never changes: reuse its prices, refresh only the caller's position.
@@ -768,16 +817,17 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
           const entry = r.market_price_at_entry ?? r.entry_price ?? 0;
           r.path_1m = (await firstHourPath(r.pools[0], r.mint, r.entry_time, entry, opts.cache).catch(() => null)) ?? undefined;
         }
-        if (r.price_source === "geckoterminal") {
+        // GMGN-priced calls carry the same 24h read (evaluateCallout labels them fresh), so they're re-labelled too.
+        if (r.price_source === "geckoterminal" || r.price_source === "gmgn") {
           overlayCallerBook(r, positions.get(c.coinMint), solPrice);
           r.held_through_rug = undefined;
-          labelWithCaller(r, positions.get(c.coinMint), SCORING, tradesFor(c));
+          labelWithCaller(r, positions.get(c.coinMint), SCORING, tradesFor(c), linkedFor_(c));
         }
         tokens.push(r);
         continue;
       }
       try {
-        const res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, opts.cache, now, tradesFor(c));
+        const res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, opts.cache, now, tradesFor(c), linkedFor_(c));
         log(`  [${String(i + 1).padStart(2)}/${callouts.length}] ${(res.symbol ?? res.mint.slice(0, 6)).padEnd(10)} ${res.status === "scored" ? res.label : res.status}`);
         tokens.push(res);
       } catch (e) {
@@ -836,6 +886,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
       dumped_before_rug: tokens.filter((t) => t.label === "DUMP").length,
       held_through_rug: tokens.filter((t) => t.held_through_rug).length,
       exit_timed: tokens.filter((t) => t.caller_exit).length,
+      linked_dumps: tokens.filter((t) => t.linked_exit).length,
     },
     score: tokens.length ? score : { ...score, verdict: "No public pump.fun callouts and no pump.fun buys to grade." },
     tokens,
@@ -847,11 +898,28 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
  * The trust model on top of a report, in place. Below the call floor there is nothing honest to grade,
  * so the report carries no trust block. The pre-v3 score is kept once under score.legacy_v2 (audit trail).
  */
-type TrustTok = { mint: string; status: string; entry_time?: number | null; label?: string | null; dumped?: boolean; rugged?: boolean; max_drop_from_peak_24h?: number | null; copy_peak_multiple?: number | null; copy_return_24h?: number | null };
+type TrustTok = { notes?: string[]; price_source?: string; mint: string; status: string; entry_time?: number | null; label?: string | null; dumped?: boolean; rugged?: boolean; max_drop_from_peak_24h?: number | null; copy_peak_multiple?: number | null; copy_return_24h?: number | null };
+
+/** Settled calls without a real 24h read past this share: no letter yet. Unread calls (UNPRICED_NOTE) and calls scored
+ *  on pump.fun's lifetime numbers (upside only: a 2x peak is a WIN, a loss is never seen) both count. Candles fail
+ *  mostly on small coins that died, so a letter from the rest flatters: on 26 Oct, with GMGN off and GeckoTerminal
+ *  refusing, a C caller (44) graded from scratch read A 78 to S 100, 15 of its 20 graded calls upside-only. */
+export const PENDING_UNPRICED_SHARE = 0.25;
 
 export function applyTrust<T extends object>(report: T): T {
-  const d = report as unknown as { computed_at: number; config_version: string; tokens: TrustTok[]; score?: Record<string, unknown>; trust?: unknown };
-  const t = scoredTrust(d.tokens ?? []);
+  const d = report as unknown as { computed_at: number; config_version: string; tokens: TrustTok[]; score?: Record<string, unknown>; trust?: unknown; pending?: { unpriced: number; settled: number } };
+  const toks = d.tokens ?? [];
+  const unpriced = toks.filter((x) => x.status !== "scored" && (x.notes ?? []).includes(UNPRICED_NOTE) && (x.entry_time ?? Infinity) <= d.computed_at - 86400).length;
+  const upsideOnly = toks.filter((x) => x.status === "scored" && x.price_source === "pumpfun").length;
+  const settled = toks.filter((x) => x.status === "scored").length + unpriced;
+  delete d.pending;
+  const t = scoredTrust(toks);
+  // Only a good letter is held back: the missing reads can only flatter, so a D or F stands (if anything it's generous).
+  if (t && unpriced + upsideOnly > settled * PENDING_UNPRICED_SHARE && !["D", "F"].includes(t.grade)) {
+    delete d.trust;
+    d.pending = { unpriced: unpriced + upsideOnly, settled };
+    return report;
+  }
   if (!t) {
     delete d.trust;
     return report;

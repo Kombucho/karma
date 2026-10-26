@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { KV } from "../cache";
 import { db } from "../db";
+import { rememberLabels } from "../wallet-labels";
 
 /**
  * GMGN's OpenAPI (openapi.gmgn.ai, key from gmgn.ai/ai): tagged holders, wallet ages, named first funders, P&L per
@@ -325,6 +326,8 @@ export async function gmgnCoinRead(mint: string, cache: KV, top: GmgnHolderRow[]
     origins: originsOf([...holders, ...smart]),
   };
   await cache.set(key, read, 300);
+  // Every label read is kept per wallet and coin, so the next coin they turn up in can say so (wallet-labels.ts).
+  await rememberLabels(mint, [...holders, ...smart]).catch(() => undefined);
   return read;
 }
 

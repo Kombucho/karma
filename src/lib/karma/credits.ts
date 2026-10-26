@@ -130,7 +130,7 @@ async function rows<T>(keys: string[]): Promise<Map<string, T>> {
 
 /** The sender and size of one transfer into the treasury, read off the chain once and kept (`xfer:<sig>`). */
 async function readTransfer(sig: string): Promise<Transfer | null> {
-  const tx = await serverRpc.call<ParsedTx | null>("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }]).catch(() => null);
+  const tx = await serverRpc.call<ParsedTx | null>("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }]).catch(() => null);
   if (!tx?.meta) return null; // not visible yet: try on the next claim
   const sums = (xs: TokenBal[] | undefined) => {
     const m = new Map<string, number>();

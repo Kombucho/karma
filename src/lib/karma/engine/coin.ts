@@ -1,4 +1,5 @@
 import { graduatedPhrase, launchPattern } from "./rules";
+import { storedDeployer } from "../sources/launch-check";
 import type { KV } from "../cache";
 import type { GmgnCoinRead } from "../sources/gmgn";
 import { lowPriority } from "../http";
@@ -1097,7 +1098,8 @@ export async function scanCoin(
   // the holder book (+ bundles), the dev, the connected-wallet clusters, and the crowd sample. They
   // also share each wallet's signature page and first transaction (sources/wallet-history.ts), so a
   // wallet two lenses care about costs its calls once. Wall time ≈ total calls ÷ the RPC's rate.
-  const creator = scan.creator;
+  // The dev profile follows whoever launched it and bought, when pump.fun named someone else as creator.
+  const creator = (await storedDeployer(mint, scan.creator).catch(() => null)) ?? scan.creator;
   const kolInTop = candidates.some((h) => registry.has(h.owner));
 
   // The entry lens: when and how the top holders got in (the CEX-laundered insider cohort shares no

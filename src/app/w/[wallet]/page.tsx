@@ -92,8 +92,10 @@ export default async function CardPage({
   // with a wide band — so the only wallets without a grade are ones with essentially no
   // public record at all. Say which of the two it is, never guess. ──
   if (!report.trust) {
-    const reason =
-      (report.scan?.callouts ?? 0) === 0
+    const pending = (report as { pending?: { unpriced: number; settled: number } }).pending;
+    const reason = pending
+      ? `Prices for ${pending.unpriced} of ${pending.settled} settled calls haven't loaded yet. The ones missing are mostly coins that died, so a letter from the rest would look better than this caller is. The next look fills them in.`
+      : (report.scan?.callouts ?? 0) === 0
         ? "No public pump.fun calls, and no pump.fun buys to grade in its place."
         : apes
           ? `No public calls, so we grade their buys: only ${scored.length} settled so far. Too thin to read, so we don't pretend.`
@@ -106,7 +108,7 @@ export default async function CardPage({
               ?
             </span>
             <div>
-              <p className="text-2xl font-bold text-zinc-300">TOO THIN TO CALL</p>
+              <p className="text-2xl font-bold text-zinc-300">{pending ? "GRADE PENDING" : "TOO THIN TO CALL"}</p>
               <p className="text-sm text-zinc-500">{reason}</p>
             </div>
           </div>

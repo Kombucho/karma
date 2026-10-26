@@ -137,6 +137,10 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
     flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}the launch shows signs of insiders buying with the dev${detail ? ` (${detail})` : ""}` });
   }
   else if (sc) flags.push({ level: "ok", text: "clean launch: nobody but the dev bought in the first instant" });
+  // A dev who sells the whole first buy within two minutes launched it to flip, not to build: their bag is gone, so
+  // it's conduct, not supply still hanging over you.
+  const devOut = launch?.slot_buyers?.find((b) => b.is_dev && b.exited_in_s !== null);
+  if (devOut && devOut.pct >= 1 && !old) flags.push({ level: "careful", text: `the dev sold their whole ${devOut.pct.toFixed(1)}% first buy within ${devOut.exited_in_s}s of launch` });
 
   // Who holds it now, from the coin's last holder scan (Karma's memory on each top holder).
   if (holders?.available && holders.bad_pct !== undefined) {

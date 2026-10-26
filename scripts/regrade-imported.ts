@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { db } from "../src/lib/karma/db";
 import { FactCache } from "../src/lib/karma/fact-cache";
 import { getLatestWalletReport, identityFor } from "../src/lib/karma/data";
-import { fetchSolPrice, scoreCallouts, type Scored } from "../src/lib/karma/callouts";
+import { UNPRICED_NOTE, fetchSolPrice, scoreCallouts, type Scored } from "../src/lib/karma/callouts";
 import { putStoredCallerReport } from "../src/lib/karma/caller-store";
 import type { PumpIdentity } from "../src/lib/karma/sources/pump-profile";
 
@@ -25,7 +25,10 @@ for (const f of [".env.local", ".env"]) {
 }
 
 const STATE = ".cache/regrade-imported.json";
-type State = { done: Record<string, { at: string; grade: string | null; karma: number | null; calls: number; priced: number; gmgn: number; error?: string }> };
+type State = { done: Record<string, { at: string; grade: string | null; karma: number | null; calls: number; priced: number; gmgn: number; error?: string; unpriced?: number; passes?: number; linked?: number; rev?: number }> };
+/** A wallet whose calls couldn't all be priced (GMGN refused mid-wallet) goes round again, up to this many times. */
+const MAX_PASSES = 3;
+const REV = 2;
 const load = (): State => { try { return JSON.parse(readFileSync(STATE, "utf8")) as State; } catch { return { done: {} }; } };
 const save = (s: State) => { mkdirSync(".cache", { recursive: true }); writeFileSync(STATE, JSON.stringify(s, null, 1)); };
 
@@ -52,8 +55,10 @@ async function main() {
     if (!data || data.length < 1000) break;
   }
   const state = load();
-  const todo = wallets.filter((w) => !state.done[w] || state.done[w].error);
-  console.log(`${wallets.length} imported wallets, ${todo.length} to grade`);
+  // rev: the grading revision a wallet was last done with. 2 (26 Oct): linked wallets, and stored exits kept when
+  // trades weren't read. Wallets done before it go round once more.
+  const todo = wallets.filter((w) => !state.done[w] || state.done[w].error || (state.done[w].rev ?? 0) < REV || ((state.done[w].unpriced ?? 0) > 0 && (state.done[w].passes ?? 1) < MAX_PASSES));
+  console.log(`${wallets.length} imported wallets, ${todo.length} to grade (re-run the script for wallets left with unpriced calls)`);
   const solPrice = await fetchSolPrice();
   const t0 = Date.now();
 
@@ -72,13 +77,15 @@ async function main() {
         partial: true,
         reuseSettled: true,
         callsOnly: true,
+        log: process.env.VERBOSE ? (l) => console.log(`   ${((Date.now() - started) / 1000).toFixed(0)}s ${l}`) : undefined,
       });
       await putStoredCallerReport(report);
       const priced = report.tokens.filter((t) => (t as Scored).status === "scored").length;
       const gmgn = report.tokens.filter((t) => (t as Scored).price_source === "gmgn").length;
-      state.done[wallet] = { at: new Date().toISOString(), grade: report.trust?.grade ?? null, karma: report.trust?.karma ?? null, calls: report.tokens.length, priced, gmgn };
+      const unpriced = report.tokens.filter((t) => t.notes.includes(UNPRICED_NOTE)).length;
+      state.done[wallet] = { at: new Date().toISOString(), grade: report.trust?.grade ?? null, karma: report.trust?.karma ?? null, calls: report.tokens.length, priced, gmgn, unpriced, passes: (state.done[wallet]?.passes ?? 0) + 1, linked: report.tokens.filter((t) => (t as Scored).linked_exit).length, rev: REV };
       const left = (todo.length - i - 1) * ((Date.now() - t0) / (i + 1));
-      console.log(`${i + 1}/${todo.length} ${wallet.slice(0, 6)} ${report.trust?.grade ?? "-"} ${priced}/${report.tokens.length} priced (${gmgn} GMGN) ${((Date.now() - started) / 1000).toFixed(0)}s · ~${(left / 3_600_000).toFixed(1)}h left`);
+      console.log(`${i + 1}/${todo.length} ${wallet.slice(0, 6)} ${report.trust?.grade ?? "-"} ${priced}/${report.tokens.length} priced (${gmgn} GMGN, ${unpriced} left for a later pass, ${state.done[wallet].linked} sold via a linked wallet) ${((Date.now() - started) / 1000).toFixed(0)}s · ~${(left / 3_600_000).toFixed(1)}h left`);
     } catch (e) {
       state.done[wallet] = { at: new Date().toISOString(), grade: null, karma: null, calls: 0, priced: 0, gmgn: 0, error: String(e).slice(0, 200) };
       console.log(`${i + 1}/${todo.length} ${wallet.slice(0, 6)} failed: ${String(e).slice(0, 120)}`);

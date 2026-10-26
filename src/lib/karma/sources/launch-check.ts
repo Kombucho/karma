@@ -72,6 +72,8 @@ export interface LaunchCheck {
   mint: string;
   checked_at: number;
   creation: { signature: string; slot: number; block_time: number; fee_payer: string; third_party_sol: { to: string; sol: number }[] } | null;
+  /** Read with pass-through SOL left out and the dev's exit traced (26 Oct 2026); older stored reads are redone. */
+  creation_v3?: boolean;
   /** Where the coin launched (pump.fun, Meteora bonding curve…), and whether `creation` is the launch itself or,
    *  when the launch couldn't be traced, the coin's first pool. */
   launchpad?: string | null;
@@ -298,8 +300,14 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   const txMeta = (tx as unknown as { meta: { preTokenBalances?: TokenBal[]; postTokenBalances?: TokenBal[] } }).meta;
   const txKeys = tx.transaction.message.accountKeys.map((k) => k.pubkey);
   const tokenAccts = new Set([...(txMeta.preTokenBalances ?? []), ...(txMeta.postTokenBalances ?? [])].map((b) => txKeys[b.accountIndex]));
-  const sol = thirdPartySol(tx as never, feePayer).filter((t) => !infra.has(t.to) && !tokenAccts.has(t.to) && t.to !== mint && t.sol >= 0.005);
+  // SOL that only passes through is a swap, not a payment: on 26 Oct a PUMP-quoted launch (Ep1Ejf…) sent 6.7 SOL
+  // to a wrapped-SOL account opened and closed inside the create transaction to buy PUMP, and the read said "paid
+  // 6.700 SOL to BcoL…4Mxp". A payee keeps what it's sent; a pass-through ends the transaction no richer.
+  const lam = (tx as unknown as { meta: { preBalances?: number[]; postBalances?: number[] } }).meta;
+  const kept = new Map(txKeys.map((k, i) => [k, ((lam.postBalances?.[i] ?? 0) - (lam.preBalances?.[i] ?? 0)) / 1e9]));
+  const sol = thirdPartySol(tx as never, feePayer).filter((t) => !infra.has(t.to) && !tokenAccts.has(t.to) && t.to !== mint && t.sol >= 0.005 && (kept.get(t.to) ?? t.sol) >= t.sol / 2);
   base.creation = { signature: found.signature, slot: tx.slot, block_time: tx.blockTime, fee_payer: feePayer, third_party_sol: sol };
+  base.creation_v3 = true;
 
   // Launch-tool fingerprint (heuristic): the metadata host shares a distinctive prefix with a fee recipient.
   const h = metadata.uri_host?.toLowerCase().replace(/^www\./, "").split(".")[0] ?? "";
@@ -335,14 +343,15 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
     }
   }
   const traced = others.slice(0, TRACE_WALLETS);
-  const exits = await Promise.all(
-    traced.map(([w]) => (ataOf.get(w) ? timeToEmpty(rpc, ataOf.get(w)!, tx.blockTime).catch(() => null) : Promise.resolve(null))),
-  );
+  const exitOf = (w: string) => (ataOf.get(w) ? timeToEmpty(rpc, ataOf.get(w)!, tx.blockTime).catch(() => null) : Promise.resolve(null));
+  // The dev too: on 26 Oct a dev bought 17.5% in the create transaction and sold all of it within 9 s (Ep1Ejf…),
+  // and the read only said "the dev's own first buy: 18.3%".
+  const [devExit, ...exits] = await Promise.all([dev ? exitOf(dev[0]) : Promise.resolve(null), ...traced.map(([w]) => exitOf(w))]);
   base.fast_exits = exits.filter((e) => e !== null).length;
   if (others.length > TRACE_WALLETS) notEvaluated.push(`exit timing for ${others.length - TRACE_WALLETS} smaller block-0 buyers`);
 
   base.slot_buyers = [
-    ...(dev ? [{ wallet: dev[0], pct: base.dev_pct, is_dev: true, exited_in_s: null, traced: false, paid_jito_tip: s0.tips.has(dev[0]), buy_sig: s0.firstSig.get(dev[0]) }] : []),
+    ...(dev ? [{ wallet: dev[0], pct: base.dev_pct, is_dev: true, exited_in_s: devExit, traced: !!ataOf.get(dev[0]), paid_jito_tip: s0.tips.has(dev[0]), buy_sig: s0.firstSig.get(dev[0]) }] : []),
     ...others.map(([w, raw], i) => ({
       wallet: w, pct: pctOf(raw), is_dev: false,
       exited_in_s: i < TRACE_WALLETS ? exits[i] : null, traced: i < TRACE_WALLETS, paid_jito_tip: s0.tips.has(w), buy_sig: s0.firstSig.get(w),
@@ -368,7 +377,8 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
 function finish(base: Omit<LaunchCheck, "score" | "lines">, others: string[]): LaunchCheck {
   const c = base.creation;
   const ok = c !== null && !base.not_evaluated.includes("the creation block could not be read");
-  const traced = base.slot_buyers.filter((b) => b.traced);
+  const traced = base.slot_buyers.filter((b) => b.traced && !b.is_dev);
+  const devOut = base.slot_buyers.find((b) => b.is_dev)?.exited_in_s ?? null;
   const blockShare = base.dev_pct + base.others_pct;
   const cosignWithDev = c ? base.cosigned.some((g) => g.signers.includes(c.fee_payer)) : false;
   const fundsBuyers = c ? c.third_party_sol.some((t) => others.includes(t.to)) : false;
@@ -400,7 +410,7 @@ function finish(base: Omit<LaunchCheck, "score" | "lines">, others: string[]): L
     } else {
       lines.push("Nobody but the dev bought in the creation block.");
     }
-    if (base.dev_pct > 0) lines.push(`The dev's own first buy: ${base.dev_pct.toFixed(1)}% of supply.`);
+    if (base.dev_pct > 0) lines.push(`The dev's own first buy: ${base.dev_pct.toFixed(1)}% of supply${devOut !== null ? `, all of it sold ${devOut <= 5 ? "within seconds" : `within ${devOut}s`}` : ""}.`);
     if (traced.length) {
       const fast = traced.filter((b) => b.exited_in_s !== null);
       if (fast.length) {
@@ -423,6 +433,22 @@ function finish(base: Omit<LaunchCheck, "score" | "lines">, others: string[]): L
 
 const KEY = (mint: string) => `launch:${mint}`;
 
+/**
+ * The wallet that launched the coin and made the dev buy, from a stored launch read, when it isn't the curve's
+ * creator. pump.fun can name someone else as creator (the fee recipient): on 26 Oct (Ep1Ejf…) the curve named a
+ * wallet that didn't exist yet while the signer bought 17.5% and sold it within 9 s, so the scan's dev held "0%".
+ * Null without a stored read, without a dev buy, or when the two agree. Database only.
+ */
+export async function storedDeployer(mint: string, creator: string | null): Promise<string | null> {
+  const c = db();
+  if (!c) return null;
+  const { data } = await c.from("wallet_facts").select("v").eq("key", KEY(mint)).maybeSingle();
+  const v = data?.v as LaunchCheck | undefined;
+  const payer = v?.creation?.fee_payer ?? null;
+  if (!payer || payer === creator || !v?.slot_buyers.some((b) => b.is_dev && b.wallet === payer && b.pct > 0)) return null;
+  return payer;
+}
+
 export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): Promise<LaunchCheck | null> {
   const memKey = `launchcheck:${mint}`;
   const mem = await cache.get<LaunchCheck>(memKey);
@@ -431,7 +457,9 @@ export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): P
   if (c) {
     const { data } = await c.from("wallet_facts").select("v").eq("key", KEY(mint)).maybeSingle();
     const stored = data?.v as LaunchCheck | undefined;
-    if (stored?.version === VERSION) {
+    // Reads stored before 26 Oct are redone once: they named swaps' pass-through SOL as payments and never traced
+    // the dev's own exit (see runLaunchCheck).
+    if (stored?.version === VERSION && (stored.creation_v3 || !stored.creation)) {
       await cache.set(memKey, stored, 3600);
       return stored;
     }

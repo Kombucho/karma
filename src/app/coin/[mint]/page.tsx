@@ -717,13 +717,13 @@ function MoneyPanel({ g }: { g: NonNullable<CoinScan["gmgn"]> }) {
     counts.kol ? `${counts.kol} KOL${counts.kol === 1 ? "" : "s"}` : null,
     counts.sniper ? `${counts.sniper} sniper${counts.sniper === 1 ? "" : "s"}` : null,
     counts.bundler ? `${counts.bundler.toLocaleString()} bundler wallets` : null,
-    counts.rat_trader ? `${counts.rat_trader} rat traders` : null,
+    counts.rat_trader ? `${counts.rat_trader} insider${counts.rat_trader === 1 ? "" : "s"}` : null,
     rates.bot_degen != null && rates.bot_degen >= 0.1 ? `${Math.round(rates.bot_degen * 100)}% of traders are bots` : null,
   ].filter(Boolean);
   const funders = (f: { name: string; n: number }[]) => (f.length ? `, funded via ${f.map((x) => `${x.name} ×${x.n}`).join(", ")}` : "");
   if (!smart && !fresh && !tagLine.length && !dev?.fund_from) return null;
   return (
-    <Panel tone={freshFarm ? "bad" : "warn"} title={freshFarm ? "⚑ SMART MONEY & FRESH WALLETS" : "SMART MONEY & FRESH WALLETS"} aside="GMGN TAGS">
+    <Panel tone={freshFarm ? "bad" : "warn"} title={freshFarm ? "⚑ SMART MONEY & FRESH WALLETS" : "SMART MONEY & FRESH WALLETS"} aside="WALLET LABELS">
       <ul className="space-y-1 text-sm text-zinc-300">
         {smart ? (
           <li>
