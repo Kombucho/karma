@@ -341,7 +341,7 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   for (const [w, peak] of s0.peak) if (peak * 2n >= supply) infra.add(w);
   // A coin bought out in its creation block migrates there too: the curve's remainder moves to the new pool, which
   // then sells to later buyers. On 27 Oct (CA8q2m…) that pool was read as a 12% buyer and the block summed to 101.4%.
-  for (const h of s0.handoffs) if (infra.has(h.from) && !infra.has(h.to)) { infra.add(h.to); base.bought_out = true; }
+  for (const h of s0.handoffs) if (infra.has(h.from)) { infra.add(h.to); base.bought_out = true; }
   for (const w of infra) if ((s0.peak.get(w) ?? 0n) > atLaunch) atLaunch = s0.peak.get(w)!;
   const holders = [...s0.balance.entries()].filter(([w, raw]) => raw > 0n && !infra.has(w));
   const dev = holders.find(([w]) => w === feePayer || w === creator);
