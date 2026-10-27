@@ -2,7 +2,7 @@ import { address, getAddressEncoder, getProgramDerivedAddress } from "@solana/ki
 import type { KV } from "./cache";
 import { db } from "./db";
 import type { WalletTrade } from "./engine/exit";
-import { budgetUntil } from "./http";
+import { budgetUntil, withBudget } from "./http";
 import { swapOf } from "./sources/onchain-trades";
 import { extractWalletDelta, type RpcTransaction, type SignatureInfo, type SolanaRpc } from "./sources/solana";
 
@@ -22,7 +22,8 @@ const MIN_SEND_SOL = 0.1;
 /** The linked wallets read per caller, most SOL sent first. */
 const MAX_LINKED = 6;
 const PAGE = 1000;
-const SLICE = 100;
+/** Transactions read between clock checks: small, so a throttled RPC can't hold the walk far past its deadline. */
+const SLICE = 25;
 const SYSTEM = "11111111111111111111111111111111";
 const TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9ss623VQ5DA";
 const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
@@ -107,6 +108,7 @@ async function sendLog(wallet: string, since: number, cache: KV, deadline: numbe
       if ((await read(slice)) < 0) break walk; // a read failed: resume from here next time
       log.oldest_sig = slice.at(-1)!.signature;
       log.reach = slice.at(-1)!.blockTime ?? log.reach;
+      await cache.set(key, log); // kept as it goes: a walk cut off by the hard stop loses nothing it read
       if (log.reach < since) break walk;
     }
     if (page.length < PAGE) log.done = true;
@@ -171,7 +173,6 @@ export async function linkedTrades(
     const key = `lcoin:${l.wallet}`;
     const log = (await cache.get<CoinLog>(key)) ?? { v: 1, coins: {} };
     const mine = new Map<string, WalletTrade[]>();
-    let wrote = false;
     for (const [mint, at] of callAt) {
       const kept = log.coins[mint];
       if (!kept || kept.read_at < at + 86400) {
@@ -179,7 +180,8 @@ export async function linkedTrades(
         const program = programs.get(mint);
         if (program !== TOKEN && program !== TOKEN_2022) continue;
         const ata = await ataOf(l.wallet, mint, program);
-        const sigs = await r.call<SignatureInfo[]>("getSignaturesForAddress", [ata, { limit: 100 }]).catch(() => null);
+        // A side wallet's account for one coin holds a handful of trades; a bot's would hold hundreds (not one we want).
+        const sigs = await r.call<SignatureInfo[]>("getSignaturesForAddress", [ata, { limit: 30 }]).catch(() => null);
         if (!sigs) continue;
         const txs = await Promise.all(sigs.filter((s) => !s.err).map((s) => getTx(r, s.signature)));
         if (txs.some((t) => t === null)) continue;
@@ -190,11 +192,10 @@ export async function linkedTrades(
           if (t && t.m === mint) trades.push(t);
         }
         log.coins[mint] = { read_at: now, trades };
-        wrote = true;
+        await cache.set(key, log);
       }
       mine.set(mint, log.coins[mint].trades.map((t) => ({ mint, isBuy: t.b, timestamp: new Date(t.t * 1000).toISOString(), baseAmount: t.q, amountUsd: t.u ?? (t.s !== undefined && solUsd ? t.s * solUsd : undefined) })));
     }
-    if (wrote) await cache.set(key, log);
     out.set(l.wallet, mine);
   }
   return out;
@@ -210,6 +211,16 @@ export async function linkedFor(
   solUsd: number | null,
 ): Promise<{ linked: LinkedWallet[]; trades: Map<string, Map<string, WalletTrade[]>> }> {
   const deadline = Math.min(Date.now() + ms, budgetUntil() - 20_000);
-  const linked = await linkedWallets(wallet, since, cache, Date.now() + (deadline - Date.now()) / 2);
-  return { linked, trades: await linkedTrades(linked, calls, cache, deadline, solUsd) };
+  const ttl = Math.max(0, deadline - Date.now());
+  // The reads check the clock between slices, and backoffs inside the budget give up rather than sleep past it; the
+  // hard stop is for an RPC call that hangs anyway (27 Oct: Helius spent, QuickNode capped, one caller's step took
+  // 1,900 s on a 60 s budget). Whatever was read is already kept in the logs.
+  let partial: { linked: LinkedWallet[]; trades: Map<string, Map<string, WalletTrade[]>> } = { linked: [], trades: new Map() };
+  const run = withBudget(ttl, async () => {
+    partial = { linked: await linkedWallets(wallet, since, cache, Date.now() + ttl / 2), trades: partial.trades };
+    partial.trades = await linkedTrades(partial.linked, calls, cache, deadline, solUsd);
+    return partial;
+  }).then((r) => r.value);
+  const stop = new Promise<typeof partial>((res) => setTimeout(() => res(partial), ttl + 10_000).unref?.());
+  return Promise.race([run, stop]);
 }
