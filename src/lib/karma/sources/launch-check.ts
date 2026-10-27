@@ -89,6 +89,8 @@ export interface LaunchCheck {
   cosigned: { signers: string[]; signature: string }[];
   jito_tips: number;
   fast_exits: number;
+  /** Bought out inside its creation block: the curve finished and the coin moved to its pool before the slot ended. */
+  bought_out?: boolean;
   score: { points: number; evaluated_max: number; defined_max: number; band: string; rows: ScoreRow[] };
   metadata: { uri_host: string | null; image_host: string | null; twitter: string | null; website: string | null; telegram: string | null; fingerprint: string | null };
   not_evaluated: string[];
@@ -190,11 +192,20 @@ function slotBalances(txs: BlockTx[], mint: string) {
   const tips = new Set<string>();
   const firstSig = new Map<string, string>();
   const cosigned: { signers: string[]; signature: string }[] = [];
+  // An account emptied straight into a wallet that didn't sign: a migration (the curve hands what's left to its pool).
+  const handoffs: { from: string; to: string }[] = [];
   for (const t of txs) {
     if (!t.meta || t.meta.err) continue;
     const keys = t.transaction.accountKeys;
     if (!keys.some((k) => k.pubkey === mint)) continue;
     const signers = keys.filter((k) => k.signer).map((k) => k.pubkey);
+    const pre = new Map((t.meta.preTokenBalances ?? []).filter((b) => b.mint === mint && b.owner).map((b) => [b.accountIndex, { owner: b.owner!, raw: BigInt(b.uiTokenAmount.amount || "0") }]));
+    const post = (t.meta.postTokenBalances ?? []).filter((b) => b.mint === mint && b.owner).map((b) => ({ owner: b.owner!, raw: BigInt(b.uiTokenAmount.amount || "0"), before: pre.get(b.accountIndex)?.raw ?? 0n }));
+    for (const from of post) {
+      if (from.before === 0n || from.raw !== 0n) continue;
+      const to = post.find((x) => x.owner !== from.owner && !signers.includes(x.owner) && x.raw - x.before === from.before);
+      if (to) handoffs.push({ from: from.owner, to: to.owner });
+    }
     for (const b of t.meta.postTokenBalances ?? []) {
       if (b.mint !== mint || !b.owner) continue;
       const raw = BigInt(b.uiTokenAmount.amount || "0");
@@ -207,7 +218,7 @@ function slotBalances(txs: BlockTx[], mint: string) {
     });
     if (signers.length >= 2) cosigned.push({ signers, signature: t.transaction.signatures[0] });
   }
-  return { balance, peak, tips, cosigned, firstSig };
+  return { balance, peak, tips, cosigned, firstSig, handoffs };
 }
 
 async function getBlockTxs(rpc: SolanaRpc, slot: number): Promise<BlockTx[] | null> {
@@ -280,7 +291,9 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
 
   const supplyRaw = coin?.total_supply ?? (await rpc.call<{ value: { amount: string } }>("getTokenSupply", [mint]).then((r) => r.value.amount, () => null));
   const supply = BigInt(String(supplyRaw ?? "1000000000000000"));
-  const pctOf = (raw: bigint) => (supply > 0n ? Number((raw * 1_000_000n) / supply) / 10_000 : 0);
+  // Shares of the supply at launch: burns since then shrink today's (CA8q2m…: 985.9M now, 1B minted).
+  let atLaunch = supply;
+  const pctOf = (raw: bigint) => (atLaunch > 0n ? Number((raw * 1_000_000n) / atLaunch) / 10_000 : 0);
 
   const base: Omit<LaunchCheck, "score" | "lines"> = {
     version: VERSION, mint, checked_at: now, creation: null, launchpad, creation_kind: creationKind, slot_buyers: [], others_pct: 0, dev_pct: 0,
@@ -326,6 +339,10 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   // The curve's vault: the whole supply is minted into it, so any owner that held ≥ half the supply at some point
   // in the slot is the vault (pump.fun's reported bonding_curve isn't always the token account's owner).
   for (const [w, peak] of s0.peak) if (peak * 2n >= supply) infra.add(w);
+  // A coin bought out in its creation block migrates there too: the curve's remainder moves to the new pool, which
+  // then sells to later buyers. On 27 Oct (CA8q2m…) that pool was read as a 12% buyer and the block summed to 101.4%.
+  for (const h of s0.handoffs) if (infra.has(h.from) && !infra.has(h.to)) { infra.add(h.to); base.bought_out = true; }
+  for (const w of infra) if ((s0.peak.get(w) ?? 0n) > atLaunch) atLaunch = s0.peak.get(w)!;
   const holders = [...s0.balance.entries()].filter(([w, raw]) => raw > 0n && !infra.has(w));
   const dev = holders.find(([w]) => w === feePayer || w === creator);
   base.dev_pct = dev ? pctOf(dev[1]) : 0;
@@ -410,6 +427,7 @@ function finish(base: Omit<LaunchCheck, "score" | "lines">, others: string[]): L
     } else {
       lines.push("Nobody but the dev bought in the creation block.");
     }
+    if (base.bought_out) lines.push("They bought out the whole pump.fun curve inside that block: the coin moved to its trading pool before its first second was over.");
     if (base.dev_pct > 0) lines.push(`The dev's own first buy: ${base.dev_pct.toFixed(1)}% of supply${devOut !== null ? `, all of it sold ${devOut <= 5 ? "within seconds" : `within ${devOut}s`}` : ""}.`);
     if (traced.length) {
       const fast = traced.filter((b) => b.exited_in_s !== null);
@@ -459,7 +477,10 @@ export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): P
     const stored = data?.v as LaunchCheck | undefined;
     // Reads stored before 26 Oct are redone once: they named swaps' pass-through SOL as payments and never traced
     // the dev's own exit (see runLaunchCheck).
-    if (stored?.version === VERSION && (stored.creation_v3 || !stored.creation)) {
+    // A block that sums to (nearly) the whole supply counted the coin's new pool as a buyer (bought out in its
+    // creation block, CA8q2m… on 27 Oct): redone once with the pool set aside.
+    const poolCounted = stored && stored.dev_pct + stored.others_pct >= 95 && !stored.bought_out;
+    if (stored?.version === VERSION && (stored.creation_v3 || !stored.creation) && !poolCounted) {
       await cache.set(memKey, stored, 3600);
       return stored;
     }
