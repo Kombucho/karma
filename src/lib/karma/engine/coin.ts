@@ -20,7 +20,7 @@ import { evenOnlyStructure, readMarketStructure, type MarketStructure } from "..
 import { readFreshFlow, type FreshFlow } from "../sources/fresh-flow";
 import { readSiblingOverlap, siblingCabal, type SiblingOverlap } from "../sources/sibling-overlap";
 import type { SolanaRpc } from "../sources/solana";
-import { funderGate, sigPage, txBalances, type FunderGate } from "../sources/wallet-history";
+import { funderGate, isCrank, sigPage, txBalances, type FunderGate } from "../sources/wallet-history";
 import type { Grade } from "../types";
 
 /** What we know about a wallet before ever scanning it: seed identity + any cached score. */
@@ -472,6 +472,10 @@ async function funderOfFirstTx(rpc: SolanaRpc, wallet: string, sig: string, cach
     }
     funder = idx >= 0 ? keys[idx] : null;
   }
+  // A fee payer that sent the wallet nothing is a funder only when it's a person: an operator opening a fresh
+  // wallet's token account first (jsQ6sD…, 0.19 SOL seconds later) is; a crank paying holders isn't (pump.fun's
+  // DistributeFeeToHolders, HckQ93…, 27 Oct: one "purse" of every holder of FAUCET, ANT, CATE and Kimchi).
+  if (funder && funder === keys[0] && received <= 0 && (await isCrank(rpc, funder, cache))) funder = null;
 
   return { funder, funded_sol: received };
 }
