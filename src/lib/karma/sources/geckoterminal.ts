@@ -31,9 +31,13 @@ const CHECK_EVERY_MS = 10 * 60_000;
 
 let proOff = false;
 let checkedAt = 0;
+// CoinGecko sends sporadic 401s on endpoints that answer 200 a moment later (28 Oct 2026: 21 in one run),
+// so a refusal pauses the paid API for a minute rather than for the rest of the process.
+const REFUSED_PAUSE_MS = 60_000;
+let pausedUntil = 0;
 
 async function proUsable(): Promise<boolean> {
-  if (proOff || !apiKey() || !paidRequest()) return false;
+  if (proOff || Date.now() < pausedUntil || !apiKey() || !paidRequest()) return false;
   if (Date.now() - checkedAt > CHECK_EVERY_MS) {
     checkedAt = Date.now();
     try {
@@ -61,8 +65,8 @@ export async function gtJson<T>(path: string, opts: { retries?: number; timeoutM
       return await fetchJson<T>(`${PRO}/onchain${path}`, { headers: { "x-cg-pro-api-key": apiKey()! } }, { limiter: proLimiter, ...opts });
     } catch (e) {
       if (!proRefused(e)) throw e;
-      console.warn(`[geckoterminal] CoinGecko key refused (${(e as Error).message.slice(0, 80)}): back on the keyless API`);
-      proOff = true;
+      console.warn(`[geckoterminal] CoinGecko key refused (${(e as Error).message.slice(0, 400)}): keyless API for ${REFUSED_PAUSE_MS / 1000}s`);
+      pausedUntil = Date.now() + REFUSED_PAUSE_MS;
     }
   }
   return fetchJson<T>(`${FREE}${path}`, {}, { limiter: freeLimiter, ...opts });
@@ -75,13 +79,13 @@ export async function gtFetch(path: string, init: { timeoutMs?: number } = {}): 
     await proLimiter.take();
     const res = await fetch(`${PRO}/onchain${path}`, { headers: { accept: "application/json", "x-cg-pro-api-key": apiKey()! }, signal: signal() });
     if (res.status !== 401 && res.status !== 403) return res;
-    proOff = true;
+    pausedUntil = Date.now() + REFUSED_PAUSE_MS;
   }
   return fetch(`${FREE}${path}`, { headers: { accept: "application/json" }, signal: signal() });
 }
 
 /** True when calls are going to the paid API (for logs and pacing decisions). */
-export const gtKeyed = () => !proOff && !!apiKey();
+export const gtKeyed = () => !proOff && Date.now() >= pausedUntil && !!apiKey();
 
 const BASE = "/networks/solana";
 const PAGE = 1000;

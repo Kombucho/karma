@@ -176,7 +176,8 @@ export async function fingerprintWallet(wallet: string, cache: KV, now: number):
   let sniperSampled = 0;
   // Creation time and creator never change: pump.fun's record when it answers, otherwise (Cloudflare since 22 Oct
   // 2026) the curve pool's creation on GeckoTerminal and the curve account's creator, both kept for good.
-  const launches = await pumpLaunchTimes(sampled.map(([m]) => m), cache).catch(() => new Map<string, { created: number; creator: string | null }>());
+  // Best-effort: an 8s cap keeps a slow GeckoTerminal from eating the caller's whole time budget.
+  const launches = await pumpLaunchTimes(sampled.map(([m]) => m), cache, { budgetMs: 8_000 }).catch(() => new Map<string, { created: number; creator: string | null }>());
   for (const [mint, buyAt] of sampled) {
     try {
       let coin = launches.get(mint) ?? null;

@@ -18,7 +18,8 @@ export class HttpError extends Error {
  */
 export class QuotaError extends HttpError {}
 // QuickNode free, 26 Oct 2026: HTTP 429 with -32003 "daily request limit reached" for the rest of the day.
-const QUOTA_BODY = /max usage|quota|credits? (exhausted|exceeded)|monthly limit|daily (request )?limit|upgrade your plan/i;
+// Alchemy, 28 Oct 2026: HTTP 429 "Monthly capacity limit exceeded".
+const QUOTA_BODY = /max usage|quota|credits? (exhausted|exceeded)|monthly (capacity )?limit|daily (request )?limit|upgrade your plan/i;
 
 const redact = (url: string) => url.replace(/api-key=[^&]+/, "api-key=***");
 
