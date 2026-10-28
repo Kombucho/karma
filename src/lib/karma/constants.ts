@@ -43,16 +43,20 @@ type MarketPair = { quoteToken?: { address?: string }; priceUsd?: string; volume
 /**
  * The coin's real market: real-quote pools, minus any whose price sits more than 1.5x off the busiest one's
  * ($Twin, 16 Oct 2026: a $99 Meteora SOL pool at 3.9x the PumpSwap price claimed a $185k cap). A pool with no
- * price (a pump.fun bonding curve on DexScreener) stays: it is the market before graduation.
+ * price (a pump.fun bonding curve on DexScreener) stays: it is the market before graduation. A pool against any
+ * other quote stays when its price agrees with the real-quote ones: a junk quote's made-up price shows in the
+ * coin's price too (STONK, 1,000x), while a major's doesn't. FAUCET (27 Oct 2026) trades in a $59k PumpSwap pool
+ * quoted in WBTC; dropping it left $2.2k of SOL pools and a false "liquidity 0.54% of market cap".
  */
 export function realQuotePairs<T extends MarketPair>(pairs: T[]): T[] {
   const real = pairs.filter((p) => REAL_QUOTES.has(p.quoteToken?.address ?? ""));
   const quoted = real.length ? real : pairs;
   const priced = quoted.filter((p) => Number(p.priceUsd) > 0);
-  if (priced.length < 2) return quoted;
+  if (!priced.length || (priced.length < 2 && quoted.length === pairs.length)) return quoted;
   const ref = Number(priced.reduce((a, b) => ((b.volume?.h24 ?? 0) > (a.volume?.h24 ?? 0) ? b : a)).priceUsd);
-  return quoted.filter((p) => {
+  const near = (p: T) => {
     const px = Number(p.priceUsd);
-    return !(px > 0) || Math.max(px / ref, ref / px) <= OFF_MARKET_RATIO;
-  });
+    return px > 0 && Math.max(px / ref, ref / px) <= OFF_MARKET_RATIO;
+  };
+  return pairs.filter((p) => (quoted.includes(p) ? !(Number(p.priceUsd) > 0) || near(p) : near(p)));
 }
