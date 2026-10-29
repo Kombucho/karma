@@ -376,6 +376,8 @@ async function readLp(
 ): Promise<LpRisk> {
   const own = realQuotePairs(pairs.filter((p) => p.baseToken.address === mint));
   const liquidity_usd = own.reduce((s, p) => s + (p.liquidity?.usd ?? 0), 0);
+  // DexScreener gives a pump.fun bonding curve no liquidity figure; a coin whose pools all lack one has unknown depth, not $0.
+  const depthKnown = own.some((p) => p.liquidity?.usd != null);
   const deepest = [...own].sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0));
   const mcap_usd = deepest[0]?.marketCap ?? deepest[0]?.fdv ?? null;
   const main = deepest
@@ -495,7 +497,7 @@ async function readLp(
   lpPools.forEach((pool, i) => {
     for (const v of (largest[i]?.value ?? []).slice(0, LP_HOLDERS_READ)) if (BigInt(v.amount) > 0n) tokenAccts.push({ pool, address: v.address, amount: BigInt(v.amount) });
   });
-  if (!lpPools.length) return finishLp(pools, liquidity_usd, mcap_usd);
+  if (!lpPools.length) return finishLp(pools, liquidity_usd, mcap_usd, depthKnown);
   const lpMints = lpPools.map((p) => lpMintOf.get(p)!.mint);
   count.rpc++;
   const parsed = await settle(
@@ -506,7 +508,7 @@ async function readLp(
   );
   if (!parsed) {
     for (const p of lpPools) p.note = "LP holders unreadable";
-    return finishLp(pools, liquidity_usd, mcap_usd);
+    return finishLp(pools, liquidity_usd, mcap_usd, depthKnown);
   }
   const supplyOf = new Map<PoolLp, bigint>();
   lpPools.forEach((p, i) => {
@@ -576,17 +578,17 @@ async function readLp(
     if (pool.unknown_share >= LP_DUST_SHARE) bits.push(`${pct(pool.unknown_share)} held by programs we can't verify`);
     pool.note = bits.join(", ") || "LP fully accounted for";
   }
-  return finishLp(pools, liquidity_usd, mcap_usd);
+  return finishLp(pools, liquidity_usd, mcap_usd, depthKnown);
 }
 
-function finishLp(pools: PoolLp[], liquidity_usd: number, mcap_usd: number | null): LpRisk {
+function finishLp(pools: PoolLp[], liquidity_usd: number, mcap_usd: number | null, depthKnown: boolean): LpRisk {
   const known = pools.filter((p) => p.wallet_share !== null);
   const pullable = known.reduce((s, p) => s + (p.wallet_share ?? 0) * p.liquidity_usd, 0);
   return {
     pools,
     liquidity_usd,
     mcap_usd,
-    liq_to_mcap: mcap_usd ? liquidity_usd / mcap_usd : null,
+    liq_to_mcap: mcap_usd && depthKnown ? liquidity_usd / mcap_usd : null,
     pullable_share: known.length && liquidity_usd > 0 ? pullable / liquidity_usd : null,
   };
 }
