@@ -44,8 +44,15 @@ async function proUsable(): Promise<boolean> {
       const k = (await fetch(`${PRO}/key`, { headers: { "x-cg-pro-api-key": apiKey()! }, signal: AbortSignal.timeout(5000) }).then((r) => r.json())) as {
         monthly_call_credit?: number;
         current_remaining_monthly_calls?: number;
+        status?: { error_code?: number; error_message?: string };
       };
-      if (k.monthly_call_credit && (k.current_remaining_monthly_calls ?? 0) < k.monthly_call_credit * CREDIT_FLOOR) {
+      // The month's credits gone (error 10006, overage off): keyless until the next check.
+      if (k.status?.error_code) {
+        console.warn(`[geckoterminal] CoinGecko key unusable (${k.status.error_code}): keyless API for ${CHECK_EVERY_MS / 60_000} min`);
+        pausedUntil = Date.now() + CHECK_EVERY_MS;
+        return false;
+      }
+      if (k.monthly_call_credit &&(k.current_remaining_monthly_calls ?? 0) < k.monthly_call_credit * CREDIT_FLOOR) {
         console.warn("[geckoterminal] CoinGecko credits nearly spent: back on the keyless API");
         proOff = true;
       }
@@ -56,7 +63,11 @@ async function proUsable(): Promise<boolean> {
   return !proOff;
 }
 
-const proRefused = (e: unknown) => e instanceof QuotaError || (e instanceof HttpError && (e.status === 401 || e.status === 403));
+/** The paid API turned the call away for the key's sake (bad key, plan, a spent month: 10006 comes as 429), not the
+ *  call's: the keyless API takes it. A spent month was a hard error until 30 Oct 2026, so every paid read failed in ~2 s
+ *  and calls the keyless tier prices came out "no price data". */
+const REFUSED = new Set([401, 402, 403, 429]);
+const proRefused = (e: unknown) => e instanceof QuotaError || (e instanceof HttpError && REFUSED.has(e.status));
 
 /** JSON from a GeckoTerminal path (e.g. "/networks/solana/pools/<pool>/ohlcv/minute?…"), keyed when possible. */
 export async function gtJson<T>(path: string, opts: { retries?: number; timeoutMs?: number } = {}): Promise<T> {
@@ -78,7 +89,7 @@ export async function gtFetch(path: string, init: { timeoutMs?: number } = {}): 
   if (await proUsable()) {
     await proLimiter.take();
     const res = await fetch(`${PRO}/onchain${path}`, { headers: { accept: "application/json", "x-cg-pro-api-key": apiKey()! }, signal: signal() });
-    if (res.status !== 401 && res.status !== 403) return res;
+    if (!REFUSED.has(res.status)) return res;
     pausedUntil = Date.now() + REFUSED_PAUSE_MS;
   }
   return fetch(`${FREE}${path}`, { headers: { accept: "application/json" }, signal: signal() });
