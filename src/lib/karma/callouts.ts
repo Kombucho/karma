@@ -451,6 +451,18 @@ const APE_MAX_OPEN = 8;
  * Calls older than the trades reached keep their untimed label (see tradesFor).
  */
 const CALLER_TRADE_PAGES = 5;
+/** Calls priced at once in a scoring run (see scoreCallouts). */
+const PRICE_CONCURRENCY = Number(process.env.KARMA_PRICE_CONCURRENCY ?? 3);
+/** How long a live look keeps its round setup (caller book, trades, linked wallets) for the next round. */
+const SETUP_TTL_S = 15 * 60;
+type SetupRow = {
+  mints: string;
+  positions: Array<[string, PumpPosition]>;
+  trades: PumpTrade[] | null;
+  reach: number | null;
+  link: { linked: LinkedWallet[]; trades: Array<[string, Array<[string, WalletTrade[]]>]> } | null;
+  solPrice: number | null;
+};
 /** Settled calls missing a first-hour path get one per look, up to this many (one GeckoTerminal request each). */
 const PATHS_PER_LOOK = 12;
 
@@ -785,31 +797,60 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   let pumpLive = !!opts.priorLive || !!(pumpCallouts as { fromPump?: boolean }).fromPump;
 
   if (callouts.length) {
-    const positions = apes ? apes.positions : await fetchPositions(wallet, callouts.map((c) => c.coinMint));
+    // The setup a round needs before pricing (caller book, the caller's trades, wallets it paid, SOL price) took ~20 s
+    // of every 50 s round, measured 30 Oct 2026. A live look's rounds come minutes apart, so the first round keeps it
+    // for SETUP_TTL_S (wallet_facts `wsetup:`, an expiring row: the caller book is pump.fun API data, kept far inside
+    // the 24h its terms allow) and the rest go straight to pricing.
+    const setupKey = `wsetup:${wallet}`;
+    const cached = opts.reuseSettled && !apes ? await opts.cache.get<SetupRow>(setupKey).catch(() => undefined) : undefined;
+    let positions: Map<string, PumpPosition>;
+    let trades: (PumpTrade[] & { reach: number }) | null;
+    let link: { linked: LinkedWallet[]; trades: Map<string, Map<string, WalletTrade[]>> } | null;
+    let solPrice: number | null;
+    const solCalls = callouts.filter((c) => !isEvm(c.coinMint)).map((c) => ({ mint: c.coinMint, at: Math.floor(c.createdAt / 1000) }));
+    if (cached && cached.mints === callouts.map((c) => c.coinMint).join(",")) {
+      positions = new Map(cached.positions);
+      trades = cached.trades ? Object.assign(cached.trades, { reach: cached.reach ?? Infinity }) : null;
+      link = cached.link ? { linked: cached.link.linked, trades: new Map(cached.link.trades.map(([w, m]) => [w, new Map(m)])) } : null;
+      solPrice = opts.solPrice !== undefined ? opts.solPrice : cached.solPrice;
+      log(`  setup from the last round (caller book ${positions.size}, trades ${trades ? trades.length : "unavailable"}, linked ${link?.linked.length ?? "-"})`);
+    } else {
+      positions = apes ? apes.positions : await fetchPositions(wallet, callouts.map((c) => c.coinMint));
+      log(`  caller book ${positions.size}/${callouts.length}`);
+      // The caller's trades time each exit against its call. Best effort: without them the untimed rule labels.
+      trades = apes
+        ? apes.trades
+        : await (process.env.KARMA_BATCH === "1"
+            // A bulk re-grade has no round budget, and a busy wallet's 90 days took up to 7 minutes to walk (26 Oct):
+            // the walk gets its own (the trade log is durable, so the next look carries on from where it stopped).
+            ? withBudget(Number(process.env.KARMA_TRADES_MS ?? 90_000), () => fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES, opts.cache)).then((r) => r.value)
+            : fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES, opts.cache)
+          ).catch(() => null);
+      log(`  caller trades ${trades ? trades.length : "unavailable"}`);
+      solPrice = opts.solPrice !== undefined ? opts.solPrice : await fetchSolPrice();
+      // Wallets the caller paid, and what they did on the called coins: a sale from one counts as the caller's.
+      link = process.env.KARMA_LINKED === "0" || !solCalls.length
+        ? null
+        : await linkedFor(wallet, since - DAY, solCalls, opts.cache, Number(process.env.KARMA_LINKED_MS ?? (process.env.KARMA_BATCH === "1" ? 60_000 : 15_000)), solPrice).catch(() => null);
+      if (link) log(`  linked wallets ${link.linked.length}${link.linked.length ? ` (${link.linked.map((l) => `${l.wallet.slice(0, 4)} ${l.how}${l.sol ? ` ${l.sol.toFixed(1)} SOL` : ""}`).join(", ")})` : ""}`);
+      if (opts.reuseSettled && !apes) {
+        const row: SetupRow = {
+          mints: callouts.map((c) => c.coinMint).join(","),
+          positions: [...positions],
+          trades: trades ? [...trades] : null,
+          reach: trades && Number.isFinite(trades.reach) ? trades.reach : null,
+          link: link ? { linked: link.linked, trades: [...link.trades].map(([w, m]) => [w, [...m]]) } : null,
+          solPrice,
+        };
+        await opts.cache.set(setupKey, row, SETUP_TTL_S).catch(() => undefined);
+      }
+    }
     if (!apes && positions.size) pumpLive = true;
-    log(`  caller book ${positions.size}/${callouts.length}`);
-    // The caller's trades time each exit against its call. Best effort: without them the untimed rule labels.
-    const trades = apes
-      ? apes.trades
-      : await (process.env.KARMA_BATCH === "1"
-          // A bulk re-grade has no round budget, and a busy wallet's 90 days took up to 7 minutes to walk (26 Oct):
-          // the walk gets its own (the trade log is durable, so the next look carries on from where it stopped).
-          ? withBudget(Number(process.env.KARMA_TRADES_MS ?? 90_000), () => fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES, opts.cache)).then((r) => r.value)
-          : fetchWalletTrades(wallet, since - DAY, CALLER_TRADE_PAGES, opts.cache)
-        ).catch(() => null);
     const byMint = trades ? tradesByMint(trades) : null;
     // A call older than the oldest trade we reached can't be timed: unknown, never "didn't buy".
     const reach = trades ? trades.reach : Infinity;
     const tradesFor = (c: PumpCallout) =>
       byMint && c.createdAt / 1000 - 3600 >= reach ? byMint.get(c.coinMint) ?? [] : byMint?.get(c.coinMint);
-    log(`  caller trades ${trades ? trades.length : "unavailable"}`);
-    const solPrice = opts.solPrice !== undefined ? opts.solPrice : await fetchSolPrice();
-    // Wallets the caller paid, and what they did on the called coins: a sale from one counts as the caller's.
-    const solCalls = callouts.filter((c) => !isEvm(c.coinMint)).map((c) => ({ mint: c.coinMint, at: Math.floor(c.createdAt / 1000) }));
-    const link = process.env.KARMA_LINKED === "0" || !solCalls.length
-      ? null
-      : await linkedFor(wallet, since - DAY, solCalls, opts.cache, Number(process.env.KARMA_LINKED_MS ?? (process.env.KARMA_BATCH === "1" ? 60_000 : 15_000)), solPrice).catch(() => null);
-    if (link) log(`  linked wallets ${link.linked.length}${link.linked.length ? ` (${link.linked.map((l) => `${l.wallet.slice(0, 4)} ${l.how}${l.sol ? ` ${l.sol.toFixed(1)} SOL` : ""}`).join(", ")})` : ""}`);
     const linkedFor_ = (c: PumpCallout): LinkedView[] | undefined => {
       if (!link) return undefined;
       const read = link.linked.filter((l) => link.trades.get(l.wallet)?.has(c.coinMint));
@@ -817,7 +858,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
       return read.map((l) => ({ ...l, trades: link.trades.get(l.wallet)!.get(c.coinMint)! }));
     };
     let pathsFilled = 0;
-    for (const [i, c] of callouts.entries()) {
+    const one = async (c: PumpCallout, i: number): Promise<Scored> => {
       // A settled call's 24h window never changes: reuse its prices, refresh only the caller's position.
       const kept = opts.reuseSettled ? priorByMint.get(c.coinMint) : undefined;
       if (kept && kept.status === "scored" && kept.entry_time === Math.floor(c.createdAt / 1000)) {
@@ -834,21 +875,33 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
           r.held_through_rug = undefined;
           labelWithCaller(r, positions.get(c.coinMint), SCORING, tradesFor(c), linkedFor_(c));
         }
-        tokens.push(r);
-        continue;
+        return r;
       }
+      const t0 = Date.now();
       try {
         const res = await evaluateCallout(c, positions.get(c.coinMint), solPrice, opts.cache, now, tradesFor(c), linkedFor_(c));
-        log(`  [${String(i + 1).padStart(2)}/${callouts.length}] ${(res.symbol ?? res.mint.slice(0, 6)).padEnd(10)} ${res.status === "scored" ? res.label : res.status}`);
-        tokens.push(res);
+        log(`  [${String(i + 1).padStart(2)}/${callouts.length}] ${(res.symbol ?? res.mint.slice(0, 6)).padEnd(10)} ${res.status === "scored" ? res.label : res.status} via ${res.price_source ?? "-"} ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+        return res;
       } catch (e) {
+        log(`  [${String(i + 1).padStart(2)}/${callouts.length}] ${c.coinMint.slice(0, 6).padEnd(10)} FAILED after ${((Date.now() - t0) / 1000).toFixed(1)}s: ${(e as Error).name} ${(e as Error).message}`.slice(0, 220));
         if (!opts.partial) throw e;
-        const kept = priorByMint.get(c.coinMint);
-        const r = kept ?? seedResult(c, { symbol: null, name: null });
-        if (!kept) r.notes.push(UNPRICED_NOTE);
-        tokens.push(r);
+        const prev = priorByMint.get(c.coinMint);
+        const r = prev ?? seedResult(c, { symbol: null, name: null });
+        if (!prev) r.notes.push(UNPRICED_NOTE);
+        return r;
       }
-    }
+    };
+    // PRICE_CONCURRENCY calls at a time, newest first: GeckoTerminal and GMGN are separate limits, and a call waiting
+    // on one no longer holds up the others. Results keep the callout order.
+    const out: Scored[] = new Array(callouts.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(PRICE_CONCURRENCY, callouts.length) }, async () => {
+      while (next < callouts.length) {
+        const i = next++;
+        out[i] = await one(callouts[i], i);
+      }
+    }));
+    tokens.push(...out);
   }
 
   // Carry forward every earlier call still inside the lookback window.

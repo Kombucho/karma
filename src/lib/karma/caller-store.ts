@@ -39,7 +39,7 @@ export async function putStoredCallerReport(report: CallerReport): Promise<boole
   try {
     const now = new Date();
     // Rows past their 24 hours go on every write, so expired API data never sits in the table (a cron backs this up).
-    await c.from("wallet_facts").delete().like("key", "callrep24:%").lt("exp", now.toISOString()).then(() => null, () => null);
+    for (const prefix of ["callrep24:%", "wsetup:%"]) await c.from("wallet_facts").delete().like("key", prefix).lt("exp", now.toISOString()).then(() => null, () => null);
     if ((report.scan as { pump_live?: number } | undefined)?.pump_live) {
       const { error } = await c.from("wallet_facts").upsert(
         { key: LIVE_KEY(report.wallet), v: report, exp: new Date(now.getTime() + PUMP_CACHE_S * 1000).toISOString(), updated_at: now.toISOString() },
@@ -63,12 +63,12 @@ export async function putStoredCallerReport(report: CallerReport): Promise<boole
   }
 }
 
-/** Deletes 24h pump.fun rows past their time (callrep24:, coincalls24:). For the daily cron. */
+/** Deletes pump.fun rows past their time (callrep24:, wsetup:, coincalls24:). For the daily cron. */
 export async function trimExpiredPumpRows(): Promise<number> {
   const c = db();
   if (!c) return 0;
   let n = 0;
-  for (const prefix of ["callrep24:%", "coincalls24:%"]) {
+  for (const prefix of ["callrep24:%", "wsetup:%", "coincalls24:%"]) {
     const { count } = await c.from("wallet_facts").delete({ count: "exact" }).like("key", prefix).lt("exp", new Date().toISOString()).then((r) => r, () => ({ count: 0 }));
     n += count ?? 0;
   }

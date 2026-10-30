@@ -44,7 +44,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
   }
 
   try {
-    const paid = isPaying(access) || (!access && isPaying(await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip)));
+    // The paid GeckoTerminal key prices a wallet's first look until every call is read, for everyone: the keyless tier
+    // refuses most calls from Vercel's shared IPs, and a 30-call wallet stalled at 22 after 10 minutes (30 Oct 2026).
+    // A finished wallet's refreshes stay keyless unless the person pays.
+    const unfinished = !current || (current.tokens as Array<{ notes?: string[] }>).some((t) => (t.notes ?? []).includes(UNPRICED_NOTE));
+    const paid = unfinished || isPaying(access) || (!access && isPaying(await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip)));
+    const lines: string[] = [];
+    const t0 = Date.now();
     const { value: report } = await withBudget(ROUND_MS, () => (paid ? withPaidGecko : <T,>(f: () => Promise<T>) => f())(() =>
       scoreCallouts(wallet, {
         handle: current?.handle ?? identityFor(wallet)?.handle ?? null,
@@ -55,8 +61,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
         cache: new FactCache(),
         partial: true,
         reuseSettled: true,
+        log: (l) => lines.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${l.trim()}`),
       })),
     );
+    // One log entry per round: each call's source and time, and why a call failed (Vercel runtime logs).
+    console.log(`[callouts ${wallet.slice(0, 6)}] ${paid ? "paid" : "keyless"} gecko, ${((Date.now() - t0) / 1000).toFixed(1)}s\n${lines.join("\n")}`);
     const saved = await putStoredCallerReport(report);
     if (access) await recordFreshScan(access);
     const unpriced = report.tokens.filter((t) => t.notes.includes(UNPRICED_NOTE)).length;
