@@ -257,11 +257,11 @@ function setTimedLabel(r: Scored, exit: CallerExit, cfg: typeof SCORING): void {
 // ── pump.fun callouts ─────────────────────────────────────────────────────────
 
 /** One page with retry/backoff on rate-limit (429) and edge/5xx (530). Throws on hard failure. */
-async function fetchCalloutPage(url: string): Promise<{ callouts?: PumpCallout[] }> {
+async function fetchCalloutPage(url: string): Promise<{ callouts?: PumpCallout[]; nextPageToken?: string | null }> {
   const res = await pumpFetch(url);
   if (res === null) throw new Error("callout API rate-limited after retries");
   if (!res.ok) throw new Error(`callout API ${res.status}`);
-  return await res.json() as { callouts?: PumpCallout[] };
+  return await res.json() as { callouts?: PumpCallout[]; nextPageToken?: string | null };
 }
 
 /**
@@ -286,13 +286,16 @@ export async function importedCallouts(wallet: string): Promise<ImportedCalls | 
   return v?.v === 1 && Array.isArray(v.callouts) ? v : null;
 }
 
-export async function fetchCallouts(wallet: string, since: number): Promise<PumpCallout[]> {
+export async function fetchCallouts(wallet: string, since: number): Promise<PumpCallout[] & { fromPump?: boolean }> {
   // pump.fun's callout API ignores `offset` (returns the same page), so dedupe by mint and
   // stop as soon as a page adds nothing new — otherwise the same calls get multiplied per page.
   const byMint = new Map<string, PumpCallout>();
+  // The Developer API pages with nextPageToken (the full 90 days); the old frontend ignored offset (latest 30 only).
+  let token: string | null = null;
+  let fromPump = true;
   for (let offset = 0; offset < 500; offset += 100) {
-    const url = `https://frontend-api-v3.pump.fun/callout/list/${wallet}?limit=100&offset=${offset}&sortBy=TIMESTAMP&sortOrder=DESC`;
-    let data: { callouts?: PumpCallout[] };
+    const url = `https://frontend-api-v3.pump.fun/callout/list/${wallet}?limit=100&offset=${offset}&sortBy=TIMESTAMP&sortOrder=DESC${token ? `&pageToken=${encodeURIComponent(token)}` : ""}`;
+    let data: { callouts?: PumpCallout[]; nextPageToken?: string | null };
     try {
       data = await fetchCalloutPage(url);
     } catch (e) {
@@ -302,6 +305,7 @@ export async function fetchCallouts(wallet: string, since: number): Promise<Pump
         const imported = await importedCallouts(wallet).catch(() => null);
         if (!imported) throw e;
         data = { callouts: imported.callouts };
+        fromPump = false;
         offset = 500;
       } else break;                      // later page failed → keep what we have
     }
@@ -315,9 +319,10 @@ export async function fetchCallouts(wallet: string, since: number): Promise<Pump
     }
     // No new coins this page, page wasn't full, or we've run past the window → done.
     if (added === 0 || raw.length < 100 || raw[raw.length - 1].createdAt / 1000 < since) break;
+    token = data.nextPageToken ?? null;
     await new Promise((r) => setTimeout(r, 350));
   }
-  return [...byMint.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_CALLOUTS);
+  return Object.assign([...byMint.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_CALLOUTS), { fromPump: fromPump && byMint.size > 0 });
 }
 
 // ── EVM (Robinhood Chain) candles via GeckoTerminal ─────────────────────────────
@@ -730,6 +735,8 @@ export interface ScoreOptions {
   /** Reuse prior settled calls instead of re-pricing them (live mode: a repeat look only prices new calls). */
   reuseSettled?: boolean;
   log?: (line: string) => void;
+  /** The prior report was built from pump.fun's Developer API (a 24h row): what carries over from it stays 24h data. */
+  priorLive?: boolean;
   /** Kind of the prior report's calls; prior calls of the other kind are dropped. */
   priorKind?: "callouts" | "apes";
   /** Never fall back to apes (the caller sweep: the board is callers only). */
@@ -773,9 +780,13 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   const prior = (priorKind === kind ? opts.prior ?? [] : []).filter((t) => (t.entry_time ?? 0) >= since);
   const priorByMint = new Map(prior.map((t) => [t.mint, t]));
   const tokens: Scored[] = [];
+  // Read from pump.fun now (Developer API terms: kept 24h at most, caller-store.ts): its callouts, its caller book, or
+  // calls carried over from a report that was.
+  let pumpLive = !!opts.priorLive || !!(pumpCallouts as { fromPump?: boolean }).fromPump;
 
   if (callouts.length) {
     const positions = apes ? apes.positions : await fetchPositions(wallet, callouts.map((c) => c.coinMint));
+    if (!apes && positions.size) pumpLive = true;
     log(`  caller book ${positions.size}/${callouts.length}`);
     // The caller's trades time each exit against its call. Best effort: without them the untimed rule labels.
     const trades = apes
@@ -876,6 +887,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
       kind,
       ...(apes ? { on_fomo: onFomo } : {}),
       ...(calloutsUnread ? { callouts_unread: 1 } : {}),
+      ...(pumpLive ? { pump_live: 1 } : {}),
       callouts: callouts.length,
       scored: tokens.filter((t) => t.status === "scored").length,
       from_pumpfun: tokens.filter((t) => t.price_source === "pumpfun" && t.status === "scored").length,

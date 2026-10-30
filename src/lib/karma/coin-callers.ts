@@ -3,7 +3,7 @@ import type { KV } from "./cache";
 import { getLeaderboard, identityFor, type BoardRow } from "./data";
 import { getStoredBoardReportsFor } from "./caller-store";
 import { rowFromReport } from "./board";
-import { PUMP_HEADERS } from "./sources/pumpfun";
+import { pumpApiOn, pumpFrontFetch } from "./sources/pump-http";
 import { db } from "./db";
 
 /**
@@ -60,15 +60,12 @@ export interface PumpCoinCallout {
 }
 
 const PAGE = 100;
-const MAX_PAGES = 3;
+const MAX_PAGES = 1; // the API serves a coin's top 100 and has no paging
 
 async function fetchCoinCallouts(mint: string): Promise<PumpCoinCallout[] | null> {
   const all: PumpCoinCallout[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
-    const res = await fetch(`https://frontend-api-v3.pump.fun/callout/coin/${mint}?limit=${PAGE}&offset=${page * PAGE}`, {
-      headers: PUMP_HEADERS,
-      signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
+    const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/callout/coin/${mint}?limit=${PAGE}&offset=${page * PAGE}`, 8000).catch(() => null);
     if (!res?.ok) return page === 0 ? null : all;
     const batch = ((await res.json().catch(() => ({}))) as { callouts?: PumpCoinCallout[] }).callouts ?? [];
     all.push(...batch);
@@ -99,7 +96,9 @@ export async function rememberCallouts(mint: string, fresh: PumpCoinCallout[]): 
       byId.set(id(x), { userId: x.userId, createdAt: x.createdAt, marketCap: x.marketCap ?? null, multiple: x.multiple ?? null, maxMultiplier: x.maxMultiplier ?? null, thesis: x.thesis ?? null });
     }
     const all = [...byId.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_REMEMBERED);
-    if (added || !data) await c.from("wallet_facts").upsert({ key, v: { callouts: all }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    // Callouts read through pump.fun's Developer API are shown, never kept (terms 8.7): the remembered list holds only
+    // what was collected before the key (30 Oct 2026) and from imports.
+    if ((added || !data) && !pumpApiOn()) await c.from("wallet_facts").upsert({ key, v: { callouts: all }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
     return all;
   } catch {
     return fresh;

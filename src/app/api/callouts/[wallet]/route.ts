@@ -50,6 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
         handle: current?.handle ?? identityFor(wallet)?.handle ?? null,
         prior: (current?.tokens ?? []) as Scored[],
         priorKind: current?.kind === "apes" ? "apes" : "callouts",
+        priorLive: !!(current?.scan as { pump_live?: number } | undefined)?.pump_live,
         priorIdentity: (current?.identity as PumpIdentity | undefined) ?? null,
         cache: new FactCache(),
         partial: true,

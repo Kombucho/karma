@@ -6,7 +6,7 @@ import { mult, pct, tokenOutcome } from "@/lib/karma/grade-ui";
 
 /** Collapsible per-token receipts table. Only scored tokens carry a real outcome;
  *  incomplete / no-price rows are summarized, not padded into the grade. */
-export default function Receipts({ tokens }: { tokens: TokenReceipt[] }) {
+export default function Receipts({ tokens, pump = false }: { tokens: TokenReceipt[]; pump?: boolean }) {
   const [open, setOpen] = useState(false);
   const scored = tokens.filter((t) => t.status === "scored");
   if (!scored.length) return null;
@@ -23,6 +23,11 @@ export default function Receipts({ tokens }: { tokens: TokenReceipt[] }) {
 
       {open ? (
         <div className="overflow-x-auto px-2 pb-3">
+          {pump ? (
+            <p className="px-3 pb-2 text-[11px] text-zinc-500">
+              Callouts and the caller&apos;s positions: data from pump.fun. Positions and PnL are pump.fun&apos;s estimates.
+            </p>
+          ) : null}
           <table className="w-full min-w-[520px] text-sm">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-zinc-500">

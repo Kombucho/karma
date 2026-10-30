@@ -14,6 +14,8 @@ export default function Credits({
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [promoNote, setPromoNote] = useState<string | null>(null);
 
   const run = async (label: string, fn: () => Promise<void>) => {
     setNote(null);
@@ -27,8 +29,8 @@ export default function Credits({
     }
   };
 
-  const post = async (action: string) => {
-    const r = await fetch("/api/credits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action }) });
+  const post = async (action: string, extra: Record<string, string> = {}) => {
+    const r = await fetch("/api/credits", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error ?? "failed");
     return j;
@@ -68,6 +70,42 @@ export default function Credits({
             </button>
           </>
         )}
+      </section>
+
+      <section className="border-2 border-foreground px-5 py-4">
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">HAVE A CODE?</p>
+        <p className="mt-2 text-sm text-zinc-400">{wallet ? "put your code here for free credits. one claim per wallet." : "sign in above, then put your code here for free credits."}</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setPromoNote(null);
+            run("promo", async () => {
+              try {
+                const j = await post("promo", { code });
+                setPromoNote(`+${fmt(j.added)} credits, ${fmt(j.credits)} now.`);
+                setCode("");
+                router.refresh();
+              } catch (err) {
+                setPromoNote((err as Error).message);
+              }
+            });
+          }}
+          className="mt-3 flex flex-wrap gap-2"
+        >
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="YOUR CODE"
+            aria-label="promo code"
+            autoCapitalize="characters"
+            spellCheck={false}
+            className="min-w-0 flex-1 border-2 border-foreground bg-transparent px-3 py-2 font-mono text-sm uppercase tracking-wider text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
+          />
+          <button type="submit" disabled={!wallet || !code.trim() || !!busy} className="stamp cursor-pointer disabled:opacity-50">
+            {busy === "promo" ? "…" : "CLAIM CODE"}
+          </button>
+        </form>
+        {promoNote ? <p className="mt-3 border-l-2 border-foreground pl-3 text-sm font-semibold text-zinc-200">{promoNote}</p> : null}
       </section>
 
       <section className="border-2 border-foreground px-5 py-4">

@@ -3,6 +3,7 @@ import { SCORING } from "@/lib/karma/scoring.config";
 import { pumpFunEvmCoin } from "@/lib/karma/sources/pumpfun";
 import { getStoredScan, putStoredScan, trimStoredScans } from "@/lib/karma/db";
 import { trimWalletFacts } from "@/lib/karma/fact-cache";
+import { trimExpiredPumpRows } from "@/lib/karma/caller-store";
 import { withBudget } from "@/lib/karma/http";
 import { recordScanRun, trimWalletHistory } from "@/lib/karma/history";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
@@ -155,6 +156,7 @@ export async function GET(req: Request) {
   const trimmed = await trimStoredScans(30);
   await trimWalletHistory(90); // append-only wallet history: keep 90 days inside the free tier
   await trimWalletFacts(60);
+  await trimExpiredPumpRows();
 
   return Response.json({
     warmed: warmed.solana + warmed.bsc,

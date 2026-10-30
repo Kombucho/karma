@@ -121,7 +121,7 @@ export default async function CardPage({
         <div className="border-t-2" style={{ borderColor: "#2a2823" }}>
           <BehaviorCard wallet={wallet} />
         </div>
-        <Receipts tokens={report.tokens} />
+        <Receipts tokens={report.tokens} pump={report.kind !== "apes"} />
         <SeenInCoins wallet={wallet} />
       </Shell>
     );
@@ -216,12 +216,12 @@ export default async function CardPage({
 
       <CallTimeline tokens={report.tokens} />
 
-      <Receipts tokens={report.tokens} />
+      <Receipts tokens={report.tokens} pump={report.kind !== "apes"} />
 
       <div className="border-t-2 px-6 py-5" style={{ borderColor: "#2a2823" }}>
         <ShareButtons text={shareText} wallet={wallet} target="karma-share" />
         <p className="mt-3 text-center text-[11px] text-zinc-600">
-          Scored {new Date(t.as_of * 1000).toISOString().slice(0, 10)} · from on-chain history
+          Scored {new Date(t.as_of * 1000).toISOString().slice(0, 10)} · {report.kind === "apes" ? "from on-chain history" : "callouts: data from pump.fun"}
         </p>
       </div>
     </Shell>
