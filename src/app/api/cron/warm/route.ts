@@ -1,11 +1,11 @@
 import { scanCoin, scanEvmCoin, type CoinScan } from "@/lib/karma/engine/coin";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { pumpFunEvmCoin } from "@/lib/karma/sources/pumpfun";
-import { getStoredScan, putStoredScan, trimStoredScans } from "@/lib/karma/db";
-import { trimWalletFacts } from "@/lib/karma/fact-cache";
+import { getStoredScan, putStoredScan } from "@/lib/karma/db";
+import { trimExpiredFacts } from "@/lib/karma/fact-cache";
 import { trimExpiredPumpRows } from "@/lib/karma/caller-store";
 import { withBudget } from "@/lib/karma/http";
-import { recordScanRun, trimWalletHistory } from "@/lib/karma/history";
+import { recordScanRun } from "@/lib/karma/history";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
 import { gtFetch } from "@/lib/karma/sources/geckoterminal";
 
@@ -152,11 +152,9 @@ export async function GET(req: Request) {
   layers.partial = layers.wide - layers.complete;
   mark("deep");
 
-  // Space trim: drop scans older than 30 days so the free tier never fills.
-  const trimmed = await trimStoredScans(30);
-  await trimWalletHistory(90); // append-only wallet history: keep 90 days inside the free tier
-  await trimWalletFacts(60);
-  await trimExpiredPumpRows();
+  // Karma remembers: scans, wallet history and facts are never trimmed by age. Only expired caches go, and
+  // pump.fun's API rows after their 24h (its terms allow a cache, never a store).
+  const trimmed = (await trimExpiredFacts()) + (await trimExpiredPumpRows());
 
   return Response.json({
     warmed: warmed.solana + warmed.bsc,

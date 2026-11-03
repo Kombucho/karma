@@ -114,27 +114,18 @@ export class FactCache implements KV {
   }
 }
 
-/** Drop facts not touched in `days` (the cron runs it). 0 on no-op/error. */
-export async function trimWalletFacts(days = 60): Promise<number> {
+/**
+ * Karma remembers: no fact ages out, and an old holder ledger (hbledger1:) is kept even past its exp. Only the
+ * throwaway caches go once expired: 5-minute coin snapshots (coinnow:) and read markers (read:). pump.fun's 24h rows
+ * are trimExpiredPumpRows' job. For the daily cron; 0 on no-op/error.
+ */
+export async function trimExpiredFacts(): Promise<number> {
   const c = db();
   if (!c) return 0;
-  try {
-    const { count } = await c
-      .from("wallet_facts")
-      .delete({ count: "exact" })
-      .lt("updated_at", new Date(Date.now() - days * 86400_000).toISOString())
-      // pump.fun callouts collected before the Developer API key (30 Oct 2026) are frozen: never refreshed, so never
-      // "recent", and can't be collected again. Only the 24h rows (callrep24:, trimExpiredPumpRows) expire.
-      .not("key", "like", "callrep:%")
-      .not("key", "like", "coincalls:%")
-      .not("key", "like", "calls:%")
-      // Money and promises: balances, claimed payments, API keys, promo claims and their spots never age out.
-      .not("key", "like", "credits:%")
-      .not("key", "like", "paid:%")
-      .not("key", "like", "apikey:%")
-      .not("key", "like", "promo%");
-    return count ?? 0;
-  } catch {
-    return 0;
+  let n = 0;
+  for (const prefix of ["coinnow:%", "read:%"]) {
+    const { count } = await c.from("wallet_facts").delete({ count: "exact" }).like("key", prefix).lt("exp", new Date().toISOString()).then((r) => r, () => ({ count: 0 }));
+    n += count ?? 0;
   }
+  return n;
 }

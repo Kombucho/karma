@@ -2,7 +2,7 @@
 -- Run this once in the Supabase SQL editor (Dashboard → SQL → New query → paste → Run).
 --
 -- Coin scans accumulate here: written by the daily cron AND by every user who opens a coin, so
--- the set is always fresh and always has data. Trimmed at 30 days to stay inside the free tier.
+-- the set is always fresh and always has data. Never trimmed since 3 Nov 2026: Karma remembers.
 
 create table if not exists coin_scans (
   mint        text primary key,
@@ -14,8 +14,8 @@ create table if not exists coin_scans (
 -- Fast "is this fresh / trim the old" lookups.
 create index if not exists coin_scans_updated_at_idx on coin_scans (updated_at);
 
--- The 30-day trim the daily cron runs (kept here as the reference statement):
---   delete from coin_scans where updated_at < now() - interval '30 days';
+-- The 30-day trim (delete from coin_scans where updated_at < now() - interval '30 days') was retired on
+-- 3 Nov 2026: deleting a scan also cascades its coin_holders rows away.
 
 -- Writes come from the server with the service_role key (bypasses RLS), so no row-level policies
 -- are needed. Keep RLS ON with no public policies so the anon key can never read or write.
@@ -34,7 +34,7 @@ alter table coin_scans enable row level security;
 -- ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 -- Every stored scan's top holders, one row each. Written by recordHolders() right after putStoredScan;
--- dust (<0.05%) and pools/curves are never written. Cascades with the coin_scans 30-day trim.
+-- dust (<0.05%) and pools/curves are never written. Cascades if a coin_scans row is ever deleted.
 create table if not exists coin_holders (
   mint        text         not null references coin_scans (mint) on delete cascade,
   wallet      text         not null,
@@ -191,8 +191,8 @@ $$;
 -- it played (top holder, sniper, born-to-buy, routed-in, cluster member/purse, bundle, launchpad
 -- insider, reward-only, cabal, fresh last-hour buyer, dev). A wallet's history is a query over them.
 --
--- Size: ~60 sightings x ~200 B per run; one run per coin per hour at most; trimmed at 90 days
--- (select trim_wallet_history(90);) so it stays well inside the 500 MB free tier.
+-- Size: ~60 sightings x ~200 B per run; one run per coin per hour at most. Never trimmed since
+-- 3 Nov 2026 (trim_wallet_history below is kept but no longer called: deleting runs cascades their sightings).
 
 create table if not exists scan_runs (
   id          bigserial primary key,
@@ -304,7 +304,8 @@ alter table jev_scorecard enable row level security;
 -- ── Wallet facts: the engine's durable cache (src/lib/karma/fact-cache.ts) ──────────────────────────
 -- Facts that never change once known (wallet origin, funder, a finalized tx's effect), keyed like the
 -- in-process cache ("origin:<wallet>", "funder:<wallet>", "delta2:<wallet>:<sig>"…). A scan that runs out of
--- time leaves its reads here, so the next pass starts from them. ~200 B a row; trimmed at 60 days untouched.
+-- time leaves its reads here, so the next pass starts from them. ~200 B a row; never trimmed by age since 3 Nov 2026,
+-- only expired throwaway caches (coinnow:, read:) and pump.fun's 24h rows are deleted.
 create table if not exists wallet_facts (
   key         text primary key,
   v           jsonb,
@@ -343,7 +344,7 @@ alter table site_events enable row level security;
 -- touching the same wallet at once kept only the last write, and any other `seen:` writer (My Karma's checks,
 -- 20-21 Oct) overwrote it. One row per sighting instead, unique on what it is (wallet, kind, coin, the other
 -- party), so a write is one insert and duplicates fall away. Never trimmed: memory is the point. ~13k rows on
--- 21 Oct, ~250 B each. Not wallet_sightings above: that is per-scan holder history, trimmed at 90 days.
+-- 21 Oct, ~250 B each. Not wallet_sightings above: that is per-scan holder history.
 
 create table if not exists memory_sightings (
   wallet      text not null,
