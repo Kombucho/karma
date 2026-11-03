@@ -116,8 +116,8 @@ export class FactCache implements KV {
 
 /**
  * Karma remembers: no fact ages out, and an old holder ledger (hbledger1:) is kept even past its exp. Only the
- * throwaway caches go once expired: 5-minute coin snapshots (coinnow:) and read markers (read:). pump.fun's 24h rows
- * are trimExpiredPumpRows' job. For the daily cron; 0 on no-op/error.
+ * throwaway caches go once expired: 5-minute coin snapshots (coinnow:) and read markers (read:). A grading round's
+ * scratch rows (wsetup:) are trimExpiredPumpRows' job. For the daily cron; 0 on no-op/error.
  */
 export async function trimExpiredFacts(): Promise<number> {
   const c = db();

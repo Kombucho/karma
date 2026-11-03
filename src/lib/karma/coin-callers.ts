@@ -3,7 +3,7 @@ import type { KV } from "./cache";
 import { getLeaderboard, identityFor, type BoardRow } from "./data";
 import { getStoredBoardReportsFor } from "./caller-store";
 import { rowFromReport } from "./board";
-import { pumpApiOn, pumpFrontFetch } from "./sources/pump-http";
+import { pumpFrontFetch } from "./sources/pump-http";
 import { db } from "./db";
 
 /**
@@ -96,9 +96,8 @@ export async function rememberCallouts(mint: string, fresh: PumpCoinCallout[]): 
       byId.set(id(x), { userId: x.userId, createdAt: x.createdAt, marketCap: x.marketCap ?? null, multiple: x.multiple ?? null, maxMultiplier: x.maxMultiplier ?? null, thesis: x.thesis ?? null });
     }
     const all = [...byId.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_REMEMBERED);
-    // Callouts read through pump.fun's Developer API are shown, never kept (terms 8.7): the remembered list holds only
-    // what was collected before the key (30 Oct 2026) and from imports.
-    if ((added || !data) && !pumpApiOn()) await c.from("wallet_facts").upsert({ key, v: { callouts: all }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    // Callouts read through pump.fun's Developer API are kept too (since 3 Nov 2026), so the list only grows.
+    if (added || !data) await c.from("wallet_facts").upsert({ key, v: { callouts: all }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
     return all;
   } catch {
     return fresh;

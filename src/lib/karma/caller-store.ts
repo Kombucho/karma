@@ -10,13 +10,17 @@ import type { CallerReport } from "./callouts";
  */
 const KEY = (wallet: string) => `callrep:${wallet}`;
 /**
- * A report built from pump.fun's Developer API (callouts or positions read live, `scan.pump_live`) is kept here for
- * 24 hours at most: the API terms (8.7) allow a cache, never a store. `callrep:` rows written before the key
- * (30 Oct 2026) stay as they were, and are never rewritten from API data. Pages and the board read the 24h row first;
- * pull-live and the scripts read only `callrep:`, so API data never reaches validation/ or git.
+ * A report built from pump.fun's Developer API (callouts or positions read live, `scan.pump_live`) lives under
+ * `callrep24:` (the name is from when it expired after 24h; kept for good since 3 Nov 2026: Karma reworks it and keeps
+ * it for the record). `callrep:` rows written before the key (30 Oct 2026) stay as they were beside it, never rewritten
+ * from API data. Pages, the board and pull-live read both, the newer report winning.
  */
 const LIVE_KEY = (wallet: string) => `callrep24:${wallet}`;
-export const PUMP_CACHE_S = 24 * 3600;
+/**
+ * Every settled call Karma ever graded for a wallet, one per coin, newest read winning (`callarch:<wallet>`). A report
+ * only carries calls inside its 90-day window, so without this a caller's older calls would drop off on each refresh.
+ */
+const ARCHIVE_KEY = (wallet: string) => `callarch:${wallet}`;
 const unexpired = (exp: string | null | undefined) => !exp || new Date(exp).getTime() > Date.now();
 
 export async function getStoredCallerReport(wallet: string): Promise<CallerReport | null> {
@@ -25,9 +29,10 @@ export async function getStoredCallerReport(wallet: string): Promise<CallerRepor
   try {
     const { data, error } = await c.from("wallet_facts").select("key, v, exp").in("key", [LIVE_KEY(wallet), KEY(wallet)]);
     if (error || !data) return null;
-    const live = data.find((r) => r.key === LIVE_KEY(wallet) && unexpired(r.exp));
-    const kept = data.find((r) => r.key === KEY(wallet));
-    return ((live ?? kept)?.v as CallerReport | undefined) ?? null;
+    const live = data.find((r) => r.key === LIVE_KEY(wallet) && unexpired(r.exp))?.v as CallerReport | undefined;
+    const kept = data.find((r) => r.key === KEY(wallet))?.v as CallerReport | undefined;
+    // Both kept for good: the newer report wins.
+    return (live && kept ? (Number(live.computed_at) >= Number(kept.computed_at) ? live : kept) : live ?? kept) ?? null;
   } catch {
     return null;
   }
@@ -38,60 +43,71 @@ export async function putStoredCallerReport(report: CallerReport): Promise<boole
   if (!c) return false;
   try {
     const now = new Date();
-    // Rows past their 24 hours go on every write, so expired API data never sits in the table (a cron backs this up).
-    for (const prefix of ["callrep24:%", "wsetup:%"]) await c.from("wallet_facts").delete().like("key", prefix).lt("exp", now.toISOString()).then(() => null, () => null);
+    await archiveCalls(report);
     if ((report.scan as { pump_live?: number } | undefined)?.pump_live) {
       const { error } = await c.from("wallet_facts").upsert(
-        { key: LIVE_KEY(report.wallet), v: report, exp: new Date(now.getTime() + PUMP_CACHE_S * 1000).toISOString(), updated_at: now.toISOString() },
+        { key: LIVE_KEY(report.wallet), v: report, exp: null, updated_at: now.toISOString() },
         { onConflict: "key" },
       );
       return !error;
     }
-    // Nothing read from pump.fun but maybe the profile: a lasting row keeps the identity it already had.
-    let v = report;
-    if ((report.identity as { source?: string } | undefined)?.source === "pump") {
-      const { data } = await c.from("wallet_facts").select("v").eq("key", KEY(report.wallet)).maybeSingle();
-      const prior = (data?.v as CallerReport | undefined)?.identity;
-      v = { ...report, identity: prior && (prior as { source?: string }).source !== "pump" ? prior : undefined };
-    }
     const { error } = await c
       .from("wallet_facts")
-      .upsert({ key: KEY(report.wallet), v, exp: null, updated_at: now.toISOString() }, { onConflict: "key" });
+      .upsert({ key: KEY(report.wallet), v: report, exp: null, updated_at: now.toISOString() }, { onConflict: "key" });
     return !error;
   } catch {
     return false;
   }
 }
 
-/** Deletes pump.fun rows past their time (callrep24:, wsetup:, coincalls24:). For the daily cron. */
+/** Merge a report's settled calls into the wallet's archive. Best effort: a failure never blocks the report's own write. */
+async function archiveCalls(report: CallerReport): Promise<void> {
+  const c = db();
+  const settled = report.tokens.filter((t) => t.status === "scored");
+  if (!c || !settled.length) return;
+  try {
+    const key = ARCHIVE_KEY(report.wallet);
+    const { data } = await c.from("wallet_facts").select("v").eq("key", key).maybeSingle();
+    const byMint = new Map(((data?.v as { tokens?: CallerReport["tokens"] } | null)?.tokens ?? []).map((t) => [t.mint, t]));
+    for (const t of settled) byMint.set(t.mint, t);
+    await c.from("wallet_facts").upsert(
+      { key, v: { wallet: report.wallet, kind: report.kind, tokens: [...byMint.values()] }, exp: null, updated_at: new Date().toISOString() },
+      { onConflict: "key" },
+    );
+  } catch {
+    // the report itself still saves
+  }
+}
+
+/** Deletes the caller-grading scratch rows past their time (wsetup:, a round's setup kept 15 minutes). For the daily cron. */
 export async function trimExpiredPumpRows(): Promise<number> {
   const c = db();
   if (!c) return 0;
-  let n = 0;
-  for (const prefix of ["callrep24:%", "wsetup:%", "coincalls24:%"]) {
-    const { count } = await c.from("wallet_facts").delete({ count: "exact" }).like("key", prefix).lt("exp", new Date().toISOString()).then((r) => r, () => ({ count: 0 }));
-    n += count ?? 0;
-  }
-  return n;
+  const { count } = await c.from("wallet_facts").delete({ count: "exact" }).like("key", "wsetup:%").lt("exp", new Date().toISOString()).then((r) => r, () => ({ count: 0 }));
+  return count ?? 0;
 }
 
 /** Every stored report, oldest-updated first, paged. For the pull script. */
 export async function listStoredCallerReports(): Promise<CallerReport[]> {
   const c = db();
   if (!c) return [];
-  const out: CallerReport[] = [];
-  for (let from = 0; ; from += 500) {
+  // A wallet with a live report and a frozen pre-key one: the newer report wins.
+  const byWallet = new Map<string, CallerReport>();
+  for (const prefix of ["callrep:%", "callrep24:%"]) for (let from = 0; ; from += 500) {
     const { data, error } = await c
       .from("wallet_facts")
       .select("v")
-      .like("key", "callrep:%")
+      .like("key", prefix)
       .order("key")
       .range(from, from + 499);
     if (error) throw new Error(error.message);
-    out.push(...(data ?? []).map((r) => r.v as CallerReport));
+    for (const r of (data ?? []) as Array<{ v: CallerReport }>) {
+      const prev = byWallet.get(r.v.wallet);
+      if (!prev || Number(prev.computed_at) < Number(r.v.computed_at)) byWallet.set(r.v.wallet, r.v);
+    }
     if (!data || data.length < 500) break;
   }
-  return out;
+  return [...byWallet.values()];
 }
 
 /**

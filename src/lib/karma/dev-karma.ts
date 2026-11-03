@@ -279,8 +279,8 @@ export async function scoreDev(rpc: SolanaRpc, wallet: string, cache: KV, nowMs 
   // The dev's bag on every settled launch: a profitable sell-out under drewBuyersAth still means buyers paid the dev.
   const settledCoins = coins.filter((c) => !!c.created_timestamp && nowMs - c.created_timestamp >= DAY_MS);
   const pos = new Map<string, PumpPos>();
-  // Dev reports are kept (devrep:), and pump.fun's API data may be kept 24 hours at most: with the key on, the dev's
-  // book comes from the chain only.
+  // With the key on, the dev's book comes from the chain only (chosen while API data was kept 24h at most; API data
+  // is kept since 3 Nov 2026, so the API positions could come back here).
   for (let i = 0; !pumpApiOn() && i < settledCoins.length; i += 40) {
     const qs = settledCoins.slice(i, i + 40).map((c) => `mints=${c.mint}`).join("&");
     const r = await pumpJson<{ positions?: PumpPos[] }>(`https://frontend-api-v3.pump.fun/user-positions/${wallet}?${qs}&updatesLimit=0`);

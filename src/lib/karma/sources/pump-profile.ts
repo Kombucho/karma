@@ -18,7 +18,7 @@ export interface PumpIdentity {
   banned: boolean;
   is_pump_user: boolean;
   checked_at: number;
-  /** "pump": read from pump.fun's Developer API, so never kept past 24 hours (caller-store.ts). */
+  /** "pump": read from pump.fun's Developer API (kept with the report since 3 Nov 2026). */
   source?: "pump" | "gmgn";
 }
 

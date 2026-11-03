@@ -747,7 +747,7 @@ export interface ScoreOptions {
   /** Reuse prior settled calls instead of re-pricing them (live mode: a repeat look only prices new calls). */
   reuseSettled?: boolean;
   log?: (line: string) => void;
-  /** The prior report was built from pump.fun's Developer API (a 24h row): what carries over from it stays 24h data. */
+  /** The prior report was built from pump.fun's Developer API (a callrep24: row): what carries over from it stays live data. */
   priorLive?: boolean;
   /** Kind of the prior report's calls; prior calls of the other kind are dropped. */
   priorKind?: "callouts" | "apes";
@@ -792,7 +792,7 @@ export async function scoreCallouts(wallet: string, opts: ScoreOptions): Promise
   const prior = (priorKind === kind ? opts.prior ?? [] : []).filter((t) => (t.entry_time ?? 0) >= since);
   const priorByMint = new Map(prior.map((t) => [t.mint, t]));
   const tokens: Scored[] = [];
-  // Read from pump.fun now (Developer API terms: kept 24h at most, caller-store.ts): its callouts, its caller book, or
+  // Read from pump.fun now (Developer API, stored under callrep24:, caller-store.ts): its callouts, its caller book, or
   // calls carried over from a report that was.
   let pumpLive = !!opts.priorLive || !!(pumpCallouts as { fromPump?: boolean }).fromPump;
 

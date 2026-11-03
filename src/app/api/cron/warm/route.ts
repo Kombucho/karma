@@ -152,8 +152,8 @@ export async function GET(req: Request) {
   layers.partial = layers.wide - layers.complete;
   mark("deep");
 
-  // Karma remembers: scans, wallet history and facts are never trimmed by age. Only expired caches go, and
-  // pump.fun's API rows after their 24h (its terms allow a cache, never a store).
+  // Karma remembers: scans, wallet history, facts and pump.fun API reports are never trimmed. Only expired throwaway
+  // caches go (coinnow:, read:, a grading round's 15-minute wsetup:).
   const trimmed = (await trimExpiredFacts()) + (await trimExpiredPumpRows());
 
   return Response.json({
