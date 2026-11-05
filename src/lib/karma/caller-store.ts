@@ -111,6 +111,40 @@ export async function listStoredCallerReports(): Promise<CallerReport[]> {
 }
 
 /**
+ * Stored reports newer than the copy the caller already has (`have`: wallet → computed_at), apes left out. Two steps:
+ * a light index (no blobs) to pick the rows, then the full rows by exact key in small batches, because pulling every
+ * blob through a prefix scan hits the statement timeout.
+ */
+export async function listStoredCallerReportsNewer(have: Map<string, number>): Promise<CallerReport[]> {
+  const c = db();
+  if (!c) return [];
+  const pick = new Map<string, { key: string; at: number }>();
+  for (const prefix of ["callrep:%", "callrep24:%"]) for (let from = 0; ; from += 1000) {
+    const { data, error } = await c
+      .from("wallet_facts")
+      .select("key, wallet:v->>wallet, computed_at:v->computed_at, kind:v->>kind")
+      .like("key", prefix)
+      .order("key")
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const r of (data ?? []) as Array<{ key: string; wallet: string; computed_at: number; kind: string | null }>) {
+      const at = Number(r.computed_at);
+      if (r.kind === "apes" || at <= (have.get(r.wallet) ?? -1) || at <= (pick.get(r.wallet)?.at ?? -1)) continue;
+      pick.set(r.wallet, { key: r.key, at });
+    }
+    if (!data || data.length < 1000) break;
+  }
+  const keys = [...pick.values()].map((p) => p.key);
+  const out: CallerReport[] = [];
+  for (let i = 0; i < keys.length; i += 25) {
+    const { data, error } = await c.from("wallet_facts").select("v").in("key", keys.slice(i, i + 25));
+    if (error) throw new Error(error.message);
+    for (const r of (data ?? []) as Array<{ v: CallerReport }>) out.push(r.v);
+  }
+  return out;
+}
+
+/**
  * Just what a board row needs from every stored report (no token receipts), so merging the whole live
  * corpus into the board is one light query. Null when the store is unconfigured or erroring.
  */

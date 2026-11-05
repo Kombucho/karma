@@ -12,6 +12,7 @@
 #   5b. relationships between wallets: the lead-up rounds (no prices, the edges don't need them) over the hunt's cached
 #      trades, then every rel: row rebuilt (scripts/relations.ts; refuses to shrink by half). Lives in the store, not seed/
 #   6. X links from GMGN's OpenAPI: wallets whose owner bound an X account on GMGN (seed/gmgn_x.json)
+#   6b. the receipts rebuilt over the callers re-read in step 5 (seed/receipts.json, the home RECEIPTS tile and /receipts)
 #   7. seed/ results committed and pushed to main (Vercel redeploys)
 # Log: ~/Library/Logs/karma-memory.log. Run by hand: zsh scripts/local/daily-memory.sh
 set -u
@@ -39,12 +40,14 @@ REFRESH_MAX=40 REFRESH_MINUTES=60 caffeinate -i npm run -s refresh-callers || ec
 { npx tsx scripts/lead-up.ts --no-price && caffeinate -i npm run -s relations; } || echo "relations failed (continuing)"
 # X links from GMGN's OpenAPI (needs GMGN_API_KEY in the clone's .env.local): pump.fun refuses its follow graph since Oct 2026.
 GMGNX_MAX=1500 caffeinate -i npm run -s harvest-gmgn-x || echo "harvest-gmgn-x failed (continuing)"
+# The receipts: grades set on each caller's earlier calls, checked on the later ones, over the newest stored records.
+npm run -s receipts || echo "receipts failed (continuing)"
 
-git add seed/side_wallets.json seed/proof.json seed/co_crews.json seed/pump_x.json seed/gmgn_x.json
+git add seed/side_wallets.json seed/proof.json seed/co_crews.json seed/pump_x.json seed/gmgn_x.json seed/receipts.json
 if git diff --cached --quiet; then
   echo "no change"
 else
-  git commit -q -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof, crews across coins and pump.fun X links rebuilt"
+  git commit -q -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof, crews across coins, pump.fun X links and the receipts rebuilt"
   # seed/ files are rebuilt whole from the store each run: on a conflict this run's copy wins (-X theirs in a rebase).
   git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && echo "pushed $(git rev-parse --short HEAD)"
 fi
