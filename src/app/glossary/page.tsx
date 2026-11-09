@@ -75,6 +75,12 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
       { id: "twin-wallets", term: "Twin wallets", means: "Two wallets that buy the same coin in the same second, in the same proportion every time (often equal sizes), and sell in the same second, across many different callers' coins. One person or one bot running two wallets.", matters: "Karma counts a twin pair as one buyer when it says how many wallets bought, so a crowd isn't made to look bigger. It's not a warning about the coin: coins with twins in them didn't end any differently once bot-heavy coins were compared like for like." },
       { id: "copy-bot", term: "Copy bot", means: "A wallet that buys within seconds of a caller's own buy, call after call: it's copying their trades automatically." },
       { id: "pattern-proven", term: "Pattern vs proven", means: "Pattern: it keeps happening, far more than chance. Proven: a transaction shows the tie." },
+      {
+        id: "sleuth-report",
+        term: "Sleuth report",
+        means: "A named third party's public report about a caller and wallets, shown with the source, the date, a confidence label, and whether each address was checked to exist. Karma phrases it as what that source alleges. Dollar amounts are that source's figures.",
+        matters: "It is not Karma's finding of a crime. A wallet is confirmed only with proof from the account itself. A sleuth-attributed wallet is not merged into confirmed wallets and is not scored as if it were. A prefix with no full address is a note, not a wallet.",
+      },
     ],
   },
   {

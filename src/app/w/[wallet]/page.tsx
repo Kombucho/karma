@@ -12,6 +12,7 @@ import Avatar from "../../Avatar";
 import { xFromBio } from "@/lib/karma/sources/pump-profile";
 import SeenBefore from "./SeenBefore";
 import Relations from "./Relations";
+import SleuthReports from "./SleuthReports";
 import {
   tradesOnFomo,
   BASE58_ADDRESS,
@@ -370,6 +371,7 @@ function Shell({
       </div>
 
       {sybil ? <SybilBanner sybil={sybil} /> : null}
+      <SleuthReports wallet={wallet} handle={handle} />
       <SeenBefore wallet={wallet} />
       <Relations wallet={wallet} />
 

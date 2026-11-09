@@ -2,7 +2,7 @@ import { BASE58_ADDRESS, EVM_ADDRESS } from "@/lib/karma/data";
 import { gateCoinRead } from "@/lib/karma/read-gate";
 import { getStoredScan } from "@/lib/karma/db";
 import type { CoinScan } from "@/lib/karma/engine/coin";
-import { coinNow, storedNow } from "@/lib/karma/coin-now";
+import { attachSleuth, coinNow, storedNow } from "@/lib/karma/coin-now";
 import { serverCache } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
 
@@ -22,5 +22,5 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   // A fresh scan builds this read alongside itself and stores it: serve that copy (or wait for it) when there is one.
   const now = (await storedNow(mint, stored.scan.checked_at).catch(() => null)) ?? (await coinNow(mint, stored.scan, serverCache).catch(() => null));
   if (!now) return Response.json({ available: false });
-  return Response.json({ available: true, ...now }, { headers: { "cache-control": "public, s-maxage=300" } });
+  return Response.json({ available: true, ...attachSleuth(now) }, { headers: { "cache-control": "public, s-maxage=300" } });
 }

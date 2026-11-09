@@ -14,6 +14,7 @@ import { crewsAmong } from "./co-crews";
 import { walletsCoinTrades } from "./sources/coin-trades";
 import { gmgnTopHolders } from "./sources/gmgn";
 import { db } from "./db";
+import { sleuthChipsFor, type SleuthChip } from "./sleuth-attributions";
 
 /**
  * A coin, now: the bins the coin page leads with once the launch is history.
@@ -41,6 +42,8 @@ export interface NowHolder {
   /** paid_by: another wallet signed and paid for this holder's trades (a relayer, or a wallet buying into it). */
   day: { buy_sol: number; sell_sol: number; net_tokens: number; paid_by?: string | null } | null;
   links: string[];
+  /** Named sources' allegations about this address. Not confirmed wallets, and not part of the grade. */
+  sleuth?: SleuthChip[];
 }
 export interface InsiderGroup { label: string; wallets: number; pct: number; note: string }
 export interface Graded { grade: string | null; karma: number | null; handle: string | null }
@@ -54,6 +57,8 @@ export interface CoinNow {
   graded: Record<string, Graded>;
   /** Insider links for any wallet named in a move or a buy group (deployer-funded, sibling crew, first hour, top holder). */
   linked: Record<string, string[]>;
+  /** Sleuth allegations for holders and wallets named in the day's moves. Separate from `linked`. */
+  sleuth?: Record<string, SleuthChip[]>;
   /** How it aged: one row per rung (1–6h, 12/18h, 1–7d, 2/3w, 30d). Pump.fun coins only. */
   timeline: Timeline | null;
 }
@@ -250,7 +255,27 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
     ].filter((x): x is string => !!x);
     if (l.length) linked[w] = l;
   }
-  return { linked, age_s: launch ? Math.floor(Date.now() / 1000) - launch : scan.age_seconds, holders_n: scan.summary?.holder_count ?? null, scanned_at: scan.checked_at, holders, insiders, dissection: dis, graded, timeline };
+  return attachSleuth({ linked, age_s: launch ? Math.floor(Date.now() / 1000) - launch : scan.age_seconds, holders_n: scan.summary?.holder_count ?? null, scanned_at: scan.checked_at, holders, insiders, dissection: dis, graded, timeline });
+}
+
+/**
+ * Stamp sleuth allegations onto a coin read, including one served from the short-lived store.
+ * The chip is the source's allegation. It does not join `linked` and it does not change who holds what.
+ */
+export function attachSleuth(now: CoinNow): CoinNow {
+  const wallets = new Set<string>([...(now.holders ?? []).map((h) => h.wallet), ...Object.keys(now.linked ?? {})]);
+  for (const m of now.dissection?.moves ?? []) for (const a of m.actors) wallets.add(a.wallet);
+  for (const c of now.dissection?.clusters ?? []) for (const w of c.wallets) wallets.add(w);
+  const sleuth: Record<string, SleuthChip[]> = {};
+  for (const w of wallets) {
+    const chips = sleuthChipsFor(w);
+    if (chips.length) sleuth[w] = chips;
+  }
+  return {
+    ...now,
+    sleuth,
+    holders: (now.holders ?? []).map((h) => ({ ...h, sleuth: sleuth[h.wallet] ?? [] })),
+  };
 }
 
 // ── Overlap with the scan ────────────────────────────────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ import Explain from "./Explain";
 import Term from "@/components/Term";
 import { useEffect, useState } from "react";
 import type { CoinNow as Now } from "@/lib/karma/coin-now";
+import type { SleuthChip } from "@/lib/karma/sleuth-attributions";
 import { useLoading } from "./loading-dock";
 
 /**
@@ -24,6 +25,15 @@ const hhmm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
 const amount = (n: number, unit: string) =>
   unit === "SOL" ? `${n >= 10 ? Math.round(n) : n.toFixed(1)} SOL` : `${n >= 10 ? Math.round(n) : n >= 1 ? n.toFixed(1) : n.toFixed(3)} ${unit}`;
 const GRADE_TONE: Record<string, string> = { S: "text-emerald-400", A: "text-green-400", B: "text-lime-400", C: "text-amber-400", D: "text-orange-400", F: "text-red-400" };
+
+/** A named source's allegation. Kept off the amber insider tags, which are Karma's own read. */
+function SleuthTag({ s }: { s: SleuthChip }) {
+  return (
+    <a href={s.source_url} target="_blank" rel="noopener noreferrer" className="ml-1 text-[10px] text-amber-400 underline decoration-dotted" title={`${s.confidence} confidence. Not a confirmed wallet and not part of the grade.`}>
+      {s.source} alleges {s.label} · {s.confidence} · not confirmed
+    </a>
+  );
+}
 
 export default function CoinNow({ mint }: { mint: string }) {
   const [d, setD] = useState<(Now & { available: true; read_at?: number }) | { available: false } | null>(null);
@@ -59,6 +69,7 @@ export default function CoinNow({ mint }: { mint: string }) {
         {x?.grade ? <span className={`ml-1 font-bold ${GRADE_TONE[x.grade] ?? ""}`}>{x.grade}</span> : null}
       </Link>
       {d.linked[w]?.length ? <span className="ml-1 text-[10px] text-amber-400">{d.linked[w].join(" · ")}</span> : null}
+      {(d.sleuth?.[w] ?? []).map((s) => <SleuthTag key={s.source_url} s={s} />)}
       </>
     );
   };
@@ -119,6 +130,7 @@ export default function CoinNow({ mint }: { mint: string }) {
                   <span className="min-w-0">
                     <Link href={`/w/${h.wallet}`} className="text-zinc-100 hover:underline">{h.handle ? `@${h.handle}` : short(h.wallet)}</Link>
                     {h.links.length ? <span className="ml-1 text-[10px] text-amber-400">{h.links.join(" · ")}</span> : null}
+                    {(h.sleuth ?? []).map((s) => <SleuthTag key={s.source_url} s={s} />)}
                   </span>
                   <span className="shrink-0 text-zinc-100">{h.pct.toFixed(2)}%</span>
                 </div>
@@ -157,6 +169,7 @@ export default function CoinNow({ mint }: { mint: string }) {
                     <td className="py-1.5 pr-2">
                       <Link href={`/w/${h.wallet}`} className="text-zinc-100 hover:underline">{h.handle ? `@${h.handle}` : short(h.wallet)}</Link>
                       {h.links.length ? <span className="ml-1 text-[10px] text-amber-400">{h.links.join(" · ")}</span> : null}
+                      {(h.sleuth ?? []).map((s) => <SleuthTag key={s.source_url} s={s} />)}
                     </td>
                     <td className="text-right text-zinc-100">{h.pct.toFixed(2)}%</td>
                     <td className="pl-3 text-right text-zinc-400">{h.in_after_s != null ? `${dur(h.in_after_s)} in` : "–"}{h.via === "transfer" ? <span className="text-amber-400"> · sent in</span> : null}</td>
@@ -172,7 +185,10 @@ export default function CoinNow({ mint }: { mint: string }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[11px] text-zinc-600">Got in: time after launch of their first buy or transfer in. At: the market cap then (≈, from candles). Last day: what they did in the trades read.</p>
+        <p className="mt-2 text-[11px] text-zinc-600">
+          Got in: time after launch of their first buy or transfer in. At: the market cap then (≈, from candles). Last day: what they did in the trades read.
+          {d.holders.some((h) => h.sleuth?.length) ? " A line that names a source is that source's allegation. It is not a confirmed wallet and it is not part of the grade." : ""}
+        </p>
       </Box>
 
       {dis && dis.moves.length ? (
