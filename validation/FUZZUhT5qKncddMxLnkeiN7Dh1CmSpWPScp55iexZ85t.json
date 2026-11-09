@@ -39,8 +39,8 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "grade": "B",
-    "title": "Fair",
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "medium",
     "verdict": "Never sold into you in 12 calls. 9 of 12 cost followers money, 1 could have doubled.",
     "coverage": {
@@ -50,7 +50,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.1062602784640285,
-    "karma_score": 65,
+    "karma_score": 37,
     "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
@@ -1810,12 +1810,12 @@
     }
   ],
   "trust": {
-    "karma": 65,
+    "karma": 37,
     "karma_unfloored": 66,
-    "grade": "B",
-    "title": "Fair",
-    "grade_floored": false,
-    "floor": null,
+    "grade": "D",
+    "title": "Exit Liquidity",
+    "grade_floored": true,
+    "floor": "followers",
     "n": 12,
     "dump_rate": 0.08886022207707382,
     "rug_rate": 0.3525023331252055,
@@ -1834,7 +1834,7 @@
     "win_vs_market": 0.9673833592086598,
     "typical_return": -0.6620083672761401,
     "karma_low": 28,
-    "karma_high": 65,
+    "karma_high": 37,
     "evidence_weight": 0.5443065534509035,
     "confidence": "medium",
     "opportunity": {

@@ -5,7 +5,7 @@ import { getLiveLeaderboard, gradeIndex } from "@/lib/karma/data";
 export type Tab = "highest" | "shame" | "unproven";
 
 const TABS: { key: Tab; label: string; sub: string }[] = [
-  { key: "shame", label: "Larpers", sub: "the thread said alpha, the chain says they sold into you. worst first." },
+  { key: "shame", label: "Larpers", sub: "the thread said alpha. the chain says they sold into you, or their calls kept dying under you. worst first." },
   { key: "highest", label: "Chads", sub: "the record matches the posting. best first, 95% band beside every score." },
   { key: "unproven", label: "No calls", sub: "they don't shill, they just trade. bucketed by how they trade instead." },
 ];

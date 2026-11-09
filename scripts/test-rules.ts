@@ -54,7 +54,11 @@ check("a 2× that held is still a shot", hadTwoXShot({ copy_peak_multiple: 2.4, 
 check("a rug after a fair window still counts against the caller", isRuggedForTrust({ copy_peak_multiple: 3, rugged: true }), true);
 {
   const t = trustBreakdown({ dumps: 0, rugs: 0, twoX: 10, bads: 2, n: 30, returns: Array(30).fill(-0.4) });
-  check("median follower down 40%: no S or A", ["S", "A"].includes(t.grade), false);
+  check("median follower down 40%: C or worse", ["C", "D", "F"].includes(t.grade), true);
+  const jack = trustBreakdown({ dumps: 2, rugs: 48, twoX: 6, bads: 55, n: 83, returns: Array(83).fill(-0.72), exitUnknown: 10 });
+  check("jackduval shape (median −72%, 48 rugs in 83, rarely sold): Exit Liquidity, off the Chads list", [jack.grade, jack.karma < 38], ["D", true]);
+  const rugger = trustBreakdown({ dumps: 0, rugs: 18, twoX: 8, bads: 18, n: 30, returns: Array(30).fill(0.05) });
+  check("60% of calls rugged with a break-even median: capped at D", [rugger.grade, rugger.floor], ["D", "rugs"]);
   const u = trustBreakdown({ dumps: 0, rugs: 0, twoX: 10, bads: 2, n: 30, returns: Array(30).fill(0.1), exitUnknown: 18 });
   check("60% of exits unread: capped at B", [u.grade, u.floor], ["B", "exits"]);
   const v = trustBreakdown({ dumps: 0, rugs: 0, twoX: 10, bads: 2, n: 30, returns: Array(30).fill(0.1), exitUnknown: 3 });

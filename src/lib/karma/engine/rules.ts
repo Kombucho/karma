@@ -280,7 +280,7 @@ export function gradeFromKarma(karma: number): Grade {
 
 const GRADE_ORDER: Grade[] = ["S", "A", "B", "C", "D", "F"];
 
-export type GradeFloor = "integrity" | "outcome" | "wipeout" | "record" | "exits" | "followers" | null;
+export type GradeFloor = "integrity" | "outcome" | "wipeout" | "record" | "exits" | "followers" | "rugs" | null;
 
 /**
  * The published grade: the karma band, then the floors.
@@ -404,7 +404,7 @@ export function gradeV5(
   money: number,
   T: TrustSet = TRUST_V5,
   /** Callers only: share of settled calls with no read of the caller's own exit, and the median follower 24h return. */
-  read: { exitUnknown?: number; followerMedian?: number | null } = {},
+  read: { exitUnknown?: number; followerMedian?: number | null; rugRate?: number } = {},
 ): { grade: Grade; floored: boolean; floor: GradeFloor } {
   const g = T.grades;
   const gate = T.gates;
@@ -427,8 +427,12 @@ export function gradeV5(
   if (wins === 0 && n >= T.wipeoutCalls) cap("C", "wipeout");
   // Absolute, not against the norm: the norm itself loses, so "better than typical" can still be a median follower
   // down 40%. And a call with no read of the caller's exit is unknown, not clean: "never sold into you" can't rest on it.
-  if (read.followerMedian != null && read.followerMedian < T.followerFloor.median) cap(T.followerFloor.cappedGrade, "followers");
-  if (read.exitUnknown != null && read.exitUnknown > T.exitUnknownMax) cap(T.followerFloor.cappedGrade, "exits");
+  if (read.followerMedian != null) {
+    const bar = T.followerFloor.find((f) => read.followerMedian! < f.below);
+    if (bar) cap(bar.grade, "followers");
+  }
+  if (read.rugRate != null && read.rugRate > T.rugFloor.above) cap(T.rugFloor.grade, "rugs");
+  if (read.exitUnknown != null && read.exitUnknown > T.exitUnknownMax) cap(T.exitsCappedGrade, "exits");
   if (n < T.minCalls.A) cap("B", "record");
   else if (n < T.minCalls.S) cap("A", "record");
   return { grade, floored: grade !== raw, floor };
@@ -490,7 +494,7 @@ export function trustBreakdown(m: {
   const followerMedian = median(m.returns ?? []);
   const { grade, floored, floor } = gradeV5(
     raw, s, n, m.twoX, moneyFactor(b, w, T), T,
-    m.trader ? {} : { exitUnknown: m.exitUnknown != null && n ? m.exitUnknown / n : undefined, followerMedian },
+    m.trader ? {} : { exitUnknown: m.exitUnknown != null && n ? m.exitUnknown / n : undefined, followerMedian, rugRate: shrink(rObs, n, TRUST_V5.rug) },
   );
   // The number never outranks the letter: a capped caller's karma (and band) stops under the next letter's cut, so a
   // B can't sit above an A on the board. The formula's own number stays on karma_unfloored for ties and the audit.

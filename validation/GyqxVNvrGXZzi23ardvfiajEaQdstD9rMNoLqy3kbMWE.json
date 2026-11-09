@@ -53,9 +53,9 @@
       "2QGhGTw6mA5Mkx3cRrBgspkRqCVR46qk5DyoFJjj9YPw"
     ],
     "unproven": false,
-    "karma_score": 46,
-    "grade": "C",
-    "title": "Coinflip",
+    "karma_score": 37,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "high",
     "verdict": "Sold into you on 7 of 31 calls, about the norm. 25 of 31 cost followers money, 5 could have doubled.",
     "coverage": {
@@ -5394,12 +5394,12 @@
     }
   ],
   "trust": {
-    "karma": 46,
+    "karma": 37,
     "karma_unfloored": 46,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": false,
-    "floor": null,
+    "grade": "D",
+    "title": "Exit Liquidity",
+    "grade_floored": true,
+    "floor": "followers",
     "n": 31,
     "dump_rate": 0.23547689137474243,
     "rug_rate": 0.392002522674184,
@@ -5418,7 +5418,7 @@
     "win_vs_market": 1.0736224478953917,
     "typical_return": -0.5866206161201453,
     "karma_low": 24,
-    "karma_high": 49,
+    "karma_high": 37,
     "evidence_weight": 0.7359434795407712,
     "confidence": "high",
     "opportunity": {

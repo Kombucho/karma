@@ -146,7 +146,7 @@ export default function MethodologyPage() {
         <Sin
           tag="FLOORS"
           weight="caps, never boosts"
-          body={`selling into followers at ${TRUST_V5.soldFloor.d}× the usual rate caps the letter at D, at ${TRUST_V5.soldFloor.f}× at F. no 2× in ${TRUST_V5.wipeoutCalls}+ calls caps it at C. if a typical follower was down more than ${Math.round(-TRUST_V5.followerFloor.median * 100)}% a day after the call, or we couldn't read the caller's own exit on over ${Math.round(TRUST_V5.exitUnknownMax * 100)}% of calls, the letter stops at ${TRUST_V5.followerFloor.cappedGrade}. an S takes ${TRUST_V5.minCalls.S} settled calls and an A takes ${TRUST_V5.minCalls.A}: a short hot streak isn't a record.`}
+          body={`selling into followers at ${TRUST_V5.soldFloor.d}× the usual rate caps the letter at D, at ${TRUST_V5.soldFloor.f}× at F. no 2× in ${TRUST_V5.wipeoutCalls}+ calls caps it at C. what followers got sets a ceiling of its own, not measured against other callers (the typical caller's follower is down about half a day later): a typical follower down more than 10% stops the letter at A, 25% at C, 50% at D. more than ${Math.round(TRUST_V5.rugFloor.above * 100)}% of calls rugged stops it at D. if we couldn't read the caller's own exit on over ${Math.round(TRUST_V5.exitUnknownMax * 100)}% of calls, it stops at ${TRUST_V5.exitsCappedGrade}. an S takes ${TRUST_V5.minCalls.S} settled calls and an A takes ${TRUST_V5.minCalls.A}: a short hot streak isn't a record.`}
         />
       </div>
 

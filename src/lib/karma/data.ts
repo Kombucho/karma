@@ -95,7 +95,7 @@ export interface Trust {
   priors_version: string;
   as_of: number;
   /** Set when a floor, not the karma band, decided the letter. */
-  floor?: "integrity" | "outcome" | "wipeout" | "record" | "exits" | "followers" | null;
+  floor?: "integrity" | "outcome" | "wipeout" | "record" | "exits" | "followers" | "rugs" | null;
   loss_rate?: number;
   loss_rate_observed?: number;
   loss_vs_market?: number;

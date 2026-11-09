@@ -38,8 +38,8 @@
     "selling_now": [],
     "diamond_hands": [],
     "unproven": false,
-    "grade": "C",
-    "title": "Coinflip",
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "medium",
     "verdict": "Sold into you on 4 of 19 calls, about the norm. 16 of 19 cost followers money, 2 could have doubled.",
     "coverage": {
@@ -49,7 +49,7 @@
       "pending": 0
     },
     "median_peak_multiple": 1.781384064798418,
-    "karma_score": 46,
+    "karma_score": 37,
     "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
@@ -2305,12 +2305,12 @@
     }
   ],
   "trust": {
-    "karma": 46,
+    "karma": 37,
     "karma_unfloored": 46,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": false,
-    "floor": null,
+    "grade": "D",
+    "title": "Exit Liquidity",
+    "grade_floored": true,
+    "floor": "followers",
     "n": 19,
     "dump_rate": 0.20515616393081415,
     "rug_rate": 0.40721173131800936,
@@ -2329,7 +2329,7 @@
     "win_vs_market": 0.9789122811198498,
     "typical_return": -0.5071379394446324,
     "karma_low": 22,
-    "karma_high": 49,
+    "karma_high": 37,
     "evidence_weight": 0.6541258124931145,
     "confidence": "medium",
     "opportunity": {

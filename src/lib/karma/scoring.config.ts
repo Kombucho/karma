@@ -314,8 +314,23 @@ export const TRUST_V5 = {
   wipeoutCalls: 6,
   /** Stars need a record: S needs this many settled calls, A this many. */
   minCalls: { S: 15, A: 10 },
-  /** Callers only, absolute: a median follower down more than this over 24h can't wear S or A, whatever the norm says. */
-  followerFloor: { median: -0.25, cappedGrade: "B" as const },
+  /**
+   * Callers only, absolute: what a follower got, not how that compares to other callers. The median caller's follower is
+   * down 48% a day after the call (9 Nov, 539 callers with 10+ calls), so "about typical" was graded B ("Fair") while
+   * typical meant losing half. jackduval (median −72%, 48 rugs in 83) and ProofOfEly (−56%, 44 in 81) both read Fair.
+   * Median follower 24h return below each bar caps the letter there; checked worst first, caps only lower.
+   */
+  followerFloor: [
+    { below: -0.5, grade: "D" as const },
+    { below: -0.25, grade: "C" as const },
+    { below: -0.1, grade: "A" as const },
+  ],
+  /** Callers only: more than this share of calls rugged (shrunk toward the rug prior) caps the letter at D. */
+  rugFloor: { above: 0.5, grade: "D" as const },
+  /** Rug rate across callers (scripts/calibrate-v5.ts, 9 Nov): only the rug floor reads it. */
+  rug: { p: 0.42, tau: 0.151, reliability: 0.75 },
+  /** Letter while too many exits are unread (exitUnknownMax). */
+  exitsCappedGrade: "B" as const,
   /**
    * Callers only: over this share of settled calls with no read of the caller's own exit (timed, linked, or the older
    * position-based dumped flag), S and A wait on the reads. Unread calls already leave the honesty rate (it's shrunk

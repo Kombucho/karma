@@ -56,9 +56,9 @@
       "8GVTF58ckNj51rTXzTMDo5pUMPdqeRhd1RqzBGMopaid"
     ],
     "unproven": false,
-    "karma_score": 52,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 37,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "high",
     "verdict": "Sold into you on 4 of 27 calls, about the norm. 22 of 27 cost followers money, 3 could have doubled.",
     "coverage": {
@@ -5243,12 +5243,12 @@
     }
   ],
   "trust": {
-    "karma": 52,
+    "karma": 37,
     "karma_unfloored": 52,
-    "grade": "B",
-    "title": "Fair",
-    "grade_floored": false,
-    "floor": null,
+    "grade": "D",
+    "title": "Exit Liquidity",
+    "grade_floored": true,
+    "floor": "followers",
     "n": 27,
     "dump_rate": 0.1608536322017794,
     "rug_rate": 0.32878634071475554,
@@ -5267,7 +5267,7 @@
     "win_vs_market": 0.9816889367253306,
     "typical_return": -0.5175245183999715,
     "karma_low": 27,
-    "karma_high": 65,
+    "karma_high": 37,
     "evidence_weight": 0.7288157553770407,
     "confidence": "high",
     "opportunity": {

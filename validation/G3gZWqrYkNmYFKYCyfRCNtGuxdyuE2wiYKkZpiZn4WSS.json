@@ -39,8 +39,8 @@
       "0x7dbf38976f6d3b9c529e7d9484a71898b409ee6a"
     ],
     "unproven": false,
-    "grade": "S",
-    "title": "Chad",
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "medium",
     "verdict": "Rarely sold into you: 1 of 22 calls. 14 of 22 cost followers money, 6 could have doubled.",
     "coverage": {
@@ -50,7 +50,7 @@
       "pending": 0
     },
     "median_peak_multiple": 2.4493167075741393,
-    "karma_score": 88,
+    "karma_score": 37,
     "model": "trust-v5",
     "legacy_v2": {
       "model": "opportunity-v2",
@@ -2358,12 +2358,12 @@
     }
   ],
   "trust": {
-    "karma": 88,
+    "karma": 37,
     "karma_unfloored": 88,
-    "grade": "S",
-    "title": "Chad",
-    "grade_floored": false,
-    "floor": null,
+    "grade": "D",
+    "title": "Exit Liquidity",
+    "grade_floored": true,
+    "floor": "rugs",
     "n": 22,
     "dump_rate": 0.09233636227470168,
     "rug_rate": 0.3824269533539288,
@@ -2381,8 +2381,8 @@
     "win_rate": 0.14819160161673506,
     "win_vs_market": 1.2146852591535662,
     "typical_return": -0.17479318426456764,
-    "karma_low": 45,
-    "karma_high": 100,
+    "karma_low": 37,
+    "karma_high": 37,
     "evidence_weight": 0.686504568375855,
     "confidence": "medium",
     "opportunity": {

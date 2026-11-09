@@ -40,9 +40,9 @@
       "0x000000000000780555bD0BCA3791f89f9542c2d6"
     ],
     "unproven": false,
-    "karma_score": 65,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 49,
+    "grade": "C",
+    "title": "Coinflip",
     "confidence": "medium",
     "verdict": "Never sold into you in 22 calls. 17 of 22 cost followers money, 3 could have doubled.",
     "coverage": {
@@ -2498,12 +2498,12 @@
     }
   ],
   "trust": {
-    "karma": 65,
+    "karma": 49,
     "karma_unfloored": 68,
-    "grade": "B",
-    "title": "Fair",
-    "grade_floored": false,
-    "floor": null,
+    "grade": "C",
+    "title": "Coinflip",
+    "grade_floored": true,
+    "floor": "followers",
     "n": 22,
     "dump_rate": 0.08146949231485794,
     "rug_rate": 0.3012741572107187,
@@ -2522,7 +2522,7 @@
     "win_vs_market": 1.0204585470122216,
     "typical_return": -0.2509721022382209,
     "karma_low": 33,
-    "karma_high": 65,
+    "karma_high": 49,
     "evidence_weight": 0.5822077317186772,
     "confidence": "medium",
     "opportunity": {

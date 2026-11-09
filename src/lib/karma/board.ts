@@ -1,4 +1,4 @@
-import { SCORING } from "./scoring.config";
+import { TRUST_V5 } from "./scoring.config";
 import { scoredTrust } from "./engine/rules";
 import type { BoardRow } from "./data";
 
@@ -9,7 +9,8 @@ import type { BoardRow } from "./data";
  */
 
 /** Grade ≥C. Below it, Karma is not willing to say "worth following". */
-export const PASS_LINE = SCORING.trustGrades.C;
+/** C or better is on the Chads list. v5's C cut (was the v4 cut, 36, which let a capped D at 37 sit among the Chads). */
+export const PASS_LINE = TRUST_V5.grades.C;
 
 // Loose on purpose: validation files, stored live reports and the light board projection all fit.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

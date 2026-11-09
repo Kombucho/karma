@@ -44,9 +44,9 @@
       "77xuWiXF7PKZRW2jDD4Tkyw3M3qQkZADYNnG7h3xrndj"
     ],
     "unproven": false,
-    "karma_score": 64,
-    "grade": "B",
-    "title": "Fair",
+    "karma_score": 37,
+    "grade": "D",
+    "title": "Exit Liquidity",
     "confidence": "medium",
     "verdict": "Never sold into you in 20 calls. 17 of 20 cost followers money, 3 could have doubled.",
     "coverage": {
@@ -3200,12 +3200,12 @@
     }
   ],
   "trust": {
-    "karma": 64,
+    "karma": 37,
     "karma_unfloored": 64,
-    "grade": "B",
-    "title": "Fair",
-    "grade_floored": false,
-    "floor": null,
+    "grade": "D",
+    "title": "Exit Liquidity",
+    "grade_floored": true,
+    "floor": "followers",
     "n": 20,
     "dump_rate": 0.0652007561638,
     "rug_rate": 0.2717233124295918,
@@ -3224,7 +3224,7 @@
     "win_vs_market": 1.0368375800875613,
     "typical_return": -0.5299465833825721,
     "karma_low": 33,
-    "karma_high": 65,
+    "karma_high": 37,
     "evidence_weight": 0.6656371478779487,
     "confidence": "medium",
     "opportunity": {

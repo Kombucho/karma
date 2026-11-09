@@ -170,7 +170,7 @@ function GradeMath() {
         </li>
         <li>
           <span className="font-semibold text-zinc-100">Floors no score can beat.</span> Selling into followers {T.soldFloor.d}× as often as a typical caller caps
-          the grade at D, {T.soldFloor.f}× at F. No 2× chance in {T.wipeoutCalls}+ settled calls caps it at C. A typical follower down more than {Math.round(-T.followerFloor.median * 100)}% a day later, or the caller&apos;s own exit unread on over {Math.round(T.exitUnknownMax * 100)}% of calls, stops the letter at {T.followerFloor.cappedGrade}.
+          the grade at D, {T.soldFloor.f}× at F. No 2× chance in {T.wipeoutCalls}+ settled calls caps it at C. What followers got caps it too, as fixed bars: a typical follower down more than 10% a day later stops the letter at A, 25% at C, 50% at D. Over {Math.round(T.rugFloor.above * 100)}% of calls rugged stops it at D. The caller&apos;s own exit unread on over {Math.round(T.exitUnknownMax * 100)}% of calls stops it at {T.exitsCappedGrade}.
         </li>
       </ol>
 
