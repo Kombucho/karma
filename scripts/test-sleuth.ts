@@ -49,17 +49,17 @@ const raw = readFileSync("seed/sleuth_attributions.json", "utf8");
 const reports = sleuthReports();
 const attributed = attributedAddresses();
 
-check("five named crews, no unnamed leads", reports.map((r) => r.entity), ["Cupsey", "0xEthan", "Anglio", "Solstice", "Kimchi"]);
+check("named crews, no unnamed leads", reports.map((r) => r.entity), ["Cupsey", "0xEthan", "Anglio", "Solstice", "Kimchi", "Banks", "naseem", "Hayden Davis / Kelsier", "Broox Bauer / Axiom", "SHAR"]);
 check("no leads list in the file", raw.includes("leads_not_accusations"), false);
 check("no failed-evidence dump", raw.includes("failed_evidence_bar"), false);
-check("ZachXBT is not cited", raw.toLowerCase().includes("zachxbt"), false);
-check("Kimchi has no invented handle", reports.find((r) => r.entity === "Kimchi")?.handles, []);
+check("ZachXBT is not a source for the Cupsey report", JSON.stringify(reports[0]).toLowerCase().includes("zachxbt"), false);
+check("Kimchi handle is the one the sweep named", reports.find((r) => r.entity === "Kimchi")?.handles, ["kimchi1x"]);
 
 for (const r of reports) {
   check(`${r.entity} allegation is the source's`, r.allegation.startsWith(`${r.source} alleges`), true);
   check(`${r.entity} confidence`, ["high", "medium", "low"].includes(r.confidence), true);
   for (const f of r.figures) check(`${r.entity} figure ${f.label} is labeled`, f.source, r.source);
-  for (const c of r.coins) check(`${r.entity} $${c.ticker} has no guessed mint`, c.mint, null);
+  for (const c of r.coins) check(`${r.entity} $${c.ticker} mint is empty or a full address`, c.mint == null || /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c.mint), true);
   for (const w of r.wallets) {
     check(`${w.address.slice(0, 6)} is third-party`, w.attribution, "third_party");
     check(`${w.address.slice(0, 6)} has no first-person proof`, w.first_person_proof, false);
@@ -72,8 +72,13 @@ check("Ethan confidence", reports[1].confidence, "high");
 check("Anglio confidence", reports[2].confidence, "medium");
 check("Solstice confidence", reports[3].confidence, "medium");
 check("Kimchi confidence", reports[4].confidence, "medium");
-check("11 full addresses", attributed.length, 11);
-check("Cupsey keeps 21 prefix notes", reports[0].unresolved.length, 21);
+check("37 full addresses", attributed.length, 37);
+check("Cupsey no longer stores the two failed prefixes", reports[0].unresolved.length, 1);
+check("resolved Cupsey wallets carry the Karma label", reports[0].wallets.filter((w) => w.resolution_label).length, 19);
+check("resolved label is not a source-published address", reports[0].wallets.find((w) => w.resolution_method === "funding-edge")?.resolution_label, "resolved by Karma from Bubblemaps' diagram via on-chain evidence");
+check("4GT3UK is not stored", raw.includes("4GT3UK"), false);
+check("2JAvAB is not stored", raw.includes("2JAvAB"), false);
+check("OCR mint list is not stored", raw.includes("DVFwM3BQTCnjU5fVdb9vapC9RCHpoQqn5Lgdf8AzBWe4"), false);
 check("Anglio side wallets are a count, not addresses", reports[2].unresolved.map((n) => n.prefix), [null]);
 check("no prefix is a full address", unresolvedNotes().every((n) => n.prefix == null || n.prefix.length <= 8), true);
 check("prefixes are absent from the address list", attributed.includes("FxN3VZ") || attributed.includes("FLZLbH"), false);
@@ -121,7 +126,7 @@ check("chip sits beside them", stamped.sleuth?.[CUPSEY_OPS]?.[0]?.label, "an ope
 
 const cupsey = reports.find((r) => r.entity === "Cupsey")!;
 const related = relatedReports([cupsey]).map((r) => r.entity);
-check("series lists the other crews, not itself", related, ["0xEthan", "Anglio", "Solstice", "Kimchi"]);
+check("series lists the other crews, not itself", related, ["0xEthan", "Anglio", "Solstice", "Kimchi", "Banks", "naseem"]);
 check("a report with no series is not cross-listed", relatedReports([{ id: "lone", series: null }]).map((r) => r.id), []);
 check("a different series does not pull this file in", relatedReports([{ id: "other-source", series: "somewhere-else" }]), []);
 check("long lists split instead of rendering whole", splitList([1, 2, 3, 4, 5], 2), { shown: [1, 2], rest: [3, 4, 5] });

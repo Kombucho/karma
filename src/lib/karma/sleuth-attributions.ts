@@ -42,6 +42,15 @@ export interface SleuthWallet {
   /** Research-pack flag this row was allowed in on. Only VERIFIED full addresses are stored. */
   source_verification: "VERIFIED";
   verification_note: string;
+  /**
+   * How a diagram prefix became a full address (funding-edge, coin-overlap, …).
+   * Absent when the source published the address itself.
+   */
+  resolution_method?: string | null;
+  /**
+   * Set only for addresses Karma resolved. Shown instead of treating the address as one the source published.
+   */
+  resolution_label?: string | null;
 }
 
 /** A prefix, or a count, from a diagram. Never a full address. */
@@ -291,15 +300,21 @@ export function isConfirmedCallerWallet(address: string, firstPersonProof: boole
 function chipFor(r: SleuthReport, w: SleuthWallet): SleuthChip {
   const who = r.handles[0] ? `@${r.handles[0].replace(/^@/, "")}` : r.entity;
   const role = ROLE_PHRASE[w.role] ?? `a ${roleLabel(w.role)}`;
+  const how = w.resolution_label ? ` (${w.resolution_label})` : "";
   return {
     source: r.source,
     source_url: r.source_url,
     date: r.date,
     confidence: r.confidence,
-    label: `${role} tied to ${who}`,
+    label: `${role} tied to ${who}${how}`,
     entity: r.entity,
     handle: r.handles[0] ?? null,
   };
+}
+
+/** Reports that name this mint. A ticker with no mint never matches. */
+export function reportsForMint(mint: string): SleuthReport[] {
+  return sleuthReports().filter((r) => (r.coins ?? []).some((c) => c.mint === mint));
 }
 
 /** Every report that names this address. Two sources can allege the same wallet; neither confirms it. */

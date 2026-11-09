@@ -46,7 +46,9 @@ function pageLine(r: SleuthReport, wallet: string): string {
   }
   if (here) {
     const role = roleLabel(here.role);
-    return `${r.source} names this page's address (${role}). Karma has not confirmed it from the account itself. It is not merged into a caller's confirmed wallets, and it is not scored as anyone else's wallet.`;
+    const how = here.resolution_label ? `${here.resolution_label}. ` : `${r.source} names this page's address (${role}). `;
+    const roleBit = here.resolution_label ? `${r.source} alleges the role (${role}). ` : "";
+    return `${how}${roleBit}Karma has not confirmed it from the account itself. It is not merged into a caller's confirmed wallets, and it is not scored as anyone else's wallet.`;
   }
   return `This page's wallet is not one of the addresses below. Those addresses are what ${r.source} alleges about ${who}. They are not confirmed wallets.`;
 }
@@ -63,7 +65,10 @@ function WalletList({ wallets, page, source }: { wallets: SleuthWallet[]; page: 
       <a href={`https://solscan.io/account/${w.address}`} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">
         solscan
       </a>
-      <span className="text-zinc-500">address exists · not confirmed by this report{w.labels.length ? ` · ${source} label: ${w.labels.join(", ")}` : ""}</span>
+      <span className="text-zinc-500">
+        address exists · not confirmed by this report
+        {w.resolution_label ? ` · ${w.resolution_label}${w.resolution_method ? ` (${w.resolution_method})` : ""}` : w.labels.length ? ` · ${source} label: ${w.labels.join(", ")}` : ""}
+      </span>
     </li>
   );
   return (

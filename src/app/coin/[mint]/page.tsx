@@ -16,6 +16,7 @@ import type { EntryRead } from "@/lib/karma/sources/holder-entry";
 import { fetchMarketRegime, type MarketRegime } from "@/lib/karma/sources/market";
 import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
 import { sleuthChipsFor } from "@/lib/karma/sleuth-attributions";
+import CoinSleuth from "./CoinSleuth";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { evmChips, evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
 import { coinCard } from "@/lib/karma/cards/coin-model";
@@ -136,6 +137,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
       {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
+      <CoinSleuth mint={mint} />
       <CoinIntel mint={mint} evm={EVM_ADDRESS.test(mint)} />
       <Suspense fallback={<ScanLoading />}>
         <ScanSection mint={mint} bare={!!pump} />
