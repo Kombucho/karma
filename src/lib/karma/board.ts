@@ -25,6 +25,7 @@ export function rowFromReport(d: AnyReport): BoardRow {
     // Their pump.fun profile picture: hosted by pump.fun, so it never hits a third-party avatar quota.
     avatar: d.identity?.avatar_url ?? d.avatar ?? null,
     karma: t?.karma ?? null,
+    karmaRaw: t?.karma_unfloored ?? t?.karma ?? null,
     karma_low: t?.karma_low ?? null,
     karma_high: t?.karma_high ?? null,
     grade: t?.grade ?? null,
@@ -59,7 +60,7 @@ export function rowFromReport(d: AnyReport): BoardRow {
 export function splitBoard(rows: BoardRow[]): { highest: BoardRow[]; shame: BoardRow[]; unproven: BoardRow[] } {
   const scored = rows.filter((r) => r.karma !== null);
   return {
-    highest: scored.filter((r) => r.karma! >= PASS_LINE).sort((a, b) => b.karma! - a.karma!),
+    highest: scored.filter((r) => r.karma! >= PASS_LINE).sort((a, b) => b.karma! - a.karma! || (b.karmaRaw ?? 0) - (a.karmaRaw ?? 0)),
     shame: scored.filter((r) => r.karma! < PASS_LINE).sort((a, b) => a.karma! - b.karma!),
     unproven: rows.filter((r) => r.karma === null),
   };

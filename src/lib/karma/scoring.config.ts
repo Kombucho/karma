@@ -294,11 +294,13 @@ export type TrustPrior = { p: number; tau: number; reliability: number };
  * with every rate shrunk toward its prior. A caller at every norm scores `normKarma`.
  */
 export const TRUST_V5 = {
-  version: "trust-v5-two-axes-2026-10-15",
-  corpus: { wallets: 533, calls: 11779, timedWallets: 591, as_of: "2026-10-15" },
-  sold: { p: 0.196, tau: 0.125, reliability: 0.73 },
-  bad: { p: 0.736, tau: 0.1, reliability: 0.52 },
-  win: { p: 0.251, tau: 0.064, reliability: 0.34 },
+  // 2026-11-09 (v5.1): every rug counts as bad (no fair-window excuse) and a 2× that then rugged is not a shot.
+  // Re-measured with scripts/calibrate-v5.ts: half the old 2× shots were coins that rugged (win p 0.251 → 0.122).
+  version: "trust-v5.1-rugs-count-2026-11-09",
+  corpus: { wallets: 547, calls: 12015, timedWallets: 591, as_of: "2026-11-09" },
+  sold: { p: 0.195, tau: 0.125, reliability: 0.73 },
+  bad: { p: 0.797, tau: 0.091, reliability: 0.48 },
+  win: { p: 0.122, tau: 0.032, reliability: 0.25 },
   quiet: { p: 0.043, tau: 0.069, reliability: 0.64 },
   weights: { soldExp: 2, badExp: 2, winExp: 0.5, moneyMin: 0.5, moneyMax: 1.5 },
   normKarma: 50,
@@ -312,6 +314,14 @@ export const TRUST_V5 = {
   wipeoutCalls: 6,
   /** Stars need a record: S needs this many settled calls, A this many. */
   minCalls: { S: 15, A: 10 },
+  /** Callers only, absolute: a median follower down more than this over 24h can't wear S or A, whatever the norm says. */
+  followerFloor: { median: -0.25, cappedGrade: "B" as const },
+  /**
+   * Callers only: over this share of settled calls with no read of the caller's own exit (timed, linked, or the older
+   * position-based dumped flag), S and A wait on the reads. Unread calls already leave the honesty rate (it's shrunk
+   * over read calls only); this cap is the backstop. 9 Nov: median caller 14% unread, 233 of 625 over 25%, 22 capped.
+   */
+  exitUnknownMax: 0.25,
 } as const;
 
 /**

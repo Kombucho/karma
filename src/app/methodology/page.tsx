@@ -141,12 +141,12 @@ export default function MethodologyPage() {
           tag="YOUR MONEY"
           tint="amber"
           weight="money — bad calls against 2× shots"
-          body={`a call is bad for you if you were down a day later, it collapsed with no chance to get out, or it went quiet: nobody traded after the call. ${pc(TRUST_V5.bad.p)} of calls are bad, ${pc(TRUST_V5.win.p)} offer a 2×. a caller who rode a rug down with you lands here, as a bad picker, not a dumper.`}
+          body={`a call is bad for you if you were down a day later, it rugged, or it went quiet: nobody traded after the call. a rug counts even if it pumped first: on a small coin the pump is usually the caller's own audience arriving. a 2× only counts if the coin didn't rug after it. ${pc(TRUST_V5.bad.p)} of calls are bad, ${pc(TRUST_V5.win.p)} offer a 2× that held. a caller who rode a rug down with you lands here, as a bad picker, not a dumper.`}
         />
         <Sin
           tag="FLOORS"
           weight="caps, never boosts"
-          body={`selling into followers at ${TRUST_V5.soldFloor.d}× the usual rate caps the letter at D, at ${TRUST_V5.soldFloor.f}× at F. no 2× in ${TRUST_V5.wipeoutCalls}+ calls caps it at C. an S takes ${TRUST_V5.minCalls.S} settled calls and an A takes ${TRUST_V5.minCalls.A}: a short hot streak isn't a record.`}
+          body={`selling into followers at ${TRUST_V5.soldFloor.d}× the usual rate caps the letter at D, at ${TRUST_V5.soldFloor.f}× at F. no 2× in ${TRUST_V5.wipeoutCalls}+ calls caps it at C. if a typical follower was down more than ${Math.round(-TRUST_V5.followerFloor.median * 100)}% a day after the call, or we couldn't read the caller's own exit on over ${Math.round(TRUST_V5.exitUnknownMax * 100)}% of calls, the letter stops at ${TRUST_V5.followerFloor.cappedGrade}. an S takes ${TRUST_V5.minCalls.S} settled calls and an A takes ${TRUST_V5.minCalls.A}: a short hot streak isn't a record.`}
         />
       </div>
 

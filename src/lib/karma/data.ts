@@ -26,6 +26,8 @@ export interface BoardRow {
   avatar?: string | null;
   /** Trust score (v5), 0–100. Null = no public record to score. */
   karma: number | null;
+  /** The formula's number before a floor capped it. Breaks ties among capped rows. */
+  karmaRaw?: number | null;
   karma_low: number | null;
   karma_high: number | null;
   grade: Grade | null;
@@ -93,7 +95,7 @@ export interface Trust {
   priors_version: string;
   as_of: number;
   /** Set when a floor, not the karma band, decided the letter. */
-  floor?: "integrity" | "outcome" | "wipeout" | "record" | null;
+  floor?: "integrity" | "outcome" | "wipeout" | "record" | "exits" | "followers" | null;
   loss_rate?: number;
   loss_rate_observed?: number;
   loss_vs_market?: number;
@@ -322,7 +324,11 @@ const LIVE_BOARD_TTL_MS = 5 * 60_000;
 export async function getLiveLeaderboard(): Promise<Leaderboard> {
   if (_live && Date.now() - _live.at < LIVE_BOARD_TTL_MS) return _live.board;
   const file = getLeaderboard();
-  const stored = await listStoredBoardReports();
+  // A stored caller grade from older priors is left out: the committed board was re-graded, the store row wasn't.
+  const stored = (await listStoredBoardReports())?.filter((r) => {
+    const t = r.trust as { model?: string; priors_version?: string } | null;
+    return t?.model !== "trust-v5" || t.priors_version === TRUST_V5.version;
+  });
   if (!stored?.length) return file;
   const merged = mergeRows([...file.highest, ...file.shame, ...file.unproven], stored.map(rowFromReport));
   const board = { ...file, ...splitBoard(merged) };

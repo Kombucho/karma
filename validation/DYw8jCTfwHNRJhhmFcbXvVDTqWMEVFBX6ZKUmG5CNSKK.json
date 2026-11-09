@@ -1,8 +1,12 @@
 {
+  "kind": "apes",
   "scan": {
+    "kind": "apes",
     "scored": 0,
-    "source": "pump.fun callouts + GeckoTerminal enrichment",
+    "source": "pump.fun trades (first buy of each coin as a call) + GeckoTerminal enrichment",
+    "on_fomo": 0,
     "callouts": 0,
+    "exit_timed": 0,
     "incomplete": 0,
     "caller_book": 0,
     "from_pumpfun": 0,
@@ -19,7 +23,7 @@
     "title": null,
     "losses": 0,
     "wallet": "DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK",
-    "verdict": "No public pump.fun callouts found — not a caller.",
+    "verdict": "No public pump.fun callouts and no pump.fun buys to grade.",
     "coverage": {
       "scored": 0,
       "pending": 0,
@@ -45,6 +49,6 @@
   "handle": null,
   "tokens": [],
   "wallet": "DYw8jCTfwHNRJhhmFcbXvVDTqWMEVFBX6ZKUmG5CNSKK",
-  "computed_at": 1791880167,
+  "computed_at": 1792460049,
   "config_version": "v1-defaults-callout-24h"
 }

@@ -9,7 +9,7 @@
 
 import { SCORING, TRUST_PRIORS, TRUST_V5 } from "../src/lib/karma/scoring.config";
 import {
-  isRugged, isDumped, hadTwoXShot,
+  isRugged, isDumped, hadTwoXShot, isRuggedForTrust,
   shrink, posteriorSd, karmaTrust, gradeFromKarma, gradeWithFloor, trustBreakdown, gradeV5, moneyFactor, trustShapeV5,
   labelFor, isDump, opportunityLabel, median, provisionalRead,
 } from "../src/lib/karma/engine/rules";
@@ -47,9 +47,19 @@ check("2x shot: at threshold", hadTwoXShot({ copy_peak_multiple: 2.0 }), true);
 check("2x shot: just under", hadTwoXShot({ copy_peak_multiple: 1.99 }), false);
 check("2x shot: unmeasured is not a win", hadTwoXShot({ copy_peak_multiple: null }), false);
 
-// A call can be a great shot AND a rug: "good pick, bad hands" must stay separable.
-const goodPickBadHands = { copy_peak_multiple: 5.0, rugged: true, dumped: true };
-check("good pick + bad hands: all three fire independently", [hadTwoXShot(goodPickBadHands), isRugged(goodPickBadHands), isDumped(goodPickBadHands)], [true, true, true]);
+// v5.1: a 5× that then rugged is a rug and a dump, not a 2× shot (the pump was usually the caller's own audience).
+const pumpThenRug = { copy_peak_multiple: 5.0, rugged: true, dumped: true };
+check("pump then rug: a rug and a dump, not a 2× shot", [hadTwoXShot(pumpThenRug), isRugged(pumpThenRug), isDumped(pumpThenRug)], [false, true, true]);
+check("a 2× that held is still a shot", hadTwoXShot({ copy_peak_multiple: 2.4, rugged: false }), true);
+check("a rug after a fair window still counts against the caller", isRuggedForTrust({ copy_peak_multiple: 3, rugged: true }), true);
+{
+  const t = trustBreakdown({ dumps: 0, rugs: 0, twoX: 10, bads: 2, n: 30, returns: Array(30).fill(-0.4) });
+  check("median follower down 40%: no S or A", ["S", "A"].includes(t.grade), false);
+  const u = trustBreakdown({ dumps: 0, rugs: 0, twoX: 10, bads: 2, n: 30, returns: Array(30).fill(0.1), exitUnknown: 18 });
+  check("60% of exits unread: capped at B", [u.grade, u.floor], ["B", "exits"]);
+  const v = trustBreakdown({ dumps: 0, rugs: 0, twoX: 10, bads: 2, n: 30, returns: Array(30).fill(0.1), exitUnknown: 3 });
+  check("10% of exits unread: no exits cap", v.floor === "exits", false);
+}
 
 // ── Shrinkage ───────────────────────────────────────────────────────────────────
 // w = tau² / (tau² + p(1−p)/n). Hand-computed below so a silent change to the formula fails here.

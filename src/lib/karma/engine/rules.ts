@@ -165,9 +165,13 @@ export function provisionalRead(t: {
   return { read: ret <= -0.5 ? "collapsing" : ret >= 1 ? "running" : "flat", ageHours: age / 3600 };
 }
 
-/** A 2× was reachable within 24h. Counted in the outcome term, at a lower weight than losses. */
-export function hadTwoXShot(t: { copy_peak_multiple?: number | null }): boolean {
-  return (t.copy_peak_multiple ?? 0) >= SCORING.win.minPeakMultiple;
+/**
+ * A 2× was reachable within 24h and the coin didn't then rug. Counted in the outcome term, at a lower weight than losses.
+ * A 2× that collapsed is not a shot (2026-11-09): on a sub-100k coin the caller's own audience makes the 2×, then it
+ * rugs. PoorGoat_'s 75 calls had 45 rugs, 24 of them also counted as 2× wins, and graded 100 S at a −52% follower median.
+ */
+export function hadTwoXShot(t: { copy_peak_multiple?: number | null; rugged?: boolean; label?: string | null; max_drop_from_peak_24h?: number | null }): boolean {
+  return (t.copy_peak_multiple ?? 0) >= SCORING.win.minPeakMultiple && !isRugged(t);
 }
 
 /**
@@ -180,7 +184,7 @@ export function isQuiet(t: { price_1h?: number | null; price_24h?: number | null
 }
 
 /**
- * v5 money axis: following this call cost you or went nowhere. The coin collapsed with no fair window,
+ * v5 money axis: following this call cost you or went nowhere. The coin collapsed (any rug, fair window or not),
  * the 24h return was negative (and it wasn't a 2×), or the call went quiet. Independent of who sold.
  */
 export function isBadForFollower(t: { label?: string | null; rugged?: boolean; max_drop_from_peak_24h?: number | null; copy_peak_multiple?: number | null; copy_return_24h?: number | null; price_1h?: number | null; price_24h?: number | null }): boolean {
@@ -197,22 +201,12 @@ export function isCallerLoss(t: { label?: string | null; dumped?: boolean; rugge
 }
 
 /**
- * The call gave followers a fair exit window: the price reached at least fairWindowMultiple× entry
- * within 24h, so anyone with a shred of exit discipline could have left whole or ahead before any
- * later collapse. A coin that offered this is not scored as a rug against the caller.
- */
-export function gaveFairWindow(t: { copy_peak_multiple?: number | null }): boolean {
-  return (t.copy_peak_multiple ?? 0) >= SCORING.win.fairWindowMultiple;
-}
-
-/**
- * Rug for TRUST-SCORING: the coin collapsed AND never gave a fair exit window. A collapse that
- * first ran to 1.5×+ wrecked only those who held through a real chance to leave, so it does not
- * count against the caller's scored rug RATE. The DISPLAY label (isRugged) is unchanged — receipts
- * still say RUG; only the scored rate uses this.
+ * Rug for TRUST-SCORING: every rug. Until 2026-11-09 a collapse that first ran to 1.5× was excused as a "fair window",
+ * but that run is usually the caller's own audience arriving: the fair-window excuse let sub-100k shillers whose coins
+ * rugged most of the time grade S. Kept as its own name so the scored rug and the display rug can split again.
  */
 export function isRuggedForTrust(t: { rugged?: boolean; label?: string | null; max_drop_from_peak_24h?: number | null; copy_peak_multiple?: number | null }): boolean {
-  return isRugged(t) && !gaveFairWindow(t);
+  return isRugged(t);
 }
 
 /**
@@ -286,7 +280,7 @@ export function gradeFromKarma(karma: number): Grade {
 
 const GRADE_ORDER: Grade[] = ["S", "A", "B", "C", "D", "F"];
 
-export type GradeFloor = "integrity" | "outcome" | "wipeout" | "record" | null;
+export type GradeFloor = "integrity" | "outcome" | "wipeout" | "record" | "exits" | "followers" | null;
 
 /**
  * The published grade: the karma band, then the floors.
@@ -323,6 +317,8 @@ export function gradeWithFloor(
 
 export interface TrustBreakdown {
   karma: number;
+  /** The formula's number before a floor capped it under the letter's ceiling. Equal to karma when nothing capped. */
+  karma_unfloored?: number;
   grade: Grade;
   title: string;
   n: number;
@@ -400,7 +396,16 @@ export function trustShapeV5(soldRate: number, badRate: number, winRate: number,
  * better money, A needs above-norm money, B can't be below the norm on money. Then the floors: honesty (selling
  * into followers), wipeout (no 2× at all), record size.
  */
-export function gradeV5(karma: number, soldRate: number, n: number, wins: number, money: number, T: TrustSet = TRUST_V5): { grade: Grade; floored: boolean; floor: GradeFloor } {
+export function gradeV5(
+  karma: number,
+  soldRate: number,
+  n: number,
+  wins: number,
+  money: number,
+  T: TrustSet = TRUST_V5,
+  /** Callers only: share of settled calls with no read of the caller's own exit, and the median follower 24h return. */
+  read: { exitUnknown?: number; followerMedian?: number | null } = {},
+): { grade: Grade; floored: boolean; floor: GradeFloor } {
   const g = T.grades;
   const gate = T.gates;
   const sx0 = soldRate / T.sold.p;
@@ -420,9 +425,19 @@ export function gradeV5(karma: number, soldRate: number, n: number, wins: number
   if (sx >= T.soldFloor.f) cap("F", "integrity");
   else if (sx >= T.soldFloor.d) cap("D", "integrity");
   if (wins === 0 && n >= T.wipeoutCalls) cap("C", "wipeout");
+  // Absolute, not against the norm: the norm itself loses, so "better than typical" can still be a median follower
+  // down 40%. And a call with no read of the caller's exit is unknown, not clean: "never sold into you" can't rest on it.
+  if (read.followerMedian != null && read.followerMedian < T.followerFloor.median) cap(T.followerFloor.cappedGrade, "followers");
+  if (read.exitUnknown != null && read.exitUnknown > T.exitUnknownMax) cap(T.followerFloor.cappedGrade, "exits");
   if (n < T.minCalls.A) cap("B", "record");
   else if (n < T.minCalls.S) cap("A", "record");
   return { grade, floored: grade !== raw, floor };
+}
+
+/** Highest karma a letter can carry: one under the next letter's cut (S: 100). */
+export function karmaCeiling(grade: Grade, T: TrustSet = TRUST_V5): number {
+  const g = T.grades;
+  return { S: 100, A: g.S - 1, B: g.A - 1, C: g.B - 1, D: g.C - 1, F: g.D - 1 }[grade];
 }
 
 export function trustBreakdown(m: {
@@ -437,25 +452,30 @@ export function trustBreakdown(m: {
   returns?: number[];
   /** Graded on their own trades (apes, Fomo): trader priors and trader words. */
   trader?: boolean;
+  /** Settled calls with no read of the caller's own exit (no caller_exit, linked_exit or dumped flag). Omitted = all read. */
+  exitUnknown?: number;
 }): TrustBreakdown {
   const { n } = m;
   const T: TrustSet = m.trader ? TRUST_TRADER : TRUST_V5;
   const obs = (k: number | undefined, p: number) => (k == null || !n ? p : k / n);
-  const sObs = obs(m.dumps, T.sold.p);
+  // Honesty is read only where the caller's own exit was read: an unread call is unknown, not clean. Before v5.1 it
+  // counted as "never sold into you", so a thin read with a long call list scored like a long clean record.
+  const soldN = m.trader || m.exitUnknown == null ? n : Math.max(n - m.exitUnknown, m.dumps);
+  const sObs = soldN ? m.dumps / soldN : T.sold.p;
   const rObs = obs(m.rugs, TRUST_PRIORS.rug.p);
   const wObs = obs(m.twoX, T.win.p);
   const lObs = obs(m.losses, TRUST_PRIORS.loss.p);
   const bObs = obs(m.bads, T.bad.p);
 
-  const s = shrink(sObs, n, T.sold);
+  const s = shrink(sObs, soldN, T.sold);
   const b = shrink(bObs, n, T.bad);
   const w = shrink(wObs, n, T.win);
   const r = shrink(rObs, n, TRUST_PRIORS.rug);
   const l = shrink(lObs, n, TRUST_PRIORS.loss);
-  const karma = Math.round(Math.max(0, Math.min(100, trustShapeV5(s, b, w, T))));
+  const raw = Math.round(Math.max(0, Math.min(100, trustShapeV5(s, b, w, T))));
 
   // Band by the delta method on the three scored rates (see v4 note: not a joint corner).
-  const sd = (p: TrustPrior) => posteriorSd(n, p);
+  const sd = (p: TrustPrior) => posteriorSd(p === T.sold ? soldN : n, p);
   const slope = (at: number, dev: number, vary: (x: number) => number) => {
     const eps = Math.max(Math.abs(dev) * 0.5, 1e-4);
     return (vary(at + eps) - vary(at - eps)) / (2 * eps);
@@ -465,11 +485,20 @@ export function trustBreakdown(m: {
     slope(b, sd(T.bad), (x) => trustShapeV5(s, x, w, T)) * sd(T.bad),
     slope(w, sd(T.win), (x) => trustShapeV5(s, b, x, T)) * sd(T.win),
   );
-  const noise = (T.sold.p * (1 - T.sold.p)) / Math.max(n, 1);
+  const noise = (T.sold.p * (1 - T.sold.p)) / Math.max(soldN, 1);
   const evidence = n ? T.sold.tau ** 2 / (T.sold.tau ** 2 + noise) : 0;
-  const { grade, floored, floor } = gradeV5(karma, s, n, m.twoX, moneyFactor(b, w, T), T);
+  const followerMedian = median(m.returns ?? []);
+  const { grade, floored, floor } = gradeV5(
+    raw, s, n, m.twoX, moneyFactor(b, w, T), T,
+    m.trader ? {} : { exitUnknown: m.exitUnknown != null && n ? m.exitUnknown / n : undefined, followerMedian },
+  );
+  // The number never outranks the letter: a capped caller's karma (and band) stops under the next letter's cut, so a
+  // B can't sit above an A on the board. The formula's own number stays on karma_unfloored for ties and the audit.
+  const ceil = karmaCeiling(grade, T);
+  const karma = Math.min(raw, ceil);
   return {
     karma,
+    karma_unfloored: raw,
     grade,
     title: GRADE_TITLES[grade],
     grade_floored: floored,
@@ -491,8 +520,8 @@ export function trustBreakdown(m: {
     win_rate: w,
     win_vs_market: w / T.win.p,
     typical_return: median(m.returns ?? []),
-    karma_low: Math.round(Math.max(0, karma - 1.96 * sdK)),
-    karma_high: Math.round(Math.min(100, karma + 1.96 * sdK)),
+    karma_low: Math.min(ceil, Math.round(Math.max(0, raw - 1.96 * sdK))),
+    karma_high: Math.min(ceil, Math.round(Math.min(100, raw + 1.96 * sdK))),
     evidence_weight: evidence,
     confidence: evidence >= 0.7 ? "high" : evidence >= 0.45 ? "medium" : "low",
     opportunity: { two_x_rate: wObs, vs_market: wObs / T.win.p, reliability: T.win.reliability },
@@ -589,6 +618,8 @@ export function scoredTrust(tokens: TrustToken[]): TrustBreakdown | null {
     quiet: toks.filter(isQuiet).length,
     n: toks.length,
     returns: toks.map((t) => t.copy_return_24h).filter((x): x is number => typeof x === "number"),
+    // A read is the timed exit, a linked wallet's exit, or the older position-based dumped flag.
+    exitUnknown: toks.filter((t) => !t.caller_exit && !t.linked_exit && t.dumped === undefined).length,
   });
 }
 

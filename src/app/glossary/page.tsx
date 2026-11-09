@@ -36,8 +36,8 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
     terms: [
       { id: "grade", term: "Grade (S to F)", means: "How following a caller has gone for the people who did. S and A: followers did better than usual. B: about typical. C: below typical. D and F: they tend to sell into their own followers.", matters: "It's not how much the caller made. A caller can get rich and still be an F." },
       { id: "sold-into-you", term: "Sold into you", means: "The caller bought before posting, then sold a big part of their bag within about 30 minutes of the call, at a profit. Your buy was their exit. A sale from one of their linked wallets counts the same." },
-      { id: "rugged", term: "Rugged", means: "The coin collapsed to near zero after the call, with no real chance to get out." },
-      { id: "hit-2x", term: "Hit 2×", means: "The coin at least doubled from the call price, giving followers a real chance to take profit." },
+      { id: "rugged", term: "Rugged", means: "The coin collapsed to near zero within a day of the call. It counts against the caller even if it pumped first." },
+      { id: "hit-2x", term: "Hit 2×", means: "The coin at least doubled from the call price and didn't rug afterwards. A 2× that then collapsed doesn't count." },
       { id: "lost", term: "Lost / held", means: "Lost: followers were down a day later. Held: it went nowhere much." },
       { id: "karma-score", term: "Karma score (0 to 100)", means: "The number behind the grade, with a range showing how sure Karma is. Few settled calls mean a wide range." },
     ],
@@ -170,7 +170,7 @@ function GradeMath() {
         </li>
         <li>
           <span className="font-semibold text-zinc-100">Floors no score can beat.</span> Selling into followers {T.soldFloor.d}× as often as a typical caller caps
-          the grade at D, {T.soldFloor.f}× at F. No 2× chance in {T.wipeoutCalls}+ settled calls caps it at C.
+          the grade at D, {T.soldFloor.f}× at F. No 2× chance in {T.wipeoutCalls}+ settled calls caps it at C. A typical follower down more than {Math.round(-T.followerFloor.median * 100)}% a day later, or the caller&apos;s own exit unread on over {Math.round(T.exitUnknownMax * 100)}% of calls, stops the letter at {T.followerFloor.cappedGrade}.
         </li>
       </ol>
 

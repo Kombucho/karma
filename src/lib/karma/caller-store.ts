@@ -115,7 +115,7 @@ export async function listStoredCallerReports(): Promise<CallerReport[]> {
  * a light index (no blobs) to pick the rows, then the full rows by exact key in small batches, because pulling every
  * blob through a prefix scan hits the statement timeout.
  */
-export async function listStoredCallerReportsNewer(have: Map<string, number>): Promise<CallerReport[]> {
+export async function listStoredCallerReportsNewer(have: Map<string, number>, opts: { apes?: boolean } = {}): Promise<CallerReport[]> {
   const c = db();
   if (!c) return [];
   const pick = new Map<string, { key: string; at: number }>();
@@ -129,7 +129,7 @@ export async function listStoredCallerReportsNewer(have: Map<string, number>): P
     if (error) throw new Error(error.message);
     for (const r of (data ?? []) as Array<{ key: string; wallet: string; computed_at: number; kind: string | null }>) {
       const at = Number(r.computed_at);
-      if (r.kind === "apes" || at <= (have.get(r.wallet) ?? -1) || at <= (pick.get(r.wallet)?.at ?? -1)) continue;
+      if ((r.kind === "apes" && !opts.apes) || at <= (have.get(r.wallet) ?? -1) || at <= (pick.get(r.wallet)?.at ?? -1)) continue;
       pick.set(r.wallet, { key: r.key, at });
     }
     if (!data || data.length < 1000) break;

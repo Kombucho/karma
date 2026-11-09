@@ -294,6 +294,8 @@ export function callerCard(input: { handle: string | null; wallet: string; trust
   else if (floor === "wipeout") lines.push(`The letter is capped at C: none of ${n} settled calls could have doubled.`);
   else if (floor === "record") lines.push(`Stars need a record: an S takes ${TRUST_V5.minCalls.S} settled calls, an A takes ${TRUST_V5.minCalls.A}.`);
   else if (floor === "outcome") lines.push("The letter is capped: too many settled calls lost for a higher grade.");
+  else if (floor === "followers") lines.push(`The letter is capped at ${TRUST_V5.followerFloor.cappedGrade}: a typical follower was down more than ${Math.round(-TRUST_V5.followerFloor.median * 100)}% a day after the call.`);
+  else if (floor === "exits") lines.push(`The letter is capped at ${TRUST_V5.followerFloor.cappedGrade}: on over ${Math.round(TRUST_V5.exitUnknownMax * 100)}% of calls we couldn't read whether they sold, so "never sold into you" isn't proven yet.`);
   if (read?.typical_return != null) {
     lines.push(`Typical settled return ${signedPct(read.typical_return)}. Across settled calls, the middle is ${signedPct(TRUST_PRIORS.typicalReturn.median)}.`);
   }
