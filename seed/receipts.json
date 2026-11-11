@@ -1,50 +1,67 @@
 {
-  "generated_at": "2026-11-10T10:17:28.570Z",
-  "callers": 1482,
-  "calls": 18694,
+  "generated_at": "2026-11-11T10:18:45.623Z",
+  "callers": 1483,
+  "calls": 18781,
   "rows": [
     {
       "bucket": "A+",
-      "callers": 529,
-      "calls": 5977,
-      "died": 2165,
-      "unfair": 2165,
+      "callers": 528,
+      "calls": 5989,
+      "died": 2178,
+      "unfair": 2178,
       "dumped": 643,
       "two_x": 791,
-      "cost": 4614
+      "cost": 4623
     },
     {
       "bucket": "C",
-      "callers": 434,
-      "calls": 4954,
-      "died": 1843,
-      "unfair": 1843,
-      "dumped": 848,
-      "two_x": 438,
-      "cost": 4218
+      "callers": 436,
+      "calls": 5004,
+      "died": 1853,
+      "unfair": 1853,
+      "dumped": 853,
+      "two_x": 440,
+      "cost": 4263
     },
     {
       "bucket": "D",
       "callers": 473,
-      "calls": 6813,
-      "died": 3214,
-      "unfair": 3214,
+      "calls": 6828,
+      "died": 3230,
+      "unfair": 3230,
       "dumped": 1305,
       "two_x": 721,
-      "cost": 5685
+      "cost": 5699
     },
     {
       "bucket": "F",
       "callers": 46,
-      "calls": 950,
-      "died": 403,
-      "unfair": 403,
-      "dumped": 323,
+      "calls": 960,
+      "died": 404,
+      "unfair": 404,
+      "dumped": 321,
       "two_x": 83,
-      "cost": 840
+      "cost": 850
     }
   ],
   "bad": [
+    {
+      "wallet": "3PwXa9BRA2sUdjtcGxs4bVLBau2dHTuZwtb6CbpTpdvA",
+      "handle": "Marlon1lpha",
+      "avatar_url": "https://socialimages.pump.fun/profile-images/747ff85e-44cd-4266-aa60-d743227e776f/7ae7a572-eadc-4179-82e8-089eb22c35e2",
+      "grade": "F",
+      "karma": 7,
+      "graded_on": 49,
+      "graded_until": 1792315116,
+      "mint": "BDfPrwjQLvbqXEwQnd21cNLPwaQqWMJGiYWjBtdWpump",
+      "symbol": "BLEEP",
+      "logo_url": null,
+      "called_at": 1794229444,
+      "label": "DUMP",
+      "peak": 1,
+      "drop": -0.8591081155464257,
+      "caller_pnl_sol": 1.752912528433486
+    },
     {
       "wallet": "Be24Gbf5KisDk1LcWWZsBn8dvB816By7YzYF5zWZnRR6",
       "handle": "Chairman_DN",
@@ -162,23 +179,6 @@
       "label": "RUG",
       "peak": 2.854143360263695,
       "drop": -0.8392503297159782,
-      "caller_pnl_sol": null
-    },
-    {
-      "wallet": "3NqcHvfaPnuz5bPuzAPYUWNsGfcwar7e7xuiW7n4GSBB",
-      "handle": null,
-      "avatar_url": null,
-      "grade": "D",
-      "karma": 37,
-      "graded_on": 15,
-      "graded_until": 1792779135,
-      "mint": "9qavhGwcNHiYgLeztWqHQtW6kVJqTtT5h3YYbsbtpump",
-      "symbol": "mem0x",
-      "logo_url": "https://cdn.dexscreener.com/cms/images/Cw98WUlpkOIIhRSr?width=800&height=800&quality=95&format=auto",
-      "called_at": 1793002725,
-      "label": "RUG",
-      "peak": 1.2230122591534924,
-      "drop": -0.9212055903166083,
       "caller_pnl_sol": null
     }
   ],
