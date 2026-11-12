@@ -15,6 +15,8 @@ import { siblingCabal } from "@/lib/karma/sources/sibling-overlap";
 import type { EntryRead } from "@/lib/karma/sources/holder-entry";
 import { fetchMarketRegime, type MarketRegime } from "@/lib/karma/sources/market";
 import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
+import { sleuthChipsFor } from "@/lib/karma/sleuth-attributions";
+import CoinSleuth from "./CoinSleuth";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { evmChips, evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
 import { coinCard } from "@/lib/karma/cards/coin-model";
@@ -135,6 +137,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
       {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
+      <CoinSleuth mint={mint} />
       <CoinIntel mint={mint} evm={EVM_ADDRESS.test(mint)} />
       <Suspense fallback={<ScanLoading />}>
         <ScanSection mint={mint} bare={!!pump} />
@@ -589,6 +592,7 @@ function SolLink({ addr, className, suffix }: { addr: string; className?: string
 
 function HolderRow({ h }: { h: CoinHolder }) {
   const gs = h.grade ? GRADE_STYLE[h.grade] : null;
+  const sleuth = sleuthChipsFor(h.wallet);
   return (
     <Link
       href={`/w/${h.wallet}`}
@@ -604,6 +608,11 @@ function HolderRow({ h }: { h: CoinHolder }) {
       <div className="min-w-0 flex-1">
         <span className="truncate text-sm font-medium">{h.handle ? `@${h.handle}` : shortWallet(h.wallet)}</span>
         {h.title ? <span className="ml-2 text-xs text-zinc-500">{h.title}</span> : null}
+        {sleuth.map((s) => (
+          <p key={s.source_url} className="truncate text-[10px] text-amber-400">
+            {s.source} alleges {s.label} · {s.confidence} confidence · not confirmed, not in the grade
+          </p>
+        ))}
       </div>
       <span className="shrink-0 text-sm tnum text-zinc-300">{h.pct_supply.toFixed(1)}%</span>
     </Link>

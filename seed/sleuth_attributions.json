@@ -1,0 +1,982 @@
+{
+  "generated_at": "2026-11-09T16:40:24Z",
+  "legal_note": "Allegations are what the named source reports. Phrase as 'Bubblemaps alleges'. Not Karma's finding of a crime. A full address marked address_exists was checked to exist on Solana. That is not proof the account owns it. First-person proof from the account itself is still required before a wallet is the caller's confirmed wallet. Nothing in this file is scored as a confirmed caller wallet.",
+  "rule": "caller_wallets_require_first_person_proof; sleuth_wallets_are_third_party_attributions",
+  "reports": [
+    {
+      "id": "bubblemaps-cupseyy-2026-11-09",
+      "entity": "Cupsey",
+      "handles": [
+        "Cupseyy"
+      ],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/2119823688673751416",
+      "source_posts": [
+        "https://x.com/bubblemaps/status/2119823688673751416",
+        "https://x.com/bubblemaps/status/2119823714355380256",
+        "https://x.com/bubblemaps/status/2119823733691166752",
+        "https://x.com/bubblemaps/status/2119823749440843837",
+        "https://x.com/bubblemaps/status/2119823766905892990",
+        "https://x.com/bubblemaps/status/2119823782865219617",
+        "https://x.com/bubblemaps/status/2119823799407558811",
+        "https://x.com/bubblemaps/status/2119823811390615569"
+      ],
+      "date": "2026-11-09",
+      "confidence": "high",
+      "confidence_why": "Eight-post Bubblemaps investigation with diagrams and annotated charts. The four full addresses below resolve to accounts that exist. Profit figures and the rest of the wallet set were not independently reproduced.",
+      "allegation": "Bubblemaps alleges Cupsey used fame to extract about $1.7M\u2013$1.74M through a side-wallet scheme since May 7 across about 3,000 tokens; about 30 wallets connected to public pump.fun wallets; a pattern of 4 operational wallets and 12 side wallets buying before or around public wallet 6DQAGJ buys and callouts, then dumping; a link to serial deployer 3z4vj / sadwhale04189, whose trading profits Bubblemaps puts at $1.3M; Cupsey callout rewards Bubblemaps puts at $331K.",
+      "lead_credited": "@ogmothy",
+      "series": "bubblemaps-caller-notes-2026",
+      "series_note": null,
+      "figures": [
+        {
+          "label": "Headline extract",
+          "display": "$1.7M",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Side-wallet operation since 7 May 2026",
+          "display": "$1.74M",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Serial deployer trading profits",
+          "display": "$1.3M",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Callout rewards",
+          "display": "$331K",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Tokens traded since 7 May 2026",
+          "display": "27,000+",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Tokens routed through the side-wallet scheme",
+          "display": "about 3,000",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Connected wallets Bubblemaps claims",
+          "display": "about 30",
+          "source": "Bubblemaps"
+        }
+      ],
+      "coins": [
+        {
+          "ticker": "CUPSEY",
+          "mint": null,
+          "note": "Bubblemaps shows a create-pool by sadwhale04189 / 3z4vj. Which mint is not identified."
+        },
+        {
+          "ticker": "Pillson",
+          "name": "Mr Pillson",
+          "mint": null,
+          "note": "Named on a Bubblemaps map screenshot dated 2026-10-04. Mint not identified."
+        },
+        {
+          "ticker": "JITI",
+          "name": "Jiti",
+          "mint": null,
+          "note": "Named on a Bubblemaps map screenshot dated 2026-10-05. Mint not identified."
+        },
+        {
+          "ticker": "PACK",
+          "mint": null,
+          "note": "Annotated dump chart in the thread. Mint not identified."
+        },
+        {
+          "ticker": "SAW",
+          "mint": null,
+          "note": "Annotated dump chart in the thread. Mint not identified."
+        }
+      ],
+      "map_urls": [],
+      "blog_url": null,
+      "response": {
+        "from_accused": null,
+        "note": "No reply from @Cupseyy was found in the thread as of 9 Nov 2026.",
+        "third_party": [
+          {
+            "handle": "@0xEthan",
+            "url": "https://x.com/0xEthan/status/2119824835220267022",
+            "text": "Lmao they act like this isnt public info\n\nCupsey did nothing wrong",
+            "date": "2026-11-09"
+          }
+        ]
+      },
+      "wallets": [
+        {
+          "address": "6DQAGJT7VZPVBsuG4kn3AvpyHCEi7B2RFFvMZdbqQqqP",
+          "role": "public_wallet",
+          "labels": [
+            "@Cupseyy",
+            "public wallet"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. pump.fun profile URL uses this address. Not first-person proof from @Cupseyy."
+        },
+        {
+          "address": "suqh5sHtr8HyJ7q8scBimULPkPpA557prMG47xCHQfK",
+          "role": "operational_wallet",
+          "labels": [
+            "cupseyy",
+            "Coinbase funded"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Also cited by PANews as a Cupsey wallet. Not first-person proof."
+        },
+        {
+          "address": "2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f",
+          "role": "operational_wallet",
+          "labels": [
+            "cupseyyyyy"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Also listed on kolexplorer.com as a Cupsey wallet. Not first-person proof."
+        },
+        {
+          "address": "3z4vj1nAujLnciPgZaGz4VYecZa6gbYUg3Yr9MoyuiMG",
+          "role": "linked_serial_deployer",
+          "labels": [
+            "3z4vj",
+            "sadwhale04189",
+            "serial deployer"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. pump.fun profile and public deployer trackers use this address. Bubblemaps alleges a link to Cupsey. Not confirmed as Cupsey's wallet."
+        },
+        {
+          "address": "FxN3VZ4BosL5urG2yoeQ156JSdmavm9K5fdLxjkPmaMR",
+          "role": "operational_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC-verified SystemProgram transfer from suqh5s; unique prefix on edge",
+          "resolution_method": "funding-edge",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "7NAd2EpYGGeFofpyvgehSXhH5vg6Ry6VRMW2Y6jiqCu1",
+          "role": "operational_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Unique FxN3VZ\u2026kPmaMR funder on tracker; address exists on-chain; deep RPC oldest-page not finished (25k+ sigs)",
+          "resolution_method": "funding-edge",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "5tisrrQvKTLQwWhp1PCtJrajieJmzGfbwRU6XdqJBdkH",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; TrenchSnitch cluster #660 with Cupsey ops + side grid; unique prefix",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "CaR6eeSYZVfXg7BQyAKXQUPNhi4cChZs6b48cHeTeQdD",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; TrenchSnitch #660 + same Oct 17 Perro batch as other sides",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "AWQZ9RZYa5XLJfwRjUUWmy5foffpy4vSUFJMrEs71kvy",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; unique prefix; Oct 17 Perro/Axiom batch with other diagram sides",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "AStnqjcku5vw1VSW9t8kFeCtN9uW2TXBjvmbGxynA5Ki",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; TrenchSnitch #660",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "3371RXq3ChNsJhZZNuFATMCg842CZmX9sF341Vao1ShG",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; TrenchSnitch #660; funded downstream wallets per SolanaTracker",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "7e2qgUiU7ZFZa1HLNkoBfWuQenUMmeVTL6zkNKaFnXHo",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; TrenchSnitch #660",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "D7Tu57MMQhH47Y41c9125Jm33RExaLJXes3dXu74wGPd",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; TrenchSnitch #660 + Oct 17 Perro batch",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "FH6goYzDbZR4yKetbeD8gW3mEQMpkRjkxFnFH7Y4hcTR",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; TrenchSnitch #660",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "3JX2aEPNU4CMFkzwtKUKP2qb33yqWwzPcVFy7p9onXTN",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC oldest-page of 3JX2aE not completed (high activity); unique prefix + tracker trail",
+          "resolution_method": "funding-edge+coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "Gb13qKtdRjFeRwQ6hhp91UmKBKkVpPv85X9W2Jy38YZM",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=funding-edge+coin-overlap; Gb13qK funded B5rhzD (SolanaTracker); TrenchSnitch #660",
+          "resolution_method": "funding-edge+coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "6NzhmJy6wAB899TZRhiXd5yXtFdTkCmXRTMi9W1agQ8d",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=coin-overlap; unique prefix; Bitquery/SolanaTracker indexed trader; funded downstream per tracker",
+          "resolution_method": "coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "AmMAXw6L2NHWU4kU164Z2GrR1ceJq4L7achaJT7Y9cr4",
+          "role": "side_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=funding-edge+coin-overlap; AmMAXw funded Fqtzyn (SolanaTracker); TrenchSnitch #660; diagram AmMAXw->$9.1k->5u34qH",
+          "resolution_method": "funding-edge+coin-overlap",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "B5rhzDbcw2arFzQVmoRJKvc2rLHyyRxw9wes7XPdQJEm",
+          "role": "cluster_other",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=funding-edge; funded by Gb13qK (SolanaTracker first-funded)",
+          "resolution_method": "funding-edge",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "Fqtzynkmhui51b97DJdnmrcwdsP6uLwMcTLVU7RyYc4e",
+          "role": "cluster_other",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=funding-edge; funded by AmMAXw (SolanaTracker first-funded)",
+          "resolution_method": "funding-edge",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "5yDau3Wy5BPRZxVk4emf7tnQVonFWjn8zWCZpF8w57SX",
+          "role": "cluster_other",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=funding-edge; 5yDau3 -> 7v8qpg (1 SOL) RPC-verified",
+          "resolution_method": "funding-edge",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "7v8qpgJ7Vn5vBdjEheYVtBbKae9deFEc1sGQVviJQmoD",
+          "role": "cluster_other",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Resolved by us from Bubblemaps diagram via on-chain/public edge \u2014 NOT a Bubblemaps-published full address. method=funding-edge; funded by 5yDau3 (RPC); funds 3JX2aE per SolanaTracker trail",
+          "resolution_method": "funding-edge",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        },
+        {
+          "address": "5u34qHZseqwAWZ9HmC85qqsNJsPRibEV4ZcRDhgHohXB",
+          "role": "cluster_other",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Unique prefix + on-chain link to deployer; diagram outbound $9.4k edge not yet RPC-confirmed in this pass",
+          "resolution_method": "funding-edge",
+          "resolution_label": "resolved by Karma from Bubblemaps' diagram via on-chain evidence"
+        }
+      ],
+      "unresolved": [
+        {
+          "prefix": null,
+          "role": "cluster_other",
+          "count": 2,
+          "note": "Two diagram prefixes failed verification and are not stored."
+        }
+      ]
+    },
+    {
+      "id": "bubblemaps-0xethan-2026-10-09",
+      "entity": "0xEthan",
+      "handles": [
+        "0xEthan"
+      ],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/2108590916982513819",
+      "date": "2026-10-09",
+      "confidence": "high",
+      "confidence_why": "Bubblemaps published the pattern and these wallets. AlphaHunter, a separate third party, reported funding links among the four. Ownership is still an allegation.",
+      "allegation": "Bubblemaps alleges Ethan runs buy, then callout, then sell from side wallets on pump.fun, across 49 tokens, for about $125k ($45k trading plus $80k callout rewards).",
+      "series": "bubblemaps-caller-notes-2026",
+      "series_note": "Same Bubblemaps series as the Cupsey note. Bubblemaps did not allege a shared funder with @Cupseyy.",
+      "figures": [
+        {
+          "label": "Profits",
+          "display": "about $125k ($45k trading + $80k callout rewards)",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Tokens",
+          "display": "49",
+          "source": "Bubblemaps"
+        }
+      ],
+      "coins": [],
+      "map_urls": [],
+      "blog_url": null,
+      "corroboration": [
+        {
+          "source": "AlphaHunter",
+          "url": "https://alphahunter.net/0xethan.html",
+          "note": "Reports SOL funding links among the four wallets and about 784 SOL from the side wallets to Ethan. Third-party analysis, not a confirmation."
+        }
+      ],
+      "wallets": [
+        {
+          "address": "6yVb4pxNwDfr6rovwNnBg3SyKSvDcHGD4WdFPN1JJBqm",
+          "role": "public_wallet",
+          "labels": [
+            "public wallet"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Not first-person proof from this report."
+        },
+        {
+          "address": "CLiXvfYSJtG5SJTCWyLvXKtDag9pJiA4vSWZGgSKP19X",
+          "role": "side_wallet_hub",
+          "labels": [
+            "side wallet hub"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Also listed on the AlphaHunter write-up. Not first-person proof."
+        },
+        {
+          "address": "GKMJwv2AEWVcfFXUMtxokMYy5ADkjwJa89DtP8LzoA61",
+          "role": "side_wallet",
+          "labels": [
+            "side wallet"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Also listed on the AlphaHunter write-up. Not first-person proof."
+        },
+        {
+          "address": "1chdHBRNu9dB7E5McJKFDsbPvfpmANdmeR7BHavhi56",
+          "role": "side_wallet",
+          "labels": [
+            "side wallet"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Also listed on the AlphaHunter write-up. Not first-person proof."
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "bubblemaps-anglio-2026-10-14",
+      "entity": "Anglio",
+      "handles": [
+        "anglio"
+      ],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/2110416441224921303",
+      "date": "2026-10-14",
+      "confidence": "medium",
+      "confidence_why": "Bubblemaps published the thread and a map link, and the public wallet resolves. The five side-wallet addresses were not recovered, so they are not stored.",
+      "allegation": "Bubblemaps alleges 5 side wallets connected to Anglio bought before 61% of 534 callouts (about 20 seconds early) and dumped minutes later, for about $130k ($50k trading plus $80k callout rewards).",
+      "series": "bubblemaps-caller-notes-2026",
+      "series_note": "Same Bubblemaps series as the Cupsey note. Bubblemaps did not allege a shared funder with @Cupseyy.",
+      "figures": [
+        {
+          "label": "Profits",
+          "display": "about $130k ($50k trading + $80k callout rewards)",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Callouts where side wallets bought early",
+          "display": "61% of 534, about 20 seconds early",
+          "source": "Bubblemaps"
+        }
+      ],
+      "coins": [],
+      "map_urls": [
+        "https://v2.bubblemaps.io/map/txHSV8b10iF88uQxUrkB"
+      ],
+      "blog_url": "https://blog.bubblemaps.io/key-opinion-leaders-are-leading-by-example-just-not-for-you/",
+      "wallets": [
+        {
+          "address": "2ksQ77e9e5SS6VA6poanRGWfkU3R4R5wZnptbJHb2nx9",
+          "role": "public_wallet",
+          "labels": [
+            "public wallet",
+            "2ksQ77"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. pump.fun profile URL uses this address. Not first-person proof from this report."
+        }
+      ],
+      "unresolved": [
+        {
+          "prefix": null,
+          "role": "side_wallet",
+          "count": 5,
+          "note": "Bubblemaps alleges five side wallets. Full addresses were not recovered from the public text, so none are stored. The map is txHSV8b10iF88uQxUrkB."
+        }
+      ]
+    },
+    {
+      "id": "bubblemaps-solstice-2026-10-26",
+      "entity": "Solstice",
+      "handles": [
+        "The__Solstice"
+      ],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/2114773390414487697",
+      "date": "2026-10-26",
+      "confidence": "medium",
+      "confidence_why": "Bubblemaps published the thread, map links, and a quoted response. Bubblemaps also notes a conflicting source. Deployer addresses were not recovered, so they are not stored.",
+      "allegation": "Bubblemaps alleges ties between Solstice's public wallet and deployers of bundled microcaps promoted there ($STONKINU, $BOP, $QUEEF, $HEV, $LLAMA). Bubblemaps' figures: the public wallet down about $70k, connected wallets up about $270k, and a funder prefix FLZLbH two hops away.",
+      "series": "bubblemaps-caller-notes-2026",
+      "series_note": "Same Bubblemaps series as the Cupsey note. Bubblemaps did not allege a shared funder with @Cupseyy.",
+      "figures": [
+        {
+          "label": "Public wallet",
+          "display": "about \u2212$70k",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "Connected wallets",
+          "display": "about +$270k",
+          "source": "Bubblemaps"
+        }
+      ],
+      "coins": [
+        {
+          "ticker": "STONKINU",
+          "mint": null,
+          "map_url": "https://v2.bubblemaps.io/map/5g5m3oCi7XdDpZ6BSJX1",
+          "note": "Named by Bubblemaps. Mint not identified."
+        },
+        {
+          "ticker": "BOP",
+          "mint": null,
+          "map_url": "https://v2.bubblemaps.io/map/a0qbjsvqiQyBrDaRbAXX",
+          "note": "Named by Bubblemaps. Mint not identified."
+        },
+        {
+          "ticker": "HEV",
+          "mint": null,
+          "map_url": "https://v2.bubblemaps.io/map/Z8ez86Tkav3bioej6cJJ",
+          "note": "Named by Bubblemaps. Mint not identified."
+        },
+        {
+          "ticker": "QUEEF",
+          "mint": null,
+          "map_url": "https://v2.bubblemaps.io/map/TnyVpNMffKwpymLVeAua",
+          "note": "Named by Bubblemaps. Mint not identified."
+        },
+        {
+          "ticker": "LLAMA",
+          "mint": null,
+          "note": "Named by Bubblemaps. No map link in the thread extract. Mint not identified."
+        },
+        {
+          "ticker": "STONK",
+          "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+          "note": "Lookonchain posts identify this mint as STONK. Not from the Cupsey screenshot list."
+        }
+      ],
+      "map_urls": [
+        "https://v2.bubblemaps.io/map/5g5m3oCi7XdDpZ6BSJX1",
+        "https://v2.bubblemaps.io/map/a0qbjsvqiQyBrDaRbAXX",
+        "https://v2.bubblemaps.io/map/Z8ez86Tkav3bioej6cJJ",
+        "https://v2.bubblemaps.io/map/TnyVpNMffKwpymLVeAua"
+      ],
+      "blog_url": null,
+      "wallets": [
+        {
+          "address": "4ugDhHJ8XDXAeABmrNmGffFaLbJb9BkPyiFGVSV9ocwo",
+          "role": "public_wallet",
+          "labels": [
+            "public wallet"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Solscan and pump.fun profile pages use this address. Not first-person proof from this report."
+        }
+      ],
+      "unresolved": [
+        {
+          "prefix": "FLZLbH",
+          "role": "alleged_dev_funder",
+          "note": "Prefix only, from Bubblemaps. Full address unknown. Not stored as a wallet."
+        }
+      ]
+    },
+    {
+      "id": "bubblemaps-kimchi-2026-10-22",
+      "entity": "Kimchi",
+      "handles": [
+        "kimchi1x"
+      ],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/2113218662756966646",
+      "date": "2026-10-22",
+      "confidence": "medium",
+      "confidence_why": "Bubblemaps published the thread with a Solscan link. This is a profit correction, not the callout-then-dump pattern. An X handle for Kimchi was not established.",
+      "allegation": "Bubblemaps alleges the $40M $TRUMP profit rumor is false, and reports about $6M of TRUMP profit on the traced wallets, including ECCKBD\u2026.",
+      "series": "bubblemaps-caller-notes-2026",
+      "series_note": "A different Bubblemaps note from the callout-and-dump series. Bubblemaps did not allege a shared funder with @Cupseyy.",
+      "figures": [
+        {
+          "label": "Rumor Bubblemaps says is overstated",
+          "display": "$40M",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "TRUMP profit Bubblemaps reports",
+          "display": "about $6M",
+          "source": "Bubblemaps"
+        }
+      ],
+      "coins": [
+        {
+          "ticker": "TRUMP",
+          "mint": null,
+          "note": "Named by Bubblemaps. Mint not identified."
+        },
+        {
+          "ticker": "KIMCHI",
+          "mint": null,
+          "note": "Named by Bubblemaps. Mint not identified."
+        }
+      ],
+      "map_urls": [],
+      "blog_url": null,
+      "wallets": [
+        {
+          "address": "ECCKBDWX3MkEcf3bULbLBb9FvrEQLsmPMFTKFpvjzqgP",
+          "role": "cluster_wallet",
+          "labels": [
+            "traced wallet"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Account exists on Solana. Bubblemaps linked this address on Solscan. Not first-person proof, and no X handle was established."
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "bubblemaps-banks-mlg-2025-07",
+      "entity": "Banks",
+      "handles": [
+        "Banks"
+      ],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/1949975181838963092",
+      "date": "2025-07-28",
+      "confidence": "low",
+      "confidence_why": "Short Bubblemaps thread. No side-wallet address was verified, so none is stored.",
+      "allegation": "Bubblemaps alleges a bundled-promote pattern on $MLG: buy a bundled token, promote it with the crew, watch it collapse, sell, and post about mental health. A follow-up said possible side wallets were under check. No wallet address was verified, so none is stored.",
+      "series": "bubblemaps-caller-notes-2026",
+      "series_note": "Bubblemaps KOL series. Bubblemaps did not allege a shared funder with @Cupseyy.",
+      "figures": [],
+      "coins": [
+        {
+          "ticker": "MLG",
+          "mint": null,
+          "note": "Named by Bubblemaps. Mint not identified."
+        }
+      ],
+      "links": [],
+      "map_urls": [],
+      "blog_url": null,
+      "wallets": [],
+      "unresolved": []
+    },
+    {
+      "id": "bubblemaps-naseem-2025-02-18",
+      "entity": "naseem",
+      "handles": [
+        "naseem"
+      ],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/1891830039806685212",
+      "date": "2025-02-18",
+      "confidence": "medium",
+      "confidence_why": "Bubblemaps named sniper prefixes and tickers. Those prefixes were not verified to full addresses, so none are stored. Naseem denied insider knowledge on an earlier TRUMP thread.",
+      "allegation": "Bubblemaps alleges Naseem is an expert sniper. Bubblemaps' examples include about $1M on $HAWK, about $0.5M on $LIBRA, about $3.9M on $ENRON, and about $8M on $SHROOM. An earlier TRUMP thread alleged more than $100M in first-second snipe profits for a related cluster. The named prefixes were not verified, so no addresses are stored.",
+      "series": "bubblemaps-caller-notes-2026",
+      "series_note": "Bubblemaps sniper note, not the Cupsey side-wallet diagram. Bubblemaps did not allege a shared funder with @Cupseyy.",
+      "figures": [
+        {
+          "label": "$HAWK example",
+          "display": "about $1M",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "$LIBRA example",
+          "display": "about $0.5M",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "$ENRON example",
+          "display": "about $3.9M",
+          "source": "Bubblemaps"
+        },
+        {
+          "label": "$SHROOM example",
+          "display": "about $8M",
+          "source": "Bubblemaps"
+        }
+      ],
+      "coins": [
+        {
+          "ticker": "TRUMP",
+          "mint": null
+        },
+        {
+          "ticker": "HAWK",
+          "mint": null
+        },
+        {
+          "ticker": "LIBRA",
+          "mint": null
+        },
+        {
+          "ticker": "ENRON",
+          "mint": null
+        },
+        {
+          "ticker": "SHROOM",
+          "mint": null
+        }
+      ],
+      "links": [],
+      "map_urls": [],
+      "blog_url": null,
+      "wallets": [],
+      "unresolved": []
+    },
+    {
+      "id": "bubblemaps-hayden-davis-libra-melania-2025-02-17",
+      "entity": "Hayden Davis / Kelsier",
+      "handles": [],
+      "source": "Bubblemaps",
+      "source_url": "https://x.com/bubblemaps/status/1891289507338580028",
+      "date": "2025-02-17",
+      "confidence": "high",
+      "confidence_why": "Major Bubblemaps+Coffeezilla thread; court exhibit lists matching cashout wallets; Davis public admissions reported. Some prefixes still unresolved to full Solana keys.",
+      "allegation": "Bubblemaps alleges, with Coffeezilla, that the same team was behind MELANIA and LIBRA; that one cluster drained about $87M in one hour through one-sided liquidity; and that Hayden Davis admitted involvement in the MELANIA launch and sniping. Later notes tie $WOLF back to the same cluster. Prefixes that were not verified are not stored.",
+      "series": null,
+      "series_note": null,
+      "figures": [
+        {
+          "label": "LIBRA cluster drained in one hour",
+          "display": "about $87M",
+          "source": "Bubblemaps"
+        }
+      ],
+      "coins": [
+        {
+          "ticker": "LIBRA",
+          "mint": null,
+          "note": "Named by Bubblemaps. Mint not in this pack."
+        },
+        {
+          "ticker": "MELANIA",
+          "mint": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+          "note": "Mint cited from the @MELANIATRUMP launch post on the Bubblemaps Intel Desk."
+        },
+        {
+          "ticker": "WOLF",
+          "mint": null
+        },
+        {
+          "ticker": "HOOD",
+          "mint": null
+        },
+        {
+          "ticker": "TRUST",
+          "mint": null
+        },
+        {
+          "ticker": "KACY",
+          "mint": null
+        },
+        {
+          "ticker": "VIBES",
+          "mint": null
+        }
+      ],
+      "links": [],
+      "map_urls": [],
+      "blog_url": "https://blog.bubblemaps.io/the-libra-playbook-how-one-cluster-drained-87-million-in-a-single-hour/",
+      "wallets": [
+        {
+          "address": "DefcyKc4yAjRsCLZjdxWuSUzVohXtLna9g22y3pBCm2z",
+          "role": "libra_team_deployer",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC; Solscan 'Libra: Team Wallet 1'; SDNY exhibit 1 table also names it"
+        },
+        {
+          "address": "61yKS9bjxWdqNgAHt439DfoNfwK3uKPAJGWAsFkC5M4C",
+          "role": "libra_cashout",
+          "labels": [
+            "Squad Vault Milei CATA per Bubblemaps blog"
+          ],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC; named in Bubblemaps blog + SDNY exhibit 1"
+        },
+        {
+          "address": "B9KTwxhc9e6qrjw5nfmhgcN38oKFTBtnef8AwaTPVQ6q",
+          "role": "libra_cashout_sol",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC; Bubblemaps blog 148,343 SOL + exhibit 1"
+        },
+        {
+          "address": "FTjLYkNARZHnqekpKj5mHzbJx7EqW1fSr15Ec4oijBUQ",
+          "role": "libra_cashout_sol",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC; Bubblemaps blog 69,275 SOL + exhibit 1"
+        },
+        {
+          "address": "DtkvLXkfJ7gT3UKrYcLHb6MoXJSXvyVr4qy8ZLtzyvBE",
+          "role": "libra_cashout_usdc",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC account exists (0 lamports OK); exhibit 1"
+        },
+        {
+          "address": "8DgzQsLHdh2gGqjqyi8pAPshhkXcRjL9J2Prvqw7GUbq",
+          "role": "libra_cashout_usdc",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "RPC account exists; exhibit 1"
+        }
+      ],
+      "unresolved": [],
+      "corroboration": [
+        {
+          "source": "Coffeezilla",
+          "url": "https://x.com/bubblemaps/status/1891376929107763558",
+          "note": "Bubblemaps posted that Hayden admits he was part of MELANIA's launch and sniped it. Davis also spoke to Coffeezilla. Third-party reporting, not a confirmation."
+        }
+      ]
+    },
+    {
+      "id": "zachxbt-axiom-broox-2026-02-26",
+      "entity": "Broox Bauer / Axiom",
+      "handles": [
+        "WheresBroox"
+      ],
+      "source": "ZachXBT",
+      "source_url": "https://x.com/zachxbt/status/2027016064534757659",
+      "date": "2026-02-26",
+      "confidence": "high",
+      "confidence_why": "ZachXBT investigation thread with audio clips, screenshots, named wallet; CoinDesk coverage; Axiom public response. Exact insider-trade PnL hard to prove on-chain alone (Zach notes this).",
+      "allegation": "ZachXBT alleges Axiom business-development employee Broox Bauer abused internal tools to look up private user and KOL wallets and share them for insider trading of memecoin promotions since early 2025. ZachXBT posted one wallet. Axiom said it removed that access and is investigating.",
+      "series": "zachxbt",
+      "series_note": null,
+      "figures": [],
+      "coins": [],
+      "links": [],
+      "map_urls": [],
+      "blog_url": null,
+      "wallets": [
+        {
+          "address": "FarpaWkzio7WQVpQeu2eURvNQZ3pCBZupJ95wUjoHcUN",
+          "role": "public_wallet",
+          "labels": [],
+          "attribution": "third_party",
+          "first_person_proof": false,
+          "verification": "address_exists",
+          "source_verification": "VERIFIED",
+          "verification_note": "Full address in ZachXBT post 7; RPC getBalance OK"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "id": "zachxbt-shar-2024-10-24",
+      "entity": "SHAR",
+      "handles": [],
+      "source": "ZachXBT",
+      "source_url": "https://www.cryptotimes.io/2024/10/24/solana-memecoin-shar-plummets-95-post-launch-classic-rugpull/",
+      "date": "2024-10-24",
+      "confidence": "medium",
+      "confidence_why": "Secondary reporting of a ZachXBT allegation. The primary post's wallet list was not recovered, so no addresses are stored. Lookonchain is a secondary source for the dump figure.",
+      "allegation": "ZachXBT alleges SHAR involved a cabal and paid KOL trading, with about 50 Tier-1 KOLs promoting it. Lookonchain, as secondary reporting, described an insider dump of 500M SHAR (about 50% of supply) for about 19,620 SOL (about $3.38M). No dumper address was recovered, so none is stored.",
+      "series": "zachxbt",
+      "series_note": "Secondary to the ZachXBT Axiom note. Not alleged to share wallets or a funder with it. Lookonchain is a secondary source for the dump figure.",
+      "figures": [],
+      "coins": [
+        {
+          "ticker": "SHAR",
+          "mint": null,
+          "note": "Named in the reporting. Mint not recovered."
+        }
+      ],
+      "links": [],
+      "map_urls": [],
+      "blog_url": null,
+      "wallets": [],
+      "unresolved": [],
+      "corroboration": [
+        {
+          "source": "Lookonchain",
+          "url": "https://www.cryptotimes.io/2024/10/24/solana-memecoin-shar-plummets-95-post-launch-classic-rugpull/",
+          "note": "Secondary reporting of the dump size. Not a wallet list, and not a confirmation."
+        }
+      ],
+      "response": {
+        "from_accused": null,
+        "note": "0xSun, named in the reporting, acknowledged a paid promotion and said he would seek compensation, and claimed it was not only for a fee. That is his statement, not a finding by Karma."
+      }
+    }
+  ]
+}
