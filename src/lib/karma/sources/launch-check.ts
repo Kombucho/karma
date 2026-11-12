@@ -2,8 +2,8 @@ import type { KV } from "../cache";
 import { bundleCount, getSightings, recordSightings } from "../wallet-memory";
 import { db } from "../db";
 import { trackPlatforms } from "../platform-memory";
-import { INFRA_OWNERS } from "../constants";
-import { LAUNCHPAD_PROGRAMS, findCreationAnywhere } from "./creation";
+import { INFRA_OWNERS, PUMP_SWAP_PROGRAM } from "../constants";
+import { LAUNCHPAD_PROGRAMS, findCreationAnywhere, findPumpCreate } from "./creation";
 import type { SolanaRpc } from "./solana";
 import { MemoryCache } from "../cache";
 import { gmgnTokenInfo } from "./gmgn";
@@ -33,7 +33,7 @@ const KNOWN_PROGRAMS: Record<string, string> = {
   ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL: "Associated Token Account",
   ComputeBudget111111111111111111111111111111: "Compute Budget",
   "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P": "pump.fun",
-  pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA: "PumpSwap",
+  [PUMP_SWAP_PROGRAM]: "PumpSwap",
   metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s: "Metaplex",
   MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr: "Memo",
   JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4: "Jupiter",
@@ -43,7 +43,7 @@ const KNOWN_PROGRAMS: Record<string, string> = {
 const FAST_EXIT_S = 120;
 /** Block-0 buyers whose exit we trace (biggest first); the rest are reported as not traced. */
 const TRACE_WALLETS = 8;
-const VERSION = "launch-v2"; // v2: curve vault found by balance, not by pump.fun's bonding_curve field
+const VERSION = "launch-v3"; // v3: the create is pump.fun's Create instruction, never a PumpSwap migration
 
 export interface SlotBuyer {
   wallet: string;
@@ -71,7 +71,15 @@ export interface LaunchCheck {
   version: string;
   mint: string;
   checked_at: number;
-  creation: { signature: string; slot: number; block_time: number; fee_payer: string; third_party_sol: { to: string; sol: number }[] } | null;
+  creation: {
+    signature: string;
+    slot: number;
+    block_time: number;
+    fee_payer: string;
+    third_party_sol: { to: string; sol: number }[];
+    /** Quote token (not this coin, not SOL) the create transaction sent to other wallets, in whole tokens. */
+    quote_funding?: { to: string; mint: string; amount: number }[];
+  } | null;
   /** Read with pass-through SOL left out and the dev's exit traced (26 Oct 2026); older stored reads are redone. */
   creation_v3?: boolean;
   /** Where the coin launched (pump.fun, Meteora bonding curve…), and whether `creation` is the launch itself or,
@@ -185,6 +193,59 @@ function thirdPartySol(tx: { meta: unknown; transaction: { message: { instructio
   return out;
 }
 
+interface TokenAmt { uiAmount?: number | null; uiAmountString?: string; amount?: string; decimals?: number }
+interface QuoteIx {
+  parsed?: { type?: string; info?: { authority?: string; source?: string; destination?: string; mint?: string; tokenAmount?: TokenAmt; amount?: string } };
+}
+
+/**
+ * Quote-token transfers the fee payer makes inside the create transaction, to someone else's wallet.
+ * The launched mint is the dev's own buy, not funding. SOL is `thirdPartySol`. DacityCoin's create
+ * (15 Oct 2026) sent 0.496417 TTWO to three wallets that bought in the same slot; a SOL-only read missed it.
+ */
+export function quoteFundingInCreate(
+  tx: { meta: unknown; transaction: { message: { accountKeys: Array<string | { pubkey: string }>; instructions: unknown[] } } },
+  feePayer: string,
+  launchedMint: string,
+): { to: string; mint: string; amount: number }[] {
+  const meta = tx.meta as { innerInstructions?: { instructions: unknown[] }[]; preTokenBalances?: TokenBal[]; postTokenBalances?: TokenBal[] };
+  const keys = tx.transaction.message.accountKeys.map((k) => (typeof k === "string" ? k : k.pubkey));
+  const ownerOf = new Map<string, string>();
+  for (const b of [...(meta.preTokenBalances ?? []), ...(meta.postTokenBalances ?? [])]) {
+    const acct = keys[b.accountIndex];
+    if (b.owner && acct) ownerOf.set(`${acct}:${b.mint}`, b.owner);
+  }
+  const all = [...tx.transaction.message.instructions, ...(meta.innerInstructions ?? []).flatMap((i) => i.instructions)];
+  const sums = new Map<string, { to: string; mint: string; amount: number }>();
+  for (const ix of all as QuoteIx[]) {
+    const type = ix.parsed?.type;
+    if (type !== "transferChecked" && type !== "transfer") continue;
+    const info = ix.parsed?.info ?? {};
+    const mint = info.mint;
+    const dest = info.destination;
+    if (!mint || !dest || mint === launchedMint) continue;
+    const owner = ownerOf.get(`${dest}:${mint}`);
+    if (!owner || owner === feePayer) continue;
+    const sourceOwner = info.source ? ownerOf.get(`${info.source}:${mint}`) : undefined;
+    if (info.authority !== feePayer && sourceOwner !== feePayer) continue;
+    const quoted = info.tokenAmount?.uiAmountString;
+    const amount = quoted != null && quoted !== ""
+      ? Number(quoted)
+      : typeof info.tokenAmount?.uiAmount === "number"
+        ? info.tokenAmount.uiAmount
+        : Number(info.tokenAmount?.amount ?? info.amount ?? "0") / 10 ** (info.tokenAmount?.decimals ?? 0);
+    if (!(amount > 0)) continue;
+    const key = `${owner}:${mint}`;
+    const prev = sums.get(key);
+    if (prev) prev.amount += amount;
+    else sums.set(key, { to: owner, mint, amount });
+  }
+  return [...sums.values()];
+}
+
+const tokenAmountText = (n: number) => n.toFixed(6).replace(/\.?0+$/, "");
+const shortAddr = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
 /** End-of-slot balances of this mint per owner, in raw units, from every successful tx in the slot that touches it. */
 function slotBalances(txs: BlockTx[], mint: string) {
   const balance = new Map<string, bigint>();
@@ -274,10 +335,22 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
 
   // pump.fun launches are found through the dev's history; anything else (or a pump.fun record whose create
   // transaction isn't a pump.fun create, as for coins it lists from other launchpads) through its first pool.
+  // The dev's history misses the create when the curve's creator isn't the signer, or the timestamp is the
+  // graduation (DacityCoin quoted TTWO and graduated in four minutes: the dev search never saw the Create,
+  // and the first pool's transaction was a PumpSwap buy). The bonding curve's own Create instruction is the
+  // launch whatever the quote is, and the dev is that transaction's signer.
   let found: { signature: string; tx: Awaited<ReturnType<typeof findCreation>> extends infer F ? F extends { tx: infer T } ? T : never : never } | null =
     coin && creator && createdMs ? await findCreation(rpc, creator, mint, Math.floor(createdMs / 1000)) : null;
   let launchpad: string | null = found ? "pump.fun" : null;
   let creationKind: "launch" | "first_pool" = "launch";
+  if (!found && (mint.endsWith("pump") || coin)) {
+    const pump = await findPumpCreate(rpc, mint).catch(() => null);
+    if (pump) {
+      found = { signature: pump.signature, tx: pump.tx as never };
+      launchpad = "pump.fun";
+      creationKind = "launch";
+    }
+  }
   if (!found) {
     const any = await findCreationAnywhere(rpc, mint).catch(() => null);
     if (any) {
@@ -319,7 +392,8 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   const lam = (tx as unknown as { meta: { preBalances?: number[]; postBalances?: number[] } }).meta;
   const kept = new Map(txKeys.map((k, i) => [k, ((lam.postBalances?.[i] ?? 0) - (lam.preBalances?.[i] ?? 0)) / 1e9]));
   const sol = thirdPartySol(tx as never, feePayer).filter((t) => !infra.has(t.to) && !tokenAccts.has(t.to) && t.to !== mint && t.sol >= 0.005 && (kept.get(t.to) ?? t.sol) >= t.sol / 2);
-  base.creation = { signature: found.signature, slot: tx.slot, block_time: tx.blockTime, fee_payer: feePayer, third_party_sol: sol };
+  const quoteFunding = quoteFundingInCreate(tx as never, feePayer, mint).filter((t) => !infra.has(t.to) && t.to !== mint);
+  base.creation = { signature: found.signature, slot: tx.slot, block_time: tx.blockTime, fee_payer: feePayer, third_party_sol: sol, quote_funding: quoteFunding };
   base.creation_v3 = true;
 
   // Launch-tool fingerprint (heuristic): the metadata host shares a distinctive prefix with a fee recipient.
@@ -391,21 +465,22 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   return finish(base, others.map(([w]) => w));
 }
 
-function finish(base: Omit<LaunchCheck, "score" | "lines">, others: string[]): LaunchCheck {
+export function finish(base: Omit<LaunchCheck, "score" | "lines">, others: string[]): LaunchCheck {
   const c = base.creation;
   const ok = c !== null && !base.not_evaluated.includes("the creation block could not be read");
   const traced = base.slot_buyers.filter((b) => b.traced && !b.is_dev);
   const devOut = base.slot_buyers.find((b) => b.is_dev)?.exited_in_s ?? null;
   const blockShare = base.dev_pct + base.others_pct;
   const cosignWithDev = c ? base.cosigned.some((g) => g.signers.includes(c.fee_payer)) : false;
-  const fundsBuyers = c ? c.third_party_sol.some((t) => others.includes(t.to)) : false;
+  const quoteToBuyers = c?.quote_funding?.filter((t) => others.includes(t.to)) ?? [];
+  const fundsBuyers = (c ? c.third_party_sol.some((t) => others.includes(t.to)) : false) || quoteToBuyers.length > 0;
 
-  // check-skills bundle-detection table, adapted: pump.fun's dev buy is a separate tx, so "the creation
-  // transaction funds those wallets" reads the create receipt's SOL transfers to block-0 buyers.
+  // check-skills bundle-detection table, adapted: "the creation transaction funds those wallets" reads the
+  // create receipt's SOL transfers and, for a coin quoted in another token, that quote sent to block-0 buyers.
   const rows: ScoreRow[] = [
     { label: "Other wallets bought in the creation slot", points: 25, fired: ok && others.length > 0, evaluated: ok },
     { label: "A creation-slot transaction co-signed by the dev and a buyer", points: 25, fired: ok && cosignWithDev, evaluated: ok },
-    { label: "The create transaction sent SOL to those buyers", points: 15, fired: ok && fundsBuyers, evaluated: ok },
+    { label: "The create transaction funded those buyers", points: 15, fired: ok && fundsBuyers, evaluated: ok },
     { label: "Dev + creation-slot buyers held ≥ 20% at the end of the slot", points: 15, fired: ok && blockShare >= 20, evaluated: ok },
     { label: "That share is ≥ 30%", points: 10, fired: ok && blockShare >= 30, evaluated: ok },
     {
@@ -441,7 +516,17 @@ function finish(base: Omit<LaunchCheck, "score" | "lines">, others: string[]): L
     if (base.cosigned.length) lines.push(`${base.cosigned.length} creation-block transaction${base.cosigned.length === 1 ? " was" : "s were"} signed by several of these wallets together.`);
     if (base.jito_tips) lines.push(`${base.jito_tips} creation-block buyer${base.jito_tips === 1 ? "" : "s"} paid a Jito tip (a bundled transaction).`);
     if (base.next_slots && base.next_slots.wallets) lines.push(`${base.next_slots.wallets} more wallets bought in the next two blocks (${base.next_slots.pct.toFixed(1)}%).`);
-    if (c && c.third_party_sol.length) lines.push(`The create transaction paid ${c.third_party_sol.map((t) => `${t.sol.toFixed(3)} SOL to ${t.to.slice(0, 4)}…${t.to.slice(-4)}`).join(", ")}.`);
+    if (c && c.third_party_sol.length) lines.push(`The create transaction paid ${c.third_party_sol.map((t) => `${t.sol.toFixed(3)} SOL to ${shortAddr(t.to)}`).join(", ")}.`);
+    if (quoteToBuyers.length) {
+      const mint = quoteToBuyers[0].mint;
+      const same = quoteToBuyers.every((t) => t.mint === mint && t.amount === quoteToBuyers[0].amount);
+      const who = quoteToBuyers.map((t) => shortAddr(t.to)).join(", ");
+      lines.push(
+        same
+          ? `The create transaction sent ${tokenAmountText(quoteToBuyers[0].amount)} of ${shortAddr(mint)} each to ${who}, who bought in that block.`
+          : `The create transaction sent the quote token to buyers in that block: ${quoteToBuyers.map((t) => `${tokenAmountText(t.amount)} of ${shortAddr(t.mint)} to ${shortAddr(t.to)}`).join(", ")}.`,
+      );
+    }
   }
   if (base.metadata.fingerprint) lines.push(`Launch-tool fingerprint: ${base.metadata.fingerprint}.`);
   return { ...base, score: { points, evaluated_max: evaluatedMax, defined_max: 110, band: band(points), rows }, lines };
@@ -475,6 +560,7 @@ export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): P
   if (c) {
     const { data } = await c.from("wallet_facts").select("v").eq("key", KEY(mint)).maybeSingle();
     const stored = data?.v as LaunchCheck | undefined;
+    // launch-v2 could store a PumpSwap buy as the create when the quote wasn't SOL (DacityCoin, 15 Oct 2026).
     // Reads stored before 26 Oct are redone once: they named swaps' pass-through SOL as payments and never traced
     // the dev's own exit (see runLaunchCheck).
     // A block that sums to (nearly) the whole supply counted the coin's new pool as a buyer (bought out in its

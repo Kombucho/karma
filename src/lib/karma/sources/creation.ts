@@ -1,5 +1,7 @@
+import { PUMP_FUN_PROGRAM, PUMP_SWAP_PROGRAM } from "../constants";
 import { gtJson } from "./geckoterminal";
-import type { SolanaRpc } from "./solana";
+import { pumpFunCurveAddress } from "./pumpfun";
+import type { SignatureInfo, SolanaRpc } from "./solana";
 
 /**
  * Find any Solana coin's launch transaction, whatever launchpad it came from.
@@ -12,6 +14,9 @@ import type { SolanaRpc } from "./solana";
  *      into DAMM v2), the pool GeckoTerminal lists isn't the launch: the migration names the launch curve, and that
  *      curve's oldest transaction is the launch. Curves only live through the bonding phase, so their history is
  *      short enough to walk to the start.
+ *   4. a PumpSwap transaction is never the launch. The pool's first buy after graduation logs Buy/Swap, not
+ *      "Instruction: Migrate", and it is not the pump.fun Create. The create is that instruction — the earliest
+ *      signature on the bonding curve — and the curve's address does not depend on the quote token.
  * The result says which it found, so the page can say "launch" or "first pool".
  */
 
@@ -85,8 +90,87 @@ interface BlockTx { transaction: { message: { accountKeys: string[] }; signature
 
 const keysOf = (t: BlockTx) => [...t.transaction.message.accountKeys, ...(t.meta?.loadedAddresses?.writable ?? []), ...(t.meta?.loadedAddresses?.readonly ?? [])];
 
-async function parsedTx(rpc: SolanaRpc, sig: string): Promise<CreationTx | null> {
+async function parsedTx(rpc: Pick<SolanaRpc, "call">, sig: string): Promise<CreationTx | null> {
   return rpc.call<CreationTx | null>("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1 }]).catch(() => null);
+}
+
+/** "Instruction: Create" / "CreateV2" on pump.fun. Not the ATA program's "CreateIdempotent", and not a PumpSwap buy. */
+const PUMP_CREATE_LOG = /Instruction: Create(?:V2)?(?:\s|$)/;
+
+export function isPumpFunCreate(tx: { meta: { logMessages?: string[] } | null }): boolean {
+  return (tx.meta?.logMessages ?? []).some((l) => PUMP_CREATE_LOG.test(l));
+}
+
+function accountKeysOf(tx: CreationTx): string[] {
+  const loaded = (tx.meta as { loadedAddresses?: { writable?: string[]; readonly?: string[] } }).loadedAddresses;
+  return [
+    ...tx.transaction.message.accountKeys.map((k) => k.pubkey),
+    ...(loaded?.writable ?? []),
+    ...(loaded?.readonly ?? []),
+  ];
+}
+
+/** A PumpSwap buy or swap. Graduation's first pool trade looks like this and is not the coin's create. */
+export function isPumpSwapTx(tx: CreationTx): boolean {
+  return accountKeysOf(tx).includes(PUMP_SWAP_PROGRAM) && !isPumpFunCreate(tx);
+}
+
+const SIG_PAGE = 1000;
+const MAX_SIG_PAGES = 25;
+/** Same-slot buys sit next to the create. A handful of the earliest signatures is enough to reach the Create. */
+const CREATE_LOOKBACK = 12;
+
+/**
+ * The pump.fun Create on `account`, paging getSignaturesForAddress to the start of its history.
+ * One page is the newest 1000: on a curve that graduated and kept a few later signatures, that page
+ * ends during the bonding phase and does not contain the create (DacityCoin, 15 Oct 2026: 1675 signatures
+ * on the curve, create on the second page). A full last page means the walk hit the cap before the start,
+ * so nothing in it is treated as the create.
+ */
+async function createOnAccount(rpc: Pick<SolanaRpc, "getSignatures" | "call">, account: string, mint: string): Promise<{ signature: string; tx: CreationTx } | null> {
+  let before: string | undefined;
+  let oldest: SignatureInfo[] | null = null;
+  let reached = false;
+  for (let p = 0; p < MAX_SIG_PAGES; p++) {
+    const sigs = await rpc.getSignatures(account, before, SIG_PAGE).catch(() => null);
+    if (!sigs) return null;
+    if (!sigs.length) {
+      reached = true;
+      break;
+    }
+    oldest = sigs;
+    if (sigs.length < SIG_PAGE) {
+      reached = true;
+      break;
+    }
+    before = sigs[sigs.length - 1]!.signature;
+  }
+  if (!reached || !oldest?.length) return null;
+  let looked = 0;
+  for (const s of [...oldest].reverse()) {
+    if (s.err) continue;
+    if (looked++ >= CREATE_LOOKBACK) break;
+    const tx = await parsedTx(rpc, s.signature);
+    if (!tx || tx.meta.err) continue;
+    if (!accountKeysOf(tx).includes(mint)) continue;
+    if (isPumpFunCreate(tx)) return { signature: s.signature, tx };
+  }
+  return null;
+}
+
+/**
+ * The pump.fun create transaction. The bonding-curve PDA is ["bonding-curve", mint] for every quote,
+ * SOL or otherwise (DacityCoin's TTWO curve is that PDA). Its oldest Create instruction is the launch.
+ * When that account can't be walked, the mint's own earliest Create is the same transaction.
+ */
+export async function findPumpCreate(rpc: Pick<SolanaRpc, "getSignatures" | "call">, mint: string): Promise<{ signature: string; tx: CreationTx } | null> {
+  const curve = await pumpFunCurveAddress(mint).catch(() => null);
+  if (curve) {
+    const onCurve = await createOnAccount(rpc, curve, mint);
+    if (onCurve) return onCurve;
+  }
+  if (!mint.endsWith("pump")) return null;
+  return createOnAccount(rpc, mint, mint);
 }
 
 /** Walk an account's signatures back to its first one (bounded: launch curves are short-lived). */
@@ -129,17 +213,29 @@ export async function findCreationAnywhere(rpc: SolanaRpc, mint: string): Promis
       .catch(() => null);
     const curves = keys.filter((k, i) => infos?.value[i] && LAUNCHPAD_PROGRAMS[infos.value[i]!.owner] && !LAUNCHPAD_PROGRAMS[k]);
     for (const curve of curves) {
+      const owner = infos!.value[keys.indexOf(curve)]!.owner;
+      // pump.fun: the oldest signature can be a same-slot buy. The launch is the Create instruction.
+      if (owner === PUMP_FUN_PROGRAM) {
+        const pump = await createOnAccount(rpc, curve, mint);
+        if (pump) return { signature: pump.signature, tx: pump.tx, kind: "launch", launchpad: "pump.fun", pool: curve };
+        continue;
+      }
       const sig = await oldestSignature(rpc, curve);
       if (!sig) continue;
       const tx = await parsedTx(rpc, sig);
       if (!tx || tx.meta.err) continue;
       if (!tx.transaction.message.accountKeys.some((k) => k.pubkey === mint)) continue;
-      const owner = infos!.value[keys.indexOf(curve)]!.owner;
       return { signature: sig, tx, kind: "launch", launchpad: LAUNCHPAD_PROGRAMS[owner], pool: curve };
     }
   }
   const sig = hit.transaction.signatures[0];
   const tx = await parsedTx(rpc, sig);
   if (!tx) return null;
+  // PumpSwap's first buy is graduation, not creation, even when the logs never say "Migrate".
+  if (isPumpSwapTx(tx)) {
+    const pump = await findPumpCreate(rpc, mint).catch(() => null);
+    if (pump) return { signature: pump.signature, tx: pump.tx, kind: "launch", launchpad: "pump.fun", pool: first.pool };
+    return null;
+  }
   return { signature: sig, tx, kind: migration ? "first_pool" : "launch", launchpad: null, pool: first.pool };
 }
