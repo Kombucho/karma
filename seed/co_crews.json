@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-16T09:14:42.288Z",
+  "generated_at": "2026-11-17T09:14:39.641Z",
   "read": {
-    "coins": 3350,
-    "wallets": 29676,
-    "active": 1639,
+    "coins": 3371,
+    "wallets": 30164,
+    "active": 1672,
     "bots": 36
   },
   "bar": {
@@ -14,8 +14,8 @@
   },
   "tiers": {
     "proven": 1,
-    "pattern": 47,
-    "suspect": 157
+    "pattern": 48,
+    "suspect": 156
   },
   "crews": [
     {
@@ -100,7 +100,7 @@
       ],
       "together": 6,
       "min_pair": 6,
-      "min_ratio": 418.8,
+      "min_ratio": 421.4,
       "tier": "proven",
       "funder": {
         "wallet": "68aipj7xeMwZiTuCREMEEaD9AWMiLWkUvd5ue4SZjti9",
@@ -434,7 +434,7 @@
       ],
       "together": 26,
       "min_pair": 5,
-      "min_ratio": 76.1,
+      "min_ratio": 76.6,
       "tier": "pattern",
       "id": 2
     },
@@ -742,7 +742,7 @@
       ],
       "together": 21,
       "min_pair": 5,
-      "min_ratio": 27.9,
+      "min_ratio": 28.1,
       "tier": "pattern",
       "id": 3
     },
@@ -1048,7 +1048,7 @@
       ],
       "together": 18,
       "min_pair": 17,
-      "min_ratio": 176.3,
+      "min_ratio": 177.4,
       "tier": "pattern",
       "id": 4
     },
@@ -1298,7 +1298,7 @@
       ],
       "together": 18,
       "min_pair": 18,
-      "min_ratio": 186.1,
+      "min_ratio": 187.3,
       "tier": "pattern",
       "id": 5
     },
@@ -1491,7 +1491,7 @@
       ],
       "together": 15,
       "min_pair": 14,
-      "min_ratio": 223.3,
+      "min_ratio": 224.7,
       "tier": "pattern",
       "id": 6
     },
@@ -1669,7 +1669,7 @@
       ],
       "together": 15,
       "min_pair": 15,
-      "min_ratio": 164.2,
+      "min_ratio": 165.2,
       "tier": "pattern",
       "id": 7
     },
@@ -1863,7 +1863,7 @@
       ],
       "together": 15,
       "min_pair": 15,
-      "min_ratio": 223.3,
+      "min_ratio": 224.7,
       "tier": "pattern",
       "id": 8
     },
@@ -1896,6 +1896,18 @@
           ]
         },
         {
+          "mint": "6MUDGbRdi9Jgx3awxvb1VQpywXVvrSwpm5aDSQwPpump",
+          "symbol": "NOODLE",
+          "members": [
+            "GTnbqqrYg8tv9gsievtfDGxMi9FVGikNu3HiSxb4Wukr",
+            "Gg3ska7ScdMZX5nPgsM7wBfprRhNp6cuS2zuG7UFXcDv"
+          ],
+          "roles": [
+            "move",
+            "launch"
+          ]
+        },
+        {
           "mint": "7cP1fgagfNfCgpteKH4M6qNuLsEfUURLvnjcKn4Rpump",
           "symbol": null,
           "members": [
@@ -1908,17 +1920,6 @@
         },
         {
           "mint": "2R8fUupQJprU2AwdqXd7uNK213XzjYNYT9wFBunApump",
-          "symbol": null,
-          "members": [
-            "GTnbqqrYg8tv9gsievtfDGxMi9FVGikNu3HiSxb4Wukr",
-            "Gg3ska7ScdMZX5nPgsM7wBfprRhNp6cuS2zuG7UFXcDv"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "6MUDGbRdi9Jgx3awxvb1VQpywXVvrSwpm5aDSQwPpump",
           "symbol": null,
           "members": [
             "GTnbqqrYg8tv9gsievtfDGxMi9FVGikNu3HiSxb4Wukr",
@@ -2030,7 +2031,7 @@
       ],
       "together": 14,
       "min_pair": 14,
-      "min_ratio": 208.4,
+      "min_ratio": 209.8,
       "tier": "pattern",
       "id": 9
     },
@@ -2199,7 +2200,7 @@
       ],
       "together": 14,
       "min_pair": 14,
-      "min_ratio": 209.4,
+      "min_ratio": 210.7,
       "tier": "pattern",
       "id": 10
     },
@@ -2344,7 +2345,7 @@
       ],
       "together": 12,
       "min_pair": 12,
-      "min_ratio": 279.2,
+      "min_ratio": 280.9,
       "tier": "pattern",
       "id": 11
     },
@@ -2499,9 +2500,154 @@
       ],
       "together": 12,
       "min_pair": 9,
-      "min_ratio": 279.2,
+      "min_ratio": 280.9,
       "tier": "pattern",
       "id": 12
+    },
+    {
+      "wallets": [
+        "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+        "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+      ],
+      "coins": [
+        {
+          "mint": "Wy62vA4RrGZz7yTkVwJtknUcWTAnKi1DYtcjVJuDWNm",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "9uWtQGQciv9ZWXKoVwqSSdVBZ1jwKB2zpfoMNRsrE39w",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "5ngGxVBFtCUbYr7LLFdLLcKjkiLC3sY8AM4PshgvJp6a",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "9iaXwjVAtRQmDKuYuxMmT5GBKiVJ3dQ4ji1vWkEXY1Jz",
+          "symbol": "iFruit",
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "7gPmhsksQ5vwtgE7vCn121qHyZjep4R5J7NNDygaHTho",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "2Lw9FQA1iAwg5Wo1NTh8GTs3zmVQc7XHGBbexqZgqtWJ",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "2qQVrHpQaWzGf8iGYbpVUjYELYN2Q911XQWxFbsGpump",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "ARvS1ZAVDG5GsFc17S2ZT95cdL83GHwL9iSL3us6cpCd",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "EHvsyZuKLoUwQBiXfTCDLXLn1Uj7iSY2NekFrmGaz2wK",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "EDeuGfmFSJpEq3s5S6CCZoTnJY2rSMRCVeqXSd3HcJRZ",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "AfFRZTpyxkHE3hsWVLtR2gC1kmUZ54ccY8yuf2kYc4ZD",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "6omtzTmRuzHb7qbiRzqJh1UTBeFBBjmuuHFDNLJBWw9V",
+          "symbol": null,
+          "members": [
+            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
+            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
+          ],
+          "roles": [
+            "launch"
+          ]
+        }
+      ],
+      "together": 12,
+      "min_pair": 12,
+      "min_ratio": 240.8,
+      "tier": "pattern",
+      "id": 13
     },
     {
       "wallets": [
@@ -2664,9 +2810,9 @@
       ],
       "together": 12,
       "min_pair": 6,
-      "min_ratio": 279.2,
+      "min_ratio": 280.9,
       "tier": "pattern",
-      "id": 13
+      "id": 14
     },
     {
       "wallets": [
@@ -2839,141 +2985,7 @@
       ],
       "together": 12,
       "min_pair": 6,
-      "min_ratio": 279.2,
-      "tier": "pattern",
-      "id": 14
-    },
-    {
-      "wallets": [
-        "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-        "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-      ],
-      "coins": [
-        {
-          "mint": "Wy62vA4RrGZz7yTkVwJtknUcWTAnKi1DYtcjVJuDWNm",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "9uWtQGQciv9ZWXKoVwqSSdVBZ1jwKB2zpfoMNRsrE39w",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "5ngGxVBFtCUbYr7LLFdLLcKjkiLC3sY8AM4PshgvJp6a",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "9iaXwjVAtRQmDKuYuxMmT5GBKiVJ3dQ4ji1vWkEXY1Jz",
-          "symbol": "iFruit",
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "7gPmhsksQ5vwtgE7vCn121qHyZjep4R5J7NNDygaHTho",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "2qQVrHpQaWzGf8iGYbpVUjYELYN2Q911XQWxFbsGpump",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "ARvS1ZAVDG5GsFc17S2ZT95cdL83GHwL9iSL3us6cpCd",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "EHvsyZuKLoUwQBiXfTCDLXLn1Uj7iSY2NekFrmGaz2wK",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "EDeuGfmFSJpEq3s5S6CCZoTnJY2rSMRCVeqXSd3HcJRZ",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "AfFRZTpyxkHE3hsWVLtR2gC1kmUZ54ccY8yuf2kYc4ZD",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "6omtzTmRuzHb7qbiRzqJh1UTBeFBBjmuuHFDNLJBWw9V",
-          "symbol": null,
-          "members": [
-            "6cDWypTeYxfdKmZuZKvAzMuYSB34FVzCv3BaoyCHtFtF",
-            "DsU5Up8wYJ7skNfxxv5NDZ2iGgwJxUZbgwPs7TvqS53m"
-          ],
-          "roles": [
-            "launch"
-          ]
-        }
-      ],
-      "together": 11,
-      "min_pair": 11,
-      "min_ratio": 257.7,
+      "min_ratio": 280.9,
       "tier": "pattern",
       "id": 15
     },
@@ -3124,7 +3136,7 @@
       ],
       "together": 10,
       "min_pair": 6,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "pattern",
       "id": 16
     },
@@ -3275,7 +3287,7 @@
       ],
       "together": 10,
       "min_pair": 5,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "pattern",
       "id": 17
     },
@@ -3398,7 +3410,7 @@
       ],
       "together": 10,
       "min_pair": 10,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "pattern",
       "id": 18
     },
@@ -3554,7 +3566,7 @@
       ],
       "together": 10,
       "min_pair": 10,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "pattern",
       "id": 19
     },
@@ -3677,7 +3689,7 @@
       ],
       "together": 10,
       "min_pair": 10,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "pattern",
       "id": 20
     },
@@ -3800,7 +3812,7 @@
       ],
       "together": 10,
       "min_pair": 10,
-      "min_ratio": 217.5,
+      "min_ratio": 218.9,
       "tier": "pattern",
       "id": 21
     },
@@ -3931,7 +3943,7 @@
       ],
       "together": 10,
       "min_pair": 7,
-      "min_ratio": 325.7,
+      "min_ratio": 327.7,
       "tier": "pattern",
       "id": 22
     },
@@ -4051,7 +4063,7 @@
       ],
       "together": 9,
       "min_pair": 7,
-      "min_ratio": 372.2,
+      "min_ratio": 374.6,
       "tier": "pattern",
       "id": 23
     },
@@ -4163,7 +4175,7 @@
       ],
       "together": 9,
       "min_pair": 9,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "pattern",
       "id": 24
     },
@@ -4276,7 +4288,7 @@
       ],
       "together": 9,
       "min_pair": 9,
-      "min_ratio": 372.2,
+      "min_ratio": 374.6,
       "tier": "pattern",
       "id": 25
     },
@@ -4388,7 +4400,7 @@
       ],
       "together": 9,
       "min_pair": 9,
-      "min_ratio": 105.8,
+      "min_ratio": 106.5,
       "tier": "pattern",
       "id": 26
     },
@@ -4498,7 +4510,7 @@
       ],
       "together": 8,
       "min_pair": 8,
-      "min_ratio": 418.8,
+      "min_ratio": 421.4,
       "tier": "pattern",
       "id": 27
     },
@@ -4609,7 +4621,7 @@
       ],
       "together": 8,
       "min_pair": 8,
-      "min_ratio": 418.8,
+      "min_ratio": 421.4,
       "tier": "pattern",
       "id": 28
     },
@@ -4710,7 +4722,7 @@
       ],
       "together": 8,
       "min_pair": 8,
-      "min_ratio": 372.2,
+      "min_ratio": 374.6,
       "tier": "pattern",
       "id": 29
     },
@@ -4811,7 +4823,7 @@
       ],
       "together": 8,
       "min_pair": 8,
-      "min_ratio": 418.8,
+      "min_ratio": 421.4,
       "tier": "pattern",
       "id": 30
     },
@@ -4910,7 +4922,7 @@
       ],
       "together": 7,
       "min_pair": 6,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "pattern",
       "id": 31
     },
@@ -5007,7 +5019,7 @@
       ],
       "together": 7,
       "min_pair": 6,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "pattern",
       "id": 32
     },
@@ -5097,7 +5109,7 @@
       ],
       "together": 7,
       "min_pair": 7,
-      "min_ratio": 366.4,
+      "min_ratio": 368.7,
       "tier": "pattern",
       "id": 33
     },
@@ -5195,7 +5207,7 @@
       ],
       "together": 7,
       "min_pair": 7,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "pattern",
       "id": 34
     },
@@ -5224,7 +5236,6 @@
             "GS8W1qohUC7CAcX1WCmqdSXdtmeNPWirDxBoKLycfPRk"
           ],
           "roles": [
-            "holder",
             "launch"
           ]
         },
@@ -5275,7 +5286,7 @@
       ],
       "together": 6,
       "min_pair": 6,
-      "min_ratio": 558.3,
+      "min_ratio": 561.8,
       "tier": "pattern",
       "id": 35
     },
@@ -5354,7 +5365,7 @@
       ],
       "together": 6,
       "min_pair": 6,
-      "min_ratio": 372.2,
+      "min_ratio": 374.6,
       "tier": "pattern",
       "id": 36
     },
@@ -5423,7 +5434,7 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
       "id": 37
     },
@@ -5491,7 +5502,7 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
       "id": 38
     },
@@ -5565,9 +5576,80 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
       "id": 39
+    },
+    {
+      "wallets": [
+        "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d",
+        "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
+      ],
+      "coins": [
+        {
+          "mint": "6MUDGbRdi9Jgx3awxvb1VQpywXVvrSwpm5aDSQwPpump",
+          "symbol": "NOODLE",
+          "members": [
+            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d",
+            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
+          ],
+          "roles": [
+            "move",
+            "group"
+          ]
+        },
+        {
+          "mint": "7PdB7vQTirDQbGGHprEUdFkauVBjAtotHWiLTcD5pump",
+          "symbol": null,
+          "members": [
+            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d",
+            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
+          ],
+          "roles": [
+            "move",
+            "group"
+          ]
+        },
+        {
+          "mint": "2fk5eGwAch1wGhsK3XhRUZpopXFGyRbFUn6XL4Yxpump",
+          "symbol": "MHDG",
+          "members": [
+            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d",
+            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
+          ],
+          "roles": [
+            "move"
+          ]
+        },
+        {
+          "mint": "24MqeAqHGWw54vJPDVrmerxsYXVZQqXnWS8wB1Atpump",
+          "symbol": null,
+          "members": [
+            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d",
+            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
+          ],
+          "roles": [
+            "group",
+            "move"
+          ]
+        },
+        {
+          "mint": "GfJB81BB29y9tQTFTQK8ZETnoy1GnBRxNY8PsSv65nb6",
+          "symbol": "AAA",
+          "members": [
+            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d",
+            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
+          ],
+          "roles": [
+            "holder"
+          ]
+        }
+      ],
+      "together": 5,
+      "min_pair": 5,
+      "min_ratio": 70.2,
+      "tier": "pattern",
+      "id": 40
     },
     {
       "wallets": [
@@ -5645,9 +5727,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 558.3,
+      "min_ratio": 561.8,
       "tier": "pattern",
-      "id": 40
+      "id": 41
     },
     {
       "wallets": [
@@ -5719,9 +5801,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
-      "id": 41
+      "id": 42
     },
     {
       "wallets": [
@@ -5793,9 +5875,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
-      "id": 42
+      "id": 43
     },
     {
       "wallets": [
@@ -5867,9 +5949,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
-      "id": 43
+      "id": 44
     },
     {
       "wallets": [
@@ -5935,9 +6017,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
-      "id": 44
+      "id": 45
     },
     {
       "wallets": [
@@ -6003,9 +6085,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
-      "id": 45
+      "id": 46
     },
     {
       "wallets": [
@@ -6071,9 +6153,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "pattern",
-      "id": 46
+      "id": 47
     },
     {
       "wallets": [
@@ -6145,9 +6227,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
-      "id": 47
+      "id": 48
     },
     {
       "wallets": [
@@ -6213,9 +6295,9 @@
       ],
       "together": 5,
       "min_pair": 5,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "pattern",
-      "id": 48
+      "id": 49
     },
     {
       "wallets": [
@@ -6528,9 +6610,9 @@
       ],
       "together": 27,
       "min_pair": 3,
-      "min_ratio": 38.5,
+      "min_ratio": 38.7,
       "tier": "suspect",
-      "id": 49
+      "id": 50
     },
     {
       "wallets": [
@@ -6609,6 +6691,19 @@
             "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
             "8dS2pSUipKNuUcoLeWH6m93yUoJKpZHBgXCUR2mfdXah",
             "5jnDRxN67Nm7j5qM9PS6G6ftaGohndQsodDzRxYS44HW"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "KbvJNYgKtoMG8oQQKCMAAfCM2p6YvMi5Me3SVrWpump",
+          "symbol": null,
+          "members": [
+            "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
+            "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
+            "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
+            "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt"
           ],
           "roles": [
             "launch"
@@ -6698,7 +6793,7 @@
           ]
         },
         {
-          "mint": "KbvJNYgKtoMG8oQQKCMAAfCM2p6YvMi5Me3SVrWpump",
+          "mint": "BLMHgw7M1vPGt9ym2kdYuur1QQyAkmokomiojLR1pump",
           "symbol": null,
           "members": [
             "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
@@ -6711,13 +6806,15 @@
           ]
         },
         {
-          "mint": "BLMHgw7M1vPGt9ym2kdYuur1QQyAkmokomiojLR1pump",
+          "mint": "qot6L2mun2NuFRFEbhm7y6B7iJoAH3vCDcYy4ATpump",
           "symbol": null,
           "members": [
             "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
             "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
             "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-            "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt"
+            "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
+            "8dS2pSUipKNuUcoLeWH6m93yUoJKpZHBgXCUR2mfdXah",
+            "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ"
           ],
           "roles": [
             "launch"
@@ -6759,21 +6856,6 @@
             "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
             "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
             "8dS2pSUipKNuUcoLeWH6m93yUoJKpZHBgXCUR2mfdXah"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "qot6L2mun2NuFRFEbhm7y6B7iJoAH3vCDcYy4ATpump",
-          "symbol": "Egregore",
-          "members": [
-            "8kzFH4rgFzy4ccz97AhgqRT7Qbt7HnD5oJCDK1Sxdarb",
-            "Atgx1JXsp8pTQ9Qsi74wF5pLMVwHwyQc6jJCu84evN7c",
-            "2CHrnc2LyagAbMaMFgthiDWh7ZZ9zT9TF8WEJf7MNE71",
-            "GfJA84gwT9LpeyzeckeXkCsf8vdQuA64ZYQ91xoBawvt",
-            "8dS2pSUipKNuUcoLeWH6m93yUoJKpZHBgXCUR2mfdXah",
-            "5BFuw7KyK5ryyvBwv4uJYwwNMnXPqGJGcf6okqtnhmFJ"
           ],
           "roles": [
             "launch"
@@ -6861,9 +6943,9 @@
       ],
       "together": 23,
       "min_pair": 3,
-      "min_ratio": 67.7,
+      "min_ratio": 68.1,
       "tier": "suspect",
-      "id": 50
+      "id": 51
     },
     {
       "wallets": [
@@ -7094,9 +7176,9 @@
       ],
       "together": 19,
       "min_pair": 4,
-      "min_ratio": 49.9,
+      "min_ratio": 47.9,
       "tier": "suspect",
-      "id": 51
+      "id": 52
     },
     {
       "wallets": [
@@ -7352,9 +7434,9 @@
       ],
       "together": 15,
       "min_pair": 3,
-      "min_ratio": 85.9,
+      "min_ratio": 86.4,
       "tier": "suspect",
-      "id": 52
+      "id": 53
     },
     {
       "wallets": [
@@ -7539,9 +7621,9 @@
       ],
       "together": 15,
       "min_pair": 3,
-      "min_ratio": 25.2,
+      "min_ratio": 25.3,
       "tier": "suspect",
-      "id": 53
+      "id": 54
     },
     {
       "wallets": [
@@ -7769,9 +7851,9 @@
       ],
       "together": 14,
       "min_pair": 3,
-      "min_ratio": 197.1,
+      "min_ratio": 198.3,
       "tier": "suspect",
-      "id": 54
+      "id": 55
     },
     {
       "wallets": [
@@ -7957,16 +8039,16 @@
       ],
       "together": 14,
       "min_pair": 3,
-      "min_ratio": 239.3,
+      "min_ratio": 240.8,
       "tier": "suspect",
-      "id": 55
+      "id": 56
     },
     {
       "wallets": [
         "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
         "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-        "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
         "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+        "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
         "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
         "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
         "6BhBoBB47wSGjK5uzcGWNcTf2oNRPQNuv6GVdkNyj9PB",
@@ -7979,8 +8061,8 @@
           "members": [
             "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
             "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
             "6BhBoBB47wSGjK5uzcGWNcTf2oNRPQNuv6GVdkNyj9PB",
             "EFE3j1pcSP1paUzA86zW7989ZjsFP2J7ginyUqo4ewqR"
@@ -7995,8 +8077,8 @@
           "members": [
             "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
             "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
             "EFE3j1pcSP1paUzA86zW7989ZjsFP2J7ginyUqo4ewqR"
           ],
@@ -8051,8 +8133,8 @@
           "members": [
             "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
             "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
             "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
             "6BhBoBB47wSGjK5uzcGWNcTf2oNRPQNuv6GVdkNyj9PB",
@@ -8081,8 +8163,8 @@
           "members": [
             "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
             "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
             "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
             "6BhBoBB47wSGjK5uzcGWNcTf2oNRPQNuv6GVdkNyj9PB",
@@ -8112,7 +8194,6 @@
           "members": [
             "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
             "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
             "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6",
             "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
@@ -8128,8 +8209,8 @@
           "members": [
             "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
             "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6"
           ],
           "roles": [
@@ -8141,8 +8222,8 @@
           "symbol": "TROLL",
           "members": [
             "ASTyfSima4LLAdDgoFGkgqoKowG1LZFDr9fAQrg7iaJZ",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "BmFdpraQhkiDQE6SnfG5omcA1VwzqfXrwtNYBwWTymy6"
           ],
           "roles": [
@@ -8154,8 +8235,8 @@
           "symbol": "jellyjelly",
           "members": [
             "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w",
-            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "9ZPsRWGkukYeWg2Z7eZ8NaTBZ1DSuBUVzLcGQWZgE4Y4",
+            "28RWPC6XPxSxUVjd27KiNRtcHVxKtd6cjms7eBcxiqdV",
             "6BhBoBB47wSGjK5uzcGWNcTf2oNRPQNuv6GVdkNyj9PB"
           ],
           "roles": [
@@ -8165,9 +8246,9 @@
       ],
       "together": 13,
       "min_pair": 3,
-      "min_ratio": 57.8,
+      "min_ratio": 60.2,
       "tier": "suspect",
-      "id": 56
+      "id": 57
     },
     {
       "wallets": [
@@ -8335,9 +8416,9 @@
       ],
       "together": 13,
       "min_pair": 3,
-      "min_ratio": 167.5,
+      "min_ratio": 168.6,
       "tier": "suspect",
-      "id": 57
+      "id": 58
     },
     {
       "wallets": [
@@ -8538,161 +8619,7 @@
       ],
       "together": 12,
       "min_pair": 3,
-      "min_ratio": 197.1,
-      "tier": "suspect",
-      "id": 58
-    },
-    {
-      "wallets": [
-        "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-        "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
-        "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-        "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-      ],
-      "coins": [
-        {
-          "mint": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
-          "symbol": "BOME",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
-            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
-          "symbol": "VINE",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
-          "symbol": "Pnut ",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
-            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
-          "symbol": "MEW",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
-            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
-          "symbol": "TRUMP",
-          "members": [
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
-            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
-          "symbol": "GOAT",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
-          "symbol": "USDG",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
-            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-          "symbol": "Bonk",
-          "members": [
-            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
-          "symbol": "PENGU",
-          "members": [
-            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
-          "symbol": "$WIF",
-          "members": [
-            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
-          "symbol": "PUMP",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
-            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
-          "symbol": "GMEx",
-          "members": [
-            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
-            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo"
-          ],
-          "roles": [
-            "holder"
-          ]
-        }
-      ],
-      "together": 12,
-      "min_pair": 3,
-      "min_ratio": 139.6,
+      "min_ratio": 198.3,
       "tier": "suspect",
       "id": 59
     },
@@ -8842,7 +8769,7 @@
       ],
       "together": 11,
       "min_pair": 3,
-      "min_ratio": 35.1,
+      "min_ratio": 35.4,
       "tier": "suspect",
       "id": 60
     },
@@ -8981,7 +8908,7 @@
       ],
       "together": 10,
       "min_pair": 4,
-      "min_ratio": 43.2,
+      "min_ratio": 43.5,
       "tier": "suspect",
       "id": 61
     },
@@ -9128,7 +9055,7 @@
       ],
       "together": 10,
       "min_pair": 3,
-      "min_ratio": 68.7,
+      "min_ratio": 69.1,
       "tier": "suspect",
       "id": 62
     },
@@ -9265,7 +9192,7 @@
       ],
       "together": 10,
       "min_pair": 4,
-      "min_ratio": 273.5,
+      "min_ratio": 275.2,
       "tier": "suspect",
       "id": 63
     },
@@ -9371,9 +9298,233 @@
       ],
       "together": 8,
       "min_pair": 3,
-      "min_ratio": 26.4,
+      "min_ratio": 26.6,
       "tier": "suspect",
       "id": 64
+    },
+    {
+      "wallets": [
+        "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
+        "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
+        "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+        "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg",
+        "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+      ],
+      "coins": [
+        {
+          "mint": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+          "symbol": "BOME",
+          "members": [
+            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
+            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
+            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
+          "symbol": "Pnut ",
+          "members": [
+            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
+            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
+            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg",
+            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+          "symbol": "MEW",
+          "members": [
+            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
+            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
+            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+          "symbol": "TRUMP",
+          "members": [
+            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
+            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg",
+            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+          "symbol": "USDG",
+          "members": [
+            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
+            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
+            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+          "symbol": "PENGU",
+          "members": [
+            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg",
+            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+          "symbol": "$WIF",
+          "members": [
+            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+            "4xLpwxgYuPwPvtQjE94RLS4WZ4aD8NJYYKr2AJk99Qdg",
+            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+          "symbol": "PUMP",
+          "members": [
+            "8wM44Ryv9DFCSfkgUnPEPgnsc53arT4cnmXL6LnnC4UW",
+            "C68a6RCGLiPskbPYtAcsCjhG8tfTWYcoB4JjCrXFdqyo",
+            "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+          ],
+          "roles": [
+            "holder"
+          ]
+        }
+      ],
+      "together": 8,
+      "min_pair": 3,
+      "min_ratio": 140.5,
+      "tier": "suspect",
+      "id": 65
+    },
+    {
+      "wallets": [
+        "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi",
+        "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
+        "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq"
+      ],
+      "coins": [
+        {
+          "mint": "BABANGA4JE7Kkam4nTrALAwAVgsNJUuFJnnkF7S16BZp",
+          "symbol": "BABA",
+          "members": [
+            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi",
+            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "HoY3CnPQvDnziGCNwyob5dqTmd1CaQrRUjExZjUdpump",
+          "symbol": null,
+          "members": [
+            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi",
+            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "HW6WZPeiX7r6iMY8LvVd8Xc4fooTym2GikH1farspump",
+          "symbol": null,
+          "members": [
+            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi",
+            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
+            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq"
+          ],
+          "roles": [
+            "group",
+            "move"
+          ]
+        },
+        {
+          "mint": "xRpQgYKAAA63mA3ARcPcqRHNNVV7X49QQif6dNaNAtm",
+          "symbol": null,
+          "members": [
+            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
+            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq"
+          ],
+          "roles": [
+            "move"
+          ]
+        },
+        {
+          "mint": "DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF",
+          "symbol": "DJT",
+          "members": [
+            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
+            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq"
+          ],
+          "roles": [
+            "group"
+          ]
+        },
+        {
+          "mint": "EyQakd3Uhz8Y3Zku8q387iAkshBc5pbYWKpYGtU1pump",
+          "symbol": "Undo",
+          "members": [
+            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi",
+            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
+            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq"
+          ],
+          "roles": [
+            "move",
+            "group"
+          ]
+        },
+        {
+          "mint": "2NR53EovdDmgGYXmU3wH616tQBR7CbTiKrND9oexpump",
+          "symbol": null,
+          "members": [
+            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi",
+            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
+            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq"
+          ],
+          "roles": [
+            "move"
+          ]
+        },
+        {
+          "mint": "wFETxRNpWCcLXGiLoY9LJnuax8WkXGTfPwGN2xFSGNL",
+          "symbol": "SGNL",
+          "members": [
+            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi",
+            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq"
+          ],
+          "roles": [
+            "group",
+            "move"
+          ]
+        }
+      ],
+      "together": 8,
+      "min_pair": 4,
+      "min_ratio": 61.3,
+      "tier": "suspect",
+      "id": 66
     },
     {
       "wallets": [
@@ -9492,9 +9643,9 @@
       ],
       "together": 7,
       "min_pair": 3,
-      "min_ratio": 266.5,
+      "min_ratio": 268.1,
       "tier": "suspect",
-      "id": 65
+      "id": 67
     },
     {
       "wallets": [
@@ -9594,9 +9745,9 @@
       ],
       "together": 7,
       "min_pair": 3,
-      "min_ratio": 251.3,
+      "min_ratio": 252.8,
       "tier": "suspect",
-      "id": 66
+      "id": 68
     },
     {
       "wallets": [
@@ -9705,9 +9856,9 @@
       ],
       "together": 7,
       "min_pair": 3,
-      "min_ratio": 79.8,
+      "min_ratio": 80.3,
       "tier": "suspect",
-      "id": 67
+      "id": 69
     },
     {
       "wallets": [
@@ -9808,9 +9959,9 @@
       ],
       "together": 7,
       "min_pair": 4,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "suspect",
-      "id": 68
+      "id": 70
     },
     {
       "wallets": [
@@ -9904,16 +10055,15 @@
       ],
       "together": 7,
       "min_pair": 3,
-      "min_ratio": 32.1,
+      "min_ratio": 33.8,
       "tier": "suspect",
-      "id": 69
+      "id": 71
     },
     {
       "wallets": [
         "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j",
         "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5",
-        "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH",
-        "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+        "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH"
       ],
       "coins": [
         {
@@ -9934,8 +10084,7 @@
           "members": [
             "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j",
             "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5",
-            "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH",
-            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+            "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH"
           ],
           "roles": [
             "holder"
@@ -9958,8 +10107,7 @@
           "members": [
             "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j",
             "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5",
-            "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH",
-            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+            "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH"
           ],
           "roles": [
             "holder"
@@ -9982,8 +10130,7 @@
           "symbol": "PENGU",
           "members": [
             "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j",
-            "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH",
-            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+            "8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH"
           ],
           "roles": [
             "holder"
@@ -9994,8 +10141,7 @@
           "symbol": "$WIF",
           "members": [
             "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j",
-            "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5",
-            "CBEADkb8TZAXHjVE3zwad4L995GZE7rJcacJ7asebkVG"
+            "AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5"
           ],
           "roles": [
             "holder"
@@ -10003,10 +10149,10 @@
         }
       ],
       "together": 7,
-      "min_pair": 3,
-      "min_ratio": 179.5,
+      "min_pair": 4,
+      "min_ratio": 240.8,
       "tier": "suspect",
-      "id": 70
+      "id": 72
     },
     {
       "wallets": [
@@ -10110,198 +10256,7 @@
       ],
       "together": 7,
       "min_pair": 3,
-      "min_ratio": 159.5,
-      "tier": "suspect",
-      "id": 71
-    },
-    {
-      "wallets": [
-        "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
-        "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
-        "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi"
-      ],
-      "coins": [
-        {
-          "mint": "BABANGA4JE7Kkam4nTrALAwAVgsNJUuFJnnkF7S16BZp",
-          "symbol": "BABA",
-          "members": [
-            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
-            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "HW6WZPeiX7r6iMY8LvVd8Xc4fooTym2GikH1farspump",
-          "symbol": null,
-          "members": [
-            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
-            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
-            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi"
-          ],
-          "roles": [
-            "move",
-            "group"
-          ]
-        },
-        {
-          "mint": "xRpQgYKAAA63mA3ARcPcqRHNNVV7X49QQif6dNaNAtm",
-          "symbol": null,
-          "members": [
-            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
-            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ"
-          ],
-          "roles": [
-            "move"
-          ]
-        },
-        {
-          "mint": "DJTu7vi8norVzdVAffgvb39VP7wjKeTsgaMBJrzfxvoF",
-          "symbol": "DJT",
-          "members": [
-            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
-            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ"
-          ],
-          "roles": [
-            "group"
-          ]
-        },
-        {
-          "mint": "EyQakd3Uhz8Y3Zku8q387iAkshBc5pbYWKpYGtU1pump",
-          "symbol": "Undo",
-          "members": [
-            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
-            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
-            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi"
-          ],
-          "roles": [
-            "group",
-            "move"
-          ]
-        },
-        {
-          "mint": "2NR53EovdDmgGYXmU3wH616tQBR7CbTiKrND9oexpump",
-          "symbol": null,
-          "members": [
-            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
-            "sssssyv2q57u9sJrL1BB7Ep71X6YBY71iYt7CtHB5zJ",
-            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi"
-          ],
-          "roles": [
-            "move"
-          ]
-        },
-        {
-          "mint": "wFETxRNpWCcLXGiLoY9LJnuax8WkXGTfPwGN2xFSGNL",
-          "symbol": "SGNL",
-          "members": [
-            "omegoMAe1AMY5MFKQQr3JwXVy8F4eCvmBAfcpo8XAfq",
-            "sssssCUP5wgSW3sxjtQNa7u88ytE4st2Z7goX5kKNwi"
-          ],
-          "roles": [
-            "move",
-            "group"
-          ]
-        }
-      ],
-      "together": 7,
-      "min_pair": 4,
-      "min_ratio": 74.4,
-      "tier": "suspect",
-      "id": 72
-    },
-    {
-      "wallets": [
-        "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
-        "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
-        "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
-      ],
-      "coins": [
-        {
-          "mint": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
-          "symbol": "ZEREBRO",
-          "members": [
-            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
-            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
-            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
-          "symbol": "Fartcoin ",
-          "members": [
-            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
-            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
-          "symbol": "USELESS",
-          "members": [
-            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
-            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
-          "symbol": "BOME",
-          "members": [
-            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
-            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
-          "symbol": "VINE",
-          "members": [
-            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
-            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
-            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
-          "symbol": "POPCAT",
-          "members": [
-            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
-            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
-          "symbol": "GIGA",
-          "members": [
-            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
-            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
-            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
-          ],
-          "roles": [
-            "holder"
-          ]
-        }
-      ],
-      "together": 7,
-      "min_pair": 4,
-      "min_ratio": 212.7,
+      "min_ratio": 160.5,
       "tier": "suspect",
       "id": 73
     },
@@ -10386,7 +10341,7 @@
       ],
       "together": 6,
       "min_pair": 4,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "suspect",
       "id": 74
     },
@@ -10472,7 +10427,7 @@
       ],
       "together": 6,
       "min_pair": 3,
-      "min_ratio": 93.7,
+      "min_ratio": 94.3,
       "tier": "suspect",
       "id": 75
     },
@@ -10558,9 +10513,91 @@
       ],
       "together": 6,
       "min_pair": 3,
-      "min_ratio": 66.1,
+      "min_ratio": 63.2,
       "tier": "suspect",
       "id": 76
+    },
+    {
+      "wallets": [
+        "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
+        "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
+        "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
+      ],
+      "coins": [
+        {
+          "mint": "8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn",
+          "symbol": "ZEREBRO",
+          "members": [
+            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
+            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
+            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+          "symbol": "Fartcoin ",
+          "members": [
+            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
+            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+          "symbol": "USELESS",
+          "members": [
+            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
+            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+          "symbol": "BOME",
+          "members": [
+            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
+            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+          "symbol": "POPCAT",
+          "members": [
+            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
+            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
+          "symbol": "GIGA",
+          "members": [
+            "5PAhQiYdLBd6SVdjzBQDxUAEFyDdF5ExNPQfcscnPRj5",
+            "E2RvJg2myWpKcbkhBuF81gfhYr6KvmNcDbSmr5qnatYy",
+            "2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e"
+          ],
+          "roles": [
+            "holder"
+          ]
+        }
+      ],
+      "together": 6,
+      "min_pair": 3,
+      "min_ratio": 187.3,
+      "tier": "suspect",
+      "id": 77
     },
     {
       "wallets": [
@@ -10676,9 +10713,9 @@
       ],
       "together": 5,
       "min_pair": 3,
-      "min_ratio": 175.2,
+      "min_ratio": 176.3,
       "tier": "suspect",
-      "id": 77
+      "id": 78
     },
     {
       "wallets": [
@@ -10808,9 +10845,9 @@
       ],
       "together": 5,
       "min_pair": 3,
-      "min_ratio": 167.5,
+      "min_ratio": 168.6,
       "tier": "suspect",
-      "id": 78
+      "id": 79
     },
     {
       "wallets": [
@@ -10880,9 +10917,9 @@
       ],
       "together": 5,
       "min_pair": 3,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 79
+      "id": 80
     },
     {
       "wallets": [
@@ -10964,9 +11001,88 @@
       ],
       "together": 5,
       "min_pair": 4,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 80
+      "id": 81
+    },
+    {
+      "wallets": [
+        "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
+        "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT",
+        "9s6jeGZWxA6B5BnywXSd7DFujjoLSBXoi6zeVSrurCiq",
+        "AwbjKLZPzw8bqBtzKy1f6NtoiNnqVpGuNMPgrpuy4cYD"
+      ],
+      "coins": [
+        {
+          "mint": "9uWtQGQciv9ZWXKoVwqSSdVBZ1jwKB2zpfoMNRsrE39w",
+          "symbol": null,
+          "members": [
+            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
+            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT",
+            "9s6jeGZWxA6B5BnywXSd7DFujjoLSBXoi6zeVSrurCiq",
+            "AwbjKLZPzw8bqBtzKy1f6NtoiNnqVpGuNMPgrpuy4cYD"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "EJvUBkKf4HKKy7m1xrSQfk6yLH2U8dsR1adREbkNpump",
+          "symbol": "Percy",
+          "members": [
+            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
+            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT",
+            "9s6jeGZWxA6B5BnywXSd7DFujjoLSBXoi6zeVSrurCiq",
+            "AwbjKLZPzw8bqBtzKy1f6NtoiNnqVpGuNMPgrpuy4cYD"
+          ],
+          "roles": [
+            "holder",
+            "group",
+            "move"
+          ]
+        },
+        {
+          "mint": "26xxKzKg424jjhjqa7tmPJyYXC9N3ud41UDDn17Epump",
+          "symbol": "NIKO",
+          "members": [
+            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
+            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT",
+            "9s6jeGZWxA6B5BnywXSd7DFujjoLSBXoi6zeVSrurCiq",
+            "AwbjKLZPzw8bqBtzKy1f6NtoiNnqVpGuNMPgrpuy4cYD"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "G9u3w1NAFwZRRj9m3FB6ig59oAWRvSBWrSRHiu4Dpump",
+          "symbol": "REM",
+          "members": [
+            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
+            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT"
+          ],
+          "roles": [
+            "holder",
+            "move"
+          ]
+        },
+        {
+          "mint": "3rbh7vzmyMgSmgssKHLn8iprVbsNgnWEj4h98hQhpump",
+          "symbol": "VIRUSEM",
+          "members": [
+            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
+            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT"
+          ],
+          "roles": [
+            "holder"
+          ]
+        }
+      ],
+      "together": 5,
+      "min_pair": 3,
+      "min_ratio": 674.2,
+      "tier": "suspect",
+      "id": 82
     },
     {
       "wallets": [
@@ -11037,9 +11153,9 @@
       ],
       "together": 5,
       "min_pair": 4,
-      "min_ratio": 558.3,
+      "min_ratio": 561.8,
       "tier": "suspect",
-      "id": 81
+      "id": 83
     },
     {
       "wallets": [
@@ -11109,9 +11225,9 @@
       ],
       "together": 5,
       "min_pair": 3,
-      "min_ratio": 88.6,
+      "min_ratio": 89.2,
       "tier": "suspect",
-      "id": 82
+      "id": 84
     },
     {
       "wallets": [
@@ -11181,9 +11297,9 @@
       ],
       "together": 5,
       "min_pair": 3,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 83
+      "id": 85
     },
     {
       "wallets": [
@@ -11258,9 +11374,9 @@
       ],
       "together": 5,
       "min_pair": 3,
-      "min_ratio": 358.9,
+      "min_ratio": 361.2,
       "tier": "suspect",
-      "id": 84
+      "id": 86
     },
     {
       "wallets": [
@@ -11329,9 +11445,9 @@
       ],
       "together": 4,
       "min_pair": 3,
-      "min_ratio": 558.3,
+      "min_ratio": 561.8,
       "tier": "suspect",
-      "id": 85
+      "id": 87
     },
     {
       "wallets": [
@@ -11386,9 +11502,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 86
+      "id": 88
     },
     {
       "wallets": [
@@ -11443,9 +11559,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "suspect",
-      "id": 87
+      "id": 89
     },
     {
       "wallets": [
@@ -11504,9 +11620,9 @@
       ],
       "together": 4,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 88
+      "id": 90
     },
     {
       "wallets": [
@@ -11561,9 +11677,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 89
+      "id": 91
     },
     {
       "wallets": [
@@ -11618,9 +11734,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 90
+      "id": 92
     },
     {
       "wallets": [
@@ -11685,9 +11801,67 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 91
+      "id": 93
+    },
+    {
+      "wallets": [
+        "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5",
+        "sssssv2ivFNk1ogpBnEkcijSHzvib5vKfhiJMhRT2NT"
+      ],
+      "coins": [
+        {
+          "mint": "8wbxHYCKbGimALpDvNkxcvzGm1tAG4GN69Jzfejtpump",
+          "symbol": "bro",
+          "members": [
+            "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5",
+            "sssssv2ivFNk1ogpBnEkcijSHzvib5vKfhiJMhRT2NT"
+          ],
+          "roles": [
+            "move"
+          ]
+        },
+        {
+          "mint": "HgCCGENWsZnTfHcdvX6mguGHeJxWdEbuUcBdXmFepump",
+          "symbol": "Marvin",
+          "members": [
+            "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5",
+            "sssssv2ivFNk1ogpBnEkcijSHzvib5vKfhiJMhRT2NT"
+          ],
+          "roles": [
+            "move"
+          ]
+        },
+        {
+          "mint": "EJvUBkKf4HKKy7m1xrSQfk6yLH2U8dsR1adREbkNpump",
+          "symbol": "Percy",
+          "members": [
+            "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5",
+            "sssssv2ivFNk1ogpBnEkcijSHzvib5vKfhiJMhRT2NT"
+          ],
+          "roles": [
+            "move"
+          ]
+        },
+        {
+          "mint": "6QUHcqYuiPRHxhnYZoygewXtNQr9kUrhc9Tmwgtbpump",
+          "symbol": "RAM",
+          "members": [
+            "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5",
+            "sssssv2ivFNk1ogpBnEkcijSHzvib5vKfhiJMhRT2NT"
+          ],
+          "roles": [
+            "move",
+            "group"
+          ]
+        }
+      ],
+      "together": 4,
+      "min_pair": 4,
+      "min_ratio": 245.2,
+      "tier": "suspect",
+      "id": 94
     },
     {
       "wallets": [
@@ -11769,9 +11943,9 @@
       ],
       "together": 4,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 92
+      "id": 95
     },
     {
       "wallets": [
@@ -11832,9 +12006,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 93
+      "id": 96
     },
     {
       "wallets": [
@@ -11898,36 +12072,26 @@
       ],
       "together": 4,
       "min_pair": 3,
-      "min_ratio": 93.1,
+      "min_ratio": 93.6,
       "tier": "suspect",
-      "id": 94
+      "id": 97
     },
     {
       "wallets": [
-        "7Js5gmq57y9jG2sseKrAeJt3vbncSWSFFHDEsyJDnyVm",
+        "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
+        "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52",
         "9z332Pxs4xaz7CdE4sYPEHu9a9qrxcUTkbvMXVo1q1Q8"
       ],
       "coins": [
         {
-          "mint": "GWe3TNg1UPxeaSazxK8U49PDAqXCaX9Jc8zbttFLpump",
-          "symbol": null,
+          "mint": "J8LutktxwPYxMi37b6h3sEyRioUiir8DPSwkKjXRpump",
+          "symbol": "HELLO",
           "members": [
-            "7Js5gmq57y9jG2sseKrAeJt3vbncSWSFFHDEsyJDnyVm",
+            "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
+            "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52",
             "9z332Pxs4xaz7CdE4sYPEHu9a9qrxcUTkbvMXVo1q1Q8"
           ],
           "roles": [
-            "group"
-          ]
-        },
-        {
-          "mint": "Fx4AgbNJtWp9q9rRY1H9XZQbKox7QmscFzaEJZjDpump",
-          "symbol": "d/acc",
-          "members": [
-            "7Js5gmq57y9jG2sseKrAeJt3vbncSWSFFHDEsyJDnyVm",
-            "9z332Pxs4xaz7CdE4sYPEHu9a9qrxcUTkbvMXVo1q1Q8"
-          ],
-          "roles": [
-            "group",
             "holder"
           ]
         },
@@ -11935,31 +12099,44 @@
           "mint": "7yLCJpWQvE2bnX3JZGbmmKrCkCSrSGbqTmgA8tMdpump",
           "symbol": "FLC",
           "members": [
-            "7Js5gmq57y9jG2sseKrAeJt3vbncSWSFFHDEsyJDnyVm",
+            "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
+            "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52",
             "9z332Pxs4xaz7CdE4sYPEHu9a9qrxcUTkbvMXVo1q1Q8"
           ],
           "roles": [
-            "group",
             "holder"
           ]
         },
         {
-          "mint": "7Jain9Efy7C4HvGkEPkNUUiGUmgu5tkff7NWvCvGpump",
-          "symbol": "Twin",
+          "mint": "ACpzkGJV3DDU8HXy8yjab7RL9qNmDGym2GwLkzNppump",
+          "symbol": "SON",
           "members": [
-            "7Js5gmq57y9jG2sseKrAeJt3vbncSWSFFHDEsyJDnyVm",
+            "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
+            "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52"
+          ],
+          "roles": [
+            "holder",
+            "move"
+          ]
+        },
+        {
+          "mint": "5tePJcGmdKAoNVXe3fp2tmf8n7cmr5d3YBkYKj4Cpump",
+          "symbol": "FlyDog",
+          "members": [
+            "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
+            "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52",
             "9z332Pxs4xaz7CdE4sYPEHu9a9qrxcUTkbvMXVo1q1Q8"
           ],
           "roles": [
-            "move"
+            "holder"
           ]
         }
       ],
       "together": 4,
-      "min_pair": 4,
-      "min_ratio": 79.8,
+      "min_pair": 3,
+      "min_ratio": 61.3,
       "tier": "suspect",
-      "id": 95
+      "id": 98
     },
     {
       "wallets": [
@@ -12014,9 +12191,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 96
+      "id": 99
     },
     {
       "wallets": [
@@ -12084,9 +12261,9 @@
       ],
       "together": 4,
       "min_pair": 3,
-      "min_ratio": 287.1,
+      "min_ratio": 337.1,
       "tier": "suspect",
-      "id": 97
+      "id": 100
     },
     {
       "wallets": [
@@ -12146,9 +12323,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 558.3,
+      "min_ratio": 561.8,
       "tier": "suspect",
-      "id": 98
+      "id": 101
     },
     {
       "wallets": [
@@ -12208,181 +12385,7 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
-      "tier": "suspect",
-      "id": 99
-    },
-    {
-      "wallets": [
-        "9pQQc1xyqwPzYdHztDHEYkgNucYWSQsZTrzNRzdCrRdN",
-        "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d"
-      ],
-      "coins": [
-        {
-          "mint": "G1dPxV39DGrnAxxr3DPHoZpJRqamdpQPNtPiieKGpump",
-          "symbol": "Fun",
-          "members": [
-            "9pQQc1xyqwPzYdHztDHEYkgNucYWSQsZTrzNRzdCrRdN",
-            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d"
-          ],
-          "roles": [
-            "group",
-            "move"
-          ]
-        },
-        {
-          "mint": "6RqqeHzfv8uiMrqTCvpJmJMxHAiH3JgzmjXzQs6rpump",
-          "symbol": null,
-          "members": [
-            "9pQQc1xyqwPzYdHztDHEYkgNucYWSQsZTrzNRzdCrRdN",
-            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d"
-          ],
-          "roles": [
-            "move"
-          ]
-        },
-        {
-          "mint": "24MqeAqHGWw54vJPDVrmerxsYXVZQqXnWS8wB1Atpump",
-          "symbol": null,
-          "members": [
-            "9pQQc1xyqwPzYdHztDHEYkgNucYWSQsZTrzNRzdCrRdN",
-            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d"
-          ],
-          "roles": [
-            "move",
-            "group"
-          ]
-        },
-        {
-          "mint": "3U4savTyqXWnVvmRX6AUvLxi2CVfakKs4r1Nh234pump",
-          "symbol": "ARBR",
-          "members": [
-            "9pQQc1xyqwPzYdHztDHEYkgNucYWSQsZTrzNRzdCrRdN",
-            "sssssDdMNAWKingjpEojkTNdVuZrBe7FsJLaGtexe7d"
-          ],
-          "roles": [
-            "move"
-          ]
-        }
-      ],
-      "together": 4,
-      "min_pair": 4,
-      "min_ratio": 174,
-      "tier": "suspect",
-      "id": 100
-    },
-    {
-      "wallets": [
-        "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
-        "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT"
-      ],
-      "coins": [
-        {
-          "mint": "9uWtQGQciv9ZWXKoVwqSSdVBZ1jwKB2zpfoMNRsrE39w",
-          "symbol": null,
-          "members": [
-            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
-            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "26xxKzKg424jjhjqa7tmPJyYXC9N3ud41UDDn17Epump",
-          "symbol": "NIKO",
-          "members": [
-            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
-            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "G9u3w1NAFwZRRj9m3FB6ig59oAWRvSBWrSRHiu4Dpump",
-          "symbol": "REM",
-          "members": [
-            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
-            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT"
-          ],
-          "roles": [
-            "holder",
-            "move"
-          ]
-        },
-        {
-          "mint": "3rbh7vzmyMgSmgssKHLn8iprVbsNgnWEj4h98hQhpump",
-          "symbol": "VIRUSEM",
-          "members": [
-            "DEdEW3SMPU2dCfXEcgj2YppmX9H3bnMDJaU4ctn2BQDQ",
-            "fRECQzM5DMh9cmzzDv8guiXgEdMQExjChvpQozQNhCT"
-          ],
-          "roles": [
-            "holder"
-          ]
-        }
-      ],
-      "together": 4,
-      "min_pair": 4,
-      "min_ratio": 837.5,
-      "tier": "suspect",
-      "id": 101
-    },
-    {
-      "wallets": [
-        "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
-        "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
-      ],
-      "coins": [
-        {
-          "mint": "CaWZeUM4FvX9dPkjGc2xHS6tSN3qJfTWyvaG77aM5o7h",
-          "symbol": "AGI",
-          "members": [
-            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
-            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "9tUim4QvhXEMubY7o9kWcRNYikVz1Jnrzxk29phym78a",
-          "symbol": null,
-          "members": [
-            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
-            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "H8vcDAVqmSGPvWJXHCqFvWCH1LdBU8CpHrsnw4pnUXnn",
-          "symbol": null,
-          "members": [
-            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
-            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
-          ],
-          "roles": [
-            "launch"
-          ]
-        },
-        {
-          "mint": "84WkEBRAmgLX8gRJ5RuqKaVFBKM6YqvHqjvCuXtEwU9q",
-          "symbol": null,
-          "members": [
-            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
-            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
-          ],
-          "roles": [
-            "launch"
-          ]
-        }
-      ],
-      "together": 4,
-      "min_pair": 4,
-      "min_ratio": 110.7,
+      "min_ratio": 842.8,
       "tier": "suspect",
       "id": 102
     },
@@ -12439,9 +12442,66 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 268,
+      "min_ratio": 269.7,
       "tier": "suspect",
       "id": 103
+    },
+    {
+      "wallets": [
+        "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
+        "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
+      ],
+      "coins": [
+        {
+          "mint": "CaWZeUM4FvX9dPkjGc2xHS6tSN3qJfTWyvaG77aM5o7h",
+          "symbol": "AGI",
+          "members": [
+            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
+            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "9tUim4QvhXEMubY7o9kWcRNYikVz1Jnrzxk29phym78a",
+          "symbol": null,
+          "members": [
+            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
+            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "H8vcDAVqmSGPvWJXHCqFvWCH1LdBU8CpHrsnw4pnUXnn",
+          "symbol": null,
+          "members": [
+            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
+            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
+          ],
+          "roles": [
+            "launch"
+          ]
+        },
+        {
+          "mint": "84WkEBRAmgLX8gRJ5RuqKaVFBKM6YqvHqjvCuXtEwU9q",
+          "symbol": null,
+          "members": [
+            "7ioEZjdGdciB2jS79Rc8yqrsYanf2Q1YejHjNcQZLkER",
+            "REDBUtdAjot2V6abs2pojT9BiRUdC1NuUpi8QSfrMVt"
+          ],
+          "roles": [
+            "launch"
+          ]
+        }
+      ],
+      "together": 4,
+      "min_pair": 4,
+      "min_ratio": 102.2,
+      "tier": "suspect",
+      "id": 104
     },
     {
       "wallets": [
@@ -12496,9 +12556,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 87,
+      "min_ratio": 87.6,
       "tier": "suspect",
-      "id": 104
+      "id": 105
     },
     {
       "wallets": [
@@ -12558,9 +12618,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 105
+      "id": 106
     },
     {
       "wallets": [
@@ -12625,9 +12685,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 106
+      "id": 107
     },
     {
       "wallets": [
@@ -12695,9 +12755,9 @@
       ],
       "together": 4,
       "min_pair": 3,
-      "min_ratio": 186.1,
+      "min_ratio": 187.3,
       "tier": "suspect",
-      "id": 107
+      "id": 108
     },
     {
       "wallets": [
@@ -12762,9 +12822,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 108
+      "id": 109
     },
     {
       "wallets": [
@@ -12824,9 +12884,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 109
+      "id": 110
     },
     {
       "wallets": [
@@ -12881,9 +12941,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 212.7,
+      "min_ratio": 214,
       "tier": "suspect",
-      "id": 110
+      "id": 111
     },
     {
       "wallets": [
@@ -12943,9 +13003,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 111
+      "id": 112
     },
     {
       "wallets": [
@@ -13000,9 +13060,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 112
+      "id": 113
     },
     {
       "wallets": [
@@ -13067,9 +13127,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 113
+      "id": 114
     },
     {
       "wallets": [
@@ -13124,9 +13184,9 @@
       ],
       "together": 4,
       "min_pair": 4,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 114
+      "id": 115
     },
     {
       "wallets": [
@@ -13170,9 +13230,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 287.1,
+      "min_ratio": 288.9,
       "tier": "suspect",
-      "id": 115
+      "id": 116
     },
     {
       "wallets": [
@@ -13217,9 +13277,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 628.1,
+      "min_ratio": 632.1,
       "tier": "suspect",
-      "id": 116
+      "id": 117
     },
     {
       "wallets": [
@@ -13264,9 +13324,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 95.7,
+      "min_ratio": 96.3,
       "tier": "suspect",
-      "id": 117
+      "id": 118
     },
     {
       "wallets": [
@@ -13313,9 +13373,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 228.4,
+      "min_ratio": 229.8,
       "tier": "suspect",
-      "id": 118
+      "id": 119
     },
     {
       "wallets": [
@@ -13359,9 +13419,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 628.1,
+      "min_ratio": 632.1,
       "tier": "suspect",
-      "id": 119
+      "id": 120
     },
     {
       "wallets": [
@@ -13409,9 +13469,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 120
+      "id": 121
     },
     {
       "wallets": [
@@ -13459,9 +13519,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 121
+      "id": 122
     },
     {
       "wallets": [
@@ -13505,9 +13565,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 125.6,
+      "min_ratio": 119,
       "tier": "suspect",
-      "id": 122
+      "id": 123
     },
     {
       "wallets": [
@@ -13551,9 +13611,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 239.3,
+      "min_ratio": 240.8,
       "tier": "suspect",
-      "id": 123
+      "id": 124
     },
     {
       "wallets": [
@@ -13597,9 +13657,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 176.3,
+      "min_ratio": 177.4,
       "tier": "suspect",
-      "id": 124
+      "id": 125
     },
     {
       "wallets": [
@@ -13643,9 +13703,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 251.3,
+      "min_ratio": 252.8,
       "tier": "suspect",
-      "id": 125
+      "id": 126
     },
     {
       "wallets": [
@@ -13689,9 +13749,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 558.3,
+      "min_ratio": 561.8,
       "tier": "suspect",
-      "id": 126
+      "id": 127
     },
     {
       "wallets": [
@@ -13735,9 +13795,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 127
+      "id": 128
     },
     {
       "wallets": [
@@ -13785,9 +13845,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 128
+      "id": 129
     },
     {
       "wallets": [
@@ -13832,9 +13892,58 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 239.3,
+      "min_ratio": 240.8,
       "tier": "suspect",
-      "id": 129
+      "id": 130
+    },
+    {
+      "wallets": [
+        "3aSQPKFKsjPYK175yPqzGVkriaB3zW5Ah1UCntp339pU",
+        "3xw7oVwJQJymxC8Zg1iMQbypKodPAMQHPucucim4bhGh"
+      ],
+      "coins": [
+        {
+          "mint": "6MUDGbRdi9Jgx3awxvb1VQpywXVvrSwpm5aDSQwPpump",
+          "symbol": "NOODLE",
+          "members": [
+            "3aSQPKFKsjPYK175yPqzGVkriaB3zW5Ah1UCntp339pU",
+            "3xw7oVwJQJymxC8Zg1iMQbypKodPAMQHPucucim4bhGh"
+          ],
+          "roles": [
+            "launch",
+            "group"
+          ]
+        },
+        {
+          "mint": "HgCCGENWsZnTfHcdvX6mguGHeJxWdEbuUcBdXmFepump",
+          "symbol": "Marvin",
+          "members": [
+            "3aSQPKFKsjPYK175yPqzGVkriaB3zW5Ah1UCntp339pU",
+            "3xw7oVwJQJymxC8Zg1iMQbypKodPAMQHPucucim4bhGh"
+          ],
+          "roles": [
+            "launch",
+            "group"
+          ]
+        },
+        {
+          "mint": "EJvUBkKf4HKKy7m1xrSQfk6yLH2U8dsR1adREbkNpump",
+          "symbol": "Percy",
+          "members": [
+            "3aSQPKFKsjPYK175yPqzGVkriaB3zW5Ah1UCntp339pU",
+            "3xw7oVwJQJymxC8Zg1iMQbypKodPAMQHPucucim4bhGh"
+          ],
+          "roles": [
+            "launch",
+            "group"
+          ]
+        }
+      ],
+      "together": 3,
+      "min_pair": 3,
+      "min_ratio": 280.9,
+      "tier": "suspect",
+      "id": 131
     },
     {
       "wallets": [
@@ -13878,9 +13987,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 502.5,
+      "min_ratio": 505.7,
       "tier": "suspect",
-      "id": 130
+      "id": 132
     },
     {
       "wallets": [
@@ -13924,9 +14033,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "suspect",
-      "id": 131
+      "id": 133
     },
     {
       "wallets": [
@@ -13970,9 +14079,86 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 132
+      "id": 134
+    },
+    {
+      "wallets": [
+        "HUCjKXmuo8AxcHzszpJwqE13fUMYVhY7JEad9qBB5yx5",
+        "HbovEh3LC8wD7YTMDWP6sV6ixzs1M3M92NvBXDTu2bga",
+        "3J4enYWSDGwuWAJc6bvYs7w2LGN6KddF85cC7WD9M4JA",
+        "4sgdNABj5UPUS4QaKztd4vpxgD8sFepgQ24pDtB3sNG1",
+        "AsDCYFPTkGzzP6B9TGWWcopPQAKTF6Uykz8epfRXrYTU",
+        "42YnGduKargFVPDB1rqFXq47kNCEPKXz5fCqXwfjnqp4",
+        "2kyeVVNHA3gWtxGk9wVDzNNFYQwHRzqwUFvtfwp6HTCW",
+        "5cqAzaiqdafrCSXBigvpLEsXrbsYKGr6SdZWZX4BQnay",
+        "9KkVkhWAHvcgTQGXZijURpi3UCgqBJG5ejkgsikeMete"
+      ],
+      "coins": [
+        {
+          "mint": "27oEL3YpRV2VPi5mZwQTfNqa6hEaRz3GcRNmHuvLpump",
+          "symbol": "GTA 6 Coin",
+          "members": [
+            "HUCjKXmuo8AxcHzszpJwqE13fUMYVhY7JEad9qBB5yx5",
+            "HbovEh3LC8wD7YTMDWP6sV6ixzs1M3M92NvBXDTu2bga",
+            "3J4enYWSDGwuWAJc6bvYs7w2LGN6KddF85cC7WD9M4JA",
+            "4sgdNABj5UPUS4QaKztd4vpxgD8sFepgQ24pDtB3sNG1",
+            "AsDCYFPTkGzzP6B9TGWWcopPQAKTF6Uykz8epfRXrYTU",
+            "42YnGduKargFVPDB1rqFXq47kNCEPKXz5fCqXwfjnqp4",
+            "2kyeVVNHA3gWtxGk9wVDzNNFYQwHRzqwUFvtfwp6HTCW",
+            "5cqAzaiqdafrCSXBigvpLEsXrbsYKGr6SdZWZX4BQnay",
+            "9KkVkhWAHvcgTQGXZijURpi3UCgqBJG5ejkgsikeMete"
+          ],
+          "roles": [
+            "holder",
+            "move",
+            "launch"
+          ]
+        },
+        {
+          "mint": "AExQBkSJqu2bR9GKQyUeiDZXtnt6jn9XWrtmgQAbpump",
+          "symbol": "Rockstar",
+          "members": [
+            "HUCjKXmuo8AxcHzszpJwqE13fUMYVhY7JEad9qBB5yx5",
+            "HbovEh3LC8wD7YTMDWP6sV6ixzs1M3M92NvBXDTu2bga",
+            "3J4enYWSDGwuWAJc6bvYs7w2LGN6KddF85cC7WD9M4JA",
+            "4sgdNABj5UPUS4QaKztd4vpxgD8sFepgQ24pDtB3sNG1",
+            "AsDCYFPTkGzzP6B9TGWWcopPQAKTF6Uykz8epfRXrYTU",
+            "42YnGduKargFVPDB1rqFXq47kNCEPKXz5fCqXwfjnqp4",
+            "2kyeVVNHA3gWtxGk9wVDzNNFYQwHRzqwUFvtfwp6HTCW",
+            "5cqAzaiqdafrCSXBigvpLEsXrbsYKGr6SdZWZX4BQnay",
+            "9KkVkhWAHvcgTQGXZijURpi3UCgqBJG5ejkgsikeMete"
+          ],
+          "roles": [
+            "holder",
+            "launch"
+          ]
+        },
+        {
+          "mint": "FcCWSp9D5dsXoBAQGaG591kgGSfbLKJWx2uxWadopump",
+          "symbol": null,
+          "members": [
+            "HUCjKXmuo8AxcHzszpJwqE13fUMYVhY7JEad9qBB5yx5",
+            "HbovEh3LC8wD7YTMDWP6sV6ixzs1M3M92NvBXDTu2bga",
+            "3J4enYWSDGwuWAJc6bvYs7w2LGN6KddF85cC7WD9M4JA",
+            "4sgdNABj5UPUS4QaKztd4vpxgD8sFepgQ24pDtB3sNG1",
+            "AsDCYFPTkGzzP6B9TGWWcopPQAKTF6Uykz8epfRXrYTU",
+            "42YnGduKargFVPDB1rqFXq47kNCEPKXz5fCqXwfjnqp4",
+            "2kyeVVNHA3gWtxGk9wVDzNNFYQwHRzqwUFvtfwp6HTCW",
+            "5cqAzaiqdafrCSXBigvpLEsXrbsYKGr6SdZWZX4BQnay",
+            "9KkVkhWAHvcgTQGXZijURpi3UCgqBJG5ejkgsikeMete"
+          ],
+          "roles": [
+            "launch"
+          ]
+        }
+      ],
+      "together": 3,
+      "min_pair": 3,
+      "min_ratio": 1123.7,
+      "tier": "suspect",
+      "id": 135
     },
     {
       "wallets": [
@@ -14024,59 +14210,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 133
-    },
-    {
-      "wallets": [
-        "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
-        "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
-        "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
-      ],
-      "coins": [
-        {
-          "mint": "6zuDiAw3NviBwcLZfTztHJgtCmeNWfyFxYVoXtNYpump",
-          "symbol": "SI",
-          "members": [
-            "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
-            "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
-            "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "5ATvVADHKmxcouozCsgugCU8qvDyXkkjRVSQ3sTypump",
-          "symbol": "BOUNCER",
-          "members": [
-            "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
-            "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
-            "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "4fenjkkaC4x6kFoqD56e7DrjcgBuFhyQBVjmLXjhpump",
-          "symbol": null,
-          "members": [
-            "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
-            "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
-            "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
-          ],
-          "roles": [
-            "holder"
-          ]
-        }
-      ],
-      "together": 3,
-      "min_pair": 3,
-      "min_ratio": 1116.7,
-      "tier": "suspect",
-      "id": 134
+      "id": 136
     },
     {
       "wallets": [
@@ -14120,9 +14256,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
-      "id": 135
+      "id": 137
     },
     {
       "wallets": [
@@ -14166,9 +14302,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 136
+      "id": 138
     },
     {
       "wallets": [
@@ -14212,9 +14348,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 251.3,
+      "min_ratio": 252.8,
       "tier": "suspect",
-      "id": 137
+      "id": 139
     },
     {
       "wallets": [
@@ -14262,9 +14398,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 138
+      "id": 140
     },
     {
       "wallets": [
@@ -14309,101 +14445,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
-      "tier": "suspect",
-      "id": 139
-    },
-    {
-      "wallets": [
-        "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
-        "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52"
-      ],
-      "coins": [
-        {
-          "mint": "7yLCJpWQvE2bnX3JZGbmmKrCkCSrSGbqTmgA8tMdpump",
-          "symbol": "FLC",
-          "members": [
-            "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
-            "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "ACpzkGJV3DDU8HXy8yjab7RL9qNmDGym2GwLkzNppump",
-          "symbol": "SON",
-          "members": [
-            "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
-            "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52"
-          ],
-          "roles": [
-            "holder",
-            "move"
-          ]
-        },
-        {
-          "mint": "5tePJcGmdKAoNVXe3fp2tmf8n7cmr5d3YBkYKj4Cpump",
-          "symbol": "FlyDog",
-          "members": [
-            "DuARUpsEzdVbVpSnbGipLJvWxaXUCPLDJDjNov6Rc6s6",
-            "GV6UUmNxz2RpKxmNAPadYKb7uQpszwqQAu3qLJxVdC52"
-          ],
-          "roles": [
-            "holder"
-          ]
-        }
-      ],
-      "together": 3,
-      "min_pair": 3,
-      "min_ratio": 124.1,
-      "tier": "suspect",
-      "id": 140
-    },
-    {
-      "wallets": [
-        "72tAZjqymv4J2KHDPd3rzFkPL78tj556K32BJgBmBu5D",
-        "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5"
-      ],
-      "coins": [
-        {
-          "mint": "7yLCJpWQvE2bnX3JZGbmmKrCkCSrSGbqTmgA8tMdpump",
-          "symbol": "FLC",
-          "members": [
-            "72tAZjqymv4J2KHDPd3rzFkPL78tj556K32BJgBmBu5D",
-            "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5"
-          ],
-          "roles": [
-            "group",
-            "move"
-          ]
-        },
-        {
-          "mint": "BngAfLZxaWN2QvpFhRbUHydYGr8zA7YTSA178G8Epump",
-          "symbol": "PEACE",
-          "members": [
-            "72tAZjqymv4J2KHDPd3rzFkPL78tj556K32BJgBmBu5D",
-            "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5"
-          ],
-          "roles": [
-            "move"
-          ]
-        },
-        {
-          "mint": "E1PpVMPtWPhPUKL7DbF6f2eAmuwo3CHBkKusKk54pump",
-          "symbol": null,
-          "members": [
-            "72tAZjqymv4J2KHDPd3rzFkPL78tj556K32BJgBmBu5D",
-            "8vLYnykbvqqAcUSwtqSenHYZo8huboMJeLcZQiz3Etp5"
-          ],
-          "roles": [
-            "move"
-          ]
-        }
-      ],
-      "together": 3,
-      "min_pair": 3,
-      "min_ratio": 104.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 141
     },
@@ -14449,7 +14491,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 418.8,
+      "min_ratio": 421.4,
       "tier": "suspect",
       "id": 142
     },
@@ -14495,7 +14537,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
       "id": 143
     },
@@ -14541,56 +14583,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 144
-    },
-    {
-      "wallets": [
-        "GKd5EMzRhbprZXZfsbJczo4SrfF99XZWQA82bazaQr14",
-        "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
-      ],
-      "coins": [
-        {
-          "mint": "FEoRALCYohXj47mCr71mA5f82YMk5GLytEFetZZpump",
-          "symbol": "BALLS",
-          "members": [
-            "GKd5EMzRhbprZXZfsbJczo4SrfF99XZWQA82bazaQr14",
-            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
-          ],
-          "roles": [
-            "group"
-          ]
-        },
-        {
-          "mint": "24MqeAqHGWw54vJPDVrmerxsYXVZQqXnWS8wB1Atpump",
-          "symbol": null,
-          "members": [
-            "GKd5EMzRhbprZXZfsbJczo4SrfF99XZWQA82bazaQr14",
-            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
-          ],
-          "roles": [
-            "group"
-          ]
-        },
-        {
-          "mint": "EX7zMYc81Sh4JNJGEbMjugrN3MDpZb8HM5dP35PUpump",
-          "symbol": "BLUEBEAM",
-          "members": [
-            "GKd5EMzRhbprZXZfsbJczo4SrfF99XZWQA82bazaQr14",
-            "ssssswdk4RR8HqkE3uwUWzDbd6mXFTTPjcXBKNzQ57E"
-          ],
-          "roles": [
-            "move",
-            "holder"
-          ]
-        }
-      ],
-      "together": 3,
-      "min_pair": 3,
-      "min_ratio": 186.1,
-      "tier": "suspect",
-      "id": 145
     },
     {
       "wallets": [
@@ -14634,7 +14629,57 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
+      "tier": "suspect",
+      "id": 145
+    },
+    {
+      "wallets": [
+        "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
+        "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
+        "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
+      ],
+      "coins": [
+        {
+          "mint": "6zuDiAw3NviBwcLZfTztHJgtCmeNWfyFxYVoXtNYpump",
+          "symbol": "SI",
+          "members": [
+            "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
+            "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
+            "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "5ATvVADHKmxcouozCsgugCU8qvDyXkkjRVSQ3sTypump",
+          "symbol": "BOUNCER",
+          "members": [
+            "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
+            "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
+            "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "4fenjkkaC4x6kFoqD56e7DrjcgBuFhyQBVjmLXjhpump",
+          "symbol": null,
+          "members": [
+            "8gV31ab8mT4N4wKdu4rWNA6GgfZtuJtimtvVJrMaH13U",
+            "Eq7kXPwxF5qZZjjgTZ3BaEAgH2uMFvZtYi9yeLRHafeA",
+            "CxWRfadzmKT3vQtX76UXcHVqTd2GrMWuMMNi2jHAVrz4"
+          ],
+          "roles": [
+            "holder"
+          ]
+        }
+      ],
+      "together": 3,
+      "min_pair": 3,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 146
     },
@@ -14697,7 +14742,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 147
     },
@@ -14743,7 +14788,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 628.1,
+      "min_ratio": 632.1,
       "tier": "suspect",
       "id": 148
     },
@@ -14789,7 +14834,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 502.5,
+      "min_ratio": 505.7,
       "tier": "suspect",
       "id": 149
     },
@@ -14835,7 +14880,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 670,
+      "min_ratio": 842.8,
       "tier": "suspect",
       "id": 150
     },
@@ -14881,7 +14926,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 502.5,
+      "min_ratio": 505.7,
       "tier": "suspect",
       "id": 151
     },
@@ -14930,7 +14975,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 478.6,
+      "min_ratio": 481.6,
       "tier": "suspect",
       "id": 152
     },
@@ -14976,7 +15021,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 153
     },
@@ -15027,7 +15072,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 154
     },
@@ -15075,9 +15120,59 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "suspect",
       "id": 155
+    },
+    {
+      "wallets": [
+        "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
+        "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
+        "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
+      ],
+      "coins": [
+        {
+          "mint": "7oDH7RDSK8HzzaA355q6EktmEUVSr1GfXsC7Mgp7pump",
+          "symbol": null,
+          "members": [
+            "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
+            "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
+            "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "7GCMYJcykHZ3qJH3e5vQi4J9qAPdb3Xninkgk6sYpump",
+          "symbol": "LOOM",
+          "members": [
+            "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
+            "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
+            "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
+          ],
+          "roles": [
+            "holder"
+          ]
+        },
+        {
+          "mint": "8QtbrC9d3BezyCwzBFUQbNsWJGte7ckrZ7HWcn81pump",
+          "symbol": "DICKBUTTIFIER",
+          "members": [
+            "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
+            "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
+            "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
+          ],
+          "roles": [
+            "holder"
+          ]
+        }
+      ],
+      "together": 3,
+      "min_pair": 3,
+      "min_ratio": 1123.7,
+      "tier": "suspect",
+      "id": 156
     },
     {
       "wallets": [
@@ -15121,9 +15216,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 156
+      "id": 157
     },
     {
       "wallets": [
@@ -15167,9 +15262,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 89.7,
+      "min_ratio": 90.3,
       "tier": "suspect",
-      "id": 157
+      "id": 158
     },
     {
       "wallets": [
@@ -15213,9 +15308,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 502.5,
+      "min_ratio": 505.7,
       "tier": "suspect",
-      "id": 158
+      "id": 159
     },
     {
       "wallets": [
@@ -15259,9 +15354,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 76.1,
+      "min_ratio": 74.4,
       "tier": "suspect",
-      "id": 159
+      "id": 160
     },
     {
       "wallets": [
@@ -15305,9 +15400,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 160
+      "id": 161
     },
     {
       "wallets": [
@@ -15356,9 +15451,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 161
+      "id": 162
     },
     {
       "wallets": [
@@ -15405,9 +15500,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 104.7,
+      "min_ratio": 105.3,
       "tier": "suspect",
-      "id": 162
+      "id": 163
     },
     {
       "wallets": [
@@ -15451,9 +15546,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 314.1,
+      "min_ratio": 316,
       "tier": "suspect",
-      "id": 163
+      "id": 164
     },
     {
       "wallets": [
@@ -15500,9 +15595,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 54,
+      "min_ratio": 54.4,
       "tier": "suspect",
-      "id": 164
+      "id": 165
     },
     {
       "wallets": [
@@ -15546,9 +15641,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 27.2,
+      "min_ratio": 27.3,
       "tier": "suspect",
-      "id": 165
+      "id": 166
     },
     {
       "wallets": [
@@ -15591,15 +15686,16 @@
             "Fj1iVwTnenGdH7ahLsg4Z4gtNiaJ89SgQNbJxhHrVrjt"
           ],
           "roles": [
-            "holder"
+            "holder",
+            "move"
           ]
         }
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 166
+      "id": 167
     },
     {
       "wallets": [
@@ -15648,9 +15744,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 628.1,
+      "min_ratio": 632.1,
       "tier": "suspect",
-      "id": 167
+      "id": 168
     },
     {
       "wallets": [
@@ -15699,9 +15795,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 168
+      "id": 169
     },
     {
       "wallets": [
@@ -15746,9 +15842,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 169
+      "id": 170
     },
     {
       "wallets": [
@@ -15792,9 +15888,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 170
+      "id": 171
     },
     {
       "wallets": [
@@ -15838,9 +15934,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
-      "id": 171
+      "id": 172
     },
     {
       "wallets": [
@@ -15885,9 +15981,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 172
+      "id": 173
     },
     {
       "wallets": [
@@ -15931,9 +16027,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 335,
+      "min_ratio": 337.1,
       "tier": "suspect",
-      "id": 173
+      "id": 174
     },
     {
       "wallets": [
@@ -15981,9 +16077,9 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
-      "id": 174
+      "id": 175
     },
     {
       "wallets": [
@@ -16027,57 +16123,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
-      "tier": "suspect",
-      "id": 175
-    },
-    {
-      "wallets": [
-        "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
-        "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
-        "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
-      ],
-      "coins": [
-        {
-          "mint": "7oDH7RDSK8HzzaA355q6EktmEUVSr1GfXsC7Mgp7pump",
-          "symbol": null,
-          "members": [
-            "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
-            "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
-            "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "7GCMYJcykHZ3qJH3e5vQi4J9qAPdb3Xninkgk6sYpump",
-          "symbol": "LOOM",
-          "members": [
-            "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
-            "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
-            "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
-          ],
-          "roles": [
-            "holder"
-          ]
-        },
-        {
-          "mint": "8QtbrC9d3BezyCwzBFUQbNsWJGte7ckrZ7HWcn81pump",
-          "symbol": "DICKBUTTIFIER",
-          "members": [
-            "6tNGLUAUfje3eTD6EAfpggFgjeuQMNbnU3K4hUM4aYky",
-            "ELE9beUmF7jPEfZ22i59Pfh8fe96doVZABqCiQhEJFLw",
-            "2HdMUxayPKVUxEqb2jP9m1LVFJ4bnEACXAKsSEyaLcjT"
-          ],
-          "roles": [
-            "holder"
-          ]
-        }
-      ],
-      "together": 3,
-      "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 842.8,
       "tier": "suspect",
       "id": 176
     },
@@ -16123,7 +16169,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 177
     },
@@ -16182,7 +16228,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 837.5,
+      "min_ratio": 842.8,
       "tier": "suspect",
       "id": 178
     },
@@ -16232,7 +16278,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 502.5,
+      "min_ratio": 505.7,
       "tier": "suspect",
       "id": 179
     },
@@ -16278,7 +16324,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
       "id": 180
     },
@@ -16324,7 +16370,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 181
     },
@@ -16370,7 +16416,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 182
     },
@@ -16416,7 +16462,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 183
     },
@@ -16462,7 +16508,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 184
     },
@@ -16508,7 +16554,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 209.4,
+      "min_ratio": 210.7,
       "tier": "suspect",
       "id": 185
     },
@@ -16554,7 +16600,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 23.4,
+      "min_ratio": 23.6,
       "tier": "suspect",
       "id": 186
     },
@@ -16604,7 +16650,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 187
     },
@@ -16650,7 +16696,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 119.6,
+      "min_ratio": 120.4,
       "tier": "suspect",
       "id": 188
     },
@@ -16708,7 +16754,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 189
     },
@@ -16754,7 +16800,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 19.3,
+      "min_ratio": 19.4,
       "tier": "suspect",
       "id": 190
     },
@@ -16800,7 +16846,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 186.1,
+      "min_ratio": 187.3,
       "tier": "suspect",
       "id": 191
     },
@@ -16846,7 +16892,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 192
     },
@@ -16896,7 +16942,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 193
     },
@@ -16950,7 +16996,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 194
     },
@@ -17008,7 +17054,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 670,
+      "min_ratio": 674.2,
       "tier": "suspect",
       "id": 195
     },
@@ -17062,7 +17108,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 196
     },
@@ -17112,7 +17158,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 197
     },
@@ -17162,7 +17208,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 198
     },
@@ -17208,7 +17254,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 199
     },
@@ -17258,7 +17304,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 200
     },
@@ -17308,7 +17354,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 201
     },
@@ -17354,7 +17400,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 202
     },
@@ -17404,7 +17450,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 203
     },
@@ -17450,7 +17496,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 102.6,
+      "min_ratio": 103.2,
       "tier": "suspect",
       "id": 204
     },
@@ -17500,7 +17546,7 @@
       ],
       "together": 3,
       "min_pair": 3,
-      "min_ratio": 1116.7,
+      "min_ratio": 1123.7,
       "tier": "suspect",
       "id": 205
     }
