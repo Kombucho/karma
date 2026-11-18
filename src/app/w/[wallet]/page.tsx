@@ -13,6 +13,7 @@ import { xFromBio } from "@/lib/karma/sources/pump-profile";
 import SeenBefore from "./SeenBefore";
 import Relations from "./Relations";
 import SleuthReports from "./SleuthReports";
+import { PROTOCOL_ACCOUNTS } from "@/lib/karma/constants";
 import {
   tradesOnFomo,
   BASE58_ADDRESS,
@@ -52,6 +53,7 @@ export default async function CardPage({
 }) {
   const { wallet } = await params;
   if (!BASE58_ADDRESS.test(wallet)) notFound();
+  if (PROTOCOL_ACCOUNTS[wallet]) return <ProtocolAccount wallet={wallet} label={PROTOCOL_ACCOUNTS[wallet]} />;
 
   const report = await getLatestWalletReport(wallet);
   const identity = identityFor(wallet);
@@ -226,6 +228,25 @@ export default async function CardPage({
         </p>
       </div>
     </Shell>
+  );
+}
+
+/** A program's account, not a person's wallet: named, never graded. */
+function ProtocolAccount({ wallet, label }: { wallet: string; label: string }) {
+  return (
+    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
+      <div className="mb-3 border-2 border-zinc-500/60 bg-white/[0.04] px-4 py-3">
+        <p className="silk text-[10px] tracking-[0.1em] text-zinc-400">NOT A WALLET · {label.toUpperCase()}</p>
+        <p className="mt-1 break-all text-sm text-zinc-200">{wallet}</p>
+        <p className="mt-1 text-[11px] text-zinc-500">
+          This address belongs to a program, not a person. It shows up inside other people&apos;s trades, so it can look like
+          a buyer in many coins. Karma doesn&apos;t grade it.{" "}
+          <a className="underline" href={`https://solscan.io/account/${wallet}`} target="_blank" rel="noreferrer">
+            Solscan
+          </a>
+        </p>
+      </div>
+    </main>
   );
 }
 

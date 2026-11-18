@@ -313,6 +313,20 @@ async function timeToEmpty(rpc: SolanaRpc, tokenAccount: string, launch: number)
   return null;
 }
 
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+
+/** The accounts among `ws` owned by a program, not the System Program. A closed account (null) stays a wallet. */
+async function programOwned(rpc: SolanaRpc, ws: string[]): Promise<string[]> {
+  const out: string[] = [];
+  for (let i = 0; i < ws.length; i += 100) {
+    const chunk = ws.slice(i, i + 100);
+    const got = await rpc
+      .call<{ value: Array<{ owner: string } | null> }>("getMultipleAccounts", [chunk, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }])
+      .catch(() => null);
+    got?.value.forEach((a, j) => a && a.owner !== SYSTEM_PROGRAM && out.push(chunk[j]));
+  }
+  return out;
+}
 export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number): Promise<LaunchCheck | null> {
   const coin = await pumpCoinRecord(mint);
   const creator = typeof coin?.creator === "string" ? coin.creator : null;
@@ -417,6 +431,9 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
   // then sells to later buyers. On 27 Oct (CA8q2m…) that pool was read as a 12% buyer and the block summed to 101.4%.
   for (const h of s0.handoffs) if (infra.has(h.from)) { infra.add(h.to); base.bought_out = true; }
   for (const w of infra) if ((s0.peak.get(w) ?? 0n) > atLaunch) atLaunch = s0.peak.get(w)!;
+  // A buyer is a wallet, and a wallet is owned by the System Program. Program-owned accounts (PumpSwap pools, pump.fun's
+  // fee config 5YxQFd…) hold tokens in passing and had been remembered as block-0 buyers (16 of 28,300, 18 Nov 2026).
+  for (const w of await programOwned(rpc, [...s0.balance.keys()].filter((w) => !infra.has(w)))) infra.add(w);
   const holders = [...s0.balance.entries()].filter(([w, raw]) => raw > 0n && !infra.has(w));
   const dev = holders.find(([w]) => w === feePayer || w === creator);
   base.dev_pct = dev ? pctOf(dev[1]) : 0;

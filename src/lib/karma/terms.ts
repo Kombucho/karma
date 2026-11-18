@@ -23,6 +23,8 @@ export const TERMS: Record<string, { says: string; anchor?: string }> = {
   BLEEDING: { says: "Down 30% or more in the last 24 hours." },
   COOLING: { says: "Down 10 to 30% in the last 24 hours." },
   STEADY: { says: "Not moving much either way." },
+  "FAKE GRADUATION": { says: "The coin \"graduated\" on pump.fun because one buyer bought the whole bonding curve at once, usually a bot in the launch block. Its high was a single trade, then it sold into the empty pool. Nobody else could have bought at that price, so Karma doesn't count that high." },
+  "FAKE HIGH": { says: "The all-time high pump.fun shows came from a coin that, over its whole life, traded less than half that amount. A real high takes real buying to reach; this one was a single trade, so Karma doesn't count it." },
   // The coin, now.
   "TWIN WALLETS": { says: "Two wallets that, on many coins and for many different callers, buy in the same second in matching sizes and sell in the same second. Karma counts them as one buyer. It doesn't say anything about the coin itself.", anchor: "twin-wallets" },
   "PAID BY": { says: "Another wallet signed this holder's trades and paid the SOL. Either a trading app paying on its user's behalf, or one wallet buying a coin into another. Open the payer to see which: an app pays for thousands of strangers, a person pays for a few wallets." },

@@ -192,6 +192,38 @@ export async function pumpFunCandles(mint: string, createdMs: number, interval: 
   }
 }
 
+/** A real high leaves a trail: a coin whose whole life traded less than this share of its ATH never had that market. */
+const REAL_PEAK_VOLUME = 0.5;
+/** Too young to judge: a coin under this age simply hasn't traded its life yet. */
+const PEAK_JUDGE_AGE_S = 6 * 3600;
+
+/**
+ * The all-time high the market actually reached, not the one a single trade printed. pump.fun's ATH is the highest
+ * trade ever: a bot that buys a whole bonding curve in the creation block "graduates" the coin and prints a $100k–$262M
+ * high nobody could trade. Measured 18 Nov 2026: lifetime volume over ATH was 0.27× (median) on 104 such coins and
+ * 4.5× on 146 other launch-block coins that reached $100k; under half the ATH caught 99 of the 104 and 25 of the 146.
+ * A printed high is dropped (ath null, raw kept). `volume` is lifetime USD.
+ */
+export async function confirmedAth(
+  mint: string,
+  rawAth: number | null,
+  cache: KV,
+): Promise<{ ath: number | null; raw: number | null; volume: number | null; confirmed: boolean; graduated: boolean } | null> {
+  const coin = await pumpFunCoin(mint, cache).catch(() => null);
+  const raw = rawAth ?? coin?.ath_market_cap_usd ?? null;
+  const graduated = !!coin?.complete;
+  const as = (volume: number | null) => ({ ath: raw, raw, volume, confirmed: true, graduated });
+  if (!coin?.created_ms || !coin.supply || raw == null) return as(null);
+  if (Date.now() / 1000 - coin.created_ms / 1000 < PEAK_JUDGE_AGE_S) return as(null);
+  const candles = await pumpFunCandles(mint, coin.created_ms, "1m", cache).catch(() => []);
+  if (!candles.length) return as(null); // unread is not fake
+  const volume = candles.reduce((a, c) => a + c.v, 0);
+  if (volume >= REAL_PEAK_VOLUME * raw) return as(volume);
+  // No honest stand-in: the print is often the last trade of its candle, so even the highest close is the print
+  // (a "$262M" coin closed its day at $235M). The high is dropped, not replaced.
+  return { ath: null, raw, volume, confirmed: false, graduated };
+}
+
 /**
  * The pools a pump.fun coin's price lives in, for GeckoTerminal: the deepest DEX pool and the bonding curve (any quote:
  * a paired-asset curve isn't at the SOL curve's address, so it's taken from GeckoTerminal's list, the SOL curve PDA

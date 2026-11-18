@@ -5,8 +5,19 @@ export const PUMP_SWAP_PROGRAM = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA";
 /** pump.fun's fee program: a coin whose creator fees are shared points its curve's creator at a config this program owns. */
 export const PUMP_FEE_PROGRAM = "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ";
 
+/**
+ * Protocol accounts that look like wallets in a trade but belong to a program, named. 5YxQFd… (18 Nov 2026): owned by
+ * pump.fun's fee program and written into both pump.fun's Global and PumpSwap's GlobalConfig, it sits in other
+ * people's trades (1,000 transactions in 6 s, never the fee payer). Read as a creation-block buyer, it topped a
+ * "which wallets land in 100k coins" ranking and joined a holder farm.
+ */
+export const PROTOCOL_ACCOUNTS: Record<string, string> = {
+  "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD": "pump.fun fee program account",
+};
+
 /** Infra owners that must never be "scored" as holders: burn, AMM authorities, lockers. */
 export const INFRA_OWNERS = new Set([
+  ...Object.keys(PROTOCOL_ACCOUNTS),
   "1nc1nerator11111111111111111111111111111111", // burn
   "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", // Raydium V4 authority
   "GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL", // Raydium CPMM authority

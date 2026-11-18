@@ -1,6 +1,6 @@
 import type { KV } from "./cache";
 import { gtFetch } from "./sources/geckoterminal";
-import { pumpFunCoin } from "./sources/pumpfun";
+import { confirmedAth, pumpFunCoin } from "./sources/pumpfun";
 
 /**
  * Where a coin is in its life, for coins past their first day: the launch is history, what matters is what the
@@ -38,6 +38,9 @@ export interface CoinLife {
   sellers_24h: number | null;
   /** One plain line: "down 34% today · 6% of its $8.0M high · $120k traded by 410 buyers, 520 sellers". */
   line: string;
+  /** The ATH was one print nobody could trade (confirmedAth): `raw` is what pump.fun shows, `volume` what it traded in its whole life (USD).
+   * Graduated too: a bot bought the whole curve, a fake graduation. Absent on lives cached before 18 Nov 2026. */
+  fake_peak?: { raw: number; volume: number; graduated: boolean } | null;
 }
 
 const num = (v: unknown) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
@@ -60,7 +63,10 @@ export async function coinLife(mint: string, cache: KV): Promise<CoinLife | null
   const pc = top.price_change_percentage ?? {};
   const change = { h1: num(pc.h1), h6: num(pc.h6), h24: num(pc.h24) };
   const mcap = num(top.market_cap_usd) ?? num(top.fdv_usd) ?? num(pump?.usd_market_cap);
-  const ath = num(pump?.ath_market_cap);
+  // The high the market reached, not a single print (a bought-out curve "graduates" at a $100k+ high nobody traded).
+  const peak = await confirmedAth(mint, num(pump?.ath_market_cap), cache).catch(() => null);
+  const ath = peak ? peak.ath : num(pump?.ath_market_cap);
+  const fake = peak && !peak.confirmed && peak.raw != null && peak.volume != null ? { raw: peak.raw, volume: peak.volume, graduated: peak.graduated } : null;
   const vsAth = mcap && ath ? Math.min(1, mcap / ath) : null;
   const tx = top.transactions?.h24;
   const h24 = change.h24 ?? 0;
@@ -77,7 +83,7 @@ export async function coinLife(mint: string, cache: KV): Promise<CoinLife | null
     vsAth != null && ath ? `${Math.round(vsAth * 100)}% of its ${usd(ath)} high` : null,
     `${usd(vol)} traded${tx?.buyers != null ? ` by ${tx.buyers.toLocaleString()} buyers, ${(tx.sellers ?? 0).toLocaleString()} sellers` : ""}`,
   ].filter(Boolean);
-  const out: CoinLife = { stage, mcap, ath, vs_ath: vsAth, change, volume_24h: vol, buyers_24h: tx?.buyers ?? null, sellers_24h: tx?.sellers ?? null, line: bits.join(" · ") };
+  const out: CoinLife = { stage, mcap, ath, vs_ath: vsAth, change, volume_24h: vol, buyers_24h: tx?.buyers ?? null, sellers_24h: tx?.sellers ?? null, line: bits.join(" · "), fake_peak: fake };
   await cache.set(key, out, 300);
   return out;
 }

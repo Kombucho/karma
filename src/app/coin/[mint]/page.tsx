@@ -37,7 +37,7 @@ import WalletTxs from "./WalletTxs";
 import ChartPanel from "./ChartPanel";
 import Paywall from "./Paywall";
 import CoinIntel from "./CoinIntel";
-import { pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
+import { confirmedAth, pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
 import { after } from "next/server";
 import { rememberCheck } from "@/lib/karma/checks";
 import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess, type Access } from "@/lib/karma/access";
@@ -223,10 +223,14 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
 
   // Ineligible: say why, never render a hollow scan.
   if (!scan.eligible || !scan.summary) {
+    // A dead coin is where a fake graduation ends up: pump.fun still shows its printed high, so say what it was.
+    const peak = scan.chain === "solana" ? await confirmedAth(mint, null, serverCache).catch(() => null) : null;
+    const fake = peak && !peak.confirmed && peak.raw != null && peak.volume != null ? { raw: peak.raw, volume: peak.volume, graduated: peak.graduated } : null;
     return (
       <Shell bare={bare} mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
         <div className="px-6 py-8">
-          <p className="text-xl font-bold text-zinc-300">NOTHING TO READ YET</p>
+          {fake ? <FakePeak fake={fake} /> : null}
+          <p className="mt-3 text-xl font-bold text-zinc-300">NOTHING TO READ YET</p>
           <ul className="mt-3 space-y-1.5 text-sm text-zinc-400">
             {scan.refusal_reasons.map((r) => (
               <li key={r}>· {r}</li>
@@ -441,6 +445,21 @@ function ShareRead({ verdict, chips, symbol, mint }: { verdict: Verdict; chips: 
   );
 }
 
+/** pump.fun's high was one print: a bot bought the whole curve (a "graduation") and nobody could trade that price. */
+function FakePeak({ fake }: { fake: NonNullable<CoinLife["fake_peak"]> }) {
+  const word = fake.graduated ? "FAKE GRADUATION" : "FAKE HIGH";
+  return (
+    <div className="mt-3 border-2 border-red-500/60 bg-red-500/10 px-3 py-2">
+      <p className="silk text-[10px] tracking-[0.1em] text-red-500"><Term k={word}>⚑ {word}</Term></p>
+      <p className="mt-1 text-[13px] text-zinc-200">
+        pump.fun shows a {usd(fake.raw)} high, but the coin only ever traded {usd(fake.volume)} in its whole life.
+        {fake.graduated ? " One buyer took the whole bonding curve at once, which is what graduated it." : ""} The high was a
+        single trade nobody else could buy at, so Karma doesn&apos;t count it.
+      </p>
+    </div>
+  );
+}
+
 function VerdictStrip({ verdict, chips, provisional, life, symbol, mint }: { verdict: Verdict; chips: Chip[]; provisional: boolean; life?: CoinLife | null; symbol: string | null; mint: string }) {
   const stamp =
     verdict === "danger" || verdict === "coordinated"
@@ -459,6 +478,7 @@ function VerdictStrip({ verdict, chips, provisional, life, symbol, mint }: { ver
           <span className={`silk border border-foreground px-1.5 py-0.5 text-[10px] tracking-[0.1em] ${stamp}`}><Term k={verdict === "danger" ? "RISK · DANGER" : word}>RISK · {word}</Term></span>
         </div>
         <p className="mt-2 text-[13px] text-zinc-300">{life.line}</p>
+        {life.fake_peak ? <FakePeak fake={life.fake_peak} /> : null}
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {chips.map((c, i) => (
             <li key={i} className={`border px-2 py-1 text-[13px] leading-tight ${c.bad ? "border-red-500 text-red-400" : "border-white/25 text-zinc-300"}`}>
