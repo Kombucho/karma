@@ -202,7 +202,7 @@ create table if not exists scan_runs (
   t           timestamptz not null default now(),
   source      text not null,                -- page | api | cron | backfill
   verdict     text,                         -- clean | caution | coordinated | danger
-  summary     jsonb                         -- headline numbers only (not the full scan)
+  summary     jsonb                         -- headline numbers; a coin's FIRST run also keeps the whole scan as first_scan (since 19 Nov 2026)
 );
 create index if not exists scan_runs_mint_t_idx on scan_runs (mint, t desc);
 create index if not exists scan_runs_t_idx on scan_runs (t);

@@ -149,9 +149,12 @@ export async function recordScanRun(scan: CoinScan, source: "page" | "api" | "cr
   const mint = scan.mint.startsWith("0x") ? scan.mint.toLowerCase() : scan.mint;
   try {
     const t = at ?? scan.checked_at;
-    const since = new Date((t - MIN_RUN_GAP_SECONDS) * 1000).toISOString();
-    const { data: recent } = await c.from("scan_runs").select("id").eq("mint", mint).gte("t", since).limit(1);
-    if (recent?.length) return null;
+    const { data: last, error: lastErr } = await c.from("scan_runs").select("t").eq("mint", mint).order("t", { ascending: false }).limit(1);
+    if (last?.length && new Date(last[0].t as string).getTime() / 1000 >= t - MIN_RUN_GAP_SECONDS) return null;
+    // The coin's first run keeps the whole scan. coin_scans holds only the latest one, so a coin rescanned later
+    // lost what Karma saw at first sight: 370 of 635 coins first seen 21 Oct–17 Nov had been overwritten, and the
+    // dreamer and backtests could only judge the coins nobody reopened (night 2, 18 Nov 2026). Never overwritten.
+    const first = !lastErr && !last?.length;
 
     const s = scan.summary;
     const { data: run, error } = await c
@@ -172,8 +175,11 @@ export async function recordScanRun(scan: CoinScan, source: "page" | "api" | "cr
               clusters: scan.holder_clusters?.length ?? 0,
               mcap_usd: scan.market?.mcap_usd ?? null,
               readout: s.readout?.[0] ?? null,
+              ...(first ? { first_scan: scan } : {}),
             }
-          : null,
+          : first
+            ? { first_scan: scan }
+            : null,
       })
       .select("id")
       .single();
