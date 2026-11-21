@@ -56,6 +56,7 @@ export function tradingCompactFromIntel(input: {
     organic: false,
     footer: readStamp(Math.floor(now / 1000)),
     serial: serialOf(input.mint),
+    readAt: Math.floor(now / 1000),
     when: `This compact card was rendered at ${readStamp(Math.floor(now / 1000))}. It uses the fast read on the coin page. Karma is free. A coin already scanned is open. A fresh scan is limited to 10 a day per IP.`,
   };
 }

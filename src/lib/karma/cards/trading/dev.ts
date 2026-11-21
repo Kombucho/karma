@@ -129,6 +129,7 @@ export function tradingDevFromInput(input: DevTradingInput, nowMs = Date.now()):
     organic: false,
     footer: readStamp(input.computedAt),
     serial: serialOf(input.wallet),
+    readAt: input.computedAt,
     when: input.computedAt
       ? `${readStamp(input.computedAt)}. Drew buyers means a settled launch whose stored ATH reached $${DEV_PRIORS.drewBuyersAth.toLocaleString()}, or the launcher sold out at a profit.`
       : "The dev report has not loaded. A dash is not a grade and a blank is not zero.",

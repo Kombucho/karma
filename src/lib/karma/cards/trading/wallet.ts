@@ -91,7 +91,8 @@ export function tradingWalletFromReport(report: WalletReport, relatedCount: numb
     sources: `GRADED REPORT · ${trader ? "buys" : "calls"} · ${readStamp(report.computed_at).replace(" · karmawtf.app", "")}`,
     chips: relatedCount != null && relatedCount > 0 ? [{ id: "wallet.chip.related", text: `related wallets · ${relatedCount}`, kind: "related" }] : [],
     footer: readStamp(report.computed_at),
-    when: `${when} Win rate is the shrunk share that cleared ${trader ? "the 1.5× copy bar" : "a 2× shot"}. Average hold is not on this report, and this page does not start a second chain walk to fetch it.`,
+    readAt: report.computed_at,
+    when: `${when} The win rate is the share that cleared the bar on the grade. Average hold is not on this report.`,
   };
 }
 
@@ -123,7 +124,8 @@ export function tradingWalletFromBehavior(read: BehaviorRead, relatedCount: numb
     sources: unread ? "HOW THEY TRADE · walk did not finish" : `HOW THEY TRADE · last ${hours ?? "?"}h`,
     chips: relatedCount != null && relatedCount > 0 ? [{ id: "wallet.chip.related", text: `related wallets · ${relatedCount}`, kind: "related" }] : [],
     footer: readStamp(readAtSec),
-    when: `${when} ${unread ? "A walk that stops early is not a finding that the wallet is idle." : `Median hold is ${holdText(read.median_hold_min)}. Win rate is not part of this walk.`}`,
+    readAt: readAtSec,
+    when: `${when} ${unread ? "A walk that stops early is not a finding that the wallet is idle." : "Win rate is not part of this walk."}`,
   };
 }
 
@@ -149,6 +151,7 @@ export function tradingWalletLoading(wallet: string): TradingModel {
     sources: "HOW THEY TRADE · still reading",
     chips: [],
     footer: "read time not checked · karmawtf.app",
+    readAt: null,
     when: "This card is still loading. Empty stats are not zeros.",
     loading: true,
   };

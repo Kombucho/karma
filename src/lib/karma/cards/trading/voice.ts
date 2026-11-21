@@ -66,6 +66,19 @@ export function readStamp(unixSec: number | null): string {
   return `read at ${hh}:${mm} UTC · karmawtf.app`;
 }
 
+/** Hour and minute in the reader's timezone. Share images stay on readStamp, which is UTC. */
+export function localReadStamp(unixSec: number | null): string {
+  if (unixSec == null || !Number.isFinite(unixSec) || unixSec <= 0) return "read time not checked · karmawtf.app";
+  const time = new Date(unixSec * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `read at ${time} · karmawtf.app`;
+}
+
+export function localReadWhen(unixSec: number | null): string {
+  if (unixSec == null || !Number.isFinite(unixSec) || unixSec <= 0) return "No read time yet.";
+  const time = new Date(unixSec * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `Read at ${time}.`;
+}
+
 export function agoLabel(unixSec: number | null, nowMs = Date.now()): string {
   if (unixSec == null || !Number.isFinite(unixSec) || unixSec <= 0) return "time not checked";
   const s = Math.max(0, Math.round(nowMs / 1000 - unixSec));

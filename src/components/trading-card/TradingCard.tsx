@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Tilt from "react-parallax-tilt";
 import { explain } from "@/lib/karma/cards/trading/explain";
 import type { TradingModel } from "@/lib/karma/cards/trading/types";
+import { localReadStamp, localReadWhen } from "@/lib/karma/cards/trading/voice";
 
 const SOLANA = (
   <svg viewBox="0 0 24 24" aria-hidden>
@@ -34,17 +35,16 @@ function ids(kind: TradingModel["kind"]) {
   return { stage: "coin.stage", name: "coin.name", corner: "coin.mcap", chain: "coin.chain", art: "coin.art", emblem: "coin.emblem", type: "coin.typeline", pips: "coin.pips", attack: "coin.verdict", count: "coin.onRecord", flavor: "coin.reason", facts: "coin.security", sources: "coin.sources", foot: "coin.footer", serial: "coin.serial" };
 }
 
-function Pop({ id, when, top, left, onClose }: { id: string; when: string; top: number; left: number; onClose: () => void }) {
+function Pop({ id, readAt, top, left, onClose }: { id: string; readAt: number | null; top: number; left: number; onClose: () => void }) {
   const entry = explain(id);
   if (!entry || typeof document === "undefined") return null;
   return createPortal(
     <div className="kt-pop" data-share-skip role="dialog" aria-label={entry.title} style={{ top, left }}>
       <h3>{entry.title}</h3>
       <p>{entry.means}</p>
-      <p><b>How Karma computed it.</b> {entry.how}</p>
-      <p><b>Source.</b> {entry.source}</p>
-      <p><b>When.</b> {when}</p>
-      <p><b>Caveat.</b> {entry.caveats}</p>
+      <p><b>How Karma worked it out.</b> {entry.how}</p>
+      <p><b>Where this comes from.</b> {entry.source} {localReadWhen(readAt)}</p>
+      <p><b>Keep in mind.</b> {entry.caveats}</p>
       <button type="button" className="kt-hit kt-close" onClick={onClose}>Close</button>
     </div>,
     document.body,
@@ -56,10 +56,12 @@ export default function TradingCard({ model, theme = "dark" }: { model: TradingM
   const compact = model.kind === "compact";
   const [tilt, setTilt] = useState(true);
   const [open, setOpen] = useState<{ key: string; top: number; left: number } | null>(null);
+  const [localFooter, setLocalFooter] = useState<string | null>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTilt(false);
-  }, []);
+    setLocalFooter(localReadStamp(model.readAt));
+  }, [model.readAt]);
 
   useEffect(() => {
     if (!open) return;
@@ -166,7 +168,7 @@ export default function TradingCard({ model, theme = "dark" }: { model: TradingM
         )}
 
         <div className="kt-foot">
-          <button type="button" className="kt-hit" data-explain={id.foot} onClick={(e) => toggle(id.foot, e.currentTarget)}>{compact ? model.footer.replace("read at ", "").replace(" · karmawtf.app", "") : model.footer}</button>
+          <button type="button" className="kt-hit" data-explain={id.foot} onClick={(e) => toggle(id.foot, e.currentTarget)}>{localFooter ?? "karmawtf.app"}</button>
           <button type="button" className="kt-hit kt-set" data-explain={id.serial} onClick={(e) => toggle(id.serial, e.currentTarget)}>{model.serial}</button>
         </div>
       </div>
@@ -180,7 +182,7 @@ export default function TradingCard({ model, theme = "dark" }: { model: TradingM
           {card}
         </Tilt>
       )}
-      {open ? <Pop id={open.key} when={model.when} top={open.top} left={open.left} onClose={() => setOpen(null)} /> : null}
+      {open ? <Pop id={open.key} readAt={model.readAt} top={open.top} left={open.left} onClose={() => setOpen(null)} /> : null}
     </div>
   );
 }

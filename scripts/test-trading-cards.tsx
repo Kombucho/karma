@@ -188,6 +188,15 @@ const missing = [...ids].filter((id) => !(id in EXPLAIN));
 ok("every data element has an explanation", missing.length === 0, missing.join(", "));
 const explainHits = Object.values(EXPLAIN).flatMap((e) => hits([e.title, e.means, e.how, e.source, e.caveats].join(" ")).map((w) => `${w} in ${e.title}`));
 ok("explanation copy has no banned words", explainHits.length === 0, explainHits.slice(0, 6).join(" | "));
+const jargon = Object.entries(EXPLAIN).flatMap(([id, e]) => {
+  const text = [e.means, e.how, e.source, e.caveats].join(" ");
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const bad = [];
+  if (words < 40 || words > 60) bad.push(`${words} words`);
+  if (/\b(solanaVerdict|evmVerdict|entryCohort|\.ts\b|CoinScan)\b/.test(text)) bad.push("jargon");
+  return bad.length ? [`${id}: ${bad.join(", ")}`] : [];
+});
+ok("explanations stay plain and short", jargon.length === 0, jargon.slice(0, 6).join(" | "));
 const cardHits = Object.values(html).flatMap((h) => hits(h).map((w) => w));
 ok("rendered cards have no banned words", cardHits.length === 0, cardHits.slice(0, 8).join(", "));
 

@@ -69,7 +69,9 @@ export interface TradingModel {
   organic: false;
   footer: string;
   serial: string;
-  /** Passed into every explanation popover as the "when" line. */
+  /** Unix seconds of the read. The card shows this in the reader's local time. */
+  readAt: number | null;
+  /** Kept for share text. The on-page popover formats readAt locally. */
   when: string;
   loading?: boolean;
 }

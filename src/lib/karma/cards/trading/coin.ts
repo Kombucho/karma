@@ -163,6 +163,7 @@ export function tradingCoinFromScan(scan: CoinScan, nowMs = Date.now()): Trading
     organic: false,
     footer: readStamp(scan.checked_at),
     serial: serialOf(scan.mint),
+    readAt: scan.checked_at,
     when,
   };
 }
