@@ -1,3 +1,4 @@
+import { lookup } from "node:dns/promises";
 import type { KV } from "../cache";
 import { RateLimiter, fetchJson } from "../http";
 
@@ -37,6 +38,7 @@ const CACHE_TTL = 6 * 3600;
 const PAGE_TIMEOUT_MS = 6000;
 const PAGE_MAX_BYTES = 1_500_000;
 const MAX_PAGES = 5;
+const MAX_REDIRECTS = 3;
 /** Doc paths tried under the site, then same-site links whose path or text names one of these. */
 const DOC_PATHS = ["/docs", "/tokenomics", "/whitepaper"];
 const DOC_WORDS = /docs|documentation|tokenomics|whitepaper|litepaper|gitbook/i;
@@ -67,15 +69,56 @@ function safeUrl(raw: string, base?: string): URL | null {
   }
 }
 
-async function fetchPage(url: URL): Promise<string | null> {
+/** Loopback, private, link-local, carrier-grade NAT, multicast and reserved ranges, IPv4 and IPv6. */
+function privateIp(ip: string): boolean {
+  const a = ip.toLowerCase();
+  const v4 = a.startsWith("::ffff:") ? a.slice(7) : a;
+  if (v4.includes(".")) {
+    const [x, y] = v4.split(".").map(Number);
+    return x === 0 || x === 10 || x === 127 || x >= 224 || (x === 100 && y >= 64 && y <= 127) || (x === 169 && y === 254) || (x === 172 && y >= 16 && y <= 31) || (x === 192 && y === 168) || (x === 192 && y === 0) || (x === 198 && (y === 18 || y === 19));
+  }
+  return a === "::" || a === "::1" || /^f[cd]/.test(a) || /^fe[89ab]/.test(a) || a.startsWith("ff");
+}
+
+const publicHost = async (host: string) => {
+  const found = await lookup(host, { all: true });
+  return found.length > 0 && found.every((x) => !privateIp(x.address));
+};
+
+/** The body up to PAGE_MAX_BYTES: stops reading there, so a huge or compressed-bomb page never lands in memory. */
+async function readCapped(res: Response): Promise<string> {
+  const reader = res.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (size < PAGE_MAX_BYTES) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+  }
+  await reader.cancel().catch(() => undefined);
+  return Buffer.concat(chunks).subarray(0, PAGE_MAX_BYTES).toString("utf8");
+}
+
+async function fetchPage(start: URL): Promise<string | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), PAGE_TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (karmawtf.app project reader)", accept: "text/html" } });
-    if (!res.ok || !safeUrl(res.url)) return null;
-    if (!(res.headers.get("content-type") ?? "").includes("html")) return null;
-    const body = await res.text();
-    return body.length > PAGE_MAX_BYTES ? body.slice(0, PAGE_MAX_BYTES) : body;
+    let url: URL | null = start;
+    for (let hop = 0; hop <= MAX_REDIRECTS && url; hop++) {
+      if (!(await publicHost(url.hostname))) return null;
+      const res: Response = await fetch(url, { signal: ctrl.signal, redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (karmawtf.app project reader)", accept: "text/html" } });
+      if (res.status >= 300 && res.status < 400) {
+        await res.body?.cancel().catch(() => undefined);
+        const to = res.headers.get("location");
+        url = to ? safeUrl(to, url.href) : null;
+        continue;
+      }
+      if (!res.ok || !(res.headers.get("content-type") ?? "").includes("html")) return null;
+      return await readCapped(res);
+    }
+    return null;
   } catch {
     return null;
   } finally {
@@ -83,10 +126,23 @@ async function fetchPage(url: URL): Promise<string | null> {
   }
 }
 
+/** Removes script, style and noscript blocks in one pass. These pages are attacker-written: no backtracking regexes. */
+function dropBlocks(html: string): string {
+  const open = /<(script|style|noscript)\b/gi;
+  let out = "", at = 0;
+  for (let m = open.exec(html); m; m = open.exec(html)) {
+    out += html.slice(at, m.index) + " ";
+    const close = new RegExp(`</${m[1]}>`, "gi");
+    close.lastIndex = m.index;
+    if (!close.exec(html)) return out;
+    at = open.lastIndex = close.lastIndex;
+  }
+  return out + html.slice(at);
+}
+
 function textOf(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+  return dropBlocks(html)
+    .replace(/<[^<>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&#x2197;|&#8599;/g, "↗")
@@ -95,12 +151,18 @@ function textOf(html: string): string {
 
 function docLinks(html: string, site: URL): URL[] {
   const out: URL[] = [];
-  for (const m of html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
-    const u = safeUrl(m[1], site.href);
+  const open = /<a\b[^<>]*>/gi, close = /<\/a>/gi;
+  for (let m = open.exec(html); m; m = open.exec(html)) {
+    close.lastIndex = open.lastIndex;
+    if (!close.exec(html)) break;
+    const inner = html.slice(open.lastIndex, close.lastIndex - 4);
+    open.lastIndex = close.lastIndex;
+    const href = m[0].match(/href="([^"]+)"/i)?.[1];
+    const u = href ? safeUrl(href, site.href) : null;
     if (!u) continue;
     const sameSite = u.hostname.replace(/^www\./, "") === site.hostname.replace(/^www\./, "");
     const gitbook = u.hostname.endsWith(".gitbook.io");
-    if ((sameSite || gitbook) && (DOC_WORDS.test(u.pathname) || DOC_WORDS.test(u.hostname) || DOC_WORDS.test(textOf(m[2])))) out.push(u);
+    if ((sameSite || gitbook) && (DOC_WORDS.test(u.pathname) || DOC_WORDS.test(u.hostname) || DOC_WORDS.test(textOf(inner)))) out.push(u);
   }
   return out;
 }

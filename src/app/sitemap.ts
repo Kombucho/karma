@@ -8,7 +8,7 @@ export const revalidate = 86400;
 const SITE = "https://karmawtf.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/leaderboard", "/devs", "/proof", "/receipts", "/glossary", "/methodology", "/audit", "/credits"].map((p) => ({
+  const pages = ["", "/leaderboard", "/devs", "/proof", "/receipts", "/glossary", "/methodology", "/audit"].map((p) => ({
     url: `${SITE}${p}`,
     changeFrequency: "daily" as const,
     priority: p === "" ? 1 : 0.8,

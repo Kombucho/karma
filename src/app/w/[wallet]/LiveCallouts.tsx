@@ -47,7 +47,7 @@ export default function LiveCallouts({ wallet, mode }: { wallet: string; mode: "
           return setState("error");
         }
         if (res.status === 429) return setState("busy");
-        if (res.status === 402) return setState("gated");
+        if (res.status === 403) return setState("gated");
         const body = (await res.json().catch(() => ({}))) as Round;
         if (body.status !== "scored" && body.status !== "fresh") return setState("error");
         if (body.callouts) setProgress({ priced: body.priced ?? 0, total: body.callouts });
@@ -68,7 +68,7 @@ export default function LiveCallouts({ wallet, mode }: { wallet: string; mode: "
     state === "busy"
       ? "Callout reads are busy right now. Reload in a minute."
       : state === "gated"
-        ? "Out of free fresh scans for today. Get credits with $KARMA at /credits."
+        ? "That's today's free fresh scans. They reset at 00:00 UTC."
         : state === "error"
           ? "pump.fun didn't answer. Reload to try again."
           : null;

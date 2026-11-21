@@ -20,7 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   if (gated) return gated;
   const stored = await getStoredScan<CoinScan>(mint).catch(() => null);
   if (!stored?.scan?.eligible || !stored.scan.holders?.length) {
-    return Response.json({ available: false, insiders_section: insidersSection({ state: "scanning" }) });
+    return Response.json({ available: false, insiders_section: insidersSection({ state: "scanning" }) }, { headers: { "cache-control": "private, no-store" } });
   }
   // A fresh scan builds this read alongside itself and stores it: serve that copy (or wait for it) when there is one.
   let now = null as Awaited<ReturnType<typeof coinNow>> | null;
@@ -30,10 +30,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   } catch (e) {
     fail = String((e as Error).message || "the holder read didn't finish").replace(/https?:\/\/\S+/gi, "the chain").slice(0, 160);
   }
-  if (!now) return Response.json({ available: false, insiders_section: insidersSection({ state: "failed", reason: fail || "the holder read didn't finish" }) });
+  if (!now) return Response.json({ available: false, insiders_section: insidersSection({ state: "failed", reason: fail || "the holder read didn't finish" }) }, { headers: { "cache-control": "private, no-store" } });
   const stamped = attachSleuth(now);
   return Response.json(
     { available: true, ...stamped, insiders_section: stamped.insiders_section ?? insidersSection({ state: "ready", groups: stamped.insiders ?? [] }) },
-    { headers: { "cache-control": "public, s-maxage=300" } },
+    { headers: { "cache-control": "private, no-store" } },
   );
 }

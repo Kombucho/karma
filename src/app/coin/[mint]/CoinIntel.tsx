@@ -365,28 +365,9 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
     holders: holderRead(holders, past.holders),
   });
   const vs = VERDICT_STYLE[v.level];
-  // Once the read is finished, log it (the server keeps it only if it changed) and show how the verdict moved.
-  const [history, setHistory] = useState<VerdictEntry[]>([]);
-  const loggedKey = useRef("");
-  const flagsKey = JSON.stringify(v.flags);
-  const missingKey = v.missing.join(",");
+  // The verdict trail used to be posted by the browser. That write is gone: anyone could forge it.
+  // The live word, verdict_complete, missing, and per-input status stay on the page.
   const inputsKey = VERDICT_INPUTS.map((name) => `${name}:${v.inputs[name]}`).join(",");
-  useEffect(() => {
-    if (v.pending || v.level === "reading") return;
-    const key = `${v.level}|${v.verdict_complete}|${missingKey}|${inputsKey}|${flagsKey}`;
-    if (loggedKey.current === key) return;
-    loggedKey.current = key;
-    fetch(`/api/coin/${mint}/verdicts`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ level: v.level, flags: v.flags.map(({ level, text }) => ({ level, text })), verdict_complete: v.verdict_complete, missing: v.missing, inputs: v.inputs }),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { history?: VerdictEntry[] } | null) => j?.history && setHistory(j.history))
-      .catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v.pending, v.level, v.verdict_complete, missingKey, inputsKey, flagsKey, mint]);
-
   return (
     <div className="mb-5 overflow-hidden border-2 border-foreground bg-white/[0.02]">
       <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`} data-verdict-complete={v.verdict_complete ? "true" : "false"} data-missing={v.missing.join(",")} data-inputs={inputsKey}>
@@ -419,7 +400,6 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
             ))}
           </ul>
         ) : null}
-        <VerdictTrail history={history} />
         <p className="mt-2 text-[11px] text-zinc-500">
           New to this? <Link href="/glossary" className="underline decoration-dotted hover:text-zinc-300">every word on this page, in plain language</Link>.
         </p>
@@ -579,9 +559,6 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   );
 }
 
-type VerdictEntry = { t: number; level: string; flags: Array<{ level: string; text: string }> };
-const WORD: Record<string, string> = { danger: "DANGER", careful: "CAREFUL", ok: "NO RED FLAGS", partial: "PARTLY READ", unknown: "NO RECORD" };
-
 /** One sentence a newcomer can act on, from the verdict's reasons. */
 function lead(level: string, flags: Array<{ level: Level; text: string }>): string | null {
   return verdictLead(level, flags.filter((f) => f.level === "danger").length, flags.filter((f) => f.level === "careful").length);
@@ -591,31 +568,3 @@ const ago = (t: number) => {
   const s = Math.floor(Date.now() / 1000) - t;
   return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`;
 };
-
-/** How the verdict moved since earlier reads: each change, with the reasons that appeared or went away. */
-function VerdictTrail({ history }: { history: VerdictEntry[] }) {
-  if (history.length < 2) return null;
-  const changes = history.slice(1).map((e, i) => {
-    const prev = history[i];
-    const before = new Set(prev.flags.map((f) => f.text));
-    const now = new Set(e.flags.map((f) => f.text));
-    return { e, prev, added: e.flags.filter((f) => !before.has(f.text) && f.level !== "ok"), gone: prev.flags.filter((f) => !now.has(f.text) && f.level !== "ok") };
-  }).filter((c) => c.e.level !== c.prev.level || c.added.length || c.gone.length).reverse().slice(0, 4);
-  if (!changes.length) return null;
-  return (
-    <div className="mt-3 border-t border-white/10 pt-2">
-      <p className="silk text-[9px] tracking-[0.1em] text-zinc-500">HOW THIS READ CHANGED</p>
-      <ul className="mt-1 space-y-1 text-xs text-zinc-400">
-        {changes.map(({ e, prev, added, gone }) => (
-          <li key={e.t}>
-            <span className="text-zinc-500">{ago(e.t)}</span> · {WORD[prev.level] ?? prev.level} → <span className="text-zinc-200">{WORD[e.level] ?? e.level}</span>
-            {added.map((f) => <span key={`a${f.text}`} className="block pl-3 text-amber-300/90">+ {f.text}</span>)}
-            {gone.map((f) => <span key={`g${f.text}`} className="block pl-3 text-zinc-500">− no longer: {f.text}</span>)}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-1 text-[11px] text-zinc-600">first read {ago(history[0].t)} said {WORD[history[0].level] ?? history[0].level}. A coin&apos;s read moves as new callers and holders arrive.</p>
-    </div>
-  );
-}
-

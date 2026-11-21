@@ -10,7 +10,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * and is what people search for ("is @handle legit"); a wallet with no grade is marked noindex by the page itself.
  *
  * Left alone: link-preview bots (X, Telegram, Discord… must unfurl shared cards), agents acting for a person
- * (ChatGPT-User, Claude-User: the paid gate's free allowance and API pitch handle them), API-key requests, and the
+ * (ChatGPT-User, Claude-User: the daily limit handles them), and the
  * card and badge images.
  */
 const INDEXERS = /googlebot|google-inspectiontool|storebot-google|bingbot|applebot|gptbot|oai-searchbot|claudebot|claude-searchbot|perplexitybot|bytespider|ccbot|duckduckbot|yandex|baiduspider|amazonbot|meta-externalagent|ahrefsbot|semrushbot|mj12bot|petalbot|dotbot|seznambot|dataforseobot|blexbot/i;
@@ -19,8 +19,8 @@ const OPEN_PAGE = /^\/w\/[^/]+\/?$/;
 
 export function proxy(req: NextRequest) {
   const ua = req.headers.get("user-agent") ?? "";
-  if (!INDEXERS.test(ua) || req.headers.get("x-karma-key") || OPEN_API.test(req.nextUrl.pathname) || OPEN_PAGE.test(req.nextUrl.pathname)) return NextResponse.next();
-  return new NextResponse("Karma's coin scans are read in a browser. Agents: https://karmawtf.app/credits\n", {
+  if (!INDEXERS.test(ua) || OPEN_API.test(req.nextUrl.pathname) || OPEN_PAGE.test(req.nextUrl.pathname)) return NextResponse.next();
+  return new NextResponse("Karma's coin scans are read in a browser.\n", {
     status: 403,
     headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "private, no-store" },
   });

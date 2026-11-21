@@ -33,6 +33,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   await trackPlatforms(serverRpc, serverCache, sellers.map((w) => ({ wallet: w.wallet, sig: w.last_sell_sig, at: w.last_sell_at ?? 0, context: "sell" as const }))).catch(() => 0);
   return Response.json(
     { available: true, window_s: f.window_s, from: f.from, to: f.to, complete: f.complete, trades_read: f.trades_read, wallets: [...f.wallets.values()].map((w) => ({ ...w, via: via.get(w.wallet) ?? null })) },
-    { headers: { "cache-control": "public, s-maxage=300" } },
+    { headers: { "cache-control": "private, no-store" } },
   );
 }

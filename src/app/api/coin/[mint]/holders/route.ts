@@ -42,6 +42,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   const body = await Promise.race([read(), timeout]);
   if (timer) clearTimeout(timer);
   logRead("holders", body.available === true, Date.now() - t0);
-  const cache = body.available ? "public, s-maxage=120" : "no-store";
-  return Response.json(body, { headers: { "cache-control": cache } });
+  // Not a public CDN copy: a stored scan can be gated, and a miss must not be cached as the answer.
+  return Response.json(body, { headers: { "cache-control": "private, no-store" } });
 }
