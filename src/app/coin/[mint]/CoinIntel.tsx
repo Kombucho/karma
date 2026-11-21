@@ -5,7 +5,9 @@ import Term from "@/components/Term";
 import Explain from "./Explain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLoading } from "./loading-dock";
-import { buyerRecordCopy, devLaunchShareCopy, overlapCopy, quietLaunchCopy, verdictLead } from "@/lib/karma/read-copy";
+import { devLaunchShareCopy, NOT_IN_TIME, verdictLead } from "@/lib/karma/read-copy";
+import { settleVerdict, type Read } from "@/lib/karma/verdict-settle";
+import { VERDICT_LIMITS_MS } from "@/lib/karma/verdict-limits";
 
 /**
  * The fast half of a coin page, shown while the holder scan (a minute of RPC) is still running:
@@ -46,6 +48,8 @@ interface Launch {
   not_evaluated?: string[];
   lines?: string[];
   detail_lines?: string[];
+  timed_out?: boolean;
+  status?: "reading" | "done" | "failed";
   /** Other launches where 2+ of these block-0 buyers also bought the creation block. `shared.length` is that launch's overlap. */
   crew?: Array<{ mint: string; shared: string[]; overlap?: number; at: number; sig: string | null }>;
 }
@@ -64,6 +68,15 @@ interface DevSummary {
   checked?: number;
   trust?: { grade: string; title: string; karma: number; graduation_rate: number; verdict: string } | null;
   standing?: { kind: string; label: string; text: string } | null;
+  available?: boolean;
+  reason?: string;
+  timed_out?: boolean;
+}
+
+interface FailedRead {
+  available: false;
+  reason: string;
+  timed_out?: boolean;
 }
 
 /** The top holders are graded first (ScoreHolders), then a few of the latest buyers. */
@@ -107,80 +120,50 @@ const VERDICT_STYLE: Record<Level | "reading" | "unknown" | "partial", { word: s
  * reasons behind it. Each signal is something a scanner can't see from holders alone. One danger signal or two
  * careful ones make DANGER. "No red flags" is the best it says: Karma grades conduct, it doesn't pick winners.
  */
-interface HolderRecordSummary { available: boolean; scanned_at?: number; bad_pct?: number; good_pct?: number; bad?: Array<{ wallet: string; pct: number; tags: string[]; handle: string | null }> }
+interface HolderRecordSummary {
+  available: boolean;
+  reason?: string;
+  timed_out?: boolean;
+  scanned_at?: number;
+  bad_pct?: number;
+  good_pct?: number;
+  bad?: Array<{ wallet: string; pct: number; tags: string[]; handle: string | null }>;
+}
 
-const DAY_S = 86_400;
+const failed = (reason: string, timedOut = reason === NOT_IN_TIME): FailedRead => ({ available: false, reason, timed_out: timedOut });
+const isFailed = (x: unknown): x is FailedRead => !!x && typeof x === "object" && "available" in x && (x as { available?: boolean }).available === false;
 
-/**
- * Past a day, the launch is history: who holds the supply now decides the risk. So for a coin older than a day the
- * creation-block flags drop one level (and say "at launch"), and the current holder record counts in full.
- */
-function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch | null, list: Buyer[], callersPending: boolean, holders: HolderRecordSummary | null) {
-  const flags: Array<{ level: Level; text: string }> = [];
-  const launchedAt = launch?.creation?.block_time ?? null;
-  const old = launchedAt !== null && Date.now() / 1000 - launchedAt > DAY_S;
-  const t = dev?.is_dev ? dev.trust : null;
-  const why = (v: string) => v.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
-  if (t?.grade === "F") flags.push({ level: "danger", text: `the dev who launched it has a bad record (graded F): ${why(t.verdict)}` });
-  else if (t?.grade === "D") flags.push({ level: "careful", text: `the dev who launched it has a weak record (graded D): ${why(t.verdict)}` });
-  else if (t) flags.push({ level: "ok", text: `the dev has a ${t.grade} record over ${dev!.launches} launch${dev!.launches === 1 ? "" : "es"}` });
-  else if (dev?.is_dev && dev.standing?.kind === "factory") flags.push({ level: "careful", text: `the dev is a launch factory: ${why(dev.standing.text.replace(/^Launch factory: /, "").replace(/\. Not graded.*$/, ""))}` });
+function devRead(launch: Launch | null, dev: DevSummary | null): Read<DevSummary | "skip"> {
+  if (launch === null) return { state: "pending" };
+  const wallet = launch.creation?.fee_payer ?? null;
+  if (!wallet) return { state: "ok", value: "skip" };
+  if (dev === null) return { state: "pending" };
+  if (isFailed(dev)) return { state: "failed", reason: dev.reason || "couldn't read the dev's record", timed_out: dev.timed_out };
+  return { state: "ok", value: dev };
+}
 
-  const sc = launch?.available ? launch.score : undefined;
-  const insiders = launch?.others_pct ?? 0;
-  // DANGER on the launch alone takes a bundle by the Dev Karma bar: other wallets ending block 0 with ≥20%.
-  const atLaunch = old ? "at launch, " : "";
-  if (sc && sc.points >= 50 && insiders >= 20) flags.push({ level: old ? "careful" : "danger", text: `${atLaunch}other wallets grabbed ${insiders.toFixed(0)}% of the coin the instant it launched, alongside the dev` });
-  else if (sc && sc.points >= 25) {
-    // Name what fired: the score also trips on co-signing or buyers who were out within the slot, when the share left
-    // at the end rounds to 0% (it read "insiders buying with the dev (0% to other wallets)").
-    const fired = sc.rows.find((r) => r.fired)?.label.toLowerCase();
-    const detail = insiders >= 1 ? `${insiders.toFixed(0)}% to other wallets` : fired;
-    flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}the launch shows signs of insiders buying with the dev${detail ? ` (${detail})` : ""}` });
-  }
-  else if (sc) flags.push({ level: "ok", text: quietLaunchCopy() });
-  // A dev who sells the whole first buy within two minutes launched it to flip, not to build: their bag is gone, so
-  // it's conduct, not supply still hanging over you.
-  const devOut = launch?.slot_buyers?.find((b) => b.is_dev && b.exited_in_s !== null);
-  if (devOut && devOut.pct >= 1 && !old) flags.push({ level: "careful", text: `the dev sold their whole ${devOut.pct.toFixed(1)}% first buy within ${devOut.exited_in_s}s of launch` });
+function launchRead(launch: Launch | null): Read<Launch> {
+  if (launch === null) return { state: "pending" };
+  if (!launch.available) return { state: "failed", reason: launch.reason || "launch check unavailable", timed_out: launch.timed_out || launch.reason === NOT_IN_TIME };
+  return { state: "ok", value: launch };
+}
 
-  // Who holds it now, from the coin's last holder scan (Karma's memory on each top holder).
-  if (holders?.available && holders.bad_pct !== undefined) {
-    const worst = (holders.bad ?? []).slice().sort((a, b) => b.pct - a.pct)[0];
-    const who = worst ? ` (biggest: ${worst.handle ? `@${worst.handle}` : `${worst.wallet.slice(0, 4)}…`} ${worst.pct.toFixed(1)}%, ${worst.tags[0]})` : "";
-    if (holders.bad_pct >= 20) flags.push({ level: "danger", text: `${holders.bad_pct.toFixed(0)}% of the coin is held by wallets with a bad record, who could dump on you${who}` });
-    else if (holders.bad_pct >= 8) flags.push({ level: "careful", text: `${holders.bad_pct.toFixed(0)}% of the coin is held by wallets with a bad record${who}` });
-    else if ((holders.good_pct ?? 0) >= 10) flags.push({ level: "ok", text: `${(holders.good_pct ?? 0).toFixed(0)}% of the coin is held by wallets with a good record, ${holders.bad_pct.toFixed(0)}% by bad ones` });
-  }
+function callerRead(buyers: Buyers | FailedRead | "error" | null): Read<Buyer[]> {
+  if (buyers === null) return { state: "pending" };
+  if (buyers === "error") return { state: "failed", reason: "the coin's trades couldn't be read" };
+  if (isFailed(buyers)) return { state: "failed", reason: buyers.reason, timed_out: buyers.timed_out || buyers.reason === NOT_IN_TIME };
+  return { state: "ok", value: buyers.buyers };
+}
 
-  // Wallet memory: block-0 buyers who also bought other launches' creation blocks. The top overlap and the
-  // count of other launches are separate facts (a shared count on one launch is not the count on all of them).
-  const crew = [...(launch?.crew ?? [])].sort((a, b) => b.shared.length - a.shared.length);
-  const together = overlapCopy(crew, "verdict");
-  if (together) flags.push({ level: "danger", text: together });
-
-  // Newest first: who is buying it now. A buyer with a bad record is there to sell to the next people in,
-  // so three in the latest ten is a danger, one or two a caution.
-  const lastTen = list.slice(0, 10);
-  const lateBad = lastTen.filter((c) => c.verdict === "bad").length;
-  const lateKnown = lastTen.filter((c) => c.verdict !== "unknown").length;
-  if (lateBad >= 3) flags.push({ level: "danger", text: buyerRecordCopy(lateBad, lastTen.length) });
-  else if (lateBad) flags.push({ level: "careful", text: buyerRecordCopy(lateBad, lastTen.length) });
-  else if (lateKnown) flags.push({ level: "ok", text: `${lateKnown} of the latest buyers ${lateKnown === 1 ? "has" : "have"} a record, none of them bad` });
-
-  const danger = flags.filter((f) => f.level === "danger").length;
-  const careful = flags.filter((f) => f.level === "careful").length;
-  const pending = devPending || launch === null || callersPending || holders === null;
-  const level: keyof typeof VERDICT_STYLE =
-    danger || careful >= 2 ? "danger" : careful ? "careful" : flags.length ? (pending ? "reading" : launch && !launch.available ? "partial" : "ok") : pending ? "reading" : "unknown";
-  // Worst first, so the line leads with the reason.
-  const order: Level[] = ["danger", "careful", "ok"];
-  return { level, flags: flags.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level)), pending };
+function holderRead(holders: HolderRecordSummary | null): Read<HolderRecordSummary> {
+  if (holders === null) return { state: "pending" };
+  if (!holders.available) return { state: "failed", reason: holders.reason || "holders not scanned yet", timed_out: holders.timed_out || holders.reason === NOT_IN_TIME };
+  return { state: "ok", value: holders };
 }
 
 export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: boolean }) {
   // EVM coins: the latest-buyers read is Solana's (GeckoTerminal's Solana trades), so the box says so from the start.
-  const [buyers, setBuyers] = useState<Buyers | null | "error">(evm ? "error" : null);
+  const [buyers, setBuyers] = useState<Buyers | FailedRead | null | "error">(evm ? "error" : null);
   // The launch-block read is Solana's (slot 0 buyers, Jito tips); an EVM coin's dev card sits in the scan below.
   const [launch, setLaunch] = useState<Launch | null>(evm ? { available: false, reason: "launch block read is Solana-only for now" } : null);
   const [showAll, setShowAll] = useState(false);
@@ -205,16 +188,72 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   );
 
   useEffect(() => {
-    loadBuyers();
-    fetch(`/api/coin/${mint}/holders`)
-      .then((r) => r.json())
-      .then((j: HolderRecordSummary) => setHolders(j))
-      .catch(() => setHolders({ available: false }));
-    if (!evm)
-      fetch(`/api/coin/${mint}/launch`)
-        .then((r) => r.json())
-        .then((j: Launch) => setLaunch(j))
-        .catch(() => setLaunch({ available: false, reason: "launch check unavailable" }));
+    let cancel = false;
+    const buyersTimer = setTimeout(() => {
+      if (!cancel) setBuyers((prev) => (prev === null ? failed(NOT_IN_TIME) : prev));
+    }, VERDICT_LIMITS_MS.callers);
+    loadBuyers().finally(() => clearTimeout(buyersTimer));
+
+    const holdersStarted = Date.now();
+    const holdersTimer = setTimeout(() => {
+      if (!cancel) setHolders(failed(NOT_IN_TIME));
+    }, VERDICT_LIMITS_MS.holders);
+    const pullHolders = () => {
+      fetch(`/api/coin/${mint}/holders`)
+        .then((r) => (r.ok ? r.json() : failed("couldn't read holders")))
+        .then((j: HolderRecordSummary) => {
+          if (cancel) return;
+          if (j.available) {
+            clearTimeout(holdersTimer);
+            setHolders(j);
+            return;
+          }
+          if (Date.now() - holdersStarted >= VERDICT_LIMITS_MS.holders) setHolders(failed(NOT_IN_TIME));
+          else setTimeout(pullHolders, 2500);
+        })
+        .catch(() => {
+          if (cancel) return;
+          clearTimeout(holdersTimer);
+          setHolders(failed("couldn't read holders", false));
+        });
+    };
+    pullHolders();
+
+    let launchTimer: ReturnType<typeof setTimeout> | undefined;
+    if (!evm) {
+      const launchStarted = Date.now();
+      const pullLaunch = () => {
+        if (cancel) return;
+        if (Date.now() - launchStarted >= VERDICT_LIMITS_MS.launch) {
+          setLaunch(failed(NOT_IN_TIME));
+          return;
+        }
+        fetch(`/api/coin/${mint}/launch`)
+          .then((r) => (r.ok ? r.json() : failed("launch check unavailable", false)))
+          .then((j: Launch) => {
+            if (cancel) return;
+            if (j.status === "reading") {
+              launchTimer = setTimeout(pullLaunch, 2000);
+              return;
+            }
+            if (!j.available || j.status === "failed") setLaunch(failed(j.reason || "launch check unavailable", j.timed_out || j.reason === NOT_IN_TIME));
+            else setLaunch({ ...j, available: true });
+          })
+          .catch(() => {
+            if (!cancel) setLaunch(failed("launch check unavailable", false));
+          });
+      };
+      pullLaunch();
+      launchTimer = setTimeout(() => {
+        if (!cancel) setLaunch((prev) => prev ?? failed(NOT_IN_TIME));
+      }, VERDICT_LIMITS_MS.launch);
+    }
+    return () => {
+      cancel = true;
+      clearTimeout(buyersTimer);
+      clearTimeout(holdersTimer);
+      if (launchTimer) clearTimeout(launchTimer);
+    };
   }, [mint, loadBuyers, evm]);
 
   // The dev's own record, once the launch check has named them.
@@ -222,16 +261,31 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   useLoading("dev", "the dev's launches", !!devWallet && dev === null);
   useEffect(() => {
     if (!devWallet) return;
+    let cancel = false;
+    const timer = setTimeout(() => {
+      if (!cancel) setDev({ is_dev: null, wallet: devWallet, ...failed(NOT_IN_TIME) });
+    }, VERDICT_LIMITS_MS.dev);
     fetch(`/api/dev/${devWallet}`, { method: "POST" })
       .then((r) => r.json())
-      .then((j: DevSummary) => setDev({ ...j, wallet: devWallet }))
-      .catch(() => setDev({ is_dev: null, wallet: devWallet }));
+      .then((j: DevSummary) => {
+        if (cancel) return;
+        if (j.available === false || j.is_dev === null && j.reason) setDev({ is_dev: null, wallet: devWallet, ...failed(j.reason || "couldn't read the dev's record", j.timed_out) });
+        else setDev({ ...j, wallet: devWallet });
+      })
+      .catch(() => {
+        if (!cancel) setDev({ is_dev: null, wallet: devWallet, ...failed("couldn't read the dev's record", false) });
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      cancel = true;
+      clearTimeout(timer);
+    };
   }, [devWallet]);
 
   // Grade the latest buyers Karma knows nothing about, biggest buys first, then refresh: the panel fills in with use.
   // A wallet with no callouts is graded on its own buys (on-chain), like any looked-up wallet.
   useEffect(() => {
-    if (scoring.current || !buyers || buyers === "error") return;
+    if (scoring.current || !buyers || buyers === "error" || isFailed(buyers)) return;
     const todo = buyers.buyers.slice(0, 10).filter((c) => c.unchecked && !c.grade).sort((a, b) => b.bought_sol - a.bought_sol).slice(0, BACKGROUND_SCORES);
     scoring.current = true;
     if (!todo.length) return;
@@ -256,7 +310,8 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
     })();
   }, [buyers, loadBuyers]);
 
-  const list = buyers && buyers !== "error" ? buyers.buyers : [];
+  const buyerBook = buyers && buyers !== "error" && !isFailed(buyers) ? buyers : null;
+  const list = buyerBook ? buyerBook.buyers : [];
   const known = list.filter((c) => c.verdict !== "unknown");
   const bad = list.filter((c) => c.verdict === "bad");
   const lastTen = list.slice(0, 10);
@@ -266,40 +321,47 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   const sc = launch?.available ? launch.score : undefined;
   const launchTone = sc ? (sc.points >= 50 ? "bad" : sc.points >= 25 ? "warn" : undefined) : undefined;
 
-  const devPending = !!devWallet && dev === null;
-  const v = verdictOf(dev, devPending || (launch === null), launch, list, buyers === null, holders);
+  const v = settleVerdict({ dev: devRead(launch, dev), launch: launchRead(launch), callers: callerRead(buyers), holders: holderRead(holders) });
   const vs = VERDICT_STYLE[v.level];
   // Once the read is finished, log it (the server keeps it only if it changed) and show how the verdict moved.
   const [history, setHistory] = useState<VerdictEntry[]>([]);
-  const logged = useRef(false);
+  const loggedKey = useRef("");
   const flagsKey = JSON.stringify(v.flags);
+  const missingKey = v.missing.join(",");
   useEffect(() => {
-    if (v.pending || v.level === "reading" || logged.current) return;
-    logged.current = true;
-    fetch(`/api/coin/${mint}/verdicts`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ level: v.level, flags: v.flags }) })
+    if (v.pending || v.level === "reading") return;
+    const key = `${v.level}|${v.verdict_complete}|${missingKey}|${flagsKey}`;
+    if (loggedKey.current === key) return;
+    loggedKey.current = key;
+    fetch(`/api/coin/${mint}/verdicts`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ level: v.level, flags: v.flags.map(({ level, text }) => ({ level, text })), verdict_complete: v.verdict_complete, missing: v.missing }),
+    })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { history?: VerdictEntry[] } | null) => j?.history && setHistory(j.history))
       .catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v.pending, v.level, flagsKey, mint]);
+  }, [v.pending, v.level, v.verdict_complete, missingKey, flagsKey, mint]);
 
   return (
     <div className="mb-5 overflow-hidden border-2 border-foreground bg-white/[0.02]">
-      <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`}>
+      <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`} data-verdict-complete={v.verdict_complete ? "true" : "false"} data-missing={v.missing.join(",")}>
         <p className={`silk text-2xl font-bold tracking-[0.04em] ${vs.tone}`}><Term k={vs.word}>{vs.word}</Term></p>
         {lead(v.level, v.flags) ? <p className="mt-1 text-sm text-zinc-200">{lead(v.level, v.flags)}</p> : null}
         {v.flags.length ? (
           <ul className="mt-1 space-y-0.5 text-sm">
             {v.flags.map((f) => (
               <li key={f.text} className={f.level === "danger" ? "text-red-300" : f.level === "careful" ? "text-amber-300" : "text-zinc-400"}>
-                {f.level === "ok" ? "✓" : "✗"} {f.text}
+                {f.mark} {f.text}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-sm text-zinc-500">{v.pending ? "reading the dev, the launch block and the latest buyers…" : "no dev record, launch check or graded callers for this coin."}</p>
+          <p className="mt-1 text-sm text-zinc-500">{v.pending ? "reading the dev, the launch block and the latest buyers…" : v.level === "partial" ? "Some of this read did not come back." : "no dev record, launch check or graded callers for this coin."}</p>
         )}
         {v.pending && v.flags.length ? <p className="mt-1 text-[11px] text-zinc-500">still reading…</p> : null}
+        {!v.pending && v.not_in_time.length ? <p className="mt-1 text-[11px] text-zinc-500">not read in time: {v.not_in_time.join(", ")}</p> : null}
         <VerdictTrail history={history} />
         <p className="mt-2 text-[11px] text-zinc-500">
           New to this? <Link href="/glossary" className="underline decoration-dotted hover:text-zinc-300">every word on this page, in plain language</Link>.
@@ -308,12 +370,12 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
       <Box
         title="WHO BOUGHT IT"
         tone={lateBad.length >= 3 ? "bad" : bad.length ? "warn" : undefined}
-        aside={buyers && buyers !== "error" ? `LATEST ${list.length} · ${known.length} ON RECORD` : undefined}
+        aside={buyerBook ? `LATEST ${list.length} · ${known.length} ON RECORD` : undefined}
       >
         {buyers === null ? (
           <p className="text-xs text-zinc-500">reading the latest trades…</p>
-        ) : buyers === "error" ? (
-          <p className="text-xs text-zinc-500">{evm ? "The latest buyers are read on Solana coins for now." : "The coin's trades didn't load. Refresh to retry."}</p>
+        ) : buyers === "error" || isFailed(buyers) ? (
+          <p className="text-xs text-zinc-500">{evm ? "The latest buyers are read on Solana coins for now." : isFailed(buyers) ? buyers.reason : "The coin's trades didn't load. Refresh to retry."}</p>
         ) : !list.length ? (
           <p className="text-sm text-zinc-400">Nobody has bought this coin in the last day{buyers.bots ? ` except ${buyers.bots} bot${buyers.bots === 1 ? "" : "s"}` : ""}.</p>
         ) : (

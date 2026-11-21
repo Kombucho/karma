@@ -16,6 +16,7 @@ import { walletsCoinTrades } from "./sources/coin-trades";
 import { gmgnTopHolders } from "./sources/gmgn";
 import { db } from "./db";
 import { sleuthChipsFor, type SleuthChip } from "./sleuth-attributions";
+import { insidersSection, type InsidersSection } from "./insiders-section";
 
 /**
  * A coin, now: the bins the coin page leads with once the launch is history.
@@ -62,6 +63,8 @@ export interface CoinNow {
   sleuth?: Record<string, SleuthChip[]>;
   /** How it aged: one row per rung (1–6h, 12/18h, 1–7d, 2/3w, 30d). Pump.fun coins only. */
   timeline: Timeline | null;
+  /** Always set on a fresh read. Older stored rows get one attached at the /now route. */
+  insiders_section?: InsidersSection;
 }
 
 /**
@@ -256,7 +259,18 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
     ].filter((x): x is string => !!x);
     if (l.length) linked[w] = l;
   }
-  return attachSleuth({ linked, age_s: launch ? Math.floor(Date.now() / 1000) - launch : scan.age_seconds, holders_n: scan.summary?.holder_count ?? null, scanned_at: scan.checked_at, holders, insiders, dissection: dis, graded, timeline });
+  return attachSleuth({
+    linked,
+    age_s: launch ? Math.floor(Date.now() / 1000) - launch : scan.age_seconds,
+    holders_n: scan.summary?.holder_count ?? null,
+    scanned_at: scan.checked_at,
+    holders,
+    insiders,
+    dissection: dis,
+    graded,
+    timeline,
+    insiders_section: insidersSection({ state: "ready", groups: insiders }),
+  });
 }
 
 /**

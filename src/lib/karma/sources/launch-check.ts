@@ -10,7 +10,8 @@ import { gmgnTokenInfo } from "./gmgn";
 import { pumpFrontFetch } from "./pump-http";
 import { pumpCurveOnChain, pumpFunCurveAddress } from "./pumpfun";
 import { JITO_TIP_ACCOUNTS } from "./terminals";
-import { jitoTipCopy, overlapCopy, quoteTransferCopy, repeatBuyerCopy } from "../read-copy";
+import { jitoTipCopy, LAUNCH_TOO_FAR, overlapCopy, quoteTransferCopy, repeatBuyerCopy } from "../read-copy";
+import { LAUNCH_CHEAP_MAX_AGE_S } from "../verdict-limits";
 
 /**
  * The launch check: what happened in the block a coin was born in. Ported from Kombucho/check-skills
@@ -285,17 +286,20 @@ function slotBalances(txs: BlockTx[], mint: string) {
   return { balance, peak, tips, cosigned, firstSig, handoffs };
 }
 
-async function getBlockTxs(rpc: SolanaRpc, slot: number): Promise<BlockTx[] | null> {
+async function getBlockTxs(rpc: SolanaRpc, slot: number): Promise<{ txs: BlockTx[] | null; gone: boolean }> {
   try {
     const b = await rpc.call<{ transactions?: BlockTx[] } | null>("getBlock", [
       slot,
       { encoding: "json", transactionDetails: "accounts", maxSupportedTransactionVersion: 1, rewards: false },
     ]);
-    return b?.transactions ?? [];
+    return { txs: b?.transactions ?? [], gone: false };
   } catch (e) {
+    const msg = String(e);
     // A skipped slot has no block: an empty slot, not a failure.
-    if (/skipped|not available|was skipped/i.test(String(e))) return [];
-    return null;
+    if (/was skipped|skipped slot/i.test(msg)) return { txs: [], gone: false };
+    // The cheap ledger does not keep this slot. Callers turn that into a plain reason on an old coin.
+    if (/cleaned up|long-term storage|first available block|ledger|not available/i.test(msg)) return { txs: null, gone: true };
+    return { txs: null, gone: false };
   }
 }
 
@@ -421,9 +425,11 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
     if (hit) metadata.fingerprint = `metadata host ${metadata.uri_host} and fee recipient ${hit.to.slice(0, 8)}… share a prefix`;
   }
 
-  const [slotTxs, next1, next2] = await Promise.all([getBlockTxs(rpc, tx.slot), getBlockTxs(rpc, tx.slot + 1), getBlockTxs(rpc, tx.slot + 2)]);
+  const [slot, next1, next2] = await Promise.all([getBlockTxs(rpc, tx.slot), getBlockTxs(rpc, tx.slot + 1), getBlockTxs(rpc, tx.slot + 2)]);
+  const slotTxs = slot.txs;
   if (!slotTxs) {
     notEvaluated.push("the creation block could not be read");
+    if (slot.gone && now - tx.blockTime > LAUNCH_CHEAP_MAX_AGE_S) notEvaluated.push(LAUNCH_TOO_FAR);
     return finish(base, []);
   }
 
@@ -470,9 +476,9 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
     })),
   ];
 
-  if (next1 && next2) {
+  if (next1.txs && next2.txs) {
     const later = new Map<string, bigint>();
-    for (const blk of [next1, next2]) {
+    for (const blk of [next1.txs, next2.txs]) {
       const sb = slotBalances(blk, mint);
       for (const [w, p] of sb.peak) if (p * 2n >= supply) infra.add(w);
       for (const [w, raw] of sb.balance) later.set(w, raw);
@@ -580,31 +586,43 @@ export function rewordLaunch(check: LaunchCheck): LaunchCheck {
   return finish({ ...check, metadata, not_evaluated }, others);
 }
 
-export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): Promise<LaunchCheck | null> {
-  const memKey = `launchcheck:${mint}`;
+const memKeyOf = (mint: string) => `launchcheck:${mint}`;
+
+/**
+ * A finished launch read, from memory or the store. Null when the chain walk would have to run.
+ * Retrying a finished read stops here: no RPC.
+ */
+export async function peekLaunchCheck(mint: string, cache: KV): Promise<LaunchCheck | null> {
+  const memKey = memKeyOf(mint);
   const mem = await cache.get<LaunchCheck>(memKey);
   if (mem) return rewordLaunch(mem);
   const c = db();
-  if (c) {
-    const { data } = await c.from("wallet_facts").select("v").eq("key", KEY(mint)).maybeSingle();
-    const stored = data?.v as LaunchCheck | undefined;
-    // launch-v2 could store a PumpSwap buy as the create when the quote wasn't SOL (DacityCoin, 15 Oct 2026).
-    // Reads stored before 26 Oct are redone once: they named swaps' pass-through SOL as payments and never traced
-    // the dev's own exit (see runLaunchCheck).
-    // A block that sums to (nearly) the whole supply counted the coin's new pool as a buyer (bought out in its
-    // creation block, CA8q2m… on 27 Oct): redone once with the pool set aside.
-    const poolCounted = stored && stored.dev_pct + stored.others_pct >= 95 && !stored.bought_out;
-    if (stored?.version === VERSION && (stored.creation_v3 || !stored.creation) && !poolCounted) {
-      await cache.set(memKey, stored, 3600);
-      return rewordLaunch(stored);
-    }
+  if (!c) return null;
+  const { data } = await c.from("wallet_facts").select("v").eq("key", KEY(mint)).maybeSingle();
+  const stored = data?.v as LaunchCheck | undefined;
+  // launch-v2 could store a PumpSwap buy as the create when the quote wasn't SOL (DacityCoin, 15 Oct 2026).
+  // Reads stored before 26 Oct are redone once: they named swaps' pass-through SOL as payments and never traced
+  // the dev's own exit (see runLaunchCheck).
+  // A block that sums to (nearly) the whole supply counted the coin's new pool as a buyer (bought out in its
+  // creation block, CA8q2m… on 27 Oct): redone once with the pool set aside.
+  const poolCounted = stored && stored.dev_pct + stored.others_pct >= 95 && !stored.bought_out;
+  if (stored?.version === VERSION && (stored.creation_v3 || !stored.creation) && !poolCounted) {
+    await cache.set(memKey, stored, 3600);
+    return rewordLaunch(stored);
   }
+  return null;
+}
+
+export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): Promise<LaunchCheck | null> {
+  const peeked = await peekLaunchCheck(mint, cache);
+  if (peeked) return peeked;
+  const c = db();
   const now = Math.floor(Date.now() / 1000);
   const check = await runLaunchCheck(rpc, mint, now);
   if (!check) return null;
   // Settled once the fast-exit window has closed and the block was read: keep it for good. Younger, cache briefly.
-  const settled = check.creation !== null && now - check.creation.block_time > FAST_EXIT_S + 60 && !check.not_evaluated.includes("the creation block could not be read");
-  await cache.set(memKey, check, settled ? 3600 : 60);
+  const settled = check.creation !== null && now - check.creation.block_time > FAST_EXIT_S + 60 && !check.not_evaluated.includes("the creation block could not be read") && !check.not_evaluated.includes(LAUNCH_TOO_FAR);
+  await cache.set(memKeyOf(mint), check, settled ? 3600 : 60);
   if (settled && c) {
     await c.from("wallet_facts").upsert({ key: KEY(mint), v: check, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
     await rememberLaunch(check);

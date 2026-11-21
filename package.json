@@ -28,7 +28,7 @@
     "avatars": "tsx scripts/make-avatars.ts",
     "typecheck": "tsc --noEmit",
     "calibrate": "tsx scripts/calibrate.ts",
-    "test": "tsx scripts/test-rules.ts && tsx scripts/test-sleuth.ts && tsx scripts/test-launch-create.ts && tsx scripts/test-second-leg.ts && tsx scripts/test-behavior-read.ts && tsx scripts/test-cards.ts && tsx scripts/test-wording.ts",
+    "test": "tsx scripts/test-rules.ts && tsx scripts/test-sleuth.ts && tsx scripts/test-launch-create.ts && tsx scripts/test-second-leg.ts && tsx scripts/test-behavior-read.ts && tsx scripts/test-cards.ts && tsx scripts/test-wording.ts && tsx scripts/test-reliability.ts",
     "rescore": "tsx scripts/rescore.ts",
     "design-check": "tsx scripts/design-check.ts",
     "fingerprint-uncovered": "tsx scripts/fingerprint-uncovered.ts",
