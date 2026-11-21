@@ -149,6 +149,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
       {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
       <CoinSleuth mint={mint} />
       <CoinIntel mint={mint} evm={EVM_ADDRESS.test(mint)} />
+      {BASE58_ADDRESS.test(mint) ? <CoinNow mint={mint} /> : null}
       {/* Holder distribution, static: who bought the post-dump range. Not the sleuth box above, and not the live scan. */}
       <SecondLegOnCoin mint={mint} />
       <Suspense fallback={<ScanLoading />}>
@@ -317,7 +318,6 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           .slice(0, 4)}
       </BigRow>
 
-      {BASE58_ADDRESS.test(mint) ? <CoinNow mint={mint} /> : null}
       <HoldersNowPanel mint={mint} hn={await holdersNow(mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} />
       {scan.gmgn ? <MoneyPanel g={scan.gmgn} /> : null}
       <TokenSafetyLine ts={ts} verdict={verdict} />
