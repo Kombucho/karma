@@ -14,8 +14,6 @@ export default function Credits({
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [promoNote, setPromoNote] = useState<string | null>(null);
   const [keys, setKeys] = useState<Array<{ id: string; created: string | null }> | null>(null);
 
   const run = async (label: string, fn: () => Promise<void>) => {
@@ -74,46 +72,10 @@ export default function Credits({
       </section>
 
       <section className="border-2 border-foreground px-5 py-4">
-        <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">HAVE A CODE?</p>
-        <p className="mt-2 text-sm text-zinc-400">{wallet ? "put your code here for free credits. one claim per wallet." : "sign in above, then put your code here for free credits."}</p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setPromoNote(null);
-            run("promo", async () => {
-              try {
-                const j = await post("promo", { code });
-                setPromoNote(`+${fmt(j.added)} credits, ${fmt(j.credits)} now.`);
-                setCode("");
-                router.refresh();
-              } catch (err) {
-                setPromoNote((err as Error).message);
-              }
-            });
-          }}
-          className="mt-3 flex flex-wrap gap-2"
-        >
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="YOUR CODE"
-            aria-label="promo code"
-            autoCapitalize="characters"
-            spellCheck={false}
-            className="min-w-0 flex-1 border-2 border-foreground bg-transparent px-3 py-2 font-mono text-sm uppercase tracking-wider text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
-          />
-          <button type="submit" disabled={!wallet || !code.trim() || !!busy} className="stamp cursor-pointer disabled:opacity-50">
-            {busy === "promo" ? "…" : "CLAIM CODE"}
-          </button>
-        </form>
-        {promoNote ? <p className="mt-3 border-l-2 border-foreground pl-3 text-sm font-semibold text-zinc-200">{promoNote}</p> : null}
-      </section>
-
-      <section className="border-2 border-foreground px-5 py-4">
         <p className="silk text-[10px] tracking-[0.1em] text-zinc-500">{wallet && credits > 0 ? "TOP UP · SEND $KARMA" : "2 · SEND $KARMA"}</p>
         <p className="mt-2 text-sm text-zinc-400">
           from that wallet, send $KARMA to the Karma treasury. any amount works: every ${creditUsd.toFixed(2)} of $KARMA is one fresh scan
-          {price ? `, at today's price of $${price.toPrecision(2)} a token` : ""}.
+          {price ? `, at about $${price.toPrecision(2)} a token now` : ""}. a payment is valued at its price when sent, or the price when claimed if that's lower.
         </p>
         <p className="mt-3 border-l-2 border-red-700 pl-3 text-xs leading-relaxed text-zinc-300">
           send from your own wallet (Phantom, Backpack, Solflare), the same one you signed in with. a transfer straight from an exchange
@@ -154,9 +116,11 @@ export default function Credits({
             run("claim", async () => {
               const j = await post("claim");
               const other = (j.elsewhere as string[]).map((w) => `${w.slice(0, 4)}…${w.slice(-4)}`).join(", ");
+              const waiting = j.pending ? ` ${j.pending} more can't be priced yet: claim again in a few minutes, nothing is lost.` : "";
               setNote(
                 j.claimed.length
-                  ? `found ${j.claimed.length} payment${j.claimed.length === 1 ? "" : "s"}: +${fmt(j.claimed.reduce((a: number, c: { credits: number }) => a + c.credits, 0))} credits, ${fmt(j.credits)} now.`
+                  ? `found ${j.claimed.length} payment${j.claimed.length === 1 ? "" : "s"}: +${fmt(j.claimed.reduce((a: number, c: { credits: number }) => a + c.credits, 0))} credits, ${fmt(j.credits)} now.${waiting}`
+                  : j.pending ? `found your payment, but its price at send time isn't available yet. claim again in a few minutes, nothing is lost.`
                   : other
                     ? `no payment from this wallet, but there are unclaimed payments from ${other}. if one is yours, sign out and sign in with that wallet.`
                     : "no new payment from this wallet yet. give it a minute after sending.",

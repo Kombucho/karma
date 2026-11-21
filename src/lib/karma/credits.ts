@@ -2,11 +2,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { db } from "./db";
 import { fetchJson } from "./http";
 import { serverCache, serverRpc } from "./registry";
+import { gmgnKline } from "./sources/gmgn";
 import { pumpFrontFetch } from "./sources/pump-http";
+import { pumpFunCandles, pumpFunCoin } from "./sources/pumpfun";
 
 /**
  * Scan credits, paid in $KARMA. A wallet sends $KARMA to the treasury; Karma reads the transfer off the chain and
- * credits the sender at CREDIT_USD a fresh scan, priced at claim time. Each transfer is claimed once. Credits pay
+ * credits the sender at CREDIT_USD a fresh scan, at the lower of its price when sent and when claimed. Each transfer is claimed once. Credits pay
  * for fresh scans past the free daily allowance, on the site (signed-in wallet) and on the API (key).
  *
  * Rows live in wallet_facts: `credits:<wallet>` (balance), `paid:<signature>` (a claimed transfer, never reused),
@@ -56,39 +58,6 @@ async function balanceRpc(fn: string, args: Record<string, unknown>): Promise<nu
   if (error) throw new Error(`credits write failed: ${error.message}`);
   return data === null ? null : Number(data);
 }
-
-/**
- * Promo codes: free credits for the first `wallets` signed-in wallets that enter the code, once per wallet. The cap is
- * held by numbered slot rows (`promoslot:<CODE>:<n>`, n < wallets): inserting one is atomic, so two claims racing for
- * the last slot can't both win. `promo:<CODE>:<wallet>` marks a wallet that claimed. Sign-in proves the wallet.
- */
-export const PROMOS: Record<string, { credits: number; wallets: number }> = {
-  KARMA50: { credits: 50, wallets: 200 },
-};
-
-export async function claimPromo(wallet: string, input: string): Promise<{ credits: number; added: number; left: number }> {
-  const code = input.trim().toUpperCase();
-  const promo = PROMOS[code];
-  if (!promo) throw new PromoError("that code doesn't exist");
-  const c = db();
-  if (!c) throw new Error("credits: no store configured");
-  if (await get(`promo:${code}:${wallet}`)) throw new PromoError("this wallet already claimed that code");
-  const { count } = await c.from("wallet_facts").select("key", { count: "exact", head: true }).like("key", `promoslot:${code}:%`);
-  let slot = -1;
-  for (let n = count ?? 0; n < promo.wallets; n++) {
-    if (await lock(`promoslot:${code}:${n}`, { wallet, at: Date.now() })) { slot = n; break; }
-  }
-  if (slot < 0) throw new PromoError(`all ${promo.wallets} spots for that code are taken`);
-  if (!(await lock(`promo:${code}:${wallet}`, { slot, credits: promo.credits, at: Date.now() }))) {
-    await c.from("wallet_facts").delete().eq("key", `promoslot:${code}:${slot}`);
-    throw new PromoError("this wallet already claimed that code");
-  }
-  const credits = (await balanceRpc("add_credits", { p_wallet: wallet, p_n: promo.credits, p_field: "gifted" })) ?? 0;
-  return { credits, added: promo.credits, left: promo.wallets - slot - 1 };
-}
-
-/** A refusal the person should read (bad code, already claimed, none left), not a server failure. */
-export class PromoError extends Error {}
 
 /** Takes one credit if the wallet has one. False when it doesn't, or the balance couldn't be read: no scan on credit. */
 export async function spendCredit(wallet: string): Promise<boolean> {
@@ -166,6 +135,34 @@ interface ParsedTx {
 /** How far back a claim looks: payments older than this need a hand fix. */
 const CLAIM_DAYS = 30;
 
+/** A payment this new may not have a candle yet: it's priced at the current price, which is its price give or take. */
+const JUST_SENT_S = 15 * 60;
+/** How long a quiet coin's last close still counts as its price. */
+const CARRY_S = 7 * 86400;
+
+/**
+ * What one $KARMA of a payment is worth: the lower of now and the hour it was sent (that candle's lower of open and
+ * close, so one wick can't set it). Waiting for a spike to claim earns nothing. Null when the send-time price is unknown:
+ * the payment stays unclaimed rather than being guessed.
+ */
+export function paymentPrice(spot: number, candles: Array<{ t: number; o: number; c: number }>, at: number | null, now: number): number | null {
+  if (at === null) return null;
+  const hour = at - (at % 3600);
+  // An hour nobody traded has no candle: the price then is the last close before it.
+  const last = candles.filter((c) => c.t <= hour && c.o > 0 && c.c > 0).sort((a, b) => b.t - a.t)[0];
+  if (last?.t === hour) return Math.min(spot, last.o, last.c);
+  if (now - at <= JUST_SENT_S) return spot;
+  return last && hour - last.t <= CARRY_S ? Math.min(spot, last.c) : null;
+}
+
+async function karmaCandles(from: number, to: number): Promise<Array<{ t: number; o: number; c: number }>> {
+  const coin = await pumpFunCoin(MINT, serverCache).catch(() => null);
+  const pump = coin?.created_ms ? await pumpFunCandles(MINT, coin.created_ms, "1h", serverCache).catch(() => []) : [];
+  if (pump.some((c) => c.t <= from)) return pump;
+  const gmgn = await gmgnKline(MINT, from - 3600, to, "1h", serverCache).catch(() => []);
+  return [...pump, ...gmgn.map((c) => ({ ...c, t: c.t - (c.t % 3600) }))];
+}
+
 /** Every incoming $KARMA transfer is read once: sender and amount, or null sender when it isn't a payment. */
 interface Transfer { from: string | null; karma: number; at: number | null }
 
@@ -211,7 +208,7 @@ async function readTransfer(sig: string): Promise<Transfer | null> {
  * and remembered, so a claim costs one signature page per 1,000 payments plus a read of the ones nobody has seen.
  * Also says whether other wallets have unclaimed payments, for the "signed in with the wrong wallet" case.
  */
-export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ sig: string; karma: number; usd: number; credits: number }>; credits: number; price: number | null; elsewhere: string[] }> {
+export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ sig: string; karma: number; usd: number; credits: number }>; pending: number; credits: number; price: number | null; elsewhere: string[] }> {
   if (!MINT || !TREASURY) throw new Error("payments aren't open yet");
   const price = await karmaPriceUsd();
   if (!price) throw new Error("couldn't price $KARMA right now, try again in a minute");
@@ -231,23 +228,29 @@ export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ 
   const [known, paid] = await Promise.all([rows<Transfer>(sigs.map((x) => `xfer:${x}`)), rows<unknown>(sigs.map((x) => `paid:${x}`))]);
   const claimed: Array<{ sig: string; karma: number; usd: number; credits: number }> = [];
   const elsewhere = new Set<string>();
+  const nowS = Date.now() / 1000;
+  let candles: Array<{ t: number; o: number; c: number }> | null = null;
+  let pending = 0;
   for (const sig of sigs) {
     if (paid.has(`paid:${sig}`)) continue;
     const t = known.get(`xfer:${sig}`) ?? (await readTransfer(sig));
     if (!t?.from) continue;
     if (t.from !== wallet) { elsewhere.add(t.from); continue; }
-    const usd = t.karma * price;
+    candles ??= await karmaCandles(Math.floor(since), Math.floor(nowS));
+    const valued = paymentPrice(price, candles, t.at, nowS);
+    if (valued === null) { pending++; continue; }
+    const usd = t.karma * valued;
     const credits = Math.floor(usd / CREDIT_USD);
     // One transaction: the `paid:` row is the claim lock, and the credits land with it or not at all. Two claims racing
     // on one transfer (a double click, a script) both get here, and only the first may credit.
     const c = db();
     if (!c) throw new Error("credits: no store configured");
-    const { data: won, error } = await c.rpc("claim_payment", { p_sig: sig, p_wallet: wallet, p_record: { wallet, karma: t.karma, usd, credits, price, at: t.at }, p_credits: credits });
+    const { data: won, error } = await c.rpc("claim_payment", { p_sig: sig, p_wallet: wallet, p_record: { wallet, karma: t.karma, usd, credits, price: valued, spot: price, at: t.at }, p_credits: credits });
     if (error) throw new Error(`credits write failed: ${error.message}`);
     if (!won) continue;
     claimed.push({ sig, karma: t.karma, usd, credits });
   }
-  return { claimed, credits: await creditsOf(wallet), price, elsewhere: [...elsewhere].slice(0, 5) };
+  return { claimed, pending, credits: await creditsOf(wallet), price, elsewhere: [...elsewhere].slice(0, 5) };
 }
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");

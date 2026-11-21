@@ -77,9 +77,9 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
       // Stored scans first, so the tape is not blank while one missing mint is scanned.
       fetch(`/api/dev/${wallet}/bundles`, { method: "POST" })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-        .then((b: History) => {
+        .then((b: History & { can_fill?: boolean }) => {
           apply(b);
-          if (!live || !b.rows.some((row) => row.pct_bundled == null)) return;
+          if (!live || !b.can_fill || !b.rows.some((row) => row.pct_bundled == null)) return;
           fetch(`/api/dev/${wallet}/bundles?fill=1`, { method: "POST" })
             .then((r) => (r.ok ? r.json() : null))
             .then((next) => {

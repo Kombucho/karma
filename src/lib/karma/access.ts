@@ -86,6 +86,9 @@ export function readSession(value: string | undefined): string | null {
   return Number(exp) > Date.now() / 1000 ? wallet : null;
 }
 
+/** True when a session cookie proves an owner wallet. */
+export const isOwnerSession = (value: string | undefined): boolean => OWNERS.has(readSession(value) ?? "");
+
 /** True for a valid session that came from an API key rather than a wallet signature. */
 export const sessionViaKey = (value: string | undefined): boolean => !!value && value.split(".")[2] === "k" && readSession(value) !== null;
 
