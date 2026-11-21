@@ -26,6 +26,8 @@ const LOADER_LINES = [
 interface Read {
   klass: string;
   verdict: string;
+  /** False when the chain walk stopped before it finished. Absent on an older cached read. */
+  complete?: boolean;
   n_trades: number;
   trades_per_day: number;
   distinct_mints: number;
@@ -92,7 +94,11 @@ export default function BehaviorCard({ wallet }: { wallet: string }) {
       </div>
     );
 
-  const k = KLASS_STYLE[read.klass] ?? KLASS_STYLE.mixed;
+  // Zero trades from a walk that didn't finish is not "this wallet never trades".
+  const unread = read.complete === false && read.n_trades === 0;
+  const k = unread
+    ? { label: "NOT SCANNED", cls: "bg-zinc-500/15 text-zinc-400 ring-zinc-500/30" }
+    : (KLASS_STYLE[read.klass] ?? KLASS_STYLE.mixed);
 
   return (
     <div className="px-6 py-5">
@@ -116,8 +122,9 @@ export default function BehaviorCard({ wallet }: { wallet: string }) {
       ) : null}
 
       <p className="mt-3 text-[11px] leading-relaxed text-zinc-600">
-        Style only, from the last {read.n_trades} pump.fun trades. Karma grades need public calls:
-        no audience, nobody to dump on, nothing to grade.
+        {unread
+          ? "No finished trade read, so this is not a finding. Karma grades need public calls: no audience, nobody to dump on, nothing to grade."
+          : `Style only, from the last ${read.n_trades} on-chain trades. Karma grades need public calls: no audience, nobody to dump on, nothing to grade.`}
       </p>
     </div>
   );

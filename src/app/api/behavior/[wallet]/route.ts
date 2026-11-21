@@ -1,5 +1,5 @@
 import { BASE58_ADDRESS } from "@/lib/karma/data";
-import { fingerprintWallet } from "@/lib/karma/engine/fingerprint";
+import { behaviorNotScanned, fingerprintWallet } from "@/lib/karma/engine/fingerprint";
 import { serverCache } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
 import { rememberStyle } from "@/lib/karma/holders-now";
@@ -26,7 +26,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ wallet: 
     } catch (e) {
       return Response.json({ error: (e as Error).message }, { status: 502 });
     }
-    await serverCache.set(key, read, TTL);
+    // An unfinished empty read is not a result. Keep it briefly so a reload can try again,
+    // instead of repeating "no trades" for an hour.
+    await serverCache.set(key, read, behaviorNotScanned(read.complete, read.n_trades) ? 60 : TTL);
     // Kept in memory too: the coin page's holder panel reads every top holder's trading style from here.
     await rememberStyle(read).catch(() => undefined);
   }

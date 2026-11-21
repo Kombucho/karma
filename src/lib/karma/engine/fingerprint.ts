@@ -67,6 +67,17 @@ async function pumpFetch(url: string): Promise<Response | null> {
  */
 export type BehaviorClass = "bot/scalper" | "sniper" | "dumper" | "paper-hands" | "patient-trader" | "bag-whale" | "mixed" | "no-data";
 
+/**
+ * The trade walk stopped before it saw a trade. That is not a finding that the wallet is idle:
+ * the first unreadable transaction ends the walk, and a busy wallet's page is full of them.
+ */
+export function behaviorNotScanned(complete: boolean, nTrades: number): boolean {
+  return !complete && nTrades === 0;
+}
+
+export const NOT_SCANNED_VERDICT =
+  "This wallet wasn't scanned. The trade read didn't finish, so this isn't a finding that it has no trades.";
+
 export interface BehaviorRead {
   wallet: string;
   klass: BehaviorClass;
@@ -85,6 +96,8 @@ export interface BehaviorRead {
   sniper_sampled: number;
   /** One plain sentence the card can show. */
   verdict: string;
+  /** The chain walk reached the end of history, or the lookback. False means it stopped early. */
+  complete: boolean;
   checked_at: number;
 }
 
@@ -137,7 +150,7 @@ function verdictFor(k: BehaviorClass, f: { trades_per_day: number; median_hold_m
 export async function fingerprintWallet(wallet: string, cache: KV, now: number): Promise<BehaviorRead> {
   // The last ~200 trades from the chain (pump.fun's user-trades feed went behind a Cloudflare challenge on 22 Oct 2026).
   // A cold busy wallet gets 25 s of walking; the log keeps it, so the next read (an hour on) starts further along.
-  const { trades } = await onchainTrades(wallet, 0, cache, { deadline: Date.now() + 25_000, solUsd: await fetchSolPrice(), maxTrades: TH.page });
+  const { trades, complete } = await onchainTrades(wallet, 0, cache, { deadline: Date.now() + 25_000, solUsd: await fetchSolPrice(), maxTrades: TH.page });
 
   const ts = trades.map((t) => new Date(t.timestamp).getTime() / 1000).filter((x) => Number.isFinite(x));
   const windowHours = ts.length >= 2 ? (Math.max(...ts) - Math.min(...ts)) / 3600 : 0;
@@ -214,5 +227,16 @@ export async function fingerprintWallet(wallet: string, cache: KV, now: number):
     sniper_sampled: sniperSampled,
   };
   const klass = classify(f);
-  return { wallet, klass, ...f, window_hours: Math.round(windowHours * 10) / 10, verdict: verdictFor(klass, f), checked_at: now };
+  // An unfinished walk with nothing parsed is "not scanned", not a cold wallet. A finished walk
+  // that truly found no swap still uses the no-data verdict.
+  const missed = behaviorNotScanned(complete, f.n_trades);
+  return {
+    wallet,
+    klass,
+    ...f,
+    window_hours: Math.round(windowHours * 10) / 10,
+    verdict: missed ? NOT_SCANNED_VERDICT : verdictFor(klass, f),
+    complete,
+    checked_at: now,
+  };
 }
