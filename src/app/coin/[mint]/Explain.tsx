@@ -6,6 +6,7 @@ import Link from "next/link";
  */
 const LINES: Record<string, [string, string]> = {
   "WHO CALLED IT": ["Everyone who publicly told followers to buy this, newest first, with their grade. D and F callers have a record of selling into the people who follow them.", "caller"],
+  "RANGE CLUSTERS": ["Wallet groups from Karma's own study of who kept buying the same coins while they ranged after a dump, and what share of those coins later ran again. A behavioural read. Not a grade, not a confirmed caller, and not a third party's report.", "second-leg"],
   "WHO BOUGHT IT": ["The latest people buying this coin, newest first, with what Karma knows about each: their grade, and whether they've dumped, bundled launches or front-run calls before. Bots are left out. Someone with a bad record buying now is usually there to sell to whoever buys next.", "receipt"],
   "THE LAUNCH": ["The coin's first moment: who bought in the same instant as the dev, and whether they sold within seconds. A clean launch has nobody else in it.", "creation-block"],
   "THE DEV'S RECORD": ["What the wallet that launched this coin did with the coins it launched before.", "dev"],

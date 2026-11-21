@@ -16,6 +16,7 @@ import type { EntryRead } from "@/lib/karma/sources/holder-entry";
 import { fetchMarketRegime, type MarketRegime } from "@/lib/karma/sources/market";
 import { GRADE_STYLE, shortWallet } from "@/lib/karma/grade-ui";
 import { sleuthChipsFor } from "@/lib/karma/sleuth-attributions";
+import { groupsForWallet, groupRate } from "@/lib/karma/second-leg";
 import CoinSleuth from "./CoinSleuth";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { evmChips, evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
@@ -37,6 +38,7 @@ import WalletTxs from "./WalletTxs";
 import ChartPanel from "./ChartPanel";
 import Paywall from "./Paywall";
 import CoinIntel from "./CoinIntel";
+import { SecondLegOnCoin } from "@/components/SecondLegStudy";
 import { confirmedAth, pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
 import { after } from "next/server";
 import { rememberCheck } from "@/lib/karma/checks";
@@ -139,6 +141,8 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
       {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
       <CoinSleuth mint={mint} />
       <CoinIntel mint={mint} evm={EVM_ADDRESS.test(mint)} />
+      {/* Holder distribution, static: who bought the post-dump range. Not the sleuth box above, and not the live scan. */}
+      <SecondLegOnCoin mint={mint} />
       <Suspense fallback={<ScanLoading />}>
         <ScanSection mint={mint} bare={!!pump} />
       </Suspense>
@@ -631,6 +635,11 @@ function HolderRow({ h }: { h: CoinHolder }) {
         {sleuth.map((s) => (
           <p key={s.source_url} className="truncate text-[10px] text-amber-400">
             {s.source} alleges {s.label} · {s.confidence} confidence · not confirmed, not in the grade
+          </p>
+        ))}
+        {groupsForWallet(h.wallet).map((g) => (
+          <p key={g.id} className="truncate text-[10px] text-zinc-500">
+            Karma&apos;s range study · {groupRate(g)} of the group&apos;s coins got a second leg · related wallets {g.related} · second-leg signal {g.second_leg} · not a grade
           </p>
         ))}
       </div>
