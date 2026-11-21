@@ -207,7 +207,7 @@ async function main() {
     cosigned: [],
     jito_tips: 0,
     fast_exits: 0,
-    metadata: { uri_host: null, image_host: null, twitter: null, website: null, telegram: null, fingerprint: null },
+    metadata: { uri_host: null, image_host: null, twitter: null, website: null, telegram: null, fingerprint: null, symbol: "TTWO" },
     not_evaluated: [],
   };
   const scored = finish(base, buyers);
@@ -220,8 +220,13 @@ async function main() {
   check("dev line names 7.2% sold within 9s", scored.lines.some((l) => l.includes("7.2%") && l.includes("within 9s")), true);
   check("buyer line names 7.7%", scored.lines.some((l) => l.includes("3 wallets") && l.includes("7.7%")), true);
   check(
-    "funding line names the quote amount and each buyer",
-    scored.lines.some((l) => l.includes("0.496417") && buyers.every((w) => l.includes(`${w.slice(0, 4)}…${w.slice(-4)}`))),
+    "funding line names the ticker and the buyers, without a 6-decimal amount",
+    scored.lines.some((l) => l.includes("$TTWO") && l.includes("3 wallets") && l.includes("same block") && !/\d\.\d{6}/.test(l)),
+    true,
+  );
+  check(
+    "rounded transfer amount stays in the score detail",
+    (scored.detail_lines ?? []).some((l) => l.includes("0.4964") && buyers.every((w) => l.includes(`${w.slice(0, 4)}…${w.slice(-4)}`)) && !/\d\.\d{6}/.test(l)),
     true,
   );
 

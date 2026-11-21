@@ -200,7 +200,7 @@ const coinTiers = Object.values(COIN_TIER) as string[];
 ok("coin tiers do not reuse caller tiers", coinTiers.every((t) => !callerTiers.includes(t)));
 ok("coin tiers do not reuse dev tiers", coinTiers.every((t) => !devTiers.includes(t)));
 ok("caller tiers do not reuse dev tiers", callerTiers.every((t) => !devTiers.includes(t)));
-check("clean coin badge", COIN_TIER.clean, "CLEAN");
+check("quiet coin badge does not say clean", COIN_TIER.clean, "NO RED FLAGS");
 check("caution coin badge", COIN_TIER.caution, "CAUTION");
 check("danger coin badge", COIN_TIER.danger, "DANGER");
 

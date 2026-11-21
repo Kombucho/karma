@@ -12,6 +12,16 @@ import { blockscoutHolders, evmBalanceOf, evmChain, evmChains, evmTotalSupply, e
 import { evmCoinHolders, evmContractCreation, evmContracts, evmHolderClusters, evmSafes, evmWalletBirths, readEvmHolderEntries } from "../sources/evm-entry";
 import { matchProjectWallets, projectBagText, readProjectDocs, withoutProjectWallets, type ProjectDocs, type ProjectWallet } from "../sources/project-wallets";
 import { tokenSafety, type TokenSafety } from "../sources/token-safety";
+import {
+  closingRead,
+  coordinationLead,
+  crowdReadout,
+  crowdSampleRead,
+  deployerSeededRead,
+  noCoordinationLead,
+  sharedFunderRead,
+  tokenSafetyCopy,
+} from "../read-copy";
 import { resolveHolderClusters, type HolderCluster } from "../sources/holder-clusters";
 import { entryCohort, readHolderEntries, type EntryRead } from "../sources/holder-entry";
 import { readHolderBehavior, type HolderBehavior } from "../sources/holder-behavior";
@@ -1323,7 +1333,8 @@ export async function scanCoin(
   const bits: string[] = [];
   // Safety first, literally: a token-program hazard leads the read — nothing else matters if you can't sell.
   const ts = scan.token_safety;
-  if (ts && ts.severity !== "clean" && ts.risks.length) {
+  const safetyCopy = tokenSafetyCopy(ts);
+  if (safetyCopy.state === "risk" && ts && ts.risks.length) {
     bits.push(`${ts.severity === "danger" ? "⚠ token risk" : "token caution"}: ${ts.risks.join("; ")}`);
   }
   // Connected wallets: holders that are secretly one actor. The relationship read the crowd sample can't
@@ -1391,10 +1402,7 @@ export async function scanCoin(
     const funderClusters = bundles.filter((b) => b.funder).length;
     const scripted = bundles.some((b) => b.uniform_funding);
     if (funderClusters > 0) {
-      const how = scripted ? ", seeded in near-identical amounts — a scripted fan-out" : "";
-      bits.push(
-        `${n} fresh holders on ${pctBundled.toFixed(1)}% of supply trace to ${funderClusters === 1 ? "one shared funder" : `${funderClusters} shared funders`}${how}. a manufactured holder base, not organic demand`,
-      );
+      bits.push(sharedFunderRead(n, pctBundled, funderClusters, scripted));
       // The purse's reach: the most prolific funder among the bundles.
       const reach = bundles
         .map((b) => b.fanout)
@@ -1403,7 +1411,7 @@ export async function scanCoin(
       if (reach) {
         const count = reach.total_txs > reach.sampled_txs ? `${reach.distinct_recipients}+` : `${reach.distinct_recipients}`;
         const drained = reach.balance_sol !== null && reach.balance_sol < 0.05 ? ", now near-empty" : "";
-        bits.push(`that purse has seeded ${count} wallets (${reach.total_txs}${reach.total_txs_capped ? "+" : ""} txns${drained}) — a farm faucet, not a buyer`);
+        bits.push(`that purse has seeded ${count} wallets (${reach.total_txs}${reach.total_txs_capped ? "+" : ""} txns${drained})`);
       }
     } else {
       bits.push(`${n} wallets funded inside the same hour hold ${pctBundled.toFixed(1)}%`);
@@ -1413,7 +1421,7 @@ export async function scanCoin(
   if (isFarmFanout(scan.creator_fanout, cfg)) {
     const f = scan.creator_fanout!;
     const count = f.total_txs > f.sampled_txs ? `${f.distinct_recipients}+` : `${f.distinct_recipients}`;
-    bits.push(`the deployer wallet has seeded ${count} wallets (${f.total_txs}${f.total_txs_capped ? "+" : ""} txns, ${f.dispensed_sol} SOL out) — a manufactured holder farm, not organic buyers`);
+    bits.push(deployerSeededRead(count, f.total_txs, f.total_txs_capped, f.dispensed_sol));
   }
   // The dev's own record — the strongest single tell on a coin too fresh to have any other history.
   const dev = scan.dev;
@@ -1436,10 +1444,7 @@ export async function scanCoin(
   if (hs && hs.sampled > 0) {
     const mp = Math.round(hs.manufactured_pct * 100);
     const band = Math.round(hs.band * 100);
-    const shared = hs.shared_funders ? `, ${hs.shared_funders} shared purse${hs.shared_funders > 1 ? "s" : ""}` : "";
-    bits.push(
-      `sampled ${hs.sampled} of ${hs.population} holders${hs.escalated ? ", widened" : ""}: ~${mp}% look manufactured ±${band}% (${hs.real + hs.known} real, ${hs.fresh + hs.farmed} fresh/farmed${shared})`,
-    );
+    bits.push(crowdSampleRead(hs.sampled, hs.population, hs.escalated, mp, band, hs.real + hs.known, hs.fresh + hs.farmed, hs.shared_funders));
   }
   if (!bits.length) bits.push(`no graded larpers in the top ${holders.length}. ${pctUnknown.toFixed(1)}% sits with wallets we have no receipts on`);
 
@@ -1473,32 +1478,30 @@ export async function scanCoin(
         (pattern === "factory"
           ? `the dev is a launch factory (${dev!.launches} coins launched, ${graduatedPhrase({ ...dev!, launches: dev!.launches! })})`
           : `the dev has launched ${dev!.launches} coins, ${graduatedPhrase({ ...dev!, launches: dev!.launches! })}`),
-      farmScale && "the deployer farmed its own holders",
-      funderBundles > 0 && `${funderBundles} funder-linked bundle${funderBundles > 1 ? "s" : ""} sit at the top of the book`,
+      farmScale && "the deployer seeded many wallets",
+      funderBundles > 0 && `${funderBundles} shared-funder group${funderBundles > 1 ? "s" : ""} sit at the top of the book`,
     ].filter(Boolean).join(", and ");
-    readout.push(`Manufactured or coordinated: ${how}.`);
+    readout.push(coordinationLead(how));
   } else if (badKols.length) {
-    readout.push(`${badKols.length} graded larper${badKols.length > 1 ? "s" : ""} hold ${pctBad.toFixed(1)}% of supply — known dumpers are in the book.`);
+    readout.push(`${badKols.length} graded larper${badKols.length > 1 ? "s" : ""} hold ${pctBad.toFixed(1)}% of supply — wallets with a bad record are in the book.`);
   } else {
-    readout.push(`No manufactured-holder or graded-dumper signal in the top ${holders.length}.`);
+    readout.push(noCoordinationLead(holders.length));
   }
   const crowdFake = !!hs && hs.sampled > 0 && hs.manufactured_pct >= 0.55;
   if (hs && hs.sampled > 0) {
     const mp = Math.round(hs.manufactured_pct * 100);
-    readout.push(
-      `The crowd is about ${mp}% manufactured (±${Math.round(hs.band * 100)}, from ${hs.sampled} of ${hs.population} holders): mostly ${mp >= 55 ? "fresh and farmed wallets, not buyers" : "real traders with their own history"}${hs.shared_funders ? `, and ${hs.shared_funders} of them share a funding purse` : ""}.`,
-    );
+    readout.push(crowdReadout(mp, Math.round(hs.band * 100), hs.sampled, hs.population, hs.shared_funders));
   } else {
     readout.push(
-      `Real demand looks ${pctUnknown > 50 ? "thin" : pctKol >= 5 ? "mixed" : "unproven"}: ${pctKol.toFixed(1)}% known callers, ${pctUnknown.toFixed(1)}% with no track record${scan.provisional ? ", and the book is under an hour old" : ""}.`,
+      `Holders with a record look ${pctUnknown > 50 ? "thin" : pctKol >= 5 ? "mixed" : "unproven"}: ${pctKol.toFixed(1)}% known callers, ${pctUnknown.toFixed(1)}% with no track record${scan.provisional ? ", and the book is under an hour old" : ""}.`,
     );
   }
   readout.push(
     manufactured || pctBad > 5 || crowdFake
-      ? "Read it as engineered exit liquidity, not organic demand."
+      ? closingRead("heavy")
       : pctBad > 0 || pctFresh > 15
-        ? "Not clean, not damning — size any entry like the receipts are missing, because they are."
-        : "Nothing here screams a trap, but no receipts is not the same as a clean bill.",
+        ? closingRead("thin")
+        : closingRead("quiet"),
   );
 
   // Concentration — the physiognomy of the book. holders is already sorted by supply, infra removed.

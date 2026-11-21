@@ -4,6 +4,7 @@ import type { CoinHolder, CoinScan } from "../engine/coin";
 import { evmChips, evmVerdict, solanaChips, solanaVerdict, type Verdict } from "../engine/verdict";
 import type { CardAccent, CardCell, CardView } from "./model";
 import { LIFE_GOOD, LIFE_WORD, type CoinLife } from "../coin-life";
+import { tokenSafetyCopy } from "../read-copy";
 
 /**
  * Coin card. The hero is the existing verdict word (clean / caution / coordinated / danger).
@@ -28,7 +29,7 @@ const VERDICT_WORD: Record<Verdict, string> = {
  * MIXED and HEAVY are caller grades — they must not appear on a coin card.
  */
 export const COIN_TIER: Record<Verdict, string> = {
-  clean: "CLEAN",
+  clean: "NO RED FLAGS",
   caution: "CAUTION",
   coordinated: "COORDINATED",
   danger: "DANGER",
@@ -74,7 +75,17 @@ function plainChip(text: string): string {
     .replace(/\blaunchpad insiders\b/gi, "wallets that only show up on new coins")
     .replace(/\binsider-shaped\b/gi, "early-buyer")
     .replace(/\bsnipers\b/gi, "instant buyers")
-    .replace(/\bmanufactured\b/gi, "staged");
+    .replace(/\bmanufactured\b/gi, "no-history")
+    .replace(/\bbundled\b/gi, "bought together")
+    .replace(/\bbundlers\b/gi, "grouped wallets")
+    .replace(/\bbundler\b/gi, "grouped wallet")
+    .replace(/\bcrews\b/gi, "related wallets")
+    .replace(/\bcrew\b/gi, "related wallets")
+    .replace(/\bcabal\b/gi, "shared-wallet")
+    .replace(/\bsybil\b/gi, "shared-funder")
+    .replace(/\brecycled\b/gi, "seen again")
+    .replace(/\bruggers\b/gi, "repeat sellers")
+    .replace(/\brugger\b/gi, "repeat seller");
 }
 
 function countedLegend(tones: string[], names: Record<string, string>, order: string[]) {
@@ -121,7 +132,7 @@ export function coinCard(scan: CoinScan, life?: CoinLife | null): CardView | nul
   const flagLine = SCORING.coin.entryCohortPct;
   const mcap = usd(scan.market?.mcap_usd ?? null);
   const age = ageLabel(scan.age_seconds);
-  const safety = scan.token_safety?.severity ?? null;
+  const safety = tokenSafetyCopy(scan.token_safety).line;
   const topSentence = `The biggest 10 wallets hold ${pct(s.top10_pct)} of the supply.`;
   const earlySentence =
     insiderPct == null
@@ -146,7 +157,7 @@ export function coinCard(scan: CoinScan, life?: CoinLife | null): CardView | nul
       age,
       mcap,
       `${s.holder_count.toLocaleString()} holders`,
-      safety ? `token safety: ${safety}` : null,
+      safety,
     ]
       .filter(Boolean)
       .join(" · "),

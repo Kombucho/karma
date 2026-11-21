@@ -12,7 +12,7 @@ import type { SolanaRpc } from "./solana";
  * about, plus a blunt severity so the caller can colour it red without re-deriving the logic.
  *
  * Design constraints (match the rest of `sources/`): dependency-free, defensive, never throws.
- * On any failure it returns a benign "other / clean" verdict rather than blowing up a scan.
+ * On any failure it returns "not checked". A read that did not run is never a pass.
  */
 
 // The two SPL token programs. Owner of the mint account tells us which one minted the coin.
@@ -22,8 +22,8 @@ const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 // A fee this steep is punitive enough to treat as an outright rug rather than a mere caution.
 const DANGER_FEE_BPS = 500; // 5%
 
-/** How alarmed the caller should be. "danger" = likely honeypot/seizure; "caution" = revocable-but-live risk. */
-export type Severity = "clean" | "caution" | "danger";
+/** How alarmed the caller should be. "danger" = likely honeypot/seizure; "caution" = revocable-but-live risk; "unknown" = the check did not run. */
+export type Severity = "clean" | "caution" | "danger" | "unknown";
 
 export interface TokenSafety {
   /** Which token program owns the mint. "other" also covers "couldn't tell" (missing/failed lookup). */
@@ -46,8 +46,12 @@ export interface TokenSafety {
   non_transferable: boolean;
   /** Human-readable one-liner per hazard found, safe to render straight to a user. */
   risks: string[];
-  /** Roll-up of `risks` into a single traffic-light. */
+  /** Roll-up of `risks` into a single traffic-light. "unknown" means the check did not run. */
   severity: Severity;
+  /** False when the mint could not be read. Absent on scans stored before this field. */
+  checked?: boolean;
+  /** Why `checked` is false. Shown as a tooltip, not as a pass. */
+  unchecked_reason?: string | null;
 }
 
 /** The shape `getAccountInfo({encoding:"jsonParsed"})` returns for a token mint. Everything optional — we trust nothing. */
@@ -67,8 +71,8 @@ interface ParsedMintAccount {
   } | null;
 }
 
-/** The verdict we hand back when we simply couldn't inspect the mint. Benign by construction. */
-function unknownSafety(): TokenSafety {
+/** The result we hand back when the mint could not be inspected. Not a pass. */
+export function unknownSafety(reason: string): TokenSafety {
   return {
     program: "other",
     mint_authority: null,
@@ -80,7 +84,9 @@ function unknownSafety(): TokenSafety {
     default_frozen: false,
     non_transferable: false,
     risks: [],
-    severity: "clean",
+    severity: "unknown",
+    checked: false,
+    unchecked_reason: reason,
   };
 }
 
@@ -98,7 +104,7 @@ const liveAuthority = (v: unknown): string | null => {
  * a severity. One `getAccountInfo`, cached ~1h because authorities *can* be revoked and we don't
  * want to keep condemning a coin whose dev did the right thing an hour ago.
  *
- * Never throws: any RPC error, odd shape, or non-token account collapses to an "other / clean" verdict.
+ * Never throws: any RPC error, odd shape, or non-token account is "not checked", never a pass.
  */
 export async function tokenSafety(rpc: SolanaRpc, mint: string, cache: KV): Promise<TokenSafety> {
   const key = `token_safety:${mint}`;
@@ -108,7 +114,7 @@ export async function tokenSafety(rpc: SolanaRpc, mint: string, cache: KV): Prom
   try {
     const res = await rpc.call<ParsedMintAccount>("getAccountInfo", [mint, { encoding: "jsonParsed" }]);
     const account = res?.value;
-    if (!account) return unknownSafety(); // account doesn't exist — don't cache the miss, it may appear
+    if (!account) return unknownSafety("the mint account was not found"); // don't cache the miss, it may appear
 
     const owner = asString(account.owner);
     const program: TokenSafety["program"] = owner === SPL_TOKEN ? "spl" : owner === TOKEN_2022 ? "token2022" : "other";
@@ -116,7 +122,7 @@ export async function tokenSafety(rpc: SolanaRpc, mint: string, cache: KV): Prom
     const info = account.data?.parsed?.info;
     // If it parsed as something other than a mint (or didn't parse), we can't reason about it — bail benign.
     if (!info || account.data?.parsed?.type !== "mint") {
-      const shell = { ...unknownSafety(), program };
+      const shell = { ...unknownSafety("this account is not a token mint"), program };
       await cache.set(key, shell, 3600);
       return shell;
     }
@@ -133,6 +139,8 @@ export async function tokenSafety(rpc: SolanaRpc, mint: string, cache: KV): Prom
       non_transferable: false,
       risks: [],
       severity: "clean",
+      checked: true,
+      unchecked_reason: null,
     };
 
     // Walk the Token-2022 extension list. Legacy SPL mints have none, so this loop is a no-op there.
@@ -197,6 +205,6 @@ export async function tokenSafety(rpc: SolanaRpc, mint: string, cache: KV): Prom
     return safety;
   } catch {
     // RPC hiccup, timeout, malformed JSON — never let a safety check sink a scan.
-    return unknownSafety();
+    return unknownSafety("the token account could not be read");
   }
 }

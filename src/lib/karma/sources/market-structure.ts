@@ -847,7 +847,7 @@ function signalsOf(ms: Omit<MarketStructure, "signals" | "severity" | "calls">):
   const washed = !!volume?.wash_pools.length;
   const also = washed ? ", and its volume churns through a pool that can't carry it" : "";
   if (even && even.cv !== null && even.cv < T.evenCvAmber)
-    out.push({ severity: even.cv < T.evenCvRed || washed ? "danger" : "caution", text: `the top ${even.n} holders' bags are near-identical in size (spread ${even.cv.toFixed(2)}) — a manufactured book, not a power-law crowd${also}` });
+    out.push({ severity: even.cv < T.evenCvRed || washed ? "danger" : "caution", text: `the top ${even.n} holders' bags are near-identical in size (spread ${even.cv.toFixed(2)}) — the same size again and again, not a spread of sizes${also}` });
   else if (even && even.group_size > 0 && even.group_band)
     out.push({
       severity: even.group_size >= EVEN_DANGER_GROUP || washed ? "danger" : "caution",

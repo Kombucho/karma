@@ -5,6 +5,7 @@ import Term from "@/components/Term";
 import Explain from "./Explain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLoading } from "./loading-dock";
+import { buyerRecordCopy, devLaunchShareCopy, overlapCopy, quietLaunchCopy, verdictLead } from "@/lib/karma/read-copy";
 
 /**
  * The fast half of a coin page, shown while the holder scan (a minute of RPC) is still running:
@@ -44,8 +45,9 @@ interface Launch {
   metadata?: { uri_host: string | null; twitter: string | null; website: string | null; telegram: string | null; fingerprint: string | null };
   not_evaluated?: string[];
   lines?: string[];
-  /** Other launches where 2+ of these block-0 buyers bundled together (wallet memory). */
-  crew?: Array<{ mint: string; shared: string[]; at: number; sig: string | null }>;
+  detail_lines?: string[];
+  /** Other launches where 2+ of these block-0 buyers also bought the creation block. `shared.length` is that launch's overlap. */
+  crew?: Array<{ mint: string; shared: string[]; overlap?: number; at: number; sig: string | null }>;
 }
 
 interface DevSummary {
@@ -136,7 +138,7 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
     const detail = insiders >= 1 ? `${insiders.toFixed(0)}% to other wallets` : fired;
     flags.push({ level: old ? "ok" : "careful", text: `${atLaunch}the launch shows signs of insiders buying with the dev${detail ? ` (${detail})` : ""}` });
   }
-  else if (sc) flags.push({ level: "ok", text: "clean launch: nobody but the dev bought in the first instant" });
+  else if (sc) flags.push({ level: "ok", text: quietLaunchCopy() });
   // A dev who sells the whole first buy within two minutes launched it to flip, not to build: their bag is gone, so
   // it's conduct, not supply still hanging over you.
   const devOut = launch?.slot_buyers?.find((b) => b.is_dev && b.exited_in_s !== null);
@@ -151,17 +153,19 @@ function verdictOf(dev: DevSummary | null, devPending: boolean, launch: Launch |
     else if ((holders.good_pct ?? 0) >= 10) flags.push({ level: "ok", text: `${(holders.good_pct ?? 0).toFixed(0)}% of the coin is held by wallets with a good record, ${holders.bad_pct.toFixed(0)}% by bad ones` });
   }
 
-  // Wallet memory: block-0 buyers that bundled other launches before are a recycled crew, not a crowd.
-  const crew = launch?.crew ?? [];
-  if (crew.length) flags.push({ level: "danger", text: `the wallets that bought at launch are a known crew: ${crew[0].shared.length} of them bought ${crew.length} other launch${crew.length === 1 ? "" : "es"} together before` });
+  // Wallet memory: block-0 buyers who also bought other launches' creation blocks. The top overlap and the
+  // count of other launches are separate facts (a shared count on one launch is not the count on all of them).
+  const crew = [...(launch?.crew ?? [])].sort((a, b) => b.shared.length - a.shared.length);
+  const together = overlapCopy(crew, "verdict");
+  if (together) flags.push({ level: "danger", text: together });
 
-  // Newest first: who is buying it now. A buyer with a bad record (dumping, bundling, front-running, a D or F) is
-  // there to sell to the next people in, so three in the latest ten is a danger, one or two a caution.
+  // Newest first: who is buying it now. A buyer with a bad record is there to sell to the next people in,
+  // so three in the latest ten is a danger, one or two a caution.
   const lastTen = list.slice(0, 10);
   const lateBad = lastTen.filter((c) => c.verdict === "bad").length;
   const lateKnown = lastTen.filter((c) => c.verdict !== "unknown").length;
-  if (lateBad >= 3) flags.push({ level: "danger", text: `${lateBad} of the ${lastTen.length} latest buyers have a bad record (dumping, bundling, front-running or a D/F grade)` });
-  else if (lateBad) flags.push({ level: "careful", text: `${lateBad} of the ${lastTen.length} latest buyers ${lateBad === 1 ? "has" : "have"} a bad record (dumping, bundling, front-running or a D/F grade)` });
+  if (lateBad >= 3) flags.push({ level: "danger", text: buyerRecordCopy(lateBad, lastTen.length) });
+  else if (lateBad) flags.push({ level: "careful", text: buyerRecordCopy(lateBad, lastTen.length) });
   else if (lateKnown) flags.push({ level: "ok", text: `${lateKnown} of the latest buyers ${lateKnown === 1 ? "has" : "have"} a record, none of them bad` });
 
   const danger = flags.filter((f) => f.level === "danger").length;
@@ -403,6 +407,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
                   </li>
                 ))}
               </ul>
+              {launch.detail_lines?.length ? <p className="mt-1.5">{launch.detail_lines.join(" ")}</p> : null}
               {launch.not_evaluated?.length ? <p className="mt-1.5">Not evaluated: {launch.not_evaluated.join("; ")}.</p> : null}
               <p className="mt-1.5">
                 Signals from the creation block, not accusations. Method ported from{" "}
@@ -443,7 +448,7 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
             </span>
           </div>
           <p className="mt-1.5 text-xs text-zinc-500">
-            {dev.trust ? `${dev.trust.karma}/100 · ` : ""}{dev.drew != null ? `${dev.drew} of ${dev.settled} drew buyers · ` : ""}sold into {dev.dumps} of {dev.bought} held · bundled {dev.bundles} of {dev.checked} checked
+            {dev.trust ? `${dev.trust.karma}/100 · ` : ""}{dev.drew != null ? `${dev.drew} of ${dev.settled} drew buyers · ` : ""}sold into {dev.dumps} of {dev.bought} held{dev.bundles != null && dev.checked != null ? ` · ${devLaunchShareCopy(dev.bundles, dev.checked)}` : ""}
             {dev.trust ? ` · ${Math.round(dev.trust.graduation_rate * 100)}% graduated` : ""} ·{" "}
             <Link href={`/w/${dev.wallet}`} className="underline">
               full dev card
@@ -460,12 +465,7 @@ const WORD: Record<string, string> = { danger: "DANGER", careful: "CAREFUL", ok:
 
 /** One sentence a newcomer can act on, from the verdict's reasons. */
 function lead(level: string, flags: Array<{ level: Level; text: string }>): string | null {
-  const bad = flags.filter((f) => f.level === "danger").length;
-  const watch = flags.filter((f) => f.level === "careful").length;
-  if (level === "danger") return bad + watch > 1 ? `Real risks here: ${bad + watch} things on record say be careful with this coin.` : "Real risk here: read the reason below before you buy.";
-  if (level === "careful") return "Mostly fine, but one thing on record is worth watching.";
-  if (level === "ok") return "Nothing on record against it so far. No coin is 100% safe: scam tools evolve faster than anything, and no tool keeps up with all of them. We do our best to keep your bags safe.";
-  return null;
+  return verdictLead(level, flags.filter((f) => f.level === "danger").length, flags.filter((f) => f.level === "careful").length);
 }
 
 const ago = (t: number) => {

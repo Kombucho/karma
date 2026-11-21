@@ -266,7 +266,7 @@ function HowItAged({ t }: { t: NonNullable<Now["timeline"]> }) {
       <>
         {b.holders != null ? `${b.holders.toLocaleString()} holders · ` : ""}top 10 {b.top10.toFixed(0)}% ·{" "}
         <span className={b.bad >= 5 ? "text-red-400" : "text-zinc-400"}>{b.bad.toFixed(1)}% bad</span> ·{" "}
-        <span className={b.good >= 5 ? "text-green-400" : "text-zinc-400"}>{b.good.toFixed(1)}% clean</span>
+        <span className={b.good >= 5 ? "text-green-400" : "text-zinc-400"}>{b.good.toFixed(1)}% good record</span>
       </>
     ) : (
       <span className="text-zinc-600">book not recorded</span>

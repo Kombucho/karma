@@ -4,6 +4,7 @@ import { SCORING } from "../scoring.config";
 import { projectBagText, teamBag as teamBagOf } from "../sources/project-wallets";
 import { sameDevBag, siblingCabal } from "../sources/sibling-overlap";
 import { isFarmFanout, type CoinHolder, type CoinScan, type EvmMarket } from "./coin";
+import { tokenSafetyCopy } from "../read-copy";
 
 /**
  * The coin page's one-glance verdict, as a pure function of the scan. The page renders it and the
@@ -77,7 +78,7 @@ export function solanaVerdict(scan: CoinScan, s: Summary) {
       ? "danger"
       : (linked && material) || farm || (serialLauncher && !old) || insiders || lensRed || whale
         ? "coordinated"
-        : linked || (serialLauncher && old) || lensAmber || teamBag || freshWave || ts?.severity === "caution" || badKols.length || devBag || crowdFake || s.top10_pct > 60 || s.pct_fresh > 10
+        : linked || (serialLauncher && old) || lensAmber || teamBag || freshWave || ts?.severity === "caution" || badKols.length || devBag || crowdFake || s.top10_pct > 60
           ? "caution"
           : "clean";
 
@@ -100,7 +101,8 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
     bundles, farm, serialLauncher, dev, devBag, badKols, crowdFake, hs,
   } = v;
   const chips: GlanceChip[] = [];
-  if (ts && ts.severity !== "clean" && ts.risks[0]) chips.push({ text: ts.risks[0], bad: ts.severity === "danger" });
+  const safety = tokenSafetyCopy(ts);
+  if (ts && safety.state === "risk" && ts.risks[0]) chips.push({ text: ts.risks[0], bad: ts.severity === "danger" });
   if (clusters.length) chips.push({ text: `${clusters.reduce((x, c) => x + c.member_count, 0)} wallets, one actor · ${clusterPct.toFixed(1)}%`, bad: true });
   if (lpPull) chips.push({ text: `liquidity pullable · ${Math.round(ms!.lp!.pullable_share! * 100)}%`, bad: true });
   if (ff && ff.severity !== "none") chips.push({ text: `last hour: ${ff.fresh_count} fresh wallets buying`, bad: ff.severity === "alert" });
@@ -126,8 +128,8 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
       bad: true,
     });
   if (freshWave) chips.push({ text: `fresh-wallet wave · ${cohort!.wave_count} wallets born to buy hold ${cohort!.wave_pct.toFixed(1)}%`, bad: true });
-  if (bundles.size) chips.push({ text: `${bundles.size} sybil bundle${bundles.size > 1 ? "s" : ""} · ${s.pct_bundled.toFixed(1)}%`, bad: true });
-  if (farm) chips.push({ text: "deployer farms its own holders", bad: true });
+  if (bundles.size) chips.push({ text: `${bundles.size} shared-funder group${bundles.size > 1 ? "s" : ""} · ${s.pct_bundled.toFixed(1)}%`, bad: true });
+  if (farm) chips.push({ text: "deployer seeded many wallets", bad: true });
   if (serialLauncher)
     chips.push({
       text: v.pattern === "factory"
@@ -137,7 +139,7 @@ export function solanaChips(scan: CoinScan, s: Summary, v: ReturnType<typeof sol
     });
   if (devBag) chips.push({ text: `dev holds ${dev!.holds_pct.toFixed(1)}%`, bad: true });
   if (badKols.length) chips.push({ text: `${badKols.length} graded larper${badKols.length > 1 ? "s" : ""} · ${s.pct_bad_kol.toFixed(1)}%`, bad: true });
-  if (crowdFake) chips.push({ text: `crowd ~${Math.round(hs!.manufactured_pct * 100)}% manufactured`, bad: true });
+  if (crowdFake) chips.push({ text: `about ${Math.round(hs!.manufactured_pct * 100)}% of sampled holders have no history`, bad: true });
   // Every caution the verdict reads gets a line: these two used to set it silently (PRIORS, AI on Robinhood).
   if (v.teamBag) chips.push({ text: projectBagText(scan.project_wallets ?? [])!, bad: false });
   if (ms?.severity === "caution") chips.push({ text: ms.signals.find((x) => x.severity === "caution")?.text ?? "market structure", bad: false });
