@@ -1,0 +1,415 @@
+{
+  "version": 1,
+  "date": "2026-11-21",
+  "generated_at": "2026-11-21T10:56:53+01:00",
+  "source": "Karma's own second-leg study, exported 21 Nov 2026 (Europe/Rome). A static file. Not a live chain read.",
+  "label": "Karma's own behavioural analysis of who bought the post-dump range. Not an allegation of wrongdoing. Not a confirmed caller wallet. Not a third-party sleuth attribution. Not a score.",
+  "method": "501 pump.fun graduates with a measurable first top and a later range. A second leg is a later high at least 2× the range low (283 of 501, 56.5%). A wallet entered a coin when its token balance rose in an in-range swap. Recurring means 5 or more of those coins, excluding infra, CEX, pool-like and never-signer accounts: 2,372 wallets. Hit rate is second-leg coins divided by coins entered, tested against 56.5% and corrected with Bonferroni and Benjamini–Hochberg across those 2,372 tests. None stayed significant. The four clusters were inspected after that scan: first-SOL funders (one to two hops), buy timing, a 1,000-iteration label shuffle, and a split at the median first top (9 July 2026, 13:00 Europe/Rome). A group's hit rate is the union of coins any member bought.",
+  "base": {
+    "coins": 501,
+    "second_leg": 283,
+    "rate": 0.564870259481038
+  },
+  "overall": {
+    "recurring_wallets": 2372,
+    "uncorrected_p05": 92,
+    "expected_false_positives": 118.6,
+    "bonferroni": 0,
+    "fdr": 0,
+    "summary": "Among 2,372 wallets that bought into 5 or more of these ranges, none beat the 56.5% base rate after Bonferroni or Benjamini–Hochberg correction. 92 were above it before that correction, and about 119 would be expected by chance. The clusters below are related-wallet groups from that scan. Read their second-leg rates as the union of the coins they bought. None of this is a score."
+  },
+  "groups": [
+    {
+      "id": "cluster_2_midrange_overlap",
+      "title": "10-wallet mid-range overlap cluster",
+      "date": "2026-11-21",
+      "line": "A wallet group that kept buying the same coins mid-range, and 77.8% of those coins (21 of 27) got a second leg.",
+      "related": "solid",
+      "second_leg": "suggestive",
+      "summary": "All 10 were first funded by the same address, 1.0–2.2 SOL, in January and February 2026, several in the same second. That address is not in Karma's CEX list. They bought mid-range (median first buy 38% of the way through the range) and hours apart, not in the same second. The second-leg rate is the union, 21 of 27, not a median of each wallet. The signal is suggestive: a 1,000-run label shuffle put a cluster this strong in about 5.3% of runs on the median wallet rate and 2.6% on the union, and 23 of the 27 coins had a first top before 9 July 2026 (18 of those 23 made a second leg). Only 4 coins are later, too few to confirm.",
+      "shared_funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+      "members": [
+        {
+          "address": "47uT3GS551VjFnUe4Fwujk4xsrkKcFu6vRxeC1kxWkJn",
+          "coins": 10,
+          "second_leg": 9,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.78,
+          "funded_at": "2026-01-25 09:44:38 Europe/Rome"
+        },
+        {
+          "address": "5TXN4KBC7V5kPSxL6RDkMpPb7WjXQJzp2rcwGKv8CM37",
+          "coins": 16,
+          "second_leg": 14,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1,
+          "funded_at": "2026-02-03 19:57:42 Europe/Rome"
+        },
+        {
+          "address": "7wcKrPkbQjoEXnpdmUdkkMG6djPxD55A1R8euPHpAg9h",
+          "coins": 10,
+          "second_leg": 7,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.96,
+          "funded_at": "2026-01-24 08:46:30 Europe/Rome"
+        },
+        {
+          "address": "8cXnA5dvP2vrS5jUQZhdchsLhNLgrqMSDh3n6KaEwDVd",
+          "coins": 14,
+          "second_leg": 12,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.92,
+          "funded_at": "2026-01-28 06:52:35 Europe/Rome"
+        },
+        {
+          "address": "AaSAf1a8njcUwgQZETanBVMZ8MYBqztzLd3yfdQJ8ztE",
+          "coins": 11,
+          "second_leg": 10,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.98,
+          "funded_at": "2026-01-24 10:45:58 Europe/Rome"
+        },
+        {
+          "address": "AfY2po6LzabUQGG1rXnron3QFq7sx8iv1owDmaUUo7kc",
+          "coins": 12,
+          "second_leg": 11,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.92,
+          "funded_at": "2026-01-28 06:52:35 Europe/Rome"
+        },
+        {
+          "address": "B6rJuxAvjQpvSMiyhH6k1drX44qj7UZ8XGtfoWtJe48a",
+          "coins": 15,
+          "second_leg": 11,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.98,
+          "funded_at": "2026-01-24 10:45:58 Europe/Rome"
+        },
+        {
+          "address": "C1jbgSXEMRWjucU38mZSugsd8LpGPnfMPYGHkYAE9YVV",
+          "coins": 16,
+          "second_leg": 14,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.96,
+          "funded_at": "2026-01-24 08:46:31 Europe/Rome"
+        },
+        {
+          "address": "CTKLTLVy2EztHxJmvbt8HmeTVh4gHR92gXTnNYk3TFpL",
+          "coins": 13,
+          "second_leg": 11,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 2.2,
+          "funded_at": "2026-02-16 15:05:11 Europe/Rome"
+        },
+        {
+          "address": "HWswRtZW5XvwCc3x5D4qNyzaqWx2NSpmDwWc6X3SNncq",
+          "coins": 17,
+          "second_leg": 14,
+          "funder": "B5L4oBEU9XgzkBRMFPB6DhyiewStEeKkMLnhfF4J95GS",
+          "funder_sol": 1.92,
+          "funded_at": "2026-01-28 06:52:34 Europe/Rome"
+        }
+      ],
+      "coins_entered": [
+        "2Gt16sPz97kjvVXAz7aRbKG718hmY9HiyboieZKBpump",
+        "2mLhEKejvE82ztboki4NzdZYSYwkKK57LbYNGBMFpump",
+        "3Dkwrjfmt3ReqB1dTgj1qhGAJPhczQ5Sdg6UCfqxpump",
+        "44VWThjQPf1j4BpVWXPZUute4fF4QqEQLmt4cKHrpump",
+        "5GbhDpdSdE693wi3huTbjc9TtSXoKKQgezAt3e24pump",
+        "6DEvB7wEj1iR4mMe4Yji7n1L7hiz9BCd4tBWiLVvpump",
+        "6KDh3wLSZMg37nnU7prtKZr7Rut7WQGSf33Vp1G7pump",
+        "7io8XEMRMoQoCvD3phKR2QR5EeoMmJnYM1dsjVdYpump",
+        "7iuTToHkV5cdFMXYu4ftMT9obcMgbiRttxF5cXDypump",
+        "8HnLRKJ6XkeGq1tpmKPqn3yB5ruqbSR5LR5nVCNAshop",
+        "9ThyEQ8mmDrGiF7NRkiisdYQ3hYvZ6x5dzcmkXJvpump",
+        "9W9ML53KohjgodwGTf76tKoHHLvqdvdKzifiofiXpump",
+        "APuHvJfKUckaxZug1QGE4mPELEMV5s8JyCMcBT2fpump",
+        "BaVMeKx3Z56REw2MZL6crWUfvD6yeHAtftLfuvAgpump",
+        "BnhsxDwWwDPVaURQo7KsTJxYogAAc2Pe2Eo2iJa3pump",
+        "Bqs76KADGDkiwskqdqTu1jaNrpJyzV5ZxpvJrL5npump",
+        "Db3FyrbovdsJWXaCBvE24P31uheKQH58cfpqWsXcpump",
+        "Dur39Hv43Uw4HU9Zr4RUB7mH6kqmYdPpZfENup6Xpump",
+        "DwEsTivDimbExt2z6SxDoJAuTJX3F23frK5cHAQHpump",
+        "G6imzhJXP8e7B8tDmFSbqGjsmcFKq8XLBzSGto7Mpump",
+        "GFjDh5ULNahwG13TBEsxrszxCKByTv6SCzfdLgWteXqk",
+        "H3i1AwrZzubrni3quqaV74G6FSBiXyEtLq9fmnpqpump",
+        "H4chsqkobEKjjiAt7r3TLJvp7qprR6aasjJFtkQcAqun",
+        "HvBBPNYDgumNsdCJJSjqVC6VYDPpwrHsPsurUxmrpump",
+        "J5ZognFJEepsWsCQPmqVchvEvsUMomEkxd8LbMrH2J7",
+        "SPCXwBHVrKpRqMRawL3NNvt1sXP2Yf3edwRbta53N69",
+        "w9Fh8VWmytLKo48AbnDf3vVdzN5SzpG6gFwmxeLpump"
+      ],
+      "n_second_leg": 21,
+      "p_greater": 0.018365277439971024,
+      "early": {
+        "n": 23,
+        "n_sl": 18
+      },
+      "late": {
+        "n": 4,
+        "n_sl": 3
+      },
+      "permutation": {
+        "n": 1000,
+        "median_share": 0.053,
+        "union_share": 0.026
+      },
+      "median_buy_frac": 0.382
+    },
+    {
+      "id": "pair_3fuga_AxQR",
+      "title": "Near-identical 18-coin pair (3fuga / AxQR)",
+      "date": "2026-11-21",
+      "line": "A pair that kept buying the same coins, often in the same second, and 73.1% of those coins (19 of 26) got a second leg.",
+      "related": "suggestive",
+      "second_leg": "suggestive",
+      "summary": "They bought 23 of 26 coins in common. On 23 overlap coins, 18 first buys were within 60 seconds and 11 were in the same slot. They do not share a first funder. The union rate, 19 of 26, is only marginally above the 56.5% base rate, and 22 of the 26 coins are from before 9 July 2026.",
+      "shared_funder": null,
+      "members": [
+        {
+          "address": "3fuga4fDgNY974eJDfBgYX8pwTCW9wtWS9qoxSWdSPRu",
+          "coins": 25,
+          "second_leg": 19,
+          "funder": "2Fm9LT7HkZoDS8kMVFDaYfRBZHuojmrLtAR2Gvi113rV",
+          "funder_sol": 0.5,
+          "funded_at": "2026-04-08 20:40:53 Europe/Rome"
+        },
+        {
+          "address": "AxQRySJbPDstHXdd2rwGKbGzaYSn6EGxVt8psEkY3CeF",
+          "coins": 24,
+          "second_leg": 18,
+          "funder": "DEhMRW2KBKx7CowMC44dUC7ccgtzLF6WSgztCXBAqAKt",
+          "funder_sol": 0.1,
+          "funded_at": "2026-03-03 20:25:19 Europe/Rome"
+        }
+      ],
+      "coins_entered": [
+        "2Wkip2U5x93mjaAvoq8zaedweP73GgRtbaQhNcwXpump",
+        "36ZrtQoab5MhhySaP1YSTwUahSk6GRVUTtZ6cuVfm9e1",
+        "44VWThjQPf1j4BpVWXPZUute4fF4QqEQLmt4cKHrpump",
+        "7k4JoPp1CEnm3ypLwnpqoEc9ysw95oeTdxdrTFBQpump",
+        "7qSrCNchoiFxtxikTJm8x892tGdrtNgsaghfcnDBpump",
+        "8aHHVzfdDSQkQsNvLDUH59KbbQhGTHTToBabyJqgpump",
+        "9W1taLLw9esGfyQbqZPrdSLqtwBiMPuFEPYcytrbpump",
+        "AN1JkjeZVRauM8RLSXZSLiAAXpNMyWzqDPWWdaBSpump",
+        "APuHvJfKUckaxZug1QGE4mPELEMV5s8JyCMcBT2fpump",
+        "BCDNp5tH2eZr1GEQfagoVZiGTgrvqXdsiTnSFsd6pump",
+        "BaVMeKx3Z56REw2MZL6crWUfvD6yeHAtftLfuvAgpump",
+        "BkeZy8ANskuhC79XeBhRv7rNUq7ChRNjbTzif3X8pump",
+        "BnhsxDwWwDPVaURQo7KsTJxYogAAc2Pe2Eo2iJa3pump",
+        "Bqs76KADGDkiwskqdqTu1jaNrpJyzV5ZxpvJrL5npump",
+        "C8aHA1FBxTCb9S4QTgmYJWD9tnBzZ7xMcvB9KwoGpump",
+        "CKv8UuRDpEYou2QQvwQ2ivVK8yA9wxoM5wYnYpbGpump",
+        "Cft7HEbtx89qdnkRQDCfZChMdZGabbFRtU2gxsfUpump",
+        "Cg2KJtCDYZHGMo7MhoE25uy4i8wBnoZzZvsSNo2Kpump",
+        "CyiCycxr3JLcr9vKkDMm6uYM6y8Gzjuks4C9ebsrpump",
+        "DAW7qFqQ4jnWeVPgzeNZzEKgxWr9nNXo7dKSZPQ1pump",
+        "DYTSiPC3u1LLg6je5VhQsxb87uGw5f5poktKfGigpump",
+        "EabfXkmwb5a4yVoZtdna8Qu4dP44x14hVMoG29Yqpump",
+        "FHi4YQN2mXrSG5SWZet2oND1w6PVeHkhRqSCheSxpump",
+        "G6imzhJXP8e7B8tDmFSbqGjsmcFKq8XLBzSGto7Mpump",
+        "J1yfR2st74rxxzaGAcP3w3V27tWDnVJRfSZcLzeapump",
+        "rWDq6Niqd7YXqbtZ8DLimF6wfGHE4Z4GGJiWrRupump"
+      ],
+      "n_second_leg": 19,
+      "p_greater": 0.0634262375547212,
+      "early": {
+        "n": 22,
+        "n_sl": 16
+      },
+      "late": {
+        "n": 4,
+        "n_sl": 3
+      },
+      "permutation": null,
+      "median_buy_frac": 0.443
+    },
+    {
+      "id": "pair_A49D_ATDq",
+      "title": "Near-identical 18-coin pair (A49D / ATDq)",
+      "date": "2026-11-21",
+      "line": "A pair funded seconds apart that bought in lockstep, and 63.3% of those coins (19 of 30) got a second leg.",
+      "related": "solid",
+      "second_leg": "noise",
+      "summary": "Both were first funded by the same address, 0.9 SOL each, 4 seconds apart on 12 May 2026. 23 of 26 overlap buys were within 60 seconds. The union rate, 19 of 30, sits near the 56.5% base rate. The later half is 2 of 8, so the earlier half does not hold up.",
+      "shared_funder": "6drPwX2oQ7xq1re4N4o5UCrSu7Dm2zc6Cb9w8Sfk2yPZ",
+      "members": [
+        {
+          "address": "A49D32h2YrroiqV2cZKi3JiUmjpHNL4PeMipwxZCSb77",
+          "coins": 29,
+          "second_leg": 19,
+          "funder": "6drPwX2oQ7xq1re4N4o5UCrSu7Dm2zc6Cb9w8Sfk2yPZ",
+          "funder_sol": 0.9,
+          "funded_at": "2026-05-12 17:29:11 Europe/Rome"
+        },
+        {
+          "address": "ATDqZZCNDYKHtEzhhJhVXzfeEm3k8P2ndbLY6xXkzJYi",
+          "coins": 27,
+          "second_leg": 18,
+          "funder": "6drPwX2oQ7xq1re4N4o5UCrSu7Dm2zc6Cb9w8Sfk2yPZ",
+          "funder_sol": 0.9,
+          "funded_at": "2026-05-12 17:29:07 Europe/Rome"
+        }
+      ],
+      "coins_entered": [
+        "2RWndXkxWkaKhGjE7dZivVbK5qXtpwnCZJ1jpnxapump",
+        "36ZrtQoab5MhhySaP1YSTwUahSk6GRVUTtZ6cuVfm9e1",
+        "4D8bLsF741KcVRq5tQQpEUURfPjd7KJZuDPmRkWfpump",
+        "6MTctU7s7xJvJN3QPgEQi8zrP6od89DvXHVEbJh4pump",
+        "7KojAJ46d8mvToCD5gjdbWHLrjEkrKSPHQSkjNorpump",
+        "7qSrCNchoiFxtxikTJm8x892tGdrtNgsaghfcnDBpump",
+        "8aHHVzfdDSQkQsNvLDUH59KbbQhGTHTToBabyJqgpump",
+        "8xEs3GSw4eMjNf7RRDq2jZFT5iMADjytbBb97cFnyCSE",
+        "9W1taLLw9esGfyQbqZPrdSLqtwBiMPuFEPYcytrbpump",
+        "9iaXwjVAtRQmDKuYuxMmT5GBKiVJ3dQ4ji1vWkEXY1Jz",
+        "AN1JkjeZVRauM8RLSXZSLiAAXpNMyWzqDPWWdaBSpump",
+        "APuHvJfKUckaxZug1QGE4mPELEMV5s8JyCMcBT2fpump",
+        "BaVMeKx3Z56REw2MZL6crWUfvD6yeHAtftLfuvAgpump",
+        "BnhsxDwWwDPVaURQo7KsTJxYogAAc2Pe2Eo2iJa3pump",
+        "Bqs76KADGDkiwskqdqTu1jaNrpJyzV5ZxpvJrL5npump",
+        "CKv8UuRDpEYou2QQvwQ2ivVK8yA9wxoM5wYnYpbGpump",
+        "Cft7HEbtx89qdnkRQDCfZChMdZGabbFRtU2gxsfUpump",
+        "CiFz2Y6QZ3pgzwvLEwT1hgjp2CBwmEDpFaQTRhVnpump",
+        "CmQJNJ185pjzQoebPbcqZu1kTykHxJbn4gER1Af7pump",
+        "CrR3AB6W9v2RV9btV9Egqsdij3jXNUSJba9dqKAqpump",
+        "CyiCycxr3JLcr9vKkDMm6uYM6y8Gzjuks4C9ebsrpump",
+        "DYTSiPC3u1LLg6je5VhQsxb87uGw5f5poktKfGigpump",
+        "EBkfppPnsNLcstH58FUcwhKUeBmEiQNJ96VHQQpFpump",
+        "EabfXkmwb5a4yVoZtdna8Qu4dP44x14hVMoG29Yqpump",
+        "FCU9fFVrdZxr7PmZvCn6C6htCCNHVGnprBv19rbpump",
+        "FHi4YQN2mXrSG5SWZet2oND1w6PVeHkhRqSCheSxpump",
+        "J1yfR2st74rxxzaGAcP3w3V27tWDnVJRfSZcLzeapump",
+        "VmdfNPzd7A492TBQYp7QpUoBYv2HFpqaL9no3Sopump",
+        "dUaSdZm38CStjhp1VSJWGFQqSxf6DQB2hfjMXmVpump",
+        "zJcN2TpW1VZKPBsQk4uG2FPRZoD9G4huBmyoFBSpump"
+      ],
+      "n_second_leg": 19,
+      "p_greater": 0.28583559572306244,
+      "early": {
+        "n": 22,
+        "n_sl": 17
+      },
+      "late": {
+        "n": 8,
+        "n_sl": 2
+      },
+      "permutation": null,
+      "median_buy_frac": 0.391
+    },
+    {
+      "id": "funder_GVNUoS",
+      "title": "Three wallets sharing first funder GVNUoS…",
+      "date": "2026-11-21",
+      "line": "A wallet group that shares a first funder, and 47.7% of the coins they bought (31 of 65) got a second leg.",
+      "related": "solid",
+      "second_leg": "noise",
+      "summary": "All three were first funded by the same address: 50 SOL on 3 July 2026, then two 15 SOL transfers 13 seconds apart the next day. The union rate, 31 of 65, is below the 56.5% base rate, and the three wallets share almost no coins.",
+      "shared_funder": "GVNUoSBcRBdoD4ZnrXS5fhUGtgL8RtePfDgcuZN7EEDb",
+      "members": [
+        {
+          "address": "8mJrW58MYrFUkWME7cBUTqgzda9ngxorCTbmw641GuB5",
+          "coins": 35,
+          "second_leg": 19,
+          "funder": "GVNUoSBcRBdoD4ZnrXS5fhUGtgL8RtePfDgcuZN7EEDb",
+          "funder_sol": 15,
+          "funded_at": "2026-07-04 23:43:57 Europe/Rome"
+        },
+        {
+          "address": "DS3zXctx6KJdajUSLmdTsaG5wdF87wokWxqTowMkFvyW",
+          "coins": 21,
+          "second_leg": 14,
+          "funder": "GVNUoSBcRBdoD4ZnrXS5fhUGtgL8RtePfDgcuZN7EEDb",
+          "funder_sol": 50,
+          "funded_at": "2026-07-03 19:44:45 Europe/Rome"
+        },
+        {
+          "address": "3CV2e8g8AgakoGxiFShbDoom1Eci3Vhiu6mAqiuxPoT6",
+          "coins": 25,
+          "second_leg": 8,
+          "funder": "GVNUoSBcRBdoD4ZnrXS5fhUGtgL8RtePfDgcuZN7EEDb",
+          "funder_sol": 15,
+          "funded_at": "2026-07-04 23:43:44 Europe/Rome"
+        }
+      ],
+      "coins_entered": [
+        "2Gt16sPz97kjvVXAz7aRbKG718hmY9HiyboieZKBpump",
+        "2UfNvg5UctHh9wDNCWeUsdDeJbqbMm5aEM6K6Ashpump",
+        "2hDhMdV1NRhw9wUiDCFe9yrtE4DLvyfdP2ToUS8hpump",
+        "3PKk38cMrPQ1HR5HH96gWYTsH3TgEn78eC8x6uqSpump",
+        "3nhoE5LydJ1FGyp9haaDTYh66A92GYPd6c2pBxvFbcNc",
+        "4AgZRMfPC6ANvvFK9RiWyX7vcS6sV2BVGnUAnQtkpump",
+        "4CsUqPJUp5vrWbTUQNa4vBJ3uKwuhYB54SoPPgPtpump",
+        "4PRz3EwhbjrrX6YksMDuUzrXT51pr7CQtXNCravhpump",
+        "4QV31UeJJyUVWP2f1qgEz8gUPkf6WyPZyAmGdT8UD8Ld",
+        "4yBmS1oYgnR2ftwK4yGQzF4jYSiTt3sGLiHNM8RXpump",
+        "5GgY77Uti2d6VSAT2WW27d7UA2yBC7PMm2iepjmtJuwv",
+        "5WMztsyRSFveo3z2oDVPBNFi3GWaiWAfcVC1XDMKpump",
+        "5m4VpTFETwKnqUQCFGgSywkkPKSMnpPdkknAzr3Npump",
+        "5ncPV6YVUXxuK9NVphwC7UkLd1gQZuGhdfEaDNxUpump",
+        "5oAcPhcjmnGFvQmcAdNor33vrHeA5KmFXPUaZ5GBpump",
+        "6CaTKnA3eJEisxYrS4dKGmqBPJ8apePbc65xteJhpump",
+        "6fzawqwf14kfcj7QourpHetDq7aJ68sVnowPYNki4j3S",
+        "6gTwUQGMFq2GMNYgvb4ejjDqCBoN7Gs87jToemYopump",
+        "6uqQKeiKc1DLj9UQDbfomKukV3e5tLVZYadBAGAgpump",
+        "6zyjCeCqa2RTkc8pR9BDnaEHjKVSqRYEEen8x1s3pump",
+        "77JTvYcbfrjEbHabZbHqSQHGb5xWwSArPi8gVsAkpump",
+        "7NTs9FPw7tP2Bfjcn8eAJZUr4ApG8n9ZbXkT7Adwpump",
+        "7YCTXLpRn1zSgfU7o99RsyCnu7B8vUJAs9HxXKvMpump",
+        "7aGdbu4MmedPASNYq2ySUeP7aaQHJaLUs8bSuNYWytS5",
+        "7eeh3GhM2onqZdnBPzKwfdqcKxmYEtxEHwYFT8ZRpump",
+        "7k4JoPp1CEnm3ypLwnpqoEc9ysw95oeTdxdrTFBQpump",
+        "8aHHVzfdDSQkQsNvLDUH59KbbQhGTHTToBabyJqgpump",
+        "8qCQkHdXFusQTv1YUfxcq5xULArdsgoZXMZq4XvRpump",
+        "8xEs3GSw4eMjNf7RRDq2jZFT5iMADjytbBb97cFnyCSE",
+        "94Vu89ZtGgWWQBL9njhZ45uFR4CxEndNV56Jeq7qpump",
+        "96m8QVSrTqKzYw5seV4UUmc5E2dJFhT61XSFVmZLpump",
+        "9S2RuYGv5vcKBYmaRFiCteg3YxBdCEejZytt1RdHpump",
+        "9T1DbbiKfhfubEabDj5SWSMzBuyU4tJHkpSgR51Tpump",
+        "9fno96crbJq887w3DuDFFaurYE7sHA8GrtZutzSa72j2",
+        "9gyJLA7Fq2Fpgkung5aipPyH6sQM26vsbN2RNrqKpump",
+        "ASN6XAyWyn1psSbGKNQ7D81byp1CRTYd8Q9aA2DW9M3n",
+        "AUkJ6UY4vKWWeNksu3qM88Sz8LF5vVzNmwW5CaKypump",
+        "AY6dVdZ7DQUGnh3BBhpoXmTvaRGQgsppKkPkfucppump",
+        "At4Qbkc9jWbUY31b4LWCkoUj2DY6G8NLKzP88V5Cpump",
+        "BoBQZP9YgCRqVqkaBHuxL4xizKHgTFs8n3rRaXaWpump",
+        "CHZSuhKGewov1FFB3jNNvmcE7PJ4ugwuoS3uxxCik52U",
+        "CKv8UuRDpEYou2QQvwQ2ivVK8yA9wxoM5wYnYpbGpump",
+        "CUh9nnRSojHHdLWzVQQ2rZBmnq66zLg8TfcuQUyy6BLr",
+        "CrR3AB6W9v2RV9btV9Egqsdij3jXNUSJba9dqKAqpump",
+        "DGXwGihvX2rEsNockLhbCvDketL3HjMX8KEhi9aMpump",
+        "DcsLnCezECN49bNowJdtPc7mKrMLJ1PaVDXtTDvtmVk4",
+        "Dur39Hv43Uw4HU9Zr4RUB7mH6kqmYdPpZfENup6Xpump",
+        "EBkfppPnsNLcstH58FUcwhKUeBmEiQNJ96VHQQpFpump",
+        "F458Huat36hKjLPc7dmL4uEixBAgX7fUjxWwnUEkpump",
+        "F5PYCFQdD7EWfwBabtxiKTmRAJBCH4AxDZApt4fZpump",
+        "FHi4YQN2mXrSG5SWZet2oND1w6PVeHkhRqSCheSxpump",
+        "FMNRUmT6RUVRx2xufF9xwBC5a5WdRNKYCzaxyYCRpump",
+        "FQTs7tHw8vM9tUCU6PuRB3r6VK835cvMWZBJBHiBXKoq",
+        "FjQLfuiXwHpf1XCCfXd2LqY3fJSbf38Tp7zmMWkwpump",
+        "FwqvEcMELza1A3hKBmneXHNcKWwMovwXp5oYgN4rpump",
+        "GhAP9Tb8RADFhxpAbyz96VFG8vGUzhMaPLMa38DvQFn2",
+        "GpixWJ8XKkUts8Hg43nkvYkBrGGJK3gJJFNKXmcn7iQt",
+        "HDXeZq5Komdc4gcPbLgmrZFcsbupoteZkf1cPitRpump",
+        "HJnjwrGGjW9eyYp7W75k1mvo7eu9f32kwfyqAX3Ppump",
+        "HXbqtbkRbmwdbSNv3c2CbeS1NYVEigp4BTwBKXJvpump",
+        "J4iSX8U2YaE9tU4G2oJmEacjT5EK9tzAm7kcuKX16CMS",
+        "Yr2weKcdmVmcfYqHFtK43zjPG3c1bNrCXz1hnMTpump",
+        "ZqXb9qfoUwM2W8QEXGmhsdYiphHHRtoERY8vMhHpump",
+        "m7SihqeaWimE1zpBzjHBwKJbbhuaczX5fHvGoNupump",
+        "uL1TtqrV9rUaMJwAhiUZkrR36Scvokc5YWvDMLXhmoE"
+      ],
+      "n_second_leg": 31,
+      "p_greater": 0.9394904734555112,
+      "early": {
+        "n": 11,
+        "n_sl": 5
+      },
+      "late": {
+        "n": 54,
+        "n_sl": 26
+      },
+      "permutation": null,
+      "median_buy_frac": 0.324
+    }
+  ]
+}

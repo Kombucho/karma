@@ -13,6 +13,7 @@ import { xFromBio } from "@/lib/karma/sources/pump-profile";
 import SeenBefore from "./SeenBefore";
 import Relations from "./Relations";
 import SleuthReports from "./SleuthReports";
+import { SecondLegOnWallet } from "@/components/SecondLegStudy";
 import { PROTOCOL_ACCOUNTS } from "@/lib/karma/constants";
 import {
   tradesOnFomo,
@@ -393,6 +394,7 @@ function Shell({
 
       {sybil ? <SybilBanner sybil={sybil} /> : null}
       <SleuthReports wallet={wallet} handle={handle} />
+      <SecondLegOnWallet wallet={wallet} />
       <SeenBefore wallet={wallet} />
       <Relations wallet={wallet} />
 

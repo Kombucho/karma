@@ -50,6 +50,12 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
       { id: "bundle", term: "Bundle", means: "Several wallets funded by the same source, buying together. They look like many people; they're one." },
       { id: "fresh-wallet", term: "Fresh wallet", means: "A wallet born days or hours before it bought. Real traders have history; throwaway wallets don't." },
       { id: "insider-shaped", term: "Insider-shaped supply", means: "The share of a coin held by snipers, wallets born just to buy it, and bags moved in from other wallets rather than bought." },
+      {
+        id: "second-leg",
+        term: "Second leg (range clusters)",
+        means: "On a coin that pumped, dumped, and then went sideways, a second leg is a later high at least twice the low of that range. Karma's range clusters are wallet groups that kept buying the same coins during that sideways stretch, with the share of those coins that later made a second leg set next to the 56.5% base rate.",
+        matters: "It is Karma's own behavioural read, from a static study dated 21 Nov 2026. It is not an allegation, not a confirmed caller wallet, and not a third-party sleuth report. It is not a score. Among 2,372 recurring wallets, none beat the base rate after the study corrected for testing that many wallets.",
+      },
       { id: "connected-wallets", term: "Connected wallets (one actor)", means: "Top holders who all got their first SOL from the same wallet. Many names, one owner." },
       { id: "manufactured-book", term: "Manufactured book", means: "Top holders holding near-identical amounts. Real crowds buy in all sizes; scripts buy the same size again and again." },
       { id: "wash-volume", term: "Wash volume (turnover)", means: "Trading volume far bigger than the pool could honestly carry: often the same wallets trading back and forth to look busy." },
