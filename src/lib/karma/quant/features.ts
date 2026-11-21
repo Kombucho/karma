@@ -1,6 +1,7 @@
 import type { KV } from "../cache";
 import type { CoinScan } from "../engine/coin";
 import { coinVerdict } from "../engine/verdict";
+import { tokenSafetyCopy } from "../read-copy";
 import { gmgnKline } from "../sources/gmgn";
 import { fetchOHLCV, resolveTopPool, type Candle } from "../sources/ta";
 import {
@@ -41,6 +42,7 @@ export function buildFeatures(scan: CoinScan, candles: Candle[] | null, market: 
   const hs = scan.holder_sample;
   const dev = scan.dev;
   const ts = scan.token_safety;
+  const safety = tokenSafetyCopy(ts);
   const clusterPct = (scan.holder_clusters ?? []).reduce((x, c) => x + c.pct_total, 0);
 
   return {
@@ -74,7 +76,7 @@ export function buildFeatures(scan: CoinScan, candles: Candle[] | null, market: 
       dev_launches: finite(dev?.launches),
       dev_graduated: finite(dev?.graduated),
       dev_holds_pct: finite(dev?.holds_pct),
-      token_risk: ts?.severity ?? null,
+      token_risk: safety.state === "pass" ? "clean" : safety.state === "risk" ? (ts?.severity === "danger" ? "danger" : "caution") : null,
       transfer_fee_bps: finite(ts?.transfer_fee_bps),
     },
   };

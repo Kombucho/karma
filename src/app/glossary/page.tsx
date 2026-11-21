@@ -5,7 +5,7 @@ import { GRADE_STYLE } from "@/lib/karma/grade-ui";
 
 export const metadata: Metadata = {
   title: "Glossary — Karma",
-  description: "Every word Karma uses, in plain language: receipts, callers, calls, sold into you, creation blocks, crews, fresh wallets, smart money and the rest.",
+  description: "Every word Karma uses, in plain language: receipts, callers, calls, sold into you, creation blocks, related wallets, fresh wallets, smart money and the rest.",
 };
 
 /**
@@ -28,7 +28,7 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
       { id: "open-call", term: "Open call (pending)", means: "A call too recent to judge yet. It doesn't count toward a grade until it settles." },
       { id: "grade-pending", term: "Grade pending", means: "More than a quarter of a caller's settled calls couldn't be priced from a real day of candles yet, and the rest point to C or better. The calls that fail to price are mostly coins that died, so a letter from the rest would look better than the caller is. Karma waits for the next look instead. A D or F still shows: the missing calls could only make it worse." },
       { id: "dev", term: "Dev (deployer)", means: "The wallet that launched the coin." },
-      { id: "verdict", term: "Verdict", means: "Karma's one-line read of a coin or wallet: SAFE / CAREFUL / DANGER on the coin page header, clean / caution / coordinated / danger on the holder scan.", matters: "A coin's verdict can change after launch: new callers arrive, wallets with bad records buy in. The page shows what changed and when." },
+      { id: "verdict", term: "Verdict", means: "Karma's one-line read of a coin or wallet: NO RED FLAGS / CAREFUL / DANGER on the coin page header, and caution / coordinated / danger on the holder scan when something is on record.", matters: "A coin's verdict can change after launch: new callers arrive, wallets with bad records buy in. The page shows what changed and when." },
     ],
   },
   {
@@ -47,7 +47,7 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
     terms: [
       { id: "creation-block", term: "Creation block (block 0)", means: "The very first moment a coin exists. Wallets that buy in that same instant almost always knew it was coming.", matters: "Big buys in the creation block, sold within seconds, are the classic insider launch." },
       { id: "sniper", term: "Sniper", means: "A wallet (usually a bot) that buys in the first seconds or minutes of a launch." },
-      { id: "bundle", term: "Bundle", means: "Several wallets funded by the same source, buying together. They look like many people; they're one." },
+      { id: "bundle", term: "Bundle", means: "A defined pattern: several wallets funded by the same source, buying together. Karma does not use the word as a label on a wallet. On the coin page the same fact is 'shared funders' or 'related wallets'." },
       { id: "fresh-wallet", term: "Fresh wallet", means: "A wallet born days or hours before it bought. Real traders have history; throwaway wallets don't." },
       { id: "insider-shaped", term: "Insider-shaped supply", means: "The share of a coin held by snipers, wallets born just to buy it, and bags moved in from other wallets rather than bought." },
       {
@@ -57,11 +57,11 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
         matters: "It is Karma's own behavioural read, from a static study dated 21 Nov 2026. It is not an allegation, not a confirmed caller wallet, and not a third-party sleuth report. It is not a score. Among 2,372 recurring wallets, none beat the base rate after the study corrected for testing that many wallets.",
       },
       { id: "connected-wallets", term: "Connected wallets (one actor)", means: "Top holders who all got their first SOL from the same wallet. Many names, one owner." },
-      { id: "manufactured-book", term: "Manufactured book", means: "Top holders holding near-identical amounts. Real crowds buy in all sizes; scripts buy the same size again and again." },
+      { id: "manufactured-book", term: "Identical buys", means: "Top holders holding near-identical amounts. Crowds usually buy in many sizes; the same size again and again is the pattern this line describes." },
       { id: "wash-volume", term: "Wash volume (turnover)", means: "Trading volume far bigger than the pool could honestly carry: often the same wallets trading back and forth to look busy." },
-      { id: "smart-money", term: "Smart money", means: "Wallets with a strong trading record. Karma shows whether they're buying the coin or leaving it." },
-      { id: "wallet-labels", term: "Wallet labels", means: "What a wallet was on the coins Karma has read: bundler, insider, sniper, smart money, KOL, fresh wallet, whale, bot. \"bundler on 3 coins\" means it was labelled a bundler in three coins' holder lists.", matters: "Bundler and insider count against a wallet the first time; sniper once it's seen on 2+ coins. The rest describe how a wallet trades and don't count either way." },
-      { id: "bundler", term: "Bundler", means: "A wallet that bought as part of a bundle: several wallets buying together for one owner, usually at launch." },
+      { id: "smart-money", term: "Smart money", means: "GMGN's label for wallets with a strong trading record. Karma shows it as 'GMGN labels as smart money', and whether those wallets are buying the coin or leaving it." },
+      { id: "wallet-labels", term: "Wallet labels", means: "Tags from GMGN's holder list, shown with GMGN's name: insider, sniper, smart money, KOL, fresh wallet, whale, bot, and wallets GMGN labels as bundlers. 'GMGN labels as bundler on 3 coins' means GMGN used that tag in three coins' holder lists.", matters: "Karma quotes the tag. It does not treat the tag as its own finding. The tag GMGN labels as bundler, and its insider tag, count against a wallet the first time; sniper once it's seen on 2+ coins." },
+      { id: "bundler", term: "Bundler", means: "GMGN's word for a wallet it says bought with other wallets for one owner, usually at launch. Karma only shows it as 'GMGN labels as bundler'." },
       { id: "insider", term: "Insider", means: "A wallet that got into a coin before the public could, or was fed supply by the people behind it." },
       { id: "whale", term: "Whale", means: "A wallet big enough that its own buying or selling moves the price." },
       { id: "kol", term: "KOL", means: "Key opinion leader: an influencer whose wallet is publicly known." },
@@ -72,8 +72,8 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
   {
     title: "Patterns across coins",
     terms: [
-      { id: "crew", term: "Crew", means: "A set of wallets that bought the creation block of at least 3 launches together and sold within seconds on most of them. Seen on /proof." },
-      { id: "bot-network", term: "Bot network", means: "A crew that buys launches for many unrelated devs: usually a sniping service or a paid bundler." },
+      { id: "crew", term: "Related wallets", means: "Wallets seen together on other coins, or that bought creation blocks together. Karma says 'related wallets' on the coin page. The older word 'crew' is not used there." },
+      { id: "bot-network", term: "Bot network", means: "Wallets that buy launches for many unrelated devs: usually a sniping service or a paid group of wallets." },
       { id: "purse", term: "Purse (funder)", means: "The wallet that paid a new wallet its first SOL. One purse behind many 'buyers' is the tell of a fake crowd." },
       { id: "side-wallet", term: "Side wallet", means: "A second wallet a caller uses, proven when they fund it or move money to and from it." },
       { id: "linked-wallet", term: "Linked wallet", means: "A wallet the caller sent SOL to (0.1 SOL or more, read from the caller's own transfers), or gave its first SOL.", matters: "If a linked wallet buys before a call and sells into the people who bought it, the grade counts that as the caller selling into you. Each one links to the transfer that proves it." },

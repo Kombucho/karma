@@ -561,8 +561,8 @@ function bundleTone(pct: number | null): string {
 }
 
 const DEV_TONE_WORD: Record<string, string> = {
-  bundle: "bundled",
-  insider: "light bundle",
+  bundle: "together",
+  insider: "early",
   flat: "none",
   unknown: "not scanned",
 };
@@ -607,7 +607,7 @@ export function devCard(input: DevCardInput): CardView {
     tone: bundleTone(row.pct_bundled),
     label: row.pct_bundled == null ? "—" : `${row.pct_bundled >= 10 ? Math.round(row.pct_bundled) : row.pct_bundled.toFixed(1)}%`,
     caption: row.symbol ? `$${row.symbol}` : shortWallet(row.mint),
-    title: row.pct_bundled == null ? `${row.mint}: no stored bundle scan` : `${row.mint}: ${row.pct_bundled.toFixed(1)}% of supply moved together`,
+    title: row.pct_bundled == null ? `${row.mint}: no stored launch scan` : `${row.mint}: ${row.pct_bundled.toFixed(1)}% of supply moved together`,
   }));
 
   const bars: CardBar[] = [];
@@ -706,7 +706,7 @@ export function devCard(input: DevCardInput): CardView {
     sub: [input.ageLabel, platform ? "launchpad-like deployer" : null].filter(Boolean).join(" · ") || "dev record",
     cardLabel: "DEV CARD",
     frame: "HISTORY = SIGNAL, NOT AN ACCUSATION",
-    tapeTitle: cells.length ? `Last ${cells.length} launches` : "Bundle history",
+    tapeTitle: cells.length ? `Last ${cells.length} launches` : "Launch share",
     tapeNote: cells.length ? "newest first · share of supply that moved together" : "",
     cells,
     emptyTape: cells.length ? undefined : input.historyNote,

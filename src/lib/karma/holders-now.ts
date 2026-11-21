@@ -8,6 +8,7 @@ import { getSightings, type Sighting } from "./wallet-memory";
 import { dominantPlatform, platformLabel, type PlatformTally } from "./platform-memory";
 import { nearestPerRung } from "./coin-ladder";
 import { labelTags, labelsFor, type WalletLabels } from "./wallet-labels";
+import type { SybilMembership } from "./data";
 
 /**
  * Who holds it now, and what's their record. The launch lenses describe minute one; by day two the risk is the
@@ -96,6 +97,13 @@ async function factsFor(wallets: string[]): Promise<Map<string, Facts>> {
   return out;
 }
 
+function sybilRoleCopy(s: SybilMembership): string {
+  const on = s.coin_symbol ? ` on $${s.coin_symbol}` : "";
+  if (s.role === "deployer") return `launched a group of wallets that bought together${on}`;
+  if (s.role === "funder") return `funded a group of wallets that bought together${on}`;
+  return `in a group of wallets that bought together${on}`;
+}
+
 function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
   const bad: string[] = [];
   const good: string[] = [];
@@ -108,12 +116,12 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
   const s = f?.seen?.sightings ?? [];
   const launches = new Set(s.filter((x) => x.kind === "bundle" || x.kind === "fast_exit").map((x) => x.mint));
   const fast = s.filter((x) => x.kind === "fast_exit").length;
-  if (launches.size >= 2 && fast) bad.push(`bundled ${launches.size} launches`);
+  if (launches.size >= 2 && fast) bad.push(`bought the creation block of ${launches.size} launches${fast ? ` (out within seconds on ${fast})` : ""}`);
   const fronts = s.filter((x) => x.kind === "front_run");
   if (fronts.length >= 3) bad.push(`front-ran ${fronts.length} calls`);
   const side = s.find((x) => x.kind === "side_wallet");
   if (side?.with) bad.push(`side wallet of ${short(side.with)}`);
-  if (s.some((x) => x.kind === "seeded")) bad.push("funds bundle wallets");
+  if (s.some((x) => x.kind === "seeded")) bad.push("funded wallets that bought in creation blocks");
   // Trading style: a dumper or a sniper is a bad record; the rest describe how they trade.
   const st = f?.style ? STYLE_TAG[f.style.klass] : undefined;
   if (st) (st.bad ? bad : neutral).push(st.tag);
@@ -121,11 +129,12 @@ function judge(h: CoinHolder, f: Facts | undefined): HolderRecord {
   const lt = labelTags(f?.labels);
   // "sniper on 2 coins" says nothing the trading style's "sniper" hasn't.
   const said = new Set([...bad, ...neutral]);
-  const fresh = (t: string) => !said.has(t.split(" on ")[0]);
+  const bareLabel = (t: string) => t.replace(/^GMGN labels as /, "").split(" on ")[0];
+  const fresh = (t: string) => !said.has(t) && !said.has(bareLabel(t));
   bad.push(...lt.bad.filter(fresh));
   neutral.push(...lt.other.filter(fresh));
   const sybil = sybilFor(h.wallet);
-  if (sybil) bad.push(`sybil ${sybil.role}`);
+  if (sybil) bad.push(sybilRoleCopy(sybil));
   const tags = [...bad, ...neutral, ...good];
   const plat = dominantPlatform(f?.plat);
   if (plat && plat.id !== "fomo") tags.push(`trades via ${platformLabel(plat.id, plat.name)}`);

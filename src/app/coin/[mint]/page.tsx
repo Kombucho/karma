@@ -45,6 +45,7 @@ import { rememberCheck } from "@/lib/karma/checks";
 import { SESSION_COOKIE, canRead, chargeRead, clientIp, isPaying, resolveAccess, type Access } from "@/lib/karma/access";
 import { finishNow, prewarmNow } from "@/lib/karma/coin-now";
 import { CREDIT_USD, HOLDER_USD, botSubject } from "@/lib/karma/credits";
+import { freshWalletsCopy, gmgnLabelsLine, TOKEN_SAFETY_NOTE, tokenSafetyCopy } from "@/lib/karma/read-copy";
 
 /** Chart health only makes sense once a coin has ~2 days of candles; below that it's sniper noise. */
 const CHART_MIN_AGE_S = 2 * 86400;
@@ -289,7 +290,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
           connectedPct > 0 || !en ? <Big key="con" value={`${connectedPct.toFixed(1)}%`} label="connected wallets" bad={connectedPct > 0} /> : null,
           dev ? <Big key="dev" value={devValue} label={devLabel} bad={serialLauncher || devBag} /> : null,
           hs && hs.sampled > 0 ? (
-            <Big key="crowd" value={`${Math.round(hs.manufactured_pct * 100)}%`} sub={`±${Math.round(hs.band * 100)}`} label="crowd manufactured" bad={crowdFake} />
+            <Big key="crowd" value={`${Math.round(hs.manufactured_pct * 100)}%`} sub={`±${Math.round(hs.band * 100)}`} label="no-history share" bad={crowdFake} />
           ) : (
             <Big key="holders" value={s.holder_count.toLocaleString()} label="holders" />
           ),
@@ -301,7 +302,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
       {BASE58_ADDRESS.test(mint) ? <CoinNow mint={mint} /> : null}
       <HoldersNowPanel mint={mint} hn={await holdersNow(mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} />
       {scan.gmgn ? <MoneyPanel g={scan.gmgn} /> : null}
-      {ts && ts.severity !== "clean" ? <TokenSafetyPanel ts={ts} /> : null}
+      <TokenSafetyLine ts={ts} verdict={verdict} />
       {clusters.length ? <ConnectedPanel clusters={clusters} /> : null}
       <LaunchFold old={scan.age_seconds != null && scan.age_seconds > 86400}>
       {en && en.cohort_count > 0 && en.cohort_pct >= 3 ? <EntryPanel en={en} bad={insiders} /> : null}
@@ -315,7 +316,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
       />
 
       {bundles.size ? (
-        <Panel tone="bad" title="⚑ SYBIL BUNDLES" aside={`${bundles.size} · ${s.pct_bundled.toFixed(1)}% OF SUPPLY`}>
+        <Panel tone="bad" title="⚑ SHARED FUNDERS" aside={`${bundles.size} · ${s.pct_bundled.toFixed(1)}% OF SUPPLY`}>
           <div className="flex flex-col gap-1.5">
             {[...bundles.entries()].map(([id, members]) => {
               const b = scan.bundles.find((x) => x.id === id);
@@ -371,7 +372,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
       ) : null}
 
       {farm && scan.creator_fanout ? (
-        <Panel tone="bad" title="⚑ DEPLOYER FARMS HOLDERS" aside={scan.creator ? shortWallet(scan.creator) : undefined}>
+        <Panel tone="bad" title="⚑ DEPLOYER SEEDED WALLETS" aside={scan.creator ? shortWallet(scan.creator) : undefined}>
           <p className="text-sm text-zinc-100">
             seeded{" "}
             <span className="tnum font-bold text-red-400">
@@ -406,8 +407,8 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
         <div className="grid grid-cols-3 gap-px border border-white/15 bg-white/15 sm:grid-cols-5">
           <Cell label="Known callers" value={`${s.pct_kol.toFixed(1)}%`} />
           <Cell label="Graded larpers" value={`${s.pct_bad_kol.toFixed(1)}%`} danger={s.pct_bad_kol > 0} />
-          <Cell label="Fresh wallets" value={`${s.pct_fresh.toFixed(1)}%`} danger={s.pct_fresh > 10} />
-          <Cell label="Bundled" value={`${s.pct_bundled.toFixed(1)}%`} danger={s.pct_bundled > 0} />
+          <Cell label="Fresh wallets" value={`${s.pct_fresh.toFixed(1)}%`} />
+          <Cell label="One funder" value={`${s.pct_bundled.toFixed(1)}%`} danger={s.pct_bundled > 0} />
           <Cell label="No receipts" value={`${s.pct_unknown.toFixed(1)}%`} />
         </div>
         <p className="text-xs text-zinc-500">
@@ -663,7 +664,7 @@ function HoldersNowPanel({ mint, hn, now }: { mint: string; hn: HoldersNow | nul
     <Panel title="HOLDER RECORDS" tone={tone} aside={`TOP ${hn.rows.length} · RECORDS FROM KARMA'S MEMORY`}>
       <p className="text-sm text-zinc-300">
         <b className={hn.bad_pct >= 8 ? "text-red-400" : "text-zinc-100"}>{hn.bad_pct.toFixed(1)}%</b> of supply sits with wallets that have a
-        bad record · <b className="text-lime-400">{hn.good_pct.toFixed(1)}%</b> with a clean one ·{" "}
+        bad record · <b className="text-lime-400">{hn.good_pct.toFixed(1)}%</b> with a good one ·{" "}
         <span className="text-zinc-400">{hn.unknown_pct.toFixed(1)}% no clear record</span>
       </p>
       {since && moves ? (
@@ -688,22 +689,31 @@ function HoldersNowPanel({ mint, hn, now }: { mint: string; hn: HoldersNow | nul
   );
 }
 
-function TokenSafetyPanel({ ts }: { ts: TokenSafety }) {
-  const danger = ts.severity === "danger";
+function TokenSafetyLine({ ts, verdict }: { ts: TokenSafety | null; verdict: Verdict }) {
+  const copy = tokenSafetyCopy(ts);
+  if (copy.state === "risk" && ts) {
+    const danger = ts.severity === "danger";
+    return (
+      <Panel
+        tone={danger ? "bad" : "warn"}
+        title={danger ? "⚑ TOKEN RISK" : "TOKEN CAUTION"}
+        aside={ts.program === "token2022" ? "TOKEN-2022" : ts.program === "spl" ? "SPL TOKEN" : "UNKNOWN PROGRAM"}
+      >
+        <ul className="flex flex-col gap-0.5">
+          {ts.risks.map((r, i) => (
+            <li key={i} className="text-sm leading-snug text-zinc-100">
+              {r}
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    );
+  }
   return (
-    <Panel
-      tone={danger ? "bad" : "warn"}
-      title={danger ? "⚑ TOKEN RISK" : "TOKEN CAUTION"}
-      aside={ts.program === "token2022" ? "TOKEN-2022" : ts.program === "spl" ? "SPL TOKEN" : "UNKNOWN PROGRAM"}
-    >
-      <ul className="flex flex-col gap-0.5">
-        {ts.risks.map((r, i) => (
-          <li key={i} className="text-sm leading-snug text-zinc-100">
-            {r}
-          </li>
-        ))}
-      </ul>
-    </Panel>
+    <p className="border-b border-foreground/15 px-4 py-2 text-xs text-zinc-400" title={copy.reason ?? "Mint authority, freeze authority, and token extensions that can block a sell."}>
+      {copy.line}
+      {copy.state === "pass" && verdict !== "clean" ? ` ${TOKEN_SAFETY_NOTE}` : ""}
+    </p>
   );
 }
 
@@ -742,48 +752,39 @@ function ConnectedPanel({ clusters }: { clusters: HolderCluster[] }) {
 const usdShort = (n: number) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : Math.abs(n) >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${Math.round(n)}`);
 
 /**
- * Who is accumulating and who is leaving, from GMGN's tagged holders (live scans): smart money (GMGN's smart_degen
- * wallets) and fresh wallets in the top 100. Fresh wallets that only buy and hold a real share are the manufactured-
- * demand shape, so that's the one that turns the panel red. A read beside the verdict, not part of it yet.
+ * Who is accumulating and who is leaving, from GMGN's tagged holders (live scans). Every tag is named as GMGN's.
+ * A fresh-wallet share is a count: it does not turn the panel red and it is not a quality call.
  */
 function MoneyPanel({ g }: { g: NonNullable<CoinScan["gmgn"]> }) {
   const { smart, fresh, counts, rates, dev } = g;
   const lean = (x: { net_usd: number; holding: number; wallets: number }) =>
     x.net_usd > 0 && x.holding * 2 >= x.wallets ? "accumulating" : x.holding * 2 < x.wallets ? "mostly gone" : "mixed";
-  const freshFarm = !!fresh && fresh.pct_supply >= 5 && fresh.only_buying * 2 >= fresh.wallets;
-  const tagLine = [
-    counts.kol ? `${counts.kol} KOL${counts.kol === 1 ? "" : "s"}` : null,
-    counts.sniper ? `${counts.sniper} sniper${counts.sniper === 1 ? "" : "s"}` : null,
-    counts.bundler ? `${counts.bundler.toLocaleString()} bundler wallets` : null,
-    counts.rat_trader ? `${counts.rat_trader} insider${counts.rat_trader === 1 ? "" : "s"}` : null,
-    rates.bot_degen != null && rates.bot_degen >= 0.1 ? `${Math.round(rates.bot_degen * 100)}% of traders are bots` : null,
-  ].filter(Boolean);
+  const tagLine = gmgnLabelsLine(counts, rates.bot_degen);
   const funders = (f: { name: string; n: number }[]) => (f.length ? `, funded via ${f.map((x) => `${x.name} ×${x.n}`).join(", ")}` : "");
-  if (!smart && !fresh && !tagLine.length && !dev?.fund_from) return null;
+  if (!smart && !fresh && !tagLine && !dev?.fund_from) return null;
   return (
-    <Panel tone={freshFarm ? "bad" : "warn"} title={freshFarm ? "⚑ SMART MONEY & FRESH WALLETS" : "SMART MONEY & FRESH WALLETS"} aside="WALLET LABELS">
+    <Panel title="SMART MONEY & FRESH WALLETS" aside="GMGN LABELS">
       <ul className="space-y-1 text-sm text-zinc-300">
         {smart ? (
           <li>
-            <span className="text-zinc-500">smart money</span> · {smart.wallets} wallet{smart.wallets === 1 ? "" : "s"} traded it, {smart.holding} still hold{" "}
+            <span className="text-zinc-500">GMGN labels as smart money</span> · {smart.wallets} wallet{smart.wallets === 1 ? "" : "s"} traded it, {smart.holding} still hold{" "}
             {smart.pct_supply.toFixed(2)}%: bought {usdShort(smart.bought_usd)}, sold {usdShort(smart.sold_usd)} · <span className="font-semibold">{lean(smart)}</span>
             {funders(smart.funders)}
           </li>
         ) : counts.smart ? (
-          <li><span className="text-zinc-500">smart money</span> · {counts.smart} smart wallets have touched it</li>
+          <li><span className="text-zinc-500">GMGN labels as smart money</span> · {counts.smart} wallets have touched it</li>
         ) : null}
         {fresh ? (
-          <li className={freshFarm ? "text-red-300" : undefined}>
-            <span className="text-zinc-500">fresh wallets</span> · {fresh.wallets} in the top 100 hold {fresh.pct_supply.toFixed(1)}%, {fresh.only_buying} have only bought
+          <li>
+            <span className="text-zinc-500">GMGN fresh wallets</span> · {freshWalletsCopy(fresh.wallets, fresh.pct_supply, fresh.only_buying)}
             {fresh.born_to_buy ? `, ${fresh.born_to_buy} bought within a day of being born` : ""}
             {funders(fresh.funders)}
-            {freshFarm ? ": new wallets loading up and not selling, the shape of manufactured demand" : ""}
           </li>
         ) : null}
-        {tagLine.length ? <li><span className="text-zinc-500">tagged</span> · {tagLine.join(" · ")}</li> : null}
+        {tagLine ? <li>{tagLine}</li> : null}
         {dev?.fund_from || (dev?.x_tokens_launched ?? 0) > 1 ? (
           <li>
-            <span className="text-zinc-500">dev</span> ·{dev?.fund_from ? ` first funded by ${dev.fund_from}` : ""}
+            <span className="text-zinc-500">GMGN dev</span> ·{dev?.fund_from ? ` first funded by ${dev.fund_from}` : ""}
             {(dev?.x_tokens_launched ?? 0) > 1 ? `${dev?.fund_from ? ";" : ""} the coin's X account has launched ${dev!.x_tokens_launched} tokens` : ""}
           </li>
         ) : null}
@@ -990,6 +991,7 @@ async function EvmScan({ scan, market }: { scan: CoinScan; market: EvmMarket }) 
 
       {/* The Solana holder tools on the EVM book: the coin now (holders, flows, moves, identical buys, how it aged),
           the holder record, and the insider-shaped entries. */}
+      <TokenSafetyLine ts={scan.token_safety} verdict={v.verdict} />
       {s.holder_count > 0 ? <CoinNow mint={scan.mint} /> : null}
       {scan.holders.length ? <HoldersNowPanel mint={scan.mint} hn={await holdersNow(scan.mint, scan.holders, scan.checked_at).catch(() => null)} now={scan.checked_at} /> : null}
       {en && en.cohort_count > 0 && en.cohort_pct >= 3 ? <EntryPanel en={en} bad={insiders} /> : null}

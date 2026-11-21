@@ -11,6 +11,7 @@ import { pumpFunCandles, pumpFunLaunch } from "./sources/pumpfun";
 import { coinTimeline, type Timeline } from "./coin-timeline";
 import { isFarmFanout } from "./engine/coin";
 import { crewsAmong } from "./co-crews";
+import { relatedWalletLink, relatedWalletsLabel } from "./read-copy";
 import { walletsCoinTrades } from "./sources/coin-trades";
 import { gmgnTopHolders } from "./sources/gmgn";
 import { db } from "./db";
@@ -204,7 +205,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
   const crewHits = crewsAmong(holding.keys());
   const crewOf = new Map(crewHits.flatMap(({ crew, here }) => here.map((w) => [w, crew.id] as const)));
   const crewGroups: InsiderGroup[] = crewHits.map(({ crew, here }) => ({
-    label: `Crew #${crew.id}: ${crew.wallets.length} wallets together on ${crew.together} coins`,
+    label: relatedWalletsLabel(crew.id, crew.wallets.length, crew.together),
     wallets: here.length,
     pct: Math.round(here.reduce((a, w) => a + (holding.get(w) ?? 0), 0) * 100) / 100,
     note: crew.tier === "proven" ? "proven: same first funder" : `${crew.min_ratio}× more often than chance`,
@@ -231,7 +232,7 @@ export async function coinNow(mint: string, scan: CoinScan, cache: KV): Promise<
       funded.has(r.wallet) ? fundedWord : null,
       crew.has(r.wallet) ? "seen across sibling coins" : null,
       firstHour.has(r.wallet) ? "first hour" : null,
-      crewOf.has(r.wallet) ? `crew #${crewOf.get(r.wallet)}` : null,
+      crewOf.has(r.wallet) ? relatedWalletLink(crewOf.get(r.wallet)!) : null,
     ].filter((x): x is string => !!x);
     return {
       wallet: r.wallet, pct: r.pct, handle: r.handle, verdict: r.verdict, tags: r.tags,

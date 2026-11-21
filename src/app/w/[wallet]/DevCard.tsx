@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import V2Card from "@/components/V2Card";
 import DevLaunches, { type Launch as FullLaunch } from "./DevLaunches";
 import { devCard, type DevBundleCell, type DevCardInput } from "@/lib/karma/cards/model";
+import { DEV_HISTORY_READING, DEV_HISTORY_UNAVAILABLE } from "@/lib/karma/read-copy";
 import type { Grade } from "@/lib/karma/types";
 
 /**
@@ -137,8 +138,8 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
     historyNote:
       history?.note ??
       (historyState === "err"
-        ? "Bundle history unavailable right now. A blank is not a zero — the scan did not finish."
-        : "Reading stored bundle scans for the last 10 launches…"),
+        ? DEV_HISTORY_UNAVAILABLE
+        : DEV_HISTORY_READING),
   };
 
   return (

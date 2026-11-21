@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { gmgnLabelTag } from "./read-copy";
 import type { GmgnHolderRow } from "./sources/gmgn";
 
 /**
@@ -106,7 +107,7 @@ export function labelTags(labels: WalletLabels | undefined, now = Math.floor(Dat
     if (tag === "fresh_wallet" && now - e.at > FRESH_FOR_S) continue;
     shown.add(l.label);
     const n = e.coins.size;
-    const text = n > 1 ? `${l.label} on ${n} coins` : l.label;
+    const text = gmgnLabelTag(l.label, n);
     (l.bad && n >= (BAD_FROM[tag] ?? 1) ? bad : other).push(text);
   }
   return { bad, other };

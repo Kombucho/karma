@@ -10,6 +10,7 @@ import { gmgnTokenInfo } from "./gmgn";
 import { pumpFrontFetch } from "./pump-http";
 import { pumpCurveOnChain, pumpFunCurveAddress } from "./pumpfun";
 import { JITO_TIP_ACCOUNTS } from "./terminals";
+import { jitoTipCopy, overlapCopy, quoteTransferCopy, repeatBuyerCopy } from "../read-copy";
 
 /**
  * The launch check: what happened in the block a coin was born in. Ported from Kombucho/check-skills
@@ -100,7 +101,9 @@ export interface LaunchCheck {
   /** Bought out inside its creation block: the curve finished and the coin moved to its pool before the slot ended. */
   bought_out?: boolean;
   score: { points: number; evaluated_max: number; defined_max: number; band: string; rows: ScoreRow[] };
-  metadata: { uri_host: string | null; image_host: string | null; twitter: string | null; website: string | null; telegram: string | null; fingerprint: string | null };
+  metadata: { uri_host: string | null; image_host: string | null; twitter: string | null; website: string | null; telegram: string | null; fingerprint: string | null; symbol: string | null };
+  /** Amounts and other facts kept out of `lines`. Shown under "how the score adds up". */
+  detail_lines?: string[];
   not_evaluated: string[];
   /** Plain-English receipts, one per line, worst first. */
   lines: string[];
@@ -150,6 +153,7 @@ async function pumpCoinRecord(mint: string): Promise<Record<string, unknown> | n
     twitter: link.twitter_username ? `https://x.com/${link.twitter_username}` : null,
     website: link.website || null,
     telegram: link.telegram || null,
+    symbol: typeof info?.symbol === "string" && info.symbol ? info.symbol : null,
   };
 }
 
@@ -243,7 +247,6 @@ export function quoteFundingInCreate(
   return [...sums.values()];
 }
 
-const tokenAmountText = (n: number) => n.toFixed(6).replace(/\.?0+$/, "");
 const shortAddr = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 /** End-of-slot balances of this mint per owner, in raw units, from every successful tx in the slot that touches it. */
@@ -345,6 +348,7 @@ export async function runLaunchCheck(rpc: SolanaRpc, mint: string, now: number):
     website: typeof coin?.website === "string" && coin.website ? coin.website : null,
     telegram: typeof coin?.telegram === "string" && coin.telegram ? coin.telegram : null,
     fingerprint: null,
+    symbol: typeof coin?.symbol === "string" && coin.symbol ? coin.symbol : null,
   };
 
   // pump.fun launches are found through the dev's history; anything else (or a pump.fun record whose create
@@ -513,6 +517,7 @@ export function finish(base: Omit<LaunchCheck, "score" | "lines">, others: strin
   const evaluatedMax = rows.filter((r) => r.evaluated).reduce((a, r) => a + r.points, 0);
 
   const lines: string[] = [];
+  const detail_lines: string[] = [];
   if (ok) {
     if (others.length) {
       lines.push(`${others.length} wallet${others.length === 1 ? "" : "s"} besides the dev bought in the creation block, ending it with ${base.others_pct.toFixed(1)}% of supply.`);
@@ -531,22 +536,17 @@ export function finish(base: Omit<LaunchCheck, "score" | "lines">, others: strin
       }
     }
     if (base.cosigned.length) lines.push(`${base.cosigned.length} creation-block transaction${base.cosigned.length === 1 ? " was" : "s were"} signed by several of these wallets together.`);
-    if (base.jito_tips) lines.push(`${base.jito_tips} creation-block buyer${base.jito_tips === 1 ? "" : "s"} paid a Jito tip (a bundled transaction).`);
+    if (base.jito_tips) lines.push(jitoTipCopy(base.jito_tips));
     if (base.next_slots && base.next_slots.wallets) lines.push(`${base.next_slots.wallets} more wallets bought in the next two blocks (${base.next_slots.pct.toFixed(1)}%).`);
     if (c && c.third_party_sol.length) lines.push(`The create transaction paid ${c.third_party_sol.map((t) => `${t.sol.toFixed(3)} SOL to ${shortAddr(t.to)}`).join(", ")}.`);
     if (quoteToBuyers.length) {
-      const mint = quoteToBuyers[0].mint;
-      const same = quoteToBuyers.every((t) => t.mint === mint && t.amount === quoteToBuyers[0].amount);
-      const who = quoteToBuyers.map((t) => shortAddr(t.to)).join(", ");
-      lines.push(
-        same
-          ? `The create transaction sent ${tokenAmountText(quoteToBuyers[0].amount)} of ${shortAddr(mint)} each to ${who}, who bought in that block.`
-          : `The create transaction sent the quote token to buyers in that block: ${quoteToBuyers.map((t) => `${tokenAmountText(t.amount)} of ${shortAddr(t.mint)} to ${shortAddr(t.to)}`).join(", ")}.`,
-      );
+      const said = quoteTransferCopy(quoteToBuyers, base.metadata.symbol ?? null);
+      lines.push(said.line);
+      detail_lines.push(said.detail);
     }
   }
   if (base.metadata.fingerprint) lines.push(`Launch-tool fingerprint: ${base.metadata.fingerprint}.`);
-  return { ...base, score: { points, evaluated_max: evaluatedMax, defined_max: 110, band: band(points), rows }, lines };
+  return { ...base, score: { points, evaluated_max: evaluatedMax, defined_max: 110, band: band(points), rows }, lines, detail_lines };
 }
 
 // ── persistence: a launch never changes, so a finished check is kept for good ──────────────────────
@@ -569,10 +569,21 @@ export async function storedDeployer(mint: string, creator: string | null): Prom
   return payer;
 }
 
+/**
+ * Lines are rendered from the stored facts, not kept as the sentence that was current when the launch was first read.
+ * A launch's chain data does not change; the words do.
+ */
+export function rewordLaunch(check: LaunchCheck): LaunchCheck {
+  const metadata = { ...check.metadata, symbol: check.metadata?.symbol ?? null };
+  const not_evaluated = [...(check.not_evaluated ?? [])];
+  const others = check.slot_buyers.filter((b) => !b.is_dev).map((b) => b.wallet);
+  return finish({ ...check, metadata, not_evaluated }, others);
+}
+
 export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): Promise<LaunchCheck | null> {
   const memKey = `launchcheck:${mint}`;
   const mem = await cache.get<LaunchCheck>(memKey);
-  if (mem) return mem;
+  if (mem) return rewordLaunch(mem);
   const c = db();
   if (c) {
     const { data } = await c.from("wallet_facts").select("v").eq("key", KEY(mint)).maybeSingle();
@@ -585,7 +596,7 @@ export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): P
     const poolCounted = stored && stored.dev_pct + stored.others_pct >= 95 && !stored.bought_out;
     if (stored?.version === VERSION && (stored.creation_v3 || !stored.creation) && !poolCounted) {
       await cache.set(memKey, stored, 3600);
-      return stored;
+      return rewordLaunch(stored);
     }
   }
   const now = Math.floor(Date.now() / 1000);
@@ -604,7 +615,7 @@ export async function getLaunchCheck(rpc: SolanaRpc, mint: string, cache: KV): P
       check.slot_buyers.filter((b) => !b.is_dev && b.buy_sig).map((b) => ({ wallet: b.wallet, sig: b.buy_sig, at: check.creation!.block_time, context: "launch" as const })),
     ).catch(() => 0);
   }
-  return check;
+  return rewordLaunch(check);
 }
 
 /** Write a settled launch's creation-block buyers into wallet memory (the dev's own buy excluded). */
@@ -631,11 +642,11 @@ export async function rememberLaunch(check: LaunchCheck): Promise<number> {
 }
 
 /**
- * Attach what memory knows about each creation-block buyer. One wallet turning up in many creation blocks may be
- * a public sniper bot; several of THIS launch's buyers turning up TOGETHER in another launch's creation block is
- * a crew that travels: the same bundle wallets recycled. `crew` lists those other launches.
+ * Attach what memory knows about each creation-block buyer. One wallet turning up in many creation blocks
+ * may be a public bot. Several of this launch's buyers turning up together in another launch's creation
+ * block are the same wallets, seen again. `crew` lists those other launches. `overlap` is `shared.length`.
  */
-export async function withMemory(check: LaunchCheck): Promise<LaunchCheck & { crew: Array<{ mint: string; shared: string[]; at: number; sig: string | null }> }> {
+export async function withMemory(check: LaunchCheck): Promise<LaunchCheck & { crew: Array<{ mint: string; shared: string[]; overlap: number; at: number; sig: string | null }> }> {
   const buyers = check.slot_buyers.filter((b) => !b.is_dev);
   if (!buyers.length) return { ...check, crew: [] };
   const seen = await getSightings(buyers.map((b) => b.wallet));
@@ -651,17 +662,12 @@ export async function withMemory(check: LaunchCheck): Promise<LaunchCheck & { cr
   }
   const crew = [...together]
     .filter(([, t]) => t.shared.size >= 2)
-    .map(([mint, t]) => ({ mint, shared: [...t.shared], at: t.at, sig: t.sig }))
+    .map(([mint, t]) => ({ mint, shared: [...t.shared], overlap: t.shared.size, at: t.at, sig: t.sig }))
     .sort((a, b) => b.shared.length - a.shared.length || b.at - a.at);
   const repeat = slot_buyers.filter((b) => (b.seen_launches ?? 0) > 0);
   const lines = [...check.lines];
-  if (crew.length) {
-    const top = crew[0];
-    lines.push(
-      `${top.shared.length} of these block-0 buyers also bundled ${top.mint.slice(0, 4)}… together${crew.length > 1 ? `, and ${crew.length - 1} other launch${crew.length === 2 ? "" : "es"}` : ""}: the same wallets, recycled.`,
-    );
-  } else if (repeat.length) {
-    lines.push(`${repeat.length} block-0 buyer${repeat.length === 1 ? " has" : "s have"} bought other launches' creation blocks too (snipers, or a crew we haven't seen together yet).`);
-  }
+  const togetherLine = overlapCopy(crew, "launch");
+  if (togetherLine) lines.push(togetherLine);
+  else if (repeat.length) lines.push(repeatBuyerCopy(repeat.length));
   return { ...check, slot_buyers, lines, crew };
 }

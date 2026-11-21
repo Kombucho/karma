@@ -239,7 +239,7 @@ export function devTrust(m: { dumps: number; bought: number; bundles: number; ch
         ? `${plural(m.bundles, "launch", "launches")} of ${m.checked} checked had insiders holding ≥${P.bundleShare}% out of the creation block.`
         : d <= A.B
           ? `${drewLine}; sold into ${m.dumps} of ${m.bought} held. Most devs do it about 4 times in 5.`
-          : `${drewLine}; sold into ${m.dumps} of ${m.bought} held, ${plural(m.bundles, "bundled", "bundled")} of ${m.checked} checked.`;
+          : `${drewLine}; sold into ${m.dumps} of ${m.bought} held, other wallets held ≥${P.bundleShare}% out of the creation block on ${m.bundles} of ${m.checked} checked.`;
 
   return {
     karma,
@@ -349,11 +349,27 @@ async function putStoredDev(v: Stored): Promise<void> {
   );
 }
 
+/** The letter's sentence is rendered from the stored counts, so a wording change does not wait out the 6h cache. */
+function withCurrentVerdict(stored: DevReport): DevReport {
+  if (!stored.trust) return stored;
+  const next = devTrust({
+    dumps: stored.dumps,
+    bought: stored.bought,
+    bundles: stored.bundles,
+    checked: stored.checked,
+    graduated: stored.graduated,
+    settled: stored.settled,
+    drew: stored.drew ?? 0,
+  });
+  if (!next) return stored;
+  return { ...stored, trust: { ...stored.trust, verdict: next.verdict } };
+}
+
 /** The dev read for a wallet: stored if fresh, else scored now and stored. `not_a_dev` is remembered too. */
 export async function devReport(rpc: SolanaRpc, wallet: string, cache: KV): Promise<DevReport | null> {
   const now = Math.floor(Date.now() / 1000);
   const stored = await getStoredDev(wallet);
-  if (stored && stored.model === MODEL && now - stored.computed_at < FRESH_S) return "not_a_dev" in stored ? null : stored;
+  if (stored && stored.model === MODEL && now - stored.computed_at < FRESH_S) return "not_a_dev" in stored ? null : withCurrentVerdict(stored);
   const r = await scoreDev(rpc, wallet, cache);
   await putStoredDev(r ?? { wallet, model: MODEL, computed_at: now, not_a_dev: true });
   return r;

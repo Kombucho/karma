@@ -4,6 +4,7 @@ import type { CoinScan } from "./engine/coin";
 import { SCORING } from "./scoring.config";
 import { pumpFunRecentLaunches } from "./sources/pumpfun";
 import type { DevBundleCell } from "./cards/model";
+import { DEV_HISTORY_NO_LIST } from "./read-copy";
 
 /**
  * Bundle history for a dev's last 10 launches.
@@ -29,7 +30,7 @@ async function storedPct(mint: string): Promise<number | null> {
 }
 
 function noteFor(rows: DevBundleCell[], launchesKnown: boolean): string {
-  if (!launchesKnown) return "Pump.fun didn't return a launch list, so there is no bundle history to show.";
+  if (!launchesKnown) return DEV_HISTORY_NO_LIST;
   if (!rows.length) return "No recent launches on the list.";
   const missing = rows.filter((r) => r.pct_bundled == null).length;
   if (missing === rows.length) {
