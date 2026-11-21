@@ -97,7 +97,7 @@ export async function rememberCallouts(mint: string, fresh: PumpCoinCallout[]): 
     }
     const all = [...byId.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_REMEMBERED);
     // Callouts read through pump.fun's Developer API are kept too (since 3 Nov 2026), so the list only grows.
-    if (added || !data) await c.from("wallet_facts").upsert({ key, v: { callouts: all }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (added) await c.from("wallet_facts").upsert({ key, v: { callouts: all }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
     return all;
   } catch {
     return fresh;

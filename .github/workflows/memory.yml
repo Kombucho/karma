@@ -29,22 +29,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
-      SOLANA_RPC_EXTRA_URLS: ${{ secrets.SOLANA_RPC_EXTRA_URLS }}
-      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
       SIDE_CALLERS: ${{ github.event.inputs.callers || '4' }}
       SIDE_ROTATE: "1"
       SIDE_CALLS: ${{ github.event.inputs.calls || '30' }}
+    # Secrets are set only on the steps that use them: npm ci runs package install scripts and must not see any.
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .cache
           key: memory-cache-${{ github.run_id }}
@@ -58,17 +56,38 @@ jobs:
           done
       - name: Side-wallet hunt
         run: npm run side-wallets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          SOLANA_RPC_EXTRA_URLS: ${{ secrets.SOLANA_RPC_EXTRA_URLS }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
       - name: Rebuild the proof
         run: npm run proof
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          SOLANA_RPC_EXTRA_URLS: ${{ secrets.SOLANA_RPC_EXTRA_URLS }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
       # Crews across coins: suspects (3+ coins) build up week by week; patterns and proven crews go public.
       - name: Crews across coins
         run: npm run co-crews
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          SOLANA_RPC_EXTRA_URLS: ${{ secrets.SOLANA_RPC_EXTRA_URLS }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
       - name: Commit results
+        env:
+          GH_PUSH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Kombucho"
           git config user.email "231247607+Kombucho@users.noreply.github.com"
           git add seed/side_wallets.json seed/proof.json seed/co_crews.json
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "Daily wallet memory: side-wallet hunt (${SIDE_CALLERS} callers), the proof and crews across coins rebuilt"
-          git pull --rebase -X theirs origin main
-          git push origin HEAD:main
+          remote="https://x-access-token:${GH_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull --rebase -X theirs "$remote" main
+          git push "$remote" HEAD:main

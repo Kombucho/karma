@@ -20,9 +20,9 @@ const freeLimiter = new RateLimiter(60_000 / 28);
 const CREDIT_FLOOR = 0.01;
 
 /**
- * The paid credits are for paying users (Pedro, 20 Oct 2026: the month's 100k went to free visitors and background
- * jobs). A request runs inside withPaidGecko only when the person pays for it (credits, a $KARMA holder, an API key,
- * the owner); everything else, every script and cron included, takes the keyless API.
+ * The paid credits are kept for the owner and a wallet's first read (Pedro, 20 Oct 2026: the month's 100k went to free
+ * visitors and background jobs). Only those run inside withPaidGecko; everything else, every script and cron included,
+ * takes the keyless API.
  */
 const paidScope = new AsyncLocalStorage<boolean>();
 export const withPaidGecko = <T,>(fn: () => Promise<T>): Promise<T> => paidScope.run(true, fn);

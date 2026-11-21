@@ -22,5 +22,5 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   // A fresh scan builds this read alongside itself and stores it: serve that copy (or wait for it) when there is one.
   const now = (await storedNow(mint, stored.scan.checked_at).catch(() => null)) ?? (await coinNow(mint, stored.scan, serverCache).catch(() => null));
   if (!now) return Response.json({ available: false });
-  return Response.json({ available: true, ...attachSleuth(now) }, { headers: { "cache-control": "public, s-maxage=300" } });
+  return Response.json({ available: true, ...attachSleuth(now) }, { headers: { "cache-control": "private, no-store" } });
 }

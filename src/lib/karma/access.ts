@@ -1,30 +1,25 @@
-import { createHash, createHmac, createPublicKey, timingSafeEqual, verify } from "node:crypto";
+import { createHmac, createPublicKey, randomBytes, timingSafeEqual, verify } from "node:crypto";
 import { getBase58Encoder } from "@solana/kit";
 import { db } from "./db";
-import { BOT_FREE_DAILY, HOLDER_USD, creditsOf, karmaHoldingUsd, spendCredit } from "./credits";
 import { serverCache } from "./registry";
+import { ipBucket } from "./throttle";
 
 /**
- * The gate on coin reads and live wallet scoring.
+ * Karma is free. The only limit is on what costs money to run: a fresh coin scan or a first look at a wallet.
+ *   · a coin Karma already read → open to everyone, no limit
+ *   · a fresh scan              → FRESH_DAILY a day per IP, bots BOT_FREE_DAILY per family or IP
+ *   · owner wallets             → unlimited (KARMA_OWNER_WALLETS)
+ * Reopening a coin scanned today costs nothing.
  *
- * Caller cards, the board and /proof stay open to everyone: they're what gets shared. A coin read:
- *   · $KARMA holders    → every stored scan free (HOLDER_USD+ held by the signed-in wallet or the API key's wallet)
- *   · everyone          → FREE_DAILY coin reads a day per IP (stored or fresh), bots BOT_FREE_DAILY per family or IP
- *   · then              → one credit each, credits bought with $KARMA (lib/karma/credits.ts)
- *   · owner wallets     → unlimited (KARMA_OWNER_WALLETS)
- * A fresh scan, holder or not, is free-allowance-then-credits. Reopening a coin already paid for today is free.
- *
- * The wallet session is an HMAC'd cookie set by signing a message (no transaction). Daily free counters live in
- * Supabase (scan_usage); if the table is missing they fall back to per-instance memory.
- *
- * Master switch: KARMA_GATE=on enforces it. Off, everything stays free, but reads are still counted.
+ * Wallet sign-in only keeps a person's checked coins (MY KARMA): an HMAC'd cookie set by signing a message, no
+ * transaction. Daily counters live in Supabase (scan_usage); if the table is missing they fall back to per-instance memory.
  */
-
-const GATE_ON = process.env.KARMA_GATE === "on";
 
 const num = (v: string | undefined, d: number) => (Number.isFinite(Number(v)) && v !== undefined && v !== "" ? Number(v) : d);
 
-export const FREE_DAILY = num(process.env.KARMA_FREE_DAILY, 2);
+export const FRESH_DAILY = num(process.env.KARMA_FRESH_DAILY, 10);
+/** Fresh scans a day for a crawler family or a script's IP. */
+const BOT_FREE_DAILY = num(process.env.KARMA_BOT_FREE_DAILY, 5);
 
 const OWNERS = new Set((process.env.KARMA_OWNER_WALLETS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
 export const SESSION_COOKIE = "karma_w";
@@ -32,28 +27,25 @@ export const SESSION_DAYS = 30;
 
 export interface Access {
   wallet: string | null;
-  /** How a fresh scan would be paid for right now. */
-  tier: "owner" | "free" | "credit" | "out";
-  /** The wallet holds HOLDER_USD+ of $KARMA: stored scans are free to read. */
-  holder: boolean;
-  holdingUsd: number | null;
-  /** Free fresh scans a day (Infinity for the owner). */
+  owner: boolean;
+  /** Fresh scans a day (Infinity for the owner). */
   daily: number;
-  /** Free fresh scans used today by this IP. */
+  /** Fresh scans used today. */
   used: number;
-  /** Paid scans left on the wallet (signed in or by API key). */
-  credits: number;
-  /** The free-counter subject: ip:<ip> for people, bot:<family> or script:<ip> for machines. */
+  /** The counter's subject: ip:<ip> for people, bot:<family> or script:<ip> for machines. */
   subject: string;
 }
 
 // ── session cookie ───────────────────────────────────────────────────────────────────────────────
 
+const LOCAL_SECRET = randomBytes(32).toString("hex");
+
 function secret(): string {
   const s = process.env.KARMA_SESSION_SECRET;
   if (s) return s;
-  // Derived fallback so prod works before the dedicated secret is set; never a constant in code.
-  return createHash("sha256").update(`karma-session:${process.env.SUPABASE_SECRET_KEY ?? ""}:${process.env.HELIUS_API_KEY ?? "dev"}`).digest("hex");
+  // Production never signs with anything guessable. Elsewhere a random one: sessions last until the process restarts.
+  if (process.env.VERCEL_ENV === "production") throw new Error("KARMA_SESSION_SECRET is not set");
+  return LOCAL_SECRET;
 }
 
 const mac = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
@@ -66,18 +58,45 @@ export function signSession(wallet: string): string {
 /** The wallet a cookie proves, or null if absent, forged or expired. */
 export function readSession(value: string | undefined): string | null {
   if (!value) return null;
-  const [wallet, exp, sig] = value.split(".");
-  if (!wallet || !exp || !sig) return null;
+  const [wallet, exp, sig, extra] = value.split(".");
+  if (!wallet || !exp || !sig || extra !== undefined) return null;
   const want = Buffer.from(mac(`${wallet}.${exp}`));
   const got = Buffer.from(sig);
   if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
   return Number(exp) > Date.now() / 1000 ? wallet : null;
 }
 
+/** True when a session cookie proves an owner wallet. */
+export const isOwnerSession = (value: string | undefined): boolean => OWNERS.has(readSession(value) ?? "");
+
 // ── sign-in message ──────────────────────────────────────────────────────────────────────────────
 
-export function signInMessage(wallet: string, host: string, issuedAt: string): string {
-  return `Karma: sign in to unlock coin scans.\nNo transaction, no fees.\n\nWallet: ${wallet}\nDomain: ${host}\nIssued: ${issuedAt}`;
+export function signInMessage(wallet: string, host: string, issuedAt: string, nonce: string): string {
+  return `Karma: sign in to keep your coin checks.\nNo transaction, no fees.\n\nWallet: ${wallet}\nDomain: ${host}\nIssued: ${issuedAt}\nNonce: ${nonce}`;
+}
+
+const NONCE_MS = 10 * 60_000;
+
+/** A sign-in nonce: signed, so issuing one stores nothing. */
+export function issueNonce(): string {
+  const body = `${Date.now().toString(36)}-${randomBytes(12).toString("base64url")}`;
+  return `${body}-${mac(`nonce:${body}`)}`;
+}
+
+/** True the first time a genuine, unexpired nonce is used. The `read:` key is swept by the expired-row trim. */
+export async function spendNonce(nonce: string): Promise<boolean> {
+  const cut = nonce.lastIndexOf("-");
+  if (cut < 0) return false;
+  const body = nonce.slice(0, cut);
+  const want = Buffer.from(mac(`nonce:${body}`));
+  const got = Buffer.from(nonce.slice(cut + 1));
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return false;
+  const at = parseInt(body.slice(0, body.indexOf("-")), 36);
+  if (!Number.isFinite(at) || Date.now() - at > NONCE_MS) return false;
+  const c = db();
+  if (!c) return false;
+  const { error } = await c.from("wallet_facts").insert({ key: `read:nonce:${body}`, v: { used: true }, exp: new Date(Date.now() + 86400_000).toISOString(), updated_at: new Date().toISOString() });
+  return !error;
 }
 
 // DER prefix that turns a raw 32-byte ed25519 key into an SPKI key Node can verify with.
@@ -95,6 +114,26 @@ export function verifyWalletSignature(wallet: string, message: string, signature
   }
 }
 
+// ── who's asking ─────────────────────────────────────────────────────────────────────────────────
+
+export const clientIp = (h: Headers): string => ipBucket(h);
+
+/**
+ * Crawlers and AI agents (Googlebot, GPTBot, ChatGPT-User, Claude-User, Perplexity…), by the name they send. A fixed
+ * list on purpose: each name is its own allowance, so a pattern would hand one to every name a script makes up.
+ */
+const CRAWLER = /googlebot|google-inspectiontool|bingbot|applebot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|anthropic|perplexity|bytespider|ccbot|duckduckbot|yandex|baiduspider|amazonbot|facebookexternalhit|meta-externalagent|twitterbot|slackbot|discordbot|telegrambot|whatsapp|ahrefsbot|semrushbot|mj12bot|petalbot|dotbot/i;
+
+/**
+ * Who a machine is, for its allowance: a crawler counts by family (Googlebot spreads over dozens of IPs, so per IP
+ * would multiply its allowance), a script by IP. Null for a browser.
+ */
+export function botSubject(ua: string, ip: string): string | null {
+  const m = ua.match(CRAWLER);
+  if (m) return `bot:${m[0].toLowerCase()}`;
+  return /mozilla\//i.test(ua) ? null : `script:${ip}`;
+}
+
 // ── daily counters ───────────────────────────────────────────────────────────────────────────────
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -109,62 +148,61 @@ async function usedToday(subject: string): Promise<number> {
   return memUsage.get(`${today()}:${subject}`) ?? 0;
 }
 
-/** Charges one fresh scan: the IP's free allowance first, then a credit. The owner is never charged. */
-export async function recordFreshScan(access: Access): Promise<void> {
-  if (access.tier === "owner") return;
-  if (access.tier === "credit" && access.wallet) return spendCredit(access.wallet);
+/** +1 on today's counter, atomically. The new count. */
+async function bumpUsage(subject: string): Promise<number> {
   const c = db();
   if (c) {
-    const { error } = await c.rpc("bump_scan_usage", { p_subject: access.subject, p_day: today() });
-    if (!error) return;
+    const { data, error } = await c.rpc("bump_scan_usage", { p_subject: subject, p_day: today() });
+    if (!error) return Number(data);
   }
-  const k = `${today()}:${access.subject}`;
+  const k = `${today()}:${subject}`;
   if (memUsage.size > 20000) memUsage.clear();
-  memUsage.set(k, (memUsage.get(k) ?? 0) + 1);
+  const n = (memUsage.get(k) ?? 0) + 1;
+  memUsage.set(k, n);
+  return n;
+}
+
+/** −1 on today's counter. Only if nobody moved it meanwhile: a lost give-back costs one scan, never a free one. */
+async function releaseUsage(subject: string): Promise<void> {
+  const c = db();
+  if (c) {
+    const day = today();
+    const { data, error } = await c.from("scan_usage").select("count").eq("subject", subject).eq("day", day).maybeSingle();
+    if (!error) {
+      const n = (data?.count as number | undefined) ?? 0;
+      if (n > 0) await c.from("scan_usage").update({ count: n - 1 }).eq("subject", subject).eq("day", day).eq("count", n);
+      return;
+    }
+  }
+  const k = `${today()}:${subject}`;
+  memUsage.set(k, Math.max(0, (memUsage.get(k) ?? 0) - 1));
 }
 
 // ── the decision ─────────────────────────────────────────────────────────────────────────────────
 
-export function clientIp(h: Headers): string {
-  return (h.get("x-forwarded-for") ?? "local").split(",")[0].trim();
-}
-
-/**
- * Who's asking and what they may do now. `keyWallet` is the wallet behind an API key, when the request carried one.
- * Cheap: one cookie check, one counter read, at most one balance read.
- */
-export async function resolveAccess(sessionCookie: string | undefined, ip: string, keyWallet: string | null = null, bot: string | null = null): Promise<Access> {
-  const wallet = keyWallet ?? readSession(sessionCookie);
-  if (wallet && OWNERS.has(wallet)) return { wallet, tier: "owner", holder: true, holdingUsd: null, daily: Infinity, used: 0, credits: 0, subject: `ip:${ip}` };
-  // Machines (crawlers by family, scripts by IP) get their own allowance; people get theirs per IP. An API key is
-  // paid use from the first call.
+export async function resolveAccess(sessionCookie: string | undefined, ip: string, bot: string | null = null): Promise<Access> {
+  const wallet = readSession(sessionCookie);
+  if (wallet && OWNERS.has(wallet)) return { wallet, owner: true, daily: Infinity, used: 0, subject: `ip:${ip}` };
   const subject = bot ?? `ip:${ip}`;
-  const daily = bot ? BOT_FREE_DAILY : FREE_DAILY;
-  const used = keyWallet ? daily : await usedToday(subject);
-  const [credits, holdingUsd] = wallet ? await Promise.all([creditsOf(wallet), karmaHoldingUsd(wallet)]) : [0, null];
-  const tier = used < daily ? "free" : credits > 0 ? "credit" : "out";
-  return { wallet, tier, holder: !!wallet && holdingUsd !== null && holdingUsd >= HOLDER_USD, holdingUsd, daily, used, credits, subject };
+  return { wallet, owner: false, daily: bot ? BOT_FREE_DAILY : FRESH_DAILY, used: await usedToday(subject), subject };
 }
 
-/** How reading `mint` would be paid for: a stored scan is free for holders; anything else, the free allowance then credits. */
-export function readDecision(a: Access, fresh: boolean): "owner" | "holder" | "free" | "credit" | "out" {
-  if (a.tier === "owner") return "owner";
-  if (!fresh && a.holder) return "holder";
-  return a.tier;
+/** A fresh scan counted up front. `refund` gives it back when the scan fails. */
+export interface ScanTicket { refund: () => Promise<void> }
+const NOT_COUNTED: ScanTicket = { refund: async () => undefined };
+
+/** Counts one fresh scan before it runs. Null when today's are used. Atomic, so parallel requests can't overshoot. */
+export async function takeFresh(a: Access): Promise<ScanTicket | null> {
+  if (a.owner) return NOT_COUNTED;
+  if ((await bumpUsage(a.subject)) <= a.daily) return { refund: () => releaseUsage(a.subject) };
+  await releaseUsage(a.subject);
+  return null;
 }
 
-/** A paying request: the owner, a $KARMA holder, or one spending a credit. Only these get the paid data plans. */
-export const isPaying = (a: Access | null | undefined): boolean => !!a && (a.tier === "owner" || a.tier === "credit" || a.holder);
+const passKey = (a: Access, mint: string) => `read:${a.subject}:${mint}:${today()}`;
 
-const readKey = (a: Access, mint: string) => `read:${a.subject}:${mint}:${today()}`;
-
-/**
- * Whether this visitor already paid for `mint` today. Memory first, then the store: the coin page's own panels
- * (/now, /holders, /flow) can land on another server instance than the page did, and must not charge twice.
- */
-async function paidToday(a: Access, mint: string): Promise<boolean> {
-  const k = readKey(a, mint);
-  if ((await serverCache.get(k)) !== undefined) return true;
+async function hasPass(k: string): Promise<boolean> {
+  if (await serverCache.get(k)) return true;
   const c = db();
   if (!c) return false;
   const { data } = await c.from("wallet_facts").select("key").eq("key", k).maybeSingle();
@@ -172,26 +210,33 @@ async function paidToday(a: Access, mint: string): Promise<boolean> {
   return !!data;
 }
 
-/** True when this visitor may read `mint` now (already paid today, or affordable). */
-export async function canRead(a: Access, mint: string, fresh: boolean): Promise<boolean> {
-  if (!GATE_ON) return true;
-  if (await paidToday(a, mint)) return true;
-  return readDecision(a, fresh) !== "out";
-}
-
-/** Charges one read of `mint` (free allowance, then a credit); a coin already paid for today is not charged again. */
-export async function chargeRead(a: Access, mint: string, fresh: boolean): Promise<void> {
-  if (await paidToday(a, mint)) return;
-  const d = readDecision(a, fresh);
-  // Owners and holders are re-checked on every read; a pass written for them would open the coin to anyone else on
-  // the same IP for the day.
-  if (d !== "free" && d !== "credit") return;
-  await recordFreshScan(a);
-  const k = readKey(a, mint);
-  await serverCache.set(k, 1, 86400);
+/** Writes today's pass for a coin. False when another request already holds it, so this one must not count again. */
+async function claimPass(k: string): Promise<boolean> {
   const c = db();
-  if (c) await c.from("wallet_facts").upsert({ key: k, v: { d }, exp: new Date(Date.now() + 2 * 86400_000).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "key" });
+  if (!c) return true;
+  const { error } = await c.from("wallet_facts").insert({ key: k, v: { d: "free" }, exp: new Date(Date.now() + 2 * 86400_000).toISOString(), updated_at: new Date().toISOString() });
+  return error?.code !== "23505";
 }
 
-export const canFreshScan = (a: Access) => !GATE_ON || a.tier !== "out";
-export const gateOn = () => GATE_ON;
+async function dropPass(k: string): Promise<void> {
+  await serverCache.set(k, 0, 60);
+  await db()?.from("wallet_facts").delete().eq("key", k);
+}
+
+/**
+ * Counts one fresh scan of `mint`, once per visitor per coin per day: the coin page and its panels landing together
+ * count as one. Null when today's fresh scans are used.
+ */
+export async function takeCoin(a: Access, mint: string): Promise<ScanTicket | null> {
+  if (a.owner) return NOT_COUNTED;
+  const k = passKey(a, mint);
+  if (await hasPass(k)) return NOT_COUNTED;
+  if (!(await claimPass(k))) return NOT_COUNTED;
+  const counted = await takeFresh(a);
+  if (!counted) {
+    await dropPass(k);
+    return null;
+  }
+  await serverCache.set(k, 1, 86400);
+  return { refund: async () => { await counted.refund(); await dropPass(k); } };
+}

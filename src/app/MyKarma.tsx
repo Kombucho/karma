@@ -11,8 +11,6 @@ type State = "holding" | "stopped" | "took profit" | "rode out";
 interface Coin { mint: string; symbol: string | null; at: number; verdict: Verdict | null; pnl: number | null; state: State | null; peak: number | null; now: number | null }
 interface Me {
   wallet: string | null;
-  credits?: number;
-  credit_usd?: number;
   stake?: number;
   coins?: Coin[];
 }
@@ -37,7 +35,7 @@ function ago(t: number) {
 }
 
 /**
- * The corner profile, on every page: credits left, and on open, the coins this wallet checked and a $100 human trade on
+ * The corner profile, on every page: on open, the coins this wallet checked and a $100 human trade on
  * each from the moment Karma checked it (lib/karma/trader.ts). Signed out, it's an invitation to sign in so checks are kept.
  */
 export default function MyKarma() {
@@ -49,7 +47,7 @@ export default function MyKarma() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  // The balance, per page: cheap (one row), so the pill stays current after a scan spends a credit.
+  // Who's signed in, per page: reads the cookie only.
   useEffect(() => {
     fetch("/api/me?lite=1").then((r) => r.json()).then(setLite).catch(() => setLite({ wallet: null }));
   }, [path]);
@@ -80,7 +78,7 @@ export default function MyKarma() {
         aria-expanded={open}
         className="silk fixed bottom-4 right-4 z-40 cursor-pointer border-2 border-foreground bg-background px-3 py-2 text-[11px] tracking-[0.1em] text-foreground shadow-[3px_3px_0_0_var(--foreground)] hover:bg-foreground hover:text-background"
       >
-        {signedIn ? `MY KARMA · ${(lite.credits ?? 0).toLocaleString("en-US")} CREDITS` : "MY KARMA"}
+        {signedIn ? `MY KARMA · ${lite.wallet!.slice(0, 4)}…` : "MY KARMA"}
       </button>
 
       {open ? (
@@ -96,7 +94,7 @@ export default function MyKarma() {
 
           {!signedIn ? (
             <div className="px-4 py-5 text-sm leading-relaxed">
-              <p>Sign in with your wallet and Karma keeps every coin you check, your credits, and what you&apos;d have made aping them.</p>
+              <p>Sign in with your wallet and Karma keeps every coin you check and what you&apos;d have made aping them.</p>
               <p className="mt-2 text-xs text-zinc-500">You sign a message, not a transaction. No fees.</p>
               <button
                 disabled={busy}
@@ -121,15 +119,9 @@ export default function MyKarma() {
             </div>
           ) : (
             <>
-              <div className="flex items-end justify-between border-b border-zinc-300 px-4 py-4">
-                <div>
-                  <p className="text-4xl font-bold leading-none">{(me?.credits ?? lite.credits ?? 0).toLocaleString("en-US")}</p>
-                  <p className="mt-1 text-xs text-zinc-500">credits left · one per fresh scan</p>
-                </div>
-                <div className="text-right text-xs">
-                  <p className="font-mono text-zinc-500">{lite.wallet!.slice(0, 4)}…{lite.wallet!.slice(-4)}</p>
-                  <Link href="/credits" onClick={() => setOpen(false)} className="underline">top up →</Link>
-                </div>
+              <div className="flex items-center justify-between border-b border-zinc-300 px-4 py-3 text-xs">
+                <span className="text-zinc-500">signed in as</span>
+                <span className="font-mono text-zinc-500">{lite.wallet!.slice(0, 4)}…{lite.wallet!.slice(-4)}</span>
               </div>
 
               {!me ? (
