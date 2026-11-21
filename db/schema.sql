@@ -382,3 +382,63 @@ begin
   get diagnostics n = row_count;
   return n;
 end $$;
+
+-- ─────────────────────────────────────────────────────────────────────────────────────────────────
+-- Migration 2026-11-21 · atomic credits (src/lib/karma/credits.ts, access.ts). Idempotent. Run BEFORE deploying the code
+-- that calls these: a balance read-then-write let parallel requests overspend or erase a purchase.
+create or replace function add_credits(p_wallet text, p_n integer, p_field text default 'bought')
+returns numeric language plpgsql as $$
+declare bal numeric;
+begin
+  if p_n <= 0 or p_field not in ('bought', 'gifted') then raise exception 'bad credit change'; end if;
+  insert into wallet_facts (key, v, exp, updated_at)
+  values ('credits:' || p_wallet, jsonb_build_object('wallet', p_wallet, 'credits', p_n, 'bought', 0, 'spent', 0) || jsonb_build_object(p_field, p_n), null, now())
+  on conflict (key) do update set
+    v = wallet_facts.v || jsonb_build_object('credits', coalesce((wallet_facts.v->>'credits')::numeric, 0) + p_n, p_field, coalesce((wallet_facts.v->>p_field)::numeric, 0) + p_n),
+    updated_at = now()
+  returning (v->>'credits')::numeric into bal;
+  return bal;
+end $$;
+
+-- The new balance, or null when there's no whole credit to take.
+create or replace function spend_credit(p_wallet text)
+returns numeric language sql as $$
+  update wallet_facts set
+    v = v || jsonb_build_object('credits', (v->>'credits')::numeric - 1, 'spent', coalesce((v->>'spent')::numeric, 0) + 1),
+    updated_at = now()
+  where key = 'credits:' || p_wallet and (v->>'credits')::numeric >= 1
+  returning (v->>'credits')::numeric
+$$;
+
+create or replace function refund_credit(p_wallet text)
+returns numeric language sql as $$
+  update wallet_facts set
+    v = v || jsonb_build_object('credits', (v->>'credits')::numeric + 1, 'spent', greatest(coalesce((v->>'spent')::numeric, 0) - 1, 0)),
+    updated_at = now()
+  where key = 'credits:' || p_wallet
+  returning (v->>'credits')::numeric
+$$;
+
+-- One transaction: the `paid:` row and its credits land together. False when this transfer was already claimed.
+create or replace function claim_payment(p_sig text, p_wallet text, p_record jsonb, p_credits integer)
+returns boolean language plpgsql as $$
+begin
+  insert into wallet_facts (key, v, exp, updated_at) values ('paid:' || p_sig, p_record, null, now())
+  on conflict (key) do nothing;
+  if not found then return false; end if;
+  if p_credits > 0 then perform add_credits(p_wallet, p_credits, 'bought'); end if;
+  return true;
+end $$;
+
+create or replace function release_scan_usage(p_subject text, p_day date)
+returns void language sql as $$
+  update scan_usage set count = greatest(count - 1, 0) where subject = p_subject and day = p_day
+$$;
+
+-- Only the server's key may call these or the older write functions.
+revoke execute on function add_credits(text, integer, text), spend_credit(text), refund_credit(text),
+  claim_payment(text, text, jsonb, integer), release_scan_usage(text, date), bump_scan_usage(text, date),
+  trim_wallet_history(integer), record_sightings(jsonb) from public, anon, authenticated;
+grant execute on function add_credits(text, integer, text), spend_credit(text), refund_credit(text),
+  claim_payment(text, text, jsonb, integer), release_scan_usage(text, date), bump_scan_usage(text, date),
+  trim_wallet_history(integer), record_sightings(jsonb) to service_role;

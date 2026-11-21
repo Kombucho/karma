@@ -16,6 +16,7 @@ export default function Credits({
   const [key, setKey] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [promoNote, setPromoNote] = useState<string | null>(null);
+  const [keys, setKeys] = useState<Array<{ id: string; created: string | null }> | null>(null);
 
   const run = async (label: string, fn: () => Promise<void>) => {
     setNote(null);
@@ -184,6 +185,26 @@ export default function Credits({
             {busy === "key" ? "…" : "MAKE A KEY"}
           </button>
         )}
+        {wallet ? (
+          <div className="mt-3 text-xs text-zinc-400">
+            <button onClick={() => run("keys", async () => setKeys((await post("keys")).keys))} disabled={!!busy} className="cursor-pointer underline disabled:opacity-50">
+              {busy === "keys" ? "…" : "see your keys"}
+            </button>
+            {keys ? (
+              keys.length ? (
+                <ul className="mt-2 space-y-1">
+                  {keys.map((k) => (
+                    <li key={k.id} className="flex flex-wrap items-center gap-3">
+                      <span className="font-mono text-zinc-300">{k.id}…</span>
+                      <span>{k.created ? `made ${k.created.slice(0, 10)}` : ""}</span>
+                      <button onClick={() => run("revoke", async () => setKeys((await post("revoke", { id: k.id })).keys))} disabled={!!busy} className="cursor-pointer underline disabled:opacity-50">revoke</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="mt-2">no keys on this wallet.</p>
+            ) : null}
+          </div>
+        ) : null}
       </section>
     </div>
   );

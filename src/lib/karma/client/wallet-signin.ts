@@ -24,8 +24,8 @@ declare global {
 const injected = () => window.phantom?.solana ?? window.backpack ?? window.solflare ?? window.solana ?? null;
 
 // Must match signInMessage() in lib/karma/access.ts byte for byte.
-const message = (wallet: string, host: string, issuedAt: string) =>
-  `Karma: sign in to unlock coin scans.\nNo transaction, no fees.\n\nWallet: ${wallet}\nDomain: ${host}\nIssued: ${issuedAt}`;
+const message = (wallet: string, host: string, issuedAt: string, nonce: string) =>
+  `Karma: sign in to unlock coin scans.\nNo transaction, no fees.\n\nWallet: ${wallet}\nDomain: ${host}\nIssued: ${issuedAt}\nNonce: ${nonce}`;
 
 /** Signs in with the browser's wallet. Throws a readable error when there is none or the user cancels. */
 export async function signInWithWallet(): Promise<string> {
@@ -40,13 +40,15 @@ export async function signInWithWallet(): Promise<string> {
   const res = await w.connect();
   const pk = (res && "publicKey" in res ? res.publicKey : w.publicKey)?.toString();
   if (!pk) throw new Error("wallet didn't share an address");
+  const { nonce } = (await (await fetch("/api/auth/nonce", { cache: "no-store" })).json().catch(() => ({}))) as { nonce?: string };
+  if (!nonce) throw new Error("couldn't start sign-in, try again in a minute");
   const issuedAt = new Date().toISOString();
-  const signed = await w.signMessage(new TextEncoder().encode(message(pk, window.location.host, issuedAt)), "utf8");
+  const signed = await w.signMessage(new TextEncoder().encode(message(pk, window.location.host, issuedAt, nonce)), "utf8");
   const sig = signed instanceof Uint8Array ? signed : signed.signature;
   const r = await fetch("/api/auth", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ wallet: pk, issuedAt, signature: btoa(String.fromCharCode(...sig)) }),
+    body: JSON.stringify({ wallet: pk, issuedAt, nonce, signature: btoa(String.fromCharCode(...sig)) }),
   });
   const j = (await r.json().catch(() => ({}))) as { error?: string; welcome?: string | null };
   if (!r.ok) throw new Error(j.error ?? "sign-in failed");

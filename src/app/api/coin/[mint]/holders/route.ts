@@ -22,6 +22,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   if (!hn) return Response.json({ available: false });
   return Response.json(
     { available: true, scanned_at: stored.scan.checked_at, bad_pct: hn.bad_pct, good_pct: hn.good_pct, unknown_pct: hn.unknown_pct, bad: hn.rows.filter((r) => r.verdict === "bad").map((r) => ({ wallet: r.wallet, pct: r.pct, tags: r.tags, handle: r.handle })) },
-    { headers: { "cache-control": "public, s-maxage=120" } },
+    { headers: { "cache-control": "private, no-store" } },
   );
 }

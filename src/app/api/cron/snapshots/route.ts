@@ -1,3 +1,4 @@
+import { cronRefused } from "@/lib/karma/cron-auth";
 import { rollupPlatforms } from "@/lib/karma/platform-memory";
 import { db } from "@/lib/karma/db";
 import { recordBook, snapshotTopHolders } from "@/lib/karma/holders-now";
@@ -12,7 +13,7 @@ import { pumpFunCoin, pumpFunHolderCount } from "@/lib/karma/sources/pumpfun";
  * The hourly gate lives in the write itself, so running this more often than hourly just skips.
  *
  * Self-bounding like the warm cron: a wall-clock deadline stops the loop before Vercel's 300s limit.
- * Secured by CRON_SECRET when set.
+ * Secured by CRON_SECRET.
  */
 export const dynamic = "force-dynamic";
 
@@ -43,10 +44,8 @@ async function coinsToSnapshot(): Promise<string[]> {
 }
 
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
-  }
+  const refused = cronRefused(req);
+  if (refused) return refused;
 
   const started = Date.now();
   const deadline = started + DEADLINE_MS;

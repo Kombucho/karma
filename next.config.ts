@@ -1,6 +1,27 @@
 import type { NextConfig } from "next";
 
+/**
+ * The part of a CSP that can't break a page is enforced. The script list stays report-only until the Jupiter buy modal
+ * and wallet sign-in have run under it: nonces would end static rendering, which is what keeps Vercel CPU low.
+ */
+const CSP = "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+const CSP_REPORT = "script-src 'self' 'unsafe-inline' https://plugin.jup.ag https://*.jup.ag https://va.vercel-scripts.com";
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{
+      source: "/(.*)",
+      headers: [
+        { key: "Content-Security-Policy", value: CSP },
+        { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      ],
+    }];
+  },
   /**
    * The engine reads seed/*.json and validation/*.json through lib/karma/corpus.ts, which in
    * production reads the gzipped packs scripts/pack-corpus.ts writes before the build. Tracing

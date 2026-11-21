@@ -1,3 +1,4 @@
+import { cronRefused } from "@/lib/karma/cron-auth";
 import { scanCoin, scanEvmCoin, type CoinScan } from "@/lib/karma/engine/coin";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { pumpFunEvmCoin } from "@/lib/karma/sources/pumpfun";
@@ -20,7 +21,7 @@ import { gtFetch } from "@/lib/karma/sources/geckoterminal";
  * and the primary board), then BSC (cheaper) until the clock runs down.
  *
  * serverCache is in-process, so this warms one instance's memory; the DB upsert is what makes it land
- * for every instance (getScan reads a <30-min stored scan). Secured by CRON_SECRET when set.
+ * for every instance (getScan reads a <30-min stored scan). Secured by CRON_SECRET.
  */
 export const dynamic = "force-dynamic";
 
@@ -61,10 +62,8 @@ async function poolMints(network: string, feeds: string[], keep: (mint: string) 
 }
 
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) {
-    return Response.json({ error: "unauthorized" }, { status: 401 });
-  }
+  const refused = cronRefused(req);
+  if (refused) return refused;
 
   const started = Date.now();
   const deadline = started + DEADLINE_MS;

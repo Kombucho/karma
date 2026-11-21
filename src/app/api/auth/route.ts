@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { BASE58_ADDRESS } from "@/lib/karma/data";
 import {
-  SESSION_COOKIE, SESSION_DAYS, clientIp, resolveAccess, signInMessage, signSession, verifyWalletSignature,
+  SESSION_COOKIE, SESSION_DAYS, clientIp, resolveAccess, signInMessage, signSession, spendNonce, verifyWalletSignature,
 } from "@/lib/karma/access";
 import { takeWelcome } from "@/lib/karma/welcome";
 
@@ -10,7 +10,7 @@ import { takeWelcome } from "@/lib/karma/welcome";
  * transaction, no fees), posts it here, and gets an HMAC'd session cookie naming the wallet.
  *
  *   GET    → the caller's current access (tier, used/daily), for the paywall UI
- *   POST   → { wallet, issuedAt, signature (base64) } → sets the cookie, plus a one-time `welcome` note if one waits
+ *   POST   → { wallet, issuedAt, nonce (from /api/auth/nonce), signature (base64) } → sets the cookie, plus a one-time `welcome` note if one waits
  *   DELETE → signs out
  */
 export const dynamic = "force-dynamic";
@@ -33,17 +33,19 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => null)) as { wallet?: string; issuedAt?: string; signature?: string } | null;
-  const { wallet, issuedAt, signature } = body ?? {};
-  if (!wallet || !BASE58_ADDRESS.test(wallet) || !issuedAt || !signature) return Response.json({ error: "bad request" }, { status: 400 });
+  if (!(req.headers.get("content-type") ?? "").includes("application/json")) return Response.json({ error: "bad request" }, { status: 415 });
+  const body = (await req.json().catch(() => null)) as { wallet?: string; issuedAt?: string; nonce?: string; signature?: string } | null;
+  const { wallet, issuedAt, nonce, signature } = body ?? {};
+  if (!wallet || !BASE58_ADDRESS.test(wallet) || !issuedAt || !nonce || !signature) return Response.json({ error: "bad request" }, { status: 400 });
 
   const t = Date.parse(issuedAt);
   if (!Number.isFinite(t) || Math.abs(Date.now() - t) > MAX_SKEW_MS) return Response.json({ error: "signature expired, try again" }, { status: 400 });
 
   const h = await headers();
   const host = h.get("host") ?? new URL(req.url).host;
-  if (!verifyWalletSignature(wallet, signInMessage(wallet, host, issuedAt), signature))
+  if (!verifyWalletSignature(wallet, signInMessage(wallet, host, issuedAt, nonce), signature))
     return Response.json({ error: "signature doesn't match this wallet" }, { status: 401 });
+  if (!(await spendNonce(nonce))) return Response.json({ error: "signature expired, try again" }, { status: 400 });
 
   const token = signSession(wallet);
   (await cookies()).set(SESSION_COOKIE, token, {

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { db } from "./db";
 import { fetchJson } from "./http";
 import { serverCache, serverRpc } from "./registry";
+import { pumpFrontFetch } from "./sources/pump-http";
 
 /**
  * Scan credits, paid in $KARMA. A wallet sends $KARMA to the treasury; Karma reads the transfer off the chain and
@@ -9,7 +10,8 @@ import { serverCache, serverRpc } from "./registry";
  * for fresh scans past the free daily allowance, on the site (signed-in wallet) and on the API (key).
  *
  * Rows live in wallet_facts: `credits:<wallet>` (balance), `paid:<signature>` (a claimed transfer, never reused),
- * `apikey:<sha256 of the key>` (the wallet a key spends from). No expiry.
+ * `apikey:<sha256 of the key>` (the wallet a key spends from). No expiry. Balances only change through the Postgres
+ * functions in db/schema.sql (add_credits, spend_credit, refund_credit, claim_payment), so racing requests can't lose one.
  */
 
 export const CREDIT_USD = Number(process.env.KARMA_CREDIT_USD ?? 0.05);
@@ -47,11 +49,12 @@ export async function creditsOf(wallet: string): Promise<number> {
   return (await get<Balance>(`credits:${wallet}`).catch(() => null))?.credits ?? 0;
 }
 
-async function add(wallet: string, n: number): Promise<number> {
-  const b = (await get<Balance>(`credits:${wallet}`)) ?? { wallet, credits: 0, bought: 0, spent: 0 };
-  const next = { ...b, credits: b.credits + n, bought: b.bought + Math.max(0, n), spent: b.spent + Math.max(0, -n) };
-  await put(`credits:${wallet}`, next);
-  return next.credits;
+async function balanceRpc(fn: string, args: Record<string, unknown>): Promise<number | null> {
+  const c = db();
+  if (!c) throw new Error("credits: no store configured");
+  const { data, error } = await c.rpc(fn, args);
+  if (error) throw new Error(`credits write failed: ${error.message}`);
+  return data === null ? null : Number(data);
 }
 
 /**
@@ -80,20 +83,32 @@ export async function claimPromo(wallet: string, input: string): Promise<{ credi
     await c.from("wallet_facts").delete().eq("key", `promoslot:${code}:${slot}`);
     throw new PromoError("this wallet already claimed that code");
   }
-  const b = (await get<Balance & { gifted?: number }>(`credits:${wallet}`)) ?? { wallet, credits: 0, bought: 0, spent: 0 };
-  await put(`credits:${wallet}`, { ...b, credits: b.credits + promo.credits, gifted: (b.gifted ?? 0) + promo.credits });
-  return { credits: b.credits + promo.credits, added: promo.credits, left: promo.wallets - slot - 1 };
+  const credits = (await balanceRpc("add_credits", { p_wallet: wallet, p_n: promo.credits, p_field: "gifted" })) ?? 0;
+  return { credits, added: promo.credits, left: promo.wallets - slot - 1 };
 }
 
 /** A refusal the person should read (bad code, already claimed, none left), not a server failure. */
 export class PromoError extends Error {}
 
-/** One fresh scan paid. Best effort: a failed write lets the scan through rather than failing it. */
-export async function spendCredit(wallet: string): Promise<void> {
-  await add(wallet, -1).catch(() => undefined);
+/** Takes one credit if the wallet has one. False when it doesn't, or the balance couldn't be read: no scan on credit. */
+export async function spendCredit(wallet: string): Promise<boolean> {
+  return (await balanceRpc("spend_credit", { p_wallet: wallet }).catch(() => null)) !== null;
 }
 
-/** USD per whole $KARMA: pump.fun's own market cap over supply (the bonding curve has no DEX pair), DexScreener after. */
+/** Gives back a credit taken for a scan that failed. */
+export async function refundCredit(wallet: string): Promise<void> {
+  await balanceRpc("refund_credit", { p_wallet: wallet }).catch(() => null);
+}
+
+/** A pool can only price $KARMA when $KARMA is its base token, against one of these, with real money in it. */
+const PRICE_QUOTES = new Set(["So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"]);
+const MIN_POOL_USD = 1000;
+interface DexPair { priceUsd?: string; liquidity?: { usd?: number }; baseToken?: { address?: string }; quoteToken?: { address?: string } }
+
+/**
+ * USD per whole $KARMA: pump.fun's own market cap over supply (the bonding curve has no DEX pair), DexScreener after.
+ * Anyone can create a pool holding $KARMA at any price, so no qualifying pool means no price and no claim.
+ */
 export async function karmaPriceUsd(): Promise<number | null> {
   if (!MINT) return null;
   const key = `karma_px:${MINT}`;
@@ -101,14 +116,18 @@ export async function karmaPriceUsd(): Promise<number | null> {
   if (hit !== undefined) return hit;
   let px: number | null = null;
   try {
-    const d = await fetchJson<{ usd_market_cap?: number; total_supply?: number }>(`https://frontend-api-v3.pump.fun/coins-v2/${MINT}`, {}, { retries: 2, timeoutMs: 6000 });
-    if (d.usd_market_cap && d.total_supply) px = d.usd_market_cap / (d.total_supply / 1e6);
+    const res = await pumpFrontFetch(`https://frontend-api-v3.pump.fun/coins-v2/${MINT}`, 6000);
+    const d = res?.ok ? ((await res.json()) as { usd_market_cap?: number; total_supply?: number }) : null;
+    if (d?.usd_market_cap && d.total_supply) px = d.usd_market_cap / (d.total_supply / 1e6);
   } catch {}
   if (!px) {
     try {
-      const pairs = await fetchJson<{ priceUsd?: string; liquidity?: { usd?: number } }[]>(`https://api.dexscreener.com/token-pairs/v1/solana/${MINT}`, {}, { retries: 2, timeoutMs: 5000 });
-      const best = [...(pairs ?? [])].sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0];
-      px = best?.priceUsd ? Number(best.priceUsd) : null;
+      const pairs = await fetchJson<DexPair[]>(`https://api.dexscreener.com/token-pairs/v1/solana/${MINT}`, {}, { retries: 2, timeoutMs: 5000 });
+      const best = (pairs ?? [])
+        .filter((p) => p.baseToken?.address === MINT && PRICE_QUOTES.has(p.quoteToken?.address ?? "") && (p.liquidity?.usd ?? 0) >= MIN_POOL_USD)
+        .sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0];
+      const n = Number(best?.priceUsd);
+      px = Number.isFinite(n) && n > 0 ? n : null;
     } catch {}
   }
   if (px && px > 0) await serverCache.set(key, px, 300);
@@ -219,10 +238,13 @@ export async function claimPayments(wallet: string): Promise<{ claimed: Array<{ 
     if (t.from !== wallet) { elsewhere.add(t.from); continue; }
     const usd = t.karma * price;
     const credits = Math.floor(usd / CREDIT_USD);
-    // Insert, never upsert: the row's primary key is the claim lock. Two claims racing on one transfer (a double
-    // click, a script) both get here, and only the insert that lands first may credit.
-    if (!(await lock(`paid:${sig}`, { wallet, karma: t.karma, usd, credits, price, at: t.at }))) continue;
-    if (credits > 0) await add(wallet, credits);
+    // One transaction: the `paid:` row is the claim lock, and the credits land with it or not at all. Two claims racing
+    // on one transfer (a double click, a script) both get here, and only the first may credit.
+    const c = db();
+    if (!c) throw new Error("credits: no store configured");
+    const { data: won, error } = await c.rpc("claim_payment", { p_sig: sig, p_wallet: wallet, p_record: { wallet, karma: t.karma, usd, credits, price, at: t.at }, p_credits: credits });
+    if (error) throw new Error(`credits write failed: ${error.message}`);
+    if (!won) continue;
     claimed.push({ sig, karma: t.karma, usd, credits });
   }
   return { claimed, credits: await creditsOf(wallet), price, elsewhere: [...elsewhere].slice(0, 5) };
@@ -243,6 +265,28 @@ export async function walletForKey(key: string | null | undefined): Promise<stri
   return (await get<{ wallet: string }>(`apikey:${hashKey(key)}`).catch(() => null))?.wallet ?? null;
 }
 
+/** A wallet's API keys, by a short id: never the key itself, which isn't stored. */
+export async function listApiKeys(wallet: string): Promise<Array<{ id: string; label: string | null; created: string | null }>> {
+  const c = db();
+  if (!c) return [];
+  const { data, error } = await c.from("wallet_facts").select("key, v").like("key", "apikey:%").eq("v->>wallet", wallet);
+  if (error) throw new Error(`credits read failed: ${error.message}`);
+  return (data ?? []).map((r) => {
+    const v = r.v as { label?: string | null; created?: string | null };
+    return { id: String(r.key).slice("apikey:".length, "apikey:".length + 12), label: v.label ?? null, created: v.created ?? null };
+  });
+}
+
+/** Deletes one of this wallet's keys. False when the id isn't one of its keys. */
+export async function revokeApiKey(wallet: string, id: string): Promise<boolean> {
+  const c = db();
+  if (!c) throw new Error("credits: no store configured");
+  if (!/^[0-9a-f]{12}$/.test(id)) return false;
+  const { data, error } = await c.from("wallet_facts").delete().like("key", `apikey:${id}%`).eq("v->>wallet", wallet).select("key");
+  if (error) throw new Error(`credits write failed: ${error.message}`);
+  return (data?.length ?? 0) > 0;
+}
+
 /** The key a request carries: `Authorization: Bearer karma_…` or `x-karma-key`. */
 export function keyFrom(h: Headers): string | null {
   const auth = h.get("authorization");
@@ -250,8 +294,11 @@ export function keyFrom(h: Headers): string | null {
   return h.get("x-karma-key");
 }
 
-/** Crawlers and AI agents (Googlebot, GPTBot, ChatGPT-User, Claude-User, Perplexity…), by the name they send. */
-export const CRAWLER = /googlebot|google-inspectiontool|bingbot|applebot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|anthropic|perplexity|bytespider|ccbot|duckduckbot|yandex|baiduspider|amazonbot|facebookexternalhit|meta-externalagent|twitterbot|slackbot|discordbot|telegrambot|whatsapp|ahrefsbot|semrushbot|mj12bot|petalbot|dotbot|[a-z-]*bot(?=\/)|crawler|spider/i;
+/**
+ * Crawlers and AI agents (Googlebot, GPTBot, ChatGPT-User, Claude-User, Perplexity…), by the name they send. A fixed
+ * list on purpose: each name is its own allowance, so a pattern would hand one to every name a script makes up.
+ */
+export const CRAWLER = /googlebot|google-inspectiontool|bingbot|applebot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|anthropic|perplexity|bytespider|ccbot|duckduckbot|yandex|baiduspider|amazonbot|facebookexternalhit|meta-externalagent|twitterbot|slackbot|discordbot|telegrambot|whatsapp|ahrefsbot|semrushbot|mj12bot|petalbot|dotbot/i;
 /** Not a browser: curl, python, node, Go… */
 export const isScript = (ua: string) => !/mozilla\//i.test(ua);
 /** Free fresh scans a day for a crawler family or a script's IP, before the API pitch. */

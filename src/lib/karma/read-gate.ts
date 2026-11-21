@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { SESSION_COOKIE, canRead, chargeRead, clientIp, resolveAccess } from "./access";
+import { SESSION_COOKIE, clientIp, resolveAccess, takeRead } from "./access";
 import { CREDIT_USD, HOLDER_USD, botSubject, keyFrom, walletForKey } from "./credits";
 
 /**
@@ -13,7 +13,7 @@ export async function gateCoinRead(req: Request, mint: string): Promise<Response
   if (apiKey && !keyWallet) return Response.json({ available: false, error: "unknown API key" }, { status: 401 });
   const ip = clientIp(req.headers);
   const access = await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip, keyWallet, keyWallet ? null : botSubject(req.headers.get("user-agent") ?? "", ip));
-  if (!(await canRead(access, mint, false)))
+  if (!(await takeRead(access, mint, false)))
     return Response.json(
       {
         available: false,
@@ -22,6 +22,5 @@ export async function gateCoinRead(req: Request, mint: string): Promise<Response
       },
       { status: 402 },
     );
-  await chargeRead(access, mint, false);
   return null;
 }
