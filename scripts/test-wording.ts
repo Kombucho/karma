@@ -43,7 +43,9 @@ import {
   LAUNCH_ELSEWHERE,
   LAUNCH_TOO_FAR,
   LAUNCH_UNREADABLE,
-  NOT_IN_TIME,
+  READ_GAVE_UP,
+  couldntReadLine,
+  deeperScanLine,
   holdersScanFailed,
 } from "../src/lib/karma/read-copy";
 
@@ -134,9 +136,10 @@ const rendered: string[] = [
   LAUNCH_ELSEWHERE,
   LAUNCH_TOO_FAR,
   LAUNCH_UNREADABLE,
-  NOT_IN_TIME,
+  READ_GAVE_UP,
   holdersScanFailed("the chain closed the read"),
-  "not read in time: callers, holders",
+  deeperScanLine(["callers", "holders"]),
+  couldntReadLine("holders", READ_GAVE_UP),
   ...Object.values(COIN_SECTION_BLURBS).map((b) => b[0]),
   ...["DANGER", "CAREFUL", "NO RED FLAGS", "READING", "NO RECORD", "PARTLY READ", "COORDINATED", "CAUTION", "CLEAN"].map((k) => TERMS[k].says),
   ...Object.values(COIN_TIER),

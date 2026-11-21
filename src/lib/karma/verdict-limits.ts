@@ -20,6 +20,13 @@ export const VERDICT_LIMITS_MS = {
   holders: 15_000,
 } as const;
 
+/**
+ * After the settle budget the read keeps going. A cold holder scan is often a minute and can take
+ * two or three (the page already says so). Three minutes is long enough for that walk and a slow
+ * launch, and short enough that a dead read becomes a real failure instead of spinning.
+ */
+export const VERDICT_HARD_CAP_MS = 3 * 60_000;
+
 /** Keyless PublicNode keeps about two days of ledger (solana.ts). Older than this, a missing block is the cheap-read limit, not a hang. */
 export const LAUNCH_CHEAP_MAX_AGE_S = 2 * 86_400;
 

@@ -1,10 +1,10 @@
 import { db } from "./db";
 import { logRead } from "./verdict-settle";
-import { LAUNCH_ELSEWHERE, LAUNCH_TOO_FAR, NOT_IN_TIME } from "./read-copy";
+import { LAUNCH_ELSEWHERE, LAUNCH_TOO_FAR, READ_GAVE_UP } from "./read-copy";
 import { launchStatusFromCheck, type LaunchJob } from "./launch-status";
 import { getLaunchCheck } from "./sources/launch-check";
 import { serverCache, serverRpc } from "./registry";
-import { VERDICT_LIMITS_MS } from "./verdict-limits";
+import { VERDICT_HARD_CAP_MS } from "./verdict-limits";
 
 /**
  * Durable launch-read status. Memory covers this process; wallet_facts covers the next instance.
@@ -37,7 +37,7 @@ export async function writeLaunchJob(mint: string, job: LaunchJob): Promise<void
   mem().set(mint, job);
   const c = db();
   if (!c) return;
-  const exp = job.durable || job.status === "done" ? null : new Date(Date.now() + (job.status === "failed" ? FAIL_TTL_MS : VERDICT_LIMITS_MS.launch + 15_000)).toISOString();
+  const exp = job.durable || job.status === "done" ? null : new Date(Date.now() + (job.status === "failed" ? FAIL_TTL_MS : VERDICT_HARD_CAP_MS + 30_000)).toISOString();
   await c
     .from("wallet_facts")
     .upsert({ key: KEY(mint), v: job, exp, updated_at: new Date().toISOString() }, { onConflict: "key" })
@@ -46,7 +46,7 @@ export async function writeLaunchJob(mint: string, job: LaunchJob): Promise<void
 
 function publicReason(msg: string): string {
   const clean = msg.replace(/https?:\/\/\S+/gi, "the chain").replace(/api-key=\S+/gi, "").slice(0, 160).trim();
-  if (/timeout|aborted|timed out/i.test(clean)) return NOT_IN_TIME;
+  if (/timeout|aborted|timed out/i.test(clean)) return READ_GAVE_UP;
   if (/cleaned up|long-term storage|first available block|not available/i.test(clean)) return LAUNCH_TOO_FAR;
   return clean || "launch check unavailable";
 }
@@ -56,13 +56,13 @@ export async function runLaunchJob(mint: string): Promise<void> {
   const t0 = Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<"timeout">((resolve) => {
-    timer = setTimeout(() => resolve("timeout"), VERDICT_LIMITS_MS.launch);
+    timer = setTimeout(() => resolve("timeout"), VERDICT_HARD_CAP_MS);
   });
   try {
     const raced = await Promise.race([getLaunchCheck(serverRpc, mint, serverCache).then((check) => ({ check })), timeout]);
     if (timer) clearTimeout(timer);
     if (raced === "timeout") {
-      await writeLaunchJob(mint, { status: "failed", reason: NOT_IN_TIME, started_at: t0 });
+      await writeLaunchJob(mint, { status: "failed", reason: READ_GAVE_UP, started_at: t0 });
       logRead("launch", false, Date.now() - t0, false);
       return;
     }

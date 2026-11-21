@@ -1,5 +1,5 @@
 import type { LaunchCheck } from "./sources/launch-check";
-import { LAUNCH_ELSEWHERE, LAUNCH_TOO_FAR, LAUNCH_UNREADABLE, NOT_IN_TIME } from "./read-copy";
+import { LAUNCH_ELSEWHERE, LAUNCH_TOO_FAR, LAUNCH_UNREADABLE, READ_GAVE_UP } from "./read-copy";
 import { LAUNCH_CHEAP_MAX_AGE_S } from "./verdict-limits";
 
 /**
@@ -75,8 +75,8 @@ export function resolveLaunch(opts: {
     return { http: { status: "reading", available: false, reason: "reading the launch" } };
   }
   if (job?.status === "reading") {
-    const failed: LaunchJob = { status: "failed", reason: NOT_IN_TIME, started_at: job.started_at };
-    return { http: { status: "failed", available: false, reason: NOT_IN_TIME }, job: failed };
+    const failed: LaunchJob = { status: "failed", reason: READ_GAVE_UP, started_at: job.started_at };
+    return { http: { status: "failed", available: false, reason: READ_GAVE_UP }, job: failed };
   }
   if (job?.status === "failed") {
     return { http: { status: "failed", available: false, reason: job.reason || "launch check unavailable" } };

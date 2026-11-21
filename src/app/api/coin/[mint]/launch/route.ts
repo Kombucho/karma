@@ -7,7 +7,7 @@ import { launchDex } from "@/lib/karma/sources/creation";
 import { peekLaunchCheck, withMemory } from "@/lib/karma/sources/launch-check";
 import { serverCache } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
-import { VERDICT_LIMITS_MS } from "@/lib/karma/verdict-limits";
+import { VERDICT_HARD_CAP_MS } from "@/lib/karma/verdict-limits";
 
 /**
  * `GET /api/coin/<mint>/launch`: creation-block status.
@@ -15,7 +15,7 @@ import { VERDICT_LIMITS_MS } from "@/lib/karma/verdict-limits";
  * continues after the response. Retrying a finished read does not touch the chain.
  */
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 export async function GET(req: Request, { params }: { params: Promise<{ mint: string }> }) {
   const t0 = Date.now();
@@ -30,7 +30,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
       cached,
       job,
       now: Date.now(),
-      limitMs: VERDICT_LIMITS_MS.launch,
+      limitMs: VERDICT_HARD_CAP_MS,
       dex,
       mintLooksPump: mint.endsWith("pump"),
     });

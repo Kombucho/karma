@@ -5,9 +5,9 @@ import Term from "@/components/Term";
 import Explain from "./Explain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLoading } from "./loading-dock";
-import { devLaunchShareCopy, NOT_IN_TIME, verdictLead } from "@/lib/karma/read-copy";
+import { couldntReadLine, deeperScanLine, devLaunchShareCopy, READ_GAVE_UP, verdictLead } from "@/lib/karma/read-copy";
 import { settleVerdict, type Read } from "@/lib/karma/verdict-settle";
-import { VERDICT_LIMITS_MS } from "@/lib/karma/verdict-limits";
+import { VERDICT_HARD_CAP_MS, VERDICT_INPUTS, VERDICT_LIMITS_MS } from "@/lib/karma/verdict-limits";
 
 /**
  * The fast half of a coin page, shown while the holder scan (a minute of RPC) is still running:
@@ -130,34 +130,35 @@ interface HolderRecordSummary {
   bad?: Array<{ wallet: string; pct: number; tags: string[]; handle: string | null }>;
 }
 
-const failed = (reason: string, timedOut = reason === NOT_IN_TIME): FailedRead => ({ available: false, reason, timed_out: timedOut });
+const failed = (reason: string): FailedRead => ({ available: false, reason });
 const isFailed = (x: unknown): x is FailedRead => !!x && typeof x === "object" && "available" in x && (x as { available?: boolean }).available === false;
 
-function devRead(launch: Launch | null, dev: DevSummary | null): Read<DevSummary | "skip"> {
-  if (launch === null) return { state: "pending" };
+function devRead(launch: Launch | null, dev: DevSummary | null, past: boolean): Read<DevSummary | "skip"> {
+  // The dev read starts only once the launch names a wallet. Until then it is not its own miss.
+  if (!launch?.available) return { state: "ok", value: "skip" };
   const wallet = launch.creation?.fee_payer ?? null;
   if (!wallet) return { state: "ok", value: "skip" };
-  if (dev === null) return { state: "pending" };
-  if (isFailed(dev)) return { state: "failed", reason: dev.reason || "couldn't read the dev's record", timed_out: dev.timed_out };
+  if (dev === null) return { state: past ? "deeper" : "pending" };
+  if (isFailed(dev)) return { state: "failed", reason: dev.reason || "couldn't read the dev's record" };
   return { state: "ok", value: dev };
 }
 
-function launchRead(launch: Launch | null): Read<Launch> {
-  if (launch === null) return { state: "pending" };
-  if (!launch.available) return { state: "failed", reason: launch.reason || "launch check unavailable", timed_out: launch.timed_out || launch.reason === NOT_IN_TIME };
+function launchRead(launch: Launch | null, past: boolean): Read<Launch> {
+  if (launch === null) return { state: past ? "deeper" : "pending" };
+  if (!launch.available) return { state: "failed", reason: launch.reason || "launch check unavailable" };
   return { state: "ok", value: launch };
 }
 
-function callerRead(buyers: Buyers | FailedRead | "error" | null): Read<Buyer[]> {
-  if (buyers === null) return { state: "pending" };
+function callerRead(buyers: Buyers | FailedRead | "error" | null, past: boolean): Read<Buyer[]> {
+  if (buyers === null) return { state: past ? "deeper" : "pending" };
   if (buyers === "error") return { state: "failed", reason: "the coin's trades couldn't be read" };
-  if (isFailed(buyers)) return { state: "failed", reason: buyers.reason, timed_out: buyers.timed_out || buyers.reason === NOT_IN_TIME };
+  if (isFailed(buyers)) return { state: "failed", reason: buyers.reason };
   return { state: "ok", value: buyers.buyers };
 }
 
-function holderRead(holders: HolderRecordSummary | null): Read<HolderRecordSummary> {
-  if (holders === null) return { state: "pending" };
-  if (!holders.available) return { state: "failed", reason: holders.reason || "holders not scanned yet", timed_out: holders.timed_out || holders.reason === NOT_IN_TIME };
+function holderRead(holders: HolderRecordSummary | null, past: boolean): Read<HolderRecordSummary> {
+  if (holders === null) return { state: past ? "deeper" : "pending" };
+  if (!holders.available) return { state: "failed", reason: holders.reason || "holders not scanned yet" };
   return { state: "ok", value: holders };
 }
 
@@ -169,6 +170,8 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   const [showAll, setShowAll] = useState(false);
   const [dev, setDev] = useState<DevSummary | null>(null);
   const [holders, setHolders] = useState<HolderRecordSummary | null>(null);
+  // Past the settle budget the fetch is still alive. The verdict word moves on; the read does not.
+  const [past, setPast] = useState({ dev: false, launch: false, callers: false, holders: false });
   const scoring = useRef(false);
   const [inFlight, setInFlight] = useState<Set<string>>(new Set());
   useLoading("buyers", "who bought it (the latest buyers)", buyers === null && !evm);
@@ -189,70 +192,92 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
 
   useEffect(() => {
     let cancel = false;
-    const buyersTimer = setTimeout(() => {
-      if (!cancel) setBuyers((prev) => (prev === null ? failed(NOT_IN_TIME) : prev));
+    setPast({ dev: false, launch: false, callers: false, holders: false });
+    const mark = (key: "launch" | "callers" | "holders") => {
+      if (!cancel) setPast((p) => ({ ...p, [key]: true }));
+    };
+
+    let buyersLanded = false;
+    const buyersSettle = setTimeout(() => {
+      if (!buyersLanded) mark("callers");
     }, VERDICT_LIMITS_MS.callers);
-    loadBuyers().finally(() => clearTimeout(buyersTimer));
+    const buyersHard = setTimeout(() => {
+      if (!cancel && !buyersLanded) setBuyers((prev) => (prev === null ? failed(READ_GAVE_UP) : prev));
+    }, VERDICT_HARD_CAP_MS);
+    if (!evm) {
+      loadBuyers().finally(() => {
+        buyersLanded = true;
+        clearTimeout(buyersSettle);
+        clearTimeout(buyersHard);
+      });
+    }
 
     const holdersStarted = Date.now();
-    const holdersTimer = setTimeout(() => {
-      if (!cancel) setHolders(failed(NOT_IN_TIME));
-    }, VERDICT_LIMITS_MS.holders);
+    const holdersSettle = setTimeout(() => mark("holders"), VERDICT_LIMITS_MS.holders);
+    let holdersTimer: ReturnType<typeof setTimeout> | undefined;
     const pullHolders = () => {
+      if (cancel) return;
+      if (Date.now() - holdersStarted >= VERDICT_HARD_CAP_MS) {
+        setHolders((prev) => (prev?.available ? prev : failed(READ_GAVE_UP)));
+        return;
+      }
       fetch(`/api/coin/${mint}/holders`)
-        .then((r) => (r.ok ? r.json() : failed("couldn't read holders")))
-        .then((j: HolderRecordSummary) => {
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: HolderRecordSummary | null) => {
           if (cancel) return;
-          if (j.available) {
-            clearTimeout(holdersTimer);
+          if (j?.available) {
+            clearTimeout(holdersSettle);
             setHolders(j);
             return;
           }
-          if (Date.now() - holdersStarted >= VERDICT_LIMITS_MS.holders) setHolders(failed(NOT_IN_TIME));
-          else setTimeout(pullHolders, 2500);
+          holdersTimer = setTimeout(pullHolders, 2500);
         })
         .catch(() => {
-          if (cancel) return;
-          clearTimeout(holdersTimer);
-          setHolders(failed("couldn't read holders", false));
+          if (!cancel) holdersTimer = setTimeout(pullHolders, 2500);
         });
     };
     pullHolders();
 
     let launchTimer: ReturnType<typeof setTimeout> | undefined;
+    let launchSettle: ReturnType<typeof setTimeout> | undefined;
     if (!evm) {
       const launchStarted = Date.now();
+      launchSettle = setTimeout(() => mark("launch"), VERDICT_LIMITS_MS.launch);
       const pullLaunch = () => {
         if (cancel) return;
-        if (Date.now() - launchStarted >= VERDICT_LIMITS_MS.launch) {
-          setLaunch(failed(NOT_IN_TIME));
+        if (Date.now() - launchStarted >= VERDICT_HARD_CAP_MS) {
+          setLaunch((prev) => (prev?.available ? prev : failed(READ_GAVE_UP)));
           return;
         }
         fetch(`/api/coin/${mint}/launch`)
-          .then((r) => (r.ok ? r.json() : failed("launch check unavailable", false)))
-          .then((j: Launch) => {
-            if (cancel) return;
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j: Launch | null) => {
+            if (cancel || !j) {
+              if (!cancel) launchTimer = setTimeout(pullLaunch, 2000);
+              return;
+            }
             if (j.status === "reading") {
               launchTimer = setTimeout(pullLaunch, 2000);
               return;
             }
-            if (!j.available || j.status === "failed") setLaunch(failed(j.reason || "launch check unavailable", j.timed_out || j.reason === NOT_IN_TIME));
+            clearTimeout(launchSettle);
+            if (!j.available || j.status === "failed") setLaunch(failed(j.reason || "launch check unavailable"));
             else setLaunch({ ...j, available: true });
           })
           .catch(() => {
-            if (!cancel) setLaunch(failed("launch check unavailable", false));
+            if (!cancel) launchTimer = setTimeout(pullLaunch, 2000);
           });
       };
       pullLaunch();
-      launchTimer = setTimeout(() => {
-        if (!cancel) setLaunch((prev) => prev ?? failed(NOT_IN_TIME));
-      }, VERDICT_LIMITS_MS.launch);
     }
     return () => {
       cancel = true;
-      clearTimeout(buyersTimer);
-      clearTimeout(holdersTimer);
+      clearTimeout(buyersSettle);
+      clearTimeout(buyersHard);
+      clearTimeout(holdersSettle);
+      if (holdersTimer) clearTimeout(holdersTimer);
       if (launchTimer) clearTimeout(launchTimer);
+      if (launchSettle) clearTimeout(launchSettle);
     };
   }, [mint, loadBuyers, evm]);
 
@@ -262,23 +287,35 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   useEffect(() => {
     if (!devWallet) return;
     let cancel = false;
-    const timer = setTimeout(() => {
-      if (!cancel) setDev({ is_dev: null, wallet: devWallet, ...failed(NOT_IN_TIME) });
+    let landed = false;
+    setPast((p) => ({ ...p, dev: false }));
+    const settle = setTimeout(() => {
+      if (!cancel && !landed) setPast((p) => ({ ...p, dev: true }));
     }, VERDICT_LIMITS_MS.dev);
+    const hard = setTimeout(() => {
+      if (cancel || landed) return;
+      setDev((prev) => prev ?? { is_dev: null, wallet: devWallet, ...failed(READ_GAVE_UP) });
+    }, VERDICT_HARD_CAP_MS);
     fetch(`/api/dev/${devWallet}`, { method: "POST" })
       .then((r) => r.json())
       .then((j: DevSummary) => {
+        landed = true;
         if (cancel) return;
-        if (j.available === false || j.is_dev === null && j.reason) setDev({ is_dev: null, wallet: devWallet, ...failed(j.reason || "couldn't read the dev's record", j.timed_out) });
+        if (j.available === false || (j.is_dev === null && j.reason)) setDev({ is_dev: null, wallet: devWallet, ...failed(j.reason || "couldn't read the dev's record") });
         else setDev({ ...j, wallet: devWallet });
       })
       .catch(() => {
-        if (!cancel) setDev({ is_dev: null, wallet: devWallet, ...failed("couldn't read the dev's record", false) });
+        landed = true;
+        if (!cancel) setDev({ is_dev: null, wallet: devWallet, ...failed("couldn't read the dev's record") });
       })
-      .finally(() => clearTimeout(timer));
+      .finally(() => {
+        clearTimeout(settle);
+        clearTimeout(hard);
+      });
     return () => {
       cancel = true;
-      clearTimeout(timer);
+      clearTimeout(settle);
+      clearTimeout(hard);
     };
   }, [devWallet]);
 
@@ -321,32 +358,38 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   const sc = launch?.available ? launch.score : undefined;
   const launchTone = sc ? (sc.points >= 50 ? "bad" : sc.points >= 25 ? "warn" : undefined) : undefined;
 
-  const v = settleVerdict({ dev: devRead(launch, dev), launch: launchRead(launch), callers: callerRead(buyers), holders: holderRead(holders) });
+  const v = settleVerdict({
+    dev: devRead(launch, dev, past.dev),
+    launch: launchRead(launch, past.launch),
+    callers: callerRead(buyers, past.callers),
+    holders: holderRead(holders, past.holders),
+  });
   const vs = VERDICT_STYLE[v.level];
   // Once the read is finished, log it (the server keeps it only if it changed) and show how the verdict moved.
   const [history, setHistory] = useState<VerdictEntry[]>([]);
   const loggedKey = useRef("");
   const flagsKey = JSON.stringify(v.flags);
   const missingKey = v.missing.join(",");
+  const inputsKey = VERDICT_INPUTS.map((name) => `${name}:${v.inputs[name]}`).join(",");
   useEffect(() => {
     if (v.pending || v.level === "reading") return;
-    const key = `${v.level}|${v.verdict_complete}|${missingKey}|${flagsKey}`;
+    const key = `${v.level}|${v.verdict_complete}|${missingKey}|${inputsKey}|${flagsKey}`;
     if (loggedKey.current === key) return;
     loggedKey.current = key;
     fetch(`/api/coin/${mint}/verdicts`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ level: v.level, flags: v.flags.map(({ level, text }) => ({ level, text })), verdict_complete: v.verdict_complete, missing: v.missing }),
+      body: JSON.stringify({ level: v.level, flags: v.flags.map(({ level, text }) => ({ level, text })), verdict_complete: v.verdict_complete, missing: v.missing, inputs: v.inputs }),
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { history?: VerdictEntry[] } | null) => j?.history && setHistory(j.history))
       .catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [v.pending, v.level, v.verdict_complete, missingKey, flagsKey, mint]);
+  }, [v.pending, v.level, v.verdict_complete, missingKey, inputsKey, flagsKey, mint]);
 
   return (
     <div className="mb-5 overflow-hidden border-2 border-foreground bg-white/[0.02]">
-      <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`} data-verdict-complete={v.verdict_complete ? "true" : "false"} data-missing={v.missing.join(",")}>
+      <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`} data-verdict-complete={v.verdict_complete ? "true" : "false"} data-missing={v.missing.join(",")} data-inputs={inputsKey}>
         <p className={`silk text-2xl font-bold tracking-[0.04em] ${vs.tone}`}><Term k={vs.word}>{vs.word}</Term></p>
         {lead(v.level, v.flags) ? <p className="mt-1 text-sm text-zinc-200">{lead(v.level, v.flags)}</p> : null}
         {v.flags.length ? (
@@ -357,11 +400,25 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="mt-1 text-sm text-zinc-500">{v.pending ? "reading the dev, the launch block and the latest buyers…" : v.level === "partial" ? "Some of this read did not come back." : "no dev record, launch check or graded callers for this coin."}</p>
-        )}
+        ) : v.pending ? (
+          <p className="mt-1 text-sm text-zinc-500">reading the dev, the launch block and the latest buyers…</p>
+        ) : v.level === "unknown" ? (
+          <p className="mt-1 text-sm text-zinc-500">no dev record, launch check or graded callers for this coin.</p>
+        ) : null}
         {v.pending && v.flags.length ? <p className="mt-1 text-[11px] text-zinc-500">still reading…</p> : null}
-        {!v.pending && v.not_in_time.length ? <p className="mt-1 text-[11px] text-zinc-500">not read in time: {v.not_in_time.join(", ")}</p> : null}
+        {v.deeper.length ? (
+          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-zinc-500">
+            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-400 motion-safe:animate-pulse" aria-hidden="true" />
+            {deeperScanLine(v.deeper)}
+          </p>
+        ) : null}
+        {v.failures.length ? (
+          <ul className="mt-1 space-y-0.5 text-[11px] text-zinc-500">
+            {v.failures.map((f) => (
+              <li key={f.input}>{couldntReadLine(f.input, f.reason)}</li>
+            ))}
+          </ul>
+        ) : null}
         <VerdictTrail history={history} />
         <p className="mt-2 text-[11px] text-zinc-500">
           New to this? <Link href="/glossary" className="underline decoration-dotted hover:text-zinc-300">every word on this page, in plain language</Link>.

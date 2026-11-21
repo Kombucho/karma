@@ -1,10 +1,12 @@
-import { buyerRecordCopy, NOT_IN_TIME, overlapCopy, quietLaunchCopy } from "./read-copy";
-import { VERDICT_INPUTS, type VerdictInput } from "./verdict-limits";
+import { buyerRecordCopy, overlapCopy, quietLaunchCopy } from "./read-copy";
+import { VERDICT_HARD_CAP_MS, VERDICT_INPUTS, type VerdictInput } from "./verdict-limits";
 
 /**
- * The fast verdict at the top of a coin page. Each input is pending, a successful read, or a failed
- * payload. A timeout must be a failed payload (`available: false` and a reason). Leaving the input
- * null and clearing "pending" used to fall through to NO RED FLAGS.
+ * The fast verdict at the top of a coin page.
+ * `pending` is still inside its settle budget: the word may say READING.
+ * `deeper` is past that budget and still running. The word has settled, the input stays in `missing`,
+ * and a late result is applied when it lands. Only the hard cap writes a failed payload.
+ * A missing input never becomes NO RED FLAGS.
  */
 
 export type Level = "danger" | "careful" | "ok";
@@ -20,19 +22,24 @@ export const VERDICT_WORD: Record<VerdictLevel, string> = {
   partial: "PARTLY READ",
 };
 
+export type InputStatus = "reading" | "done" | "failed";
+
 export interface FailedPayload {
   available: false;
   reason: string;
-  timed_out?: boolean;
 }
 
-/** What a deadline writes when the read has not arrived. Null while the budget is still open. */
-export function deadlinePayload(elapsedMs: number, limitMs: number, reason = NOT_IN_TIME): FailedPayload | null {
-  if (elapsedMs < limitMs) return null;
-  return { available: false, reason, timed_out: true };
+/**
+ * Where an unfinished read is. Inside the settle budget the verdict may still say READING.
+ * Between the budget and the hard cap it is a deeper scan. At the hard cap it has failed.
+ */
+export function readPhase(elapsedMs: number, settleMs: number, hardMs = VERDICT_HARD_CAP_MS): "pending" | "deeper" | "failed" {
+  if (elapsedMs < settleMs) return "pending";
+  if (elapsedMs < hardMs) return "deeper";
+  return "failed";
 }
 
-export type Read<T> = { state: "pending" } | { state: "ok"; value: T } | { state: "failed"; reason: string; timed_out?: boolean };
+export type Read<T> = { state: "pending" } | { state: "deeper" } | { state: "ok"; value: T } | { state: "failed"; reason: string };
 
 export interface DevFacts {
   is_dev: boolean | null;
@@ -70,9 +77,14 @@ export interface SettledVerdict {
   flags: VerdictFlag[];
   pending: boolean;
   verdict_complete: boolean;
+  /** Deeper scans and hard-cap failures. A late success is removed from this list. */
   missing: VerdictInput[];
-  /** Inputs that missed their deadline. The page prints `not read in time: …` from this list. */
-  not_in_time: VerdictInput[];
+  /** Past the settle budget, still running. The page prints `deeper scan going on: …`. */
+  deeper: VerdictInput[];
+  /** Hard cap, or a read that ended without data. The page prints `couldn't read: …`. */
+  failures: Array<{ input: VerdictInput; reason: string }>;
+  /** Per-input status for the page and the verdicts API. */
+  inputs: Record<VerdictInput, InputStatus>;
 }
 
 const DAY_S = 86_400;
@@ -86,8 +98,10 @@ export function flagMark(level: Level, text: string): FlagMark {
   return "✓";
 }
 
-function late(read: Read<unknown>): boolean {
-  return read.state === "failed" && (read.timed_out === true || read.reason === NOT_IN_TIME);
+function statusOf(read: Read<unknown>): InputStatus {
+  if (read.state === "ok") return "done";
+  if (read.state === "failed") return "failed";
+  return "reading";
 }
 
 export function settleVerdict(input: {
@@ -149,10 +163,15 @@ export function settleVerdict(input: {
   const danger = flags.filter((f) => f.level === "danger").length;
   const careful = flags.filter((f) => f.level === "careful").length;
   const pending = VERDICT_INPUTS.some((name) => reads[name].state === "pending");
-  const missing = VERDICT_INPUTS.filter((name) => reads[name].state === "failed");
-  const not_in_time = missing.filter((name) => late(reads[name]));
-  // Danger and a real caution still lead. Anything short of that, with an input missing, is PARTLY READ —
-  // never NO RED FLAGS. A still-null input stays READING; it is not treated as a clean miss.
+  const deeper = VERDICT_INPUTS.filter((name) => reads[name].state === "deeper");
+  const failures = VERDICT_INPUTS.filter((name) => reads[name].state === "failed").map((input) => {
+    const read = reads[input];
+    return { input, reason: read.state === "failed" ? read.reason : "" };
+  });
+  const missing = VERDICT_INPUTS.filter((name) => reads[name].state === "deeper" || reads[name].state === "failed");
+  const inputs = Object.fromEntries(VERDICT_INPUTS.map((name) => [name, statusOf(reads[name])])) as Record<VerdictInput, InputStatus>;
+  // Danger and a real caution still lead. READING only while some input is still inside its first budget.
+  // Anything unfinished after that is PARTLY READ, never NO RED FLAGS.
   const level: VerdictLevel =
     danger || careful >= 2 ? "danger" : careful ? "careful" : pending ? "reading" : missing.length ? "partial" : flags.length ? "ok" : "unknown";
   const order: Level[] = ["danger", "careful", "ok"];
@@ -162,7 +181,9 @@ export function settleVerdict(input: {
     pending,
     verdict_complete: !pending && missing.length === 0,
     missing,
-    not_in_time,
+    deeper,
+    failures,
+    inputs,
   };
 }
 

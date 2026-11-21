@@ -3,11 +3,11 @@
  * Launch status is decided before any chain walk. The insiders section is always present.
  */
 import type { LaunchCheck } from "../src/lib/karma/sources/launch-check";
-import { LAUNCH_ELSEWHERE, LAUNCH_TOO_FAR, LAUNCH_UNREADABLE, NOT_IN_TIME } from "../src/lib/karma/read-copy";
+import { couldntReadLine, deeperScanLine, LAUNCH_ELSEWHERE, LAUNCH_TOO_FAR, LAUNCH_UNREADABLE, READ_GAVE_UP } from "../src/lib/karma/read-copy";
 import { insidersSection } from "../src/lib/karma/insiders-section";
 import { launchpadFromDex, launchStatusFromCheck, resolveLaunch } from "../src/lib/karma/launch-status";
-import { deadlinePayload, flagMark, settleVerdict, VERDICT_WORD, type BuyerFacts, type LaunchFacts } from "../src/lib/karma/verdict-settle";
-import { LAUNCH_CHEAP_MAX_AGE_S, VERDICT_LIMITS_MS } from "../src/lib/karma/verdict-limits";
+import { flagMark, readPhase, settleVerdict, VERDICT_WORD, type BuyerFacts, type LaunchFacts } from "../src/lib/karma/verdict-settle";
+import { LAUNCH_CHEAP_MAX_AGE_S, VERDICT_HARD_CAP_MS, VERDICT_LIMITS_MS } from "../src/lib/karma/verdict-limits";
 
 let pass = 0;
 const failures: string[] = [];
@@ -34,57 +34,49 @@ const quiet: LaunchFacts = {
 const quietRead = { state: "ok" as const, value: quiet };
 const holdersOk = { state: "ok" as const, value: { bad_pct: 0, good_pct: 0 } };
 
-console.log("\nR6 timeout writes a failed payload");
-const open = deadlinePayload(1000, VERDICT_LIMITS_MS.holders);
-const closed = deadlinePayload(VERDICT_LIMITS_MS.holders, VERDICT_LIMITS_MS.holders);
-ok("inside the budget the input stays unset", open === null);
-ok("at the budget the payload is available false", !!closed && closed.available === false && closed.timed_out === true);
-ok("the payload names the miss", closed?.reason === NOT_IN_TIME);
+console.log("\nsettle budget vs hard cap");
+ok("inside the settle budget the read is still pending", readPhase(1_000, VERDICT_LIMITS_MS.holders) === "pending");
+ok("at the settle budget the read keeps going", readPhase(VERDICT_LIMITS_MS.holders, VERDICT_LIMITS_MS.holders) === "deeper");
+ok("the hard cap is three minutes", VERDICT_HARD_CAP_MS === 180_000);
+ok("at the hard cap the read has failed", readPhase(VERDICT_HARD_CAP_MS, VERDICT_LIMITS_MS.holders) === "failed");
 
 const pending = settleVerdict({ dev: skip, launch: quietRead, callers: noBuyers, holders: { state: "pending" } });
 ok("a null holder read stays pending", pending.pending === true && pending.level === "reading");
 ok("a null holder read is not NO RED FLAGS", VERDICT_WORD[pending.level] !== "NO RED FLAGS");
-ok("pending is not complete", pending.verdict_complete === false);
+ok("pending is not complete", pending.verdict_complete === false && pending.inputs.holders === "reading");
 
-const timed = settleVerdict({
+console.log("\nlate arrival updates the verdict");
+const deeper = settleVerdict({ dev: skip, launch: quietRead, callers: noBuyers, holders: { state: "deeper" } });
+ok("a deeper holder scan settles the word as PARTLY READ", deeper.level === "partial" && !deeper.pending);
+ok("a deeper scan is missing and still reading", deeper.missing.join(",") === "holders" && deeper.deeper.join(",") === "holders" && deeper.inputs.holders === "reading");
+ok("a deeper scan is not complete and not NO RED FLAGS", deeper.verdict_complete === false && VERDICT_WORD[deeper.level] !== "NO RED FLAGS");
+ok("deeper line names who is still going", deeperScanLine(deeper.deeper) === "deeper scan going on: holders");
+const both = settleVerdict({ dev: skip, launch: quietRead, callers: { state: "deeper" }, holders: { state: "deeper" } });
+ok("deeper line lists callers and holders", deeperScanLine(both.deeper) === "deeper scan going on: callers, holders");
+
+const escalated = settleVerdict({
   dev: skip,
   launch: quietRead,
   callers: noBuyers,
-  holders: { state: "failed", reason: closed!.reason, timed_out: true },
+  holders: { state: "ok", value: { bad_pct: 25, good_pct: 0, bad: [{ wallet: "Wallet1111111111111111111111111111111111", pct: 25, tags: ["dumps"], handle: null }] } },
 });
-ok("timeout plus a quiet launch is PARTLY READ", timed.level === "partial" && VERDICT_WORD[timed.level] === "PARTLY READ");
-ok("timeout never yields NO RED FLAGS", VERDICT_WORD[timed.level] !== "NO RED FLAGS");
-ok("timeout sets verdict_complete false", timed.verdict_complete === false);
-ok("timeout lists holders in missing", timed.missing.includes("holders") && timed.not_in_time.includes("holders"));
+ok("a late holder book can escalate to DANGER", escalated.level === "danger" && VERDICT_WORD[escalated.level] === "DANGER");
+ok("a landed input leaves missing and completes the verdict", escalated.missing.length === 0 && escalated.verdict_complete === true && escalated.inputs.holders === "done");
 
-const bothLate = settleVerdict({
-  dev: skip,
-  launch: quietRead,
-  callers: { state: "failed", reason: NOT_IN_TIME, timed_out: true },
-  holders: { state: "failed", reason: NOT_IN_TIME, timed_out: true },
-});
-ok("grey line names the late inputs", bothLate.not_in_time.join(", ") === "callers, holders");
-
-const unscanned = settleVerdict({
-  dev: skip,
-  launch: quietRead,
-  callers: noBuyers,
-  holders: { state: "failed", reason: "holders not scanned yet" },
-});
-ok("a holder miss that is not a timeout is still not NO RED FLAGS", unscanned.level === "partial" && VERDICT_WORD[unscanned.level] !== "NO RED FLAGS");
-ok("a plain miss is missing but not 'not read in time'", unscanned.missing.includes("holders") && unscanned.not_in_time.length === 0);
+console.log("\nhard cap");
+const capped = settleVerdict({ dev: skip, launch: quietRead, callers: noBuyers, holders: { state: "failed", reason: READ_GAVE_UP } });
+ok("a hard-cap failure is PARTLY READ, not NO RED FLAGS", capped.level === "partial" && VERDICT_WORD[capped.level] !== "NO RED FLAGS");
+ok("a hard-cap failure stays missing and is not still scanning", capped.missing.includes("holders") && capped.deeper.length === 0 && capped.inputs.holders === "failed");
+ok("hard-cap line names the input and the reason", couldntReadLine("holders", capped.failures[0]?.reason ?? "") === `couldn't read: holders · ${READ_GAVE_UP}`);
+ok("hard cap does not complete the verdict", capped.verdict_complete === false);
 
 const danger = settleVerdict({
   dev: skip,
-  launch: {
-    state: "ok",
-    value: { ...quiet, score: { points: 60, rows: [] }, others_pct: 25 },
-  },
+  launch: { state: "ok", value: { ...quiet, score: { points: 60, rows: [] }, others_pct: 25 } },
   callers: noBuyers,
-  holders: { state: "failed", reason: NOT_IN_TIME, timed_out: true },
+  holders: { state: "deeper" },
 });
-ok("a real danger still leads when another input timed out", danger.level === "danger" && VERDICT_WORD[danger.level] === "DANGER");
-ok("danger with a miss is not complete", danger.verdict_complete === false && danger.missing.includes("holders"));
+ok("a real danger still leads while a deeper scan runs", danger.level === "danger" && danger.verdict_complete === false && danger.missing.includes("holders"));
 
 const settled = settleVerdict({ dev: skip, launch: quietRead, callers: noBuyers, holders: holdersOk });
 ok("every input present can be NO RED FLAGS", settled.level === "ok" && settled.verdict_complete === true && settled.missing.length === 0);
@@ -124,10 +116,10 @@ ok("pump and LaunchLab dexes are supported", launchpadFromDex("pump-fun") === "s
 
 const reading = resolveLaunch({ cached: null, job: null, now: 1_000, limitMs: VERDICT_LIMITS_MS.launch, mintLooksPump: true });
 ok("a cold pump coin starts a background read", reading.http.status === "reading" && reading.start === true);
-const still = resolveLaunch({ cached: null, job: { status: "reading", started_at: 1_000 }, now: 1_000 + 5_000, limitMs: VERDICT_LIMITS_MS.launch });
-ok("a fresh reading row does not start a second walk", still.http.status === "reading" && still.start !== true);
-const late = resolveLaunch({ cached: null, job: { status: "reading", started_at: 1_000 }, now: 1_000 + VERDICT_LIMITS_MS.launch, limitMs: VERDICT_LIMITS_MS.launch });
-ok("a reading row past its budget fails with a reason", late.http.status === "failed" && late.http.available === false && late.http.reason === NOT_IN_TIME);
+const still = resolveLaunch({ cached: null, job: { status: "reading", started_at: 1_000 }, now: 1_000 + VERDICT_LIMITS_MS.launch, limitMs: VERDICT_HARD_CAP_MS });
+ok("past the settle budget the launch job is still reading", still.http.status === "reading" && still.start !== true);
+const late = resolveLaunch({ cached: null, job: { status: "reading", started_at: 1_000 }, now: 1_000 + VERDICT_HARD_CAP_MS, limitMs: VERDICT_HARD_CAP_MS });
+ok("past the hard cap the launch job fails with a reason", late.http.status === "failed" && late.http.available === false && late.http.reason === READ_GAVE_UP);
 
 const tooFar = launchStatusFromCheck({ ...cached, not_evaluated: [LAUNCH_TOO_FAR], creation: { ...cached.creation!, block_time: now - LAUNCH_CHEAP_MAX_AGE_S - 10 } });
 ok("a block past the cheap window says so", tooFar.status === "failed" && tooFar.reason === LAUNCH_TOO_FAR);

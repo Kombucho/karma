@@ -251,8 +251,18 @@ export const DEV_HISTORY_READING = "Reading stored scans for the last 10 launche
 export const DEV_HISTORY_UNAVAILABLE = "Launch-share history is unavailable right now. A blank is not a zero — the scan did not finish.";
 export const DEV_HISTORY_NO_LIST = "Pump.fun didn't return a launch list, so there is no launch-share history to show.";
 
-/** A read that did not finish inside its budget. The verdict lists these by name. */
-export const NOT_IN_TIME = "not read in time";
+/** Past the settle budget the read is still going. The verdict word has already settled. */
+export function deeperScanLine(names: string[]): string {
+  return `deeper scan going on: ${names.join(", ")}`;
+}
+
+/** The hard cap passed and the read will not be retried on this view. */
+export const READ_GAVE_UP = "the read didn't come back";
+
+export function couldntReadLine(name: string, reason: string): string {
+  const why = reason.replace(/\.+$/, "").trim() || READ_GAVE_UP;
+  return `couldn't read: ${name} · ${why}`;
+}
 
 export const LAUNCH_ELSEWHERE = "Karma reads pump.fun and LaunchLab launches; this coin launched elsewhere";
 export const LAUNCH_TOO_FAR = "launch is too far back to read cheaply";

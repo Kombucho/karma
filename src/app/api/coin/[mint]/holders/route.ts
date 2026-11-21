@@ -3,16 +3,17 @@ import { gateCoinRead } from "@/lib/karma/read-gate";
 import { getStoredScan } from "@/lib/karma/db";
 import type { CoinScan } from "@/lib/karma/engine/coin";
 import { holdersNow } from "@/lib/karma/holders-now";
-import { HOLDERS_NOT_SCANNED, NOT_IN_TIME } from "@/lib/karma/read-copy";
+import { HOLDERS_NOT_SCANNED, READ_GAVE_UP } from "@/lib/karma/read-copy";
 import { logRead } from "@/lib/karma/verdict-settle";
 import { allow, tooMany } from "@/lib/karma/throttle";
-import { VERDICT_LIMITS_MS } from "@/lib/karma/verdict-limits";
+import { VERDICT_HARD_CAP_MS } from "@/lib/karma/verdict-limits";
 
 /**
  * `GET /api/coin/<mint>/holders`: the holder record (WHO HOLDS IT NOW) from the coin's last stored scan, for the
  * fast verdict at the top of the page. Never runs a scan: no stored scan → available: false, and the page's own
- * scan fills it in.
+ * scan fills it in. The page keeps asking until the hard cap.
  */
+export const maxDuration = 180;
 export async function GET(req: Request, { params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
   if (!BASE58_ADDRESS.test(mint) && !EVM_ADDRESS.test(mint)) return Response.json({ error: "not a coin address" }, { status: 400 });
@@ -21,8 +22,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ mint: st
   if (gated) return gated;
   const t0 = Date.now();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<{ available: false; reason: string; timed_out: true }>((resolve) => {
-    timer = setTimeout(() => resolve({ available: false, reason: NOT_IN_TIME, timed_out: true }), VERDICT_LIMITS_MS.holders);
+  const timeout = new Promise<{ available: false; reason: string; status: "failed" }>((resolve) => {
+    timer = setTimeout(() => resolve({ available: false, reason: READ_GAVE_UP, status: "failed" }), VERDICT_HARD_CAP_MS);
   });
   const read = async () => {
     const stored = await getStoredScan<CoinScan>(mint).catch(() => null);
