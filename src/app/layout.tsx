@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Silkscreen, Press_Start_2P } from "next/font/google";
+import { Silkscreen, Press_Start_2P, DM_Mono, Nunito } from "next/font/google";
 import KarmaAnalytics from "./KarmaAnalytics";
 import MyKarma from "./MyKarma";
 import "./globals.css";
+import "./trading-cards.css";
 
 /**
  * Chrome for the Kombucho stationery skin (Front-end/Karma v3.dc.html): microbar, ink-boxed
@@ -23,6 +24,18 @@ const pressStart = Press_Start_2P({
   subsets: ["latin"],
 });
 
+const dmMono = DM_Mono({
+  weight: "500",
+  variable: "--font-dm",
+  subsets: ["latin"],
+});
+
+const nunito = Nunito({
+  weight: "800",
+  variable: "--font-nunito",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "KARMA — wallet receipts, not vibes",
   description:
@@ -31,7 +44,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${silkscreen.variable} ${pressStart.variable} h-full antialiased`}>
+    <html lang="en" className={`${silkscreen.variable} ${pressStart.variable} ${dmMono.variable} ${nunito.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <div className="mx-auto w-full max-w-5xl px-3 sm:px-5">
           {/* microbar */}

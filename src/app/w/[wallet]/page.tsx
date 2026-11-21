@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import Receipts from "./Receipts";
 import CallTimeline from "./CallTimeline";
 import ShareButtons from "./ShareButtons";
-import BehaviorCard from "./BehaviorCard";
+import WalletLiveCard from "@/components/trading-card/WalletLiveCard";
+import TradingCard from "@/components/trading-card/TradingCard";
 import LiveCallouts from "./LiveCallouts";
 import DevCard from "./DevCard";
 import SeenInCoins from "./SeenInCoins";
@@ -30,8 +31,9 @@ import { needsRescore } from "@/lib/karma/callouts";
 import { GRADE_STYLE, avatarUrlFor, mult, pct, rate, shortWallet, tokenOutcome } from "@/lib/karma/grade-ui";
 import { callerCard } from "@/lib/karma/cards/model";
 import { callerShareText } from "@/lib/karma/cards/share-text";
+import { tradingWalletFromReport } from "@/lib/karma/cards/trading/wallet";
+import { getRelations } from "@/lib/karma/relations";
 import { TRUST_TRADER, TRUST_V5 } from "@/lib/karma/scoring.config";
-import V2Card from "@/components/V2Card";
 
 export async function generateMetadata({
   params,
@@ -72,12 +74,12 @@ export default async function CardPage({
   // Reach from the pump.fun profile (enrich-identities). Validation block covers every scored
   // caller; kols.json is the fallback for seed-listed ones. Never touches the grade.
   const reach = report?.identity?.followers ?? identity?.followers ?? null;
-
-  // Not scored yet: score its callouts live (and keep the result), showing its trading meanwhile.
+  const relatedRows = (await getRelations([wallet])).get(wallet);
+  const relatedCount = relatedRows ? relatedRows.length : null;
   if (!report) {
     return (
       <Shell fomo={fomoTrader} handle={handle} handleSource={handleSource} xLinked={!!xHandle} avatar={avatar} wallet={wallet} source={identity?.source_url} sybil={sybil} followers={reach} live="first">
-        <BehaviorCard wallet={wallet} />
+        <WalletLiveCard wallet={wallet} relatedCount={relatedCount} />
         <SeenInCoins wallet={wallet} />
       </Shell>
     );
@@ -123,7 +125,7 @@ export default async function CardPage({
           ) : null}
         </div>
         <div className="border-t-2" style={{ borderColor: "#2a2823" }}>
-          <BehaviorCard wallet={wallet} />
+          <WalletLiveCard wallet={wallet} relatedCount={relatedCount} />
         </div>
         <Receipts tokens={report.tokens} pump={report.kind !== "apes"} />
         <SeenInCoins wallet={wallet} />
@@ -136,7 +138,7 @@ export default async function CardPage({
   const card = callerCard({ handle, wallet, trust: t, tokens: report.tokens, basis: fomo ? "fomo" : apes ? "apes" : "calls" });
   // Share text in plain counts, picked from what this record actually says (see callerShareText).
   const shareText = callerShareText({
-    who: handle ? `@${handle}` : shortWallet(wallet),
+    who: shortWallet(wallet),
     grade,
     karma: t.karma,
     unit: fomo ? "Fomo calls" : apes ? "buys" : "calls",
@@ -153,8 +155,9 @@ export default async function CardPage({
             : "GRADED ON HOW THEY TRADE · NO PUBLIC CALLOUTS, SO THE READ IS WHAT COPYING THEIR BUYS AND SELLS DID"}
         </p>
       ) : null}
-      {/* v2 caller card: grade, grouped tape, trench bars. Same trust block as the rest of the page. */}
-      <V2Card card={card} />
+      <div id="karma-wallet-card" className="flex justify-center px-4 py-4">
+        <TradingCard model={tradingWalletFromReport(report, relatedCount)!} theme="dark" />
+      </div>
       {/* data-share-end: the shared card image stops here (ShareButtons skips every later sibling). */}
       <p data-share-end className="border-b-2 px-6 py-2 text-center text-[11px] text-zinc-400" style={{ borderColor: "#2a2823" }}>
         {trader ? (
@@ -223,7 +226,7 @@ export default async function CardPage({
       <Receipts tokens={report.tokens} pump={report.kind !== "apes"} />
 
       <div className="border-t-2 px-6 py-5" style={{ borderColor: "#2a2823" }}>
-        <ShareButtons text={shareText} wallet={wallet} target="karma-share" />
+        <ShareButtons text={shareText} wallet={wallet} target="karma-wallet-card" />
         <p className="mt-3 text-center text-[11px] text-zinc-600">
           Scored {new Date(t.as_of * 1000).toISOString().slice(0, 10)} · {report.kind === "apes" ? "from on-chain history" : "callouts: data from pump.fun"}
         </p>

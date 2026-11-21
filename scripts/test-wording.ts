@@ -4,6 +4,9 @@
  * when the sentence names the source ("GMGN labels as bundlers").
  */
 import { coinCard, COIN_TIER } from "../src/lib/karma/cards/coin-model";
+import { tradingCoinFromScan } from "../src/lib/karma/cards/trading/coin";
+import { tradingDevFromInput } from "../src/lib/karma/cards/trading/dev";
+import { EXPLAIN } from "../src/lib/karma/cards/trading/explain";
 import { devCard } from "../src/lib/karma/cards/model";
 import { devTrust } from "../src/lib/karma/dev-karma";
 import { solanaChips, solanaVerdict } from "../src/lib/karma/engine/verdict";
@@ -286,6 +289,27 @@ const devView = devCard({
   historyNote: DEV_HISTORY_NO_LIST,
 });
 rendered.push(devView.hero, devView.score, devView.tapeTitle, devView.tapeNote, devView.emptyTape ?? "", ...devView.lines, ...devView.legend.map((l) => l.label));
+
+const trading = tradingCoinFromScan(scan);
+rendered.push(JSON.stringify(trading));
+rendered.push(JSON.stringify(tradingDevFromInput({
+  wallet: "Dev111111111111111111111111111111111111111",
+  computedAt: 1_700_000_000,
+  launches: 4,
+  capped: false,
+  read: 4,
+  settled: 4,
+  drew: 1,
+  dumps: 1,
+  bought: 1,
+  grade: "C",
+  verdict: "1 of 4 settled launches drew buyers.",
+  standing: null,
+  dumpVsMarket: 1,
+  alive: 1,
+  recent: [{ symbol: "A", ath_usd: 12000, created: 1_700_000_000, drew_buyers: true, settled: true }],
+})));
+rendered.push(...Object.values(EXPLAIN).flatMap((e) => [e.title, e.means, e.how, e.source, e.caveats]));
 
 const bad = rendered.flatMap((line) => hits(line).map((word) => `${word} in: ${line}`));
 ok("rendered coin copy has no banned first-person words", bad.length === 0, bad.slice(0, 8).join(" | "));

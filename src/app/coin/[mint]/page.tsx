@@ -20,9 +20,9 @@ import { groupsForWallet, groupRate } from "@/lib/karma/second-leg";
 import CoinSleuth from "./CoinSleuth";
 import { SCORING } from "@/lib/karma/scoring.config";
 import { evmChips, evmVerdict, solanaChips, solanaVerdict, type Verdict } from "@/lib/karma/engine/verdict";
-import { coinCard } from "@/lib/karma/cards/coin-model";
+import { tradingCoinFromScan } from "@/lib/karma/cards/trading/coin";
+import TradingCard from "@/components/trading-card/TradingCard";
 import { migratedCount } from "@/lib/karma/cards/model";
-import V2Card from "@/components/V2Card";
 import DevCard from "../../w/[wallet]/DevCard";
 import { coinLife, LIFE_GOOD, LIFE_WORD, type CoinLife } from "@/lib/karma/coin-life";
 import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
@@ -141,7 +141,7 @@ export default async function CoinPage({ params }: { params: Promise<{ mint: str
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">
       {pump ? <CoinHeader mint={mint} name={pump.name} symbol={pump.symbol} logo={pump.image} /> : null}
       <CoinSleuth mint={mint} />
-      <CoinIntel mint={mint} evm={EVM_ADDRESS.test(mint)} />
+      <CoinIntel mint={mint} evm={EVM_ADDRESS.test(mint)} symbol={pump?.symbol ?? null} />
       {/* Holder distribution, static: who bought the post-dump range. Not the sleuth box above, and not the live scan. */}
       <SecondLegOnCoin mint={mint} />
       <Suspense fallback={<ScanLoading />}>
@@ -268,18 +268,16 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
   const devLabel = !dev ? "dev" : dev.launches === null ? "dev holds" : "migrated";
   // Past the first day the launch is history: lead with what the price and the trading are doing now.
   const life = scan.age_seconds != null && scan.age_seconds > 86400 ? await coinLife(mint, serverCache).catch(() => null) : null;
-  const coinView = coinCard(scan, life);
+  const coinView = tradingCoinFromScan(scan);
 
   return (
     <Shell bare={bare} mint={mint} name={scan.name} symbol={scan.symbol} logo={scan.logo_url}>
-      {coinView ? (
-        <div className="border-b-2 border-foreground">
-          <V2Card card={coinView} />
-          <p className="bg-[#100f0c] px-4 pb-3 text-center text-[11px] text-[#a39e90]">
-            <a href={`/api/card/coin/${mint}`} className="underline hover:text-[#efece1]">coin card image</a>
-          </p>
-        </div>
-      ) : null}
+      <div className="flex justify-center border-b-2 border-foreground bg-[#100f0c] px-4 py-5">
+        <TradingCard model={coinView} theme="dark" />
+      </div>
+      <p className="bg-[#100f0c] px-4 pb-3 text-center text-[11px] text-[#a39e90]">
+        <a href={`/api/card/coin/${mint}`} className="underline hover:text-[#efece1]">coin card image</a>
+      </p>
       <VerdictStrip verdict={verdict} chips={[...chips.filter((c) => c.bad), ...chips.filter((c) => !c.bad)].slice(0, 3)} provisional={scan.provisional} life={life} symbol={scan.symbol} mint={scan.mint} />
 
       {/* numbers before prose: the figures that answer "is this a trap". A figure we don't have is dropped, not dashed. */}
