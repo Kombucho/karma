@@ -1,51 +1,77 @@
 import { BASE58_ADDRESS, EVM_ADDRESS } from "@/lib/karma/data";
-import { db } from "@/lib/karma/db";
+import { getStoredScan } from "@/lib/karma/db";
+import type { CoinScan } from "@/lib/karma/engine/coin";
+import { holdersNow } from "@/lib/karma/holders-now";
+import { readLaunchJob } from "@/lib/karma/launch-job";
+import { launchStatusFromCheck } from "@/lib/karma/launch-status";
+import { READ_GAVE_UP } from "@/lib/karma/read-copy";
+import { peekLaunchCheck, type LaunchCheck } from "@/lib/karma/sources/launch-check";
+import { serverCache } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
+import { settleVerdict, type Read } from "@/lib/karma/verdict-settle";
 
 /**
- * A coin's verdict over time: every finished read of the coin page's top verdict (DANGER / CAREFUL / NO RED FLAGS) and
- * its reasons, kept in wallet_facts `vlog:<mint>`. A verdict changes after launch (new callers, wallets with bad records
- * buying in); this is what lets the page say what changed and when.
- *   GET  → { history: [{ t, level, flags }] }, oldest first
- *   POST { level, flags: [{ level, text }] } → appended when it differs from the last entry
+ * `GET /api/coin/<mint>/verdicts`: what Karma has already stored for the fast verdict.
+ * Launch comes from a finished check or the background job. Holders come from the stored scan.
+ * Callers and the dev are read on the page; this request does not start those walks, so they stay
+ * `reading` and the snapshot cannot say NO RED FLAGS without them.
+ *
+ * There is no POST. The old client-written trail is gone: anyone could forge it.
  */
 export const dynamic = "force-dynamic";
 
-const LEVELS = new Set(["danger", "careful", "ok", "partial", "unknown"]);
-const MAX = 60;
-type Entry = { t: number; level: string; flags: Array<{ level: string; text: string }> };
-const key = (mint: string) => `vlog:${mint}`;
 const valid = (mint: string) => BASE58_ADDRESS.test(mint) || EVM_ADDRESS.test(mint);
+const PRIVATE = { headers: { "cache-control": "private, no-store" } };
 
-async function read(mint: string): Promise<Entry[]> {
-  const { data } = (await db()?.from("wallet_facts").select("v").eq("key", key(mint)).maybeSingle()) ?? { data: null };
-  return ((data?.v as { history?: Entry[] } | null)?.history ?? []) as Entry[];
-}
-
-export async function GET(_req: Request, { params }: { params: Promise<{ mint: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params;
   if (!valid(mint)) return Response.json({ error: "not a coin address" }, { status: 400 });
-  return Response.json({ history: await read(mint).catch(() => []) });
-}
+  if (!allow("verdicts", req, 30, 60)) return tooMany();
 
-export async function POST(req: Request, { params }: { params: Promise<{ mint: string }> }) {
-  const { mint } = await params;
-  if (!valid(mint)) return Response.json({ error: "not a coin address" }, { status: 400 });
-  if (!allow("verdicts", req, 20, 120)) return tooMany();
-  const body = (await req.json().catch(() => null)) as { level?: string; flags?: Array<{ level?: string; text?: string }> } | null;
-  if (!body?.level || !LEVELS.has(body.level) || !Array.isArray(body.flags)) return Response.json({ error: "bad request" }, { status: 400 });
-  const flags = body.flags
-    .slice(0, 10)
-    .filter((f) => typeof f.text === "string" && ["danger", "careful", "ok"].includes(String(f.level)))
-    .map((f) => ({ level: String(f.level), text: String(f.text).slice(0, 240) }));
-  const c = db();
-  if (!c) return Response.json({ ok: false });
-  const history = await read(mint).catch(() => [] as Entry[]);
-  const last = history[history.length - 1];
-  const same = last && last.level === body.level && JSON.stringify(last.flags.map((f) => f.text).sort()) === JSON.stringify(flags.map((f) => f.text).sort());
-  if (!same) {
-    history.push({ t: Math.floor(Date.now() / 1000), level: body.level, flags });
-    await c.from("wallet_facts").upsert({ key: key(mint), v: { history: history.slice(-MAX) }, exp: null, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  const cached = await peekLaunchCheck(mint, serverCache).catch(() => null);
+  const job = cached ? null : await readLaunchJob(mint).catch(() => null);
+  let launch: Read<LaunchCheck>;
+  if (cached) {
+    const http = launchStatusFromCheck(cached);
+    launch = http.status === "done" ? { state: "ok", value: cached } : { state: "failed", reason: http.reason || "launch check unavailable" };
+  } else if (job?.status === "failed") {
+    launch = { state: "failed", reason: job.reason || READ_GAVE_UP };
+  } else {
+    launch = { state: "deeper" };
   }
-  return Response.json({ history: history.slice(-MAX) });
+
+  const stored = await getStoredScan<CoinScan>(mint).catch(() => null);
+  let holders: Read<{ bad_pct?: number; good_pct?: number; bad?: Array<{ wallet: string; pct: number; tags: string[]; handle: string | null }> }>;
+  if (!stored?.scan?.eligible || !stored.scan.holders?.length) {
+    holders = { state: "deeper" };
+  } else {
+    const hn = await holdersNow(mint, stored.scan.holders, stored.scan.checked_at).catch(() => null);
+    holders = hn
+      ? {
+          state: "ok",
+          value: {
+            bad_pct: hn.bad_pct,
+            good_pct: hn.good_pct,
+            bad: hn.rows.filter((r) => r.verdict === "bad").map((r) => ({ wallet: r.wallet, pct: r.pct, tags: r.tags, handle: r.handle })),
+          },
+        }
+      : { state: "failed", reason: "couldn't read holders" };
+  }
+
+  const feePayer = launch.state === "ok" ? launch.value.creation?.fee_payer ?? null : null;
+  const verdict = settleVerdict({
+    dev: feePayer ? { state: "deeper" } : { state: "ok", value: "skip" },
+    launch,
+    callers: { state: "deeper" },
+    holders,
+  });
+  return Response.json(
+    {
+      level: verdict.level,
+      verdict_complete: verdict.verdict_complete,
+      missing: verdict.missing,
+      inputs: verdict.inputs,
+    },
+    PRIVATE,
+  );
 }

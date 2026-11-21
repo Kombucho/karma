@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, readSession } from "@/lib/karma/access";
-import { CREDIT_USD, creditsOf } from "@/lib/karma/credits";
 import { checksOf, mcapNow, type Check } from "@/lib/karma/checks";
 import { FEE, STAKE, intervalFor, simulate, type Trade } from "@/lib/karma/trader";
 import { pumpFunCandles, pumpFunLaunch } from "@/lib/karma/sources/pumpfun";
@@ -11,7 +10,7 @@ import { serverCache } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
 
 /**
- * The signed-in wallet's profile: credits left, the coins it checked, and per coin a $100 human trade from the moment
+ * The signed-in wallet's profile: the coins it checked, and per coin a $100 human trade from the moment
  * Karma checked it (lib/karma/trader.ts) with its peak and its price now. No totals: on 398 scanned coins (21 Oct 2026)
  * flagged and passed coins traded the same, so a "Karma saved you $X" sum would be noise.
  */
@@ -58,11 +57,11 @@ async function tradeOf(c: Check, now: number, gmgn: { left: number }): Promise<T
 export async function GET(req: Request) {
   const wallet = readSession((await cookies()).get(SESSION_COOKIE)?.value);
   if (!wallet) return Response.json({ wallet: null });
-  // The corner pill only needs the balance; the history is traded when the panel opens.
-  if (new URL(req.url).searchParams.has("lite")) return Response.json({ wallet, credits: await creditsOf(wallet) });
+  // The corner pill only needs the wallet; the history is traded when the panel opens.
+  if (new URL(req.url).searchParams.has("lite")) return Response.json({ wallet });
   // The full read pulls up to PRICED candle series upstream (pump.fun, DexScreener).
   if (!allow("me", req, 10, 60)) return tooMany();
-  const [credits, checks] = await Promise.all([creditsOf(wallet), checksOf(wallet)]);
+  const checks = await checksOf(wallet);
 
   const now = Math.floor(Date.now() / 1000);
   const trades = new Map<string, Trade | null>();
@@ -78,8 +77,6 @@ export async function GET(req: Request) {
 
   return Response.json({
     wallet,
-    credits,
-    credit_usd: CREDIT_USD,
     stake: STAKE,
     coins: checks.map((c) => {
       const t = trades.get(c.mint) ?? null;

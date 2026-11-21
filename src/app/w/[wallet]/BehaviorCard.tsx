@@ -8,7 +8,6 @@ const LOADER_LINES = [
   "PULLING THE LAST 200 TRADES…",
   "CHECKING WHO APED AT SECOND ZERO…",
   "DEV IS ON A BUDGET. SCANS RUN AT FREE-TIER SPEED.",
-  "WANT IT FASTER? BUY $KARMA. IT LITERALLY PAYS THE RPC BILL.",
   "STILL READING. THE CHAIN IS LONG AND THE BUDGET IS SHORT.",
   "NO, IT HASN'T FROZEN. THE ORACLE IS JUST POOR.",
 ];
@@ -79,7 +78,7 @@ export default function BehaviorCard({ wallet }: { wallet: string }) {
     return (
       <p className="px-6 py-4 text-sm text-zinc-500">
         {rateLimited
-          ? "The oracle is at capacity. dev is on a budget, scans are metered by the minute. wait a beat, or buy $KARMA and fund a faster tier."
+          ? "The oracle is at capacity. dev is on a budget, scans are metered by the minute. wait a beat and try again."
           : "pump.fun\u2019s trade feed didn\u2019t answer. try again in a minute."}
       </p>
     );

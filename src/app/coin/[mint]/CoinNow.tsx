@@ -5,6 +5,7 @@ import Explain from "./Explain";
 import Term from "@/components/Term";
 import { useEffect, useState } from "react";
 import type { CoinNow as Now } from "@/lib/karma/coin-now";
+import { insidersSection, type InsidersSection } from "@/lib/karma/insiders-section";
 import type { SleuthChip } from "@/lib/karma/sleuth-attributions";
 import { useLoading } from "./loading-dock";
 
@@ -35,27 +36,49 @@ function SleuthTag({ s }: { s: SleuthChip }) {
   );
 }
 
+type NowBody =
+  | (Now & { available: true; read_at?: number; insiders_section?: InsidersSection })
+  | { available: false; insiders_section?: InsidersSection };
+
 export default function CoinNow({ mint }: { mint: string }) {
-  const [d, setD] = useState<(Now & { available: true; read_at?: number }) | { available: false } | null>(null);
+  const [d, setD] = useState<NowBody | null>(null);
   useEffect(() => {
     let live = true;
-    fetch(`/api/coin/${mint}/now`)
-      .then((r) => r.json())
-      .then((j) => live && setD({ ...j, read_at: Math.floor(Date.now() / 1000) }))
-      .catch(() => live && setD({ available: false }));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
+    const pull = () => {
+      fetch(`/api/coin/${mint}/now`)
+        .then((r) => r.json())
+        .then((j: NowBody) => {
+          if (!live) return;
+          setD(j.available ? { ...j, read_at: Math.floor(Date.now() / 1000) } : j);
+          const scanning = j.insiders_section?.state === "scanning" || (!j.available && !j.insiders_section);
+          if (scanning && Date.now() - started < 180_000) timer = setTimeout(pull, 5000);
+        })
+        .catch(() => {
+          if (!live) return;
+          setD({ available: false, insiders_section: insidersSection({ state: "failed", reason: "the holder read didn't finish" }) });
+        });
+    };
+    pull();
     return () => {
       live = false;
+      if (timer) clearTimeout(timer);
     };
   }, [mint]);
 
   useLoading("now", "the last day of trades, who holds it now", d === null);
+  const section = d?.insiders_section ?? insidersSection({ state: d && !d.available ? "failed" : "scanning", reason: "the holder read didn't finish" });
   if (d === null)
     return (
-      <Box title="THE COIN, NOW">
-        <p className="animate-pulse text-xs text-zinc-400">reading the last day of trades and who holds it now… (the panel bottom-right shows what&apos;s left)</p>
-      </Box>
+      <>
+        <Box title="THE COIN, NOW">
+          <p className="animate-pulse text-xs text-zinc-400">reading the last day of trades and who holds it now… (the panel bottom-right shows what&apos;s left)</p>
+        </Box>
+        <InsidersBox section={insidersSection({ state: "scanning" })} />
+      </>
     );
-  if (!d.available) return null;
+  if (!d.available) return <InsidersBox section={section} />;
   const dis = d.dissection;
   const unit = dis?.unit ?? "SOL";
   const sol = (n: number) => amount(n, unit);
@@ -105,19 +128,7 @@ export default function CoinNow({ mint }: { mint: string }) {
 
       {d.timeline?.rows.length ? <HowItAged t={d.timeline} /> : null}
 
-      {d.insiders.length ? (
-        <Box title="INSIDERS STILL IN" aside="WHAT THEY HOLD TODAY">
-          <ul className="space-y-1 text-sm">
-            {d.insiders.map((x) => (
-              <li key={x.label} className="flex flex-wrap items-baseline gap-x-2">
-                <span className={`w-16 shrink-0 text-right font-bold tnum ${x.pct >= 5 ? "text-red-400" : x.pct >= 1 ? "text-amber-400" : "text-zinc-400"}`}>{x.pct.toFixed(1)}%</span>
-                <span className="text-zinc-100">{x.label}</span>
-                <span className="text-xs text-zinc-500">{x.wallets ? `${x.wallets} still in the top holders` : "none left in the top holders"} · {x.note}</span>
-              </li>
-            ))}
-          </ul>
-        </Box>
-      ) : null}
+      <InsidersBox section={d.insiders_section ?? insidersSection({ state: "ready", groups: d.insiders })} />
 
       <Box title="WHO HOLDS IT NOW" aside={`TOP ${d.holders.length} · WHEN THEY GOT IN · THEIR LAST DAY`}>
         {/* Phones: one two-line row per holder, every column visible without scrolling sideways. */}
@@ -291,6 +302,25 @@ function HowItAged({ t }: { t: NonNullable<Now["timeline"]> }) {
         in between. Holders: the book Karma snapshotted nearest that mark, judged with what Karma knows today
         {t.first_book ? `; Karma's first book is from ${dur(t.first_book - t.launch_t)} after launch` : "; no book stored yet"}.
       </p>
+    </Box>
+  );
+}
+
+function InsidersBox({ section }: { section: InsidersSection }) {
+  return (
+    <Box title="INSIDERS STILL IN" aside={section.state === "ready" ? "WHAT THEY HOLD TODAY" : undefined}>
+      {section.line ? <p className="text-sm text-zinc-400">{section.line}</p> : null}
+      {section.groups.length ? (
+        <ul className={`space-y-1 text-sm ${section.line ? "mt-2" : ""}`}>
+          {section.groups.map((x) => (
+            <li key={x.label} className="flex flex-wrap items-baseline gap-x-2">
+              <span className={`w-16 shrink-0 text-right font-bold tnum ${x.pct >= 5 ? "text-red-400" : x.pct >= 1 ? "text-amber-400" : "text-zinc-400"}`}>{x.pct.toFixed(1)}%</span>
+              <span className="text-zinc-100">{x.label}</span>
+              <span className="text-xs text-zinc-500">{x.wallets ? `${x.wallets} still in the top holders` : "none left in the top holders"} · {x.note}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </Box>
   );
 }

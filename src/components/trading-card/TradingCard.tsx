@@ -157,9 +157,8 @@ export default function TradingCard({ model, theme = "dark" }: { model: TradingM
           <button type="button" className="kt-hit kt-src" data-explain={id.sources} onClick={(e) => toggle(id.sources, e.currentTarget)}>{model.sources}</button>
         )}
 
-        {compact ? null : (
+        {!model.chips.length ? null : (
           <div className="kt-chips">
-            {model.organic ? null : null}
             {model.chips.map((c) => (
               <button type="button" key={`${c.id}-${c.text}`} className={`kt-hit kt-chip ${c.kind === "related" ? "rel" : ""} ${c.quote ? "quote" : ""}`} data-explain={c.id} onClick={(e) => toggle(c.id, e.currentTarget)}>{c.text}</button>
             ))}

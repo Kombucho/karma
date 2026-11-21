@@ -54,6 +54,12 @@ async function earliestPool(mint: string): Promise<{ pool: string; at: number; d
   return pools[0] ?? null;
 }
 
+/** The dex id of the coin's earliest pool, or null. One HTTP call, no block walk. */
+export async function launchDex(mint: string): Promise<string | null> {
+  const pool = await earliestPool(mint);
+  return pool?.dex ?? null;
+}
+
 /** First non-skipped slot at or after `s` and its block time. */
 async function timeAt(rpc: SolanaRpc, s: number): Promise<[number, number] | null> {
   for (let k = 0; k < 20; k++) {

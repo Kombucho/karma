@@ -131,6 +131,15 @@ const devLoading = tradingDevFromInput({
 });
 
 const compact = tradingCompactFromIntel({ mint: scan.mint, symbol: "PEBBLO", level: "danger", onRecord: 3, nowMs: 1_700_000_000_000 });
+const partialCard = tradingCompactFromIntel({
+  mint: scan.mint,
+  symbol: "PEBBLO",
+  level: "partial",
+  onRecord: 0,
+  nowMs: 1_700_000_000_000,
+  deeper: ["launch"],
+  failures: [{ input: "holders", reason: "the read didn't come back" }],
+});
 
 function paint(model: Parameters<typeof TradingCard>[0]["model"]) {
   return renderToStaticMarkup(<TradingCard model={model} theme="light" />);
@@ -147,6 +156,7 @@ const html = {
   dev: paint(dev),
   devLoading: paint(devLoading),
   compact: paint(compact),
+  states: paint(partialCard),
 };
 
 ok("coin card renders the ticker", html.coin.includes("$PEBBLO"));
@@ -162,6 +172,10 @@ ok("wallet loading state is a state line", html.loading.includes("READING") && h
 ok("dev card renders the grade and drew buyers", html.dev.includes(">C<") && html.dev.includes("DREW BUYERS"));
 ok("dev loading does not pretend a letter", html.devLoading.includes("not checked") || html.devLoading.includes("—"));
 ok("compact card renders the verdict", html.compact.includes("DANGER") && html.compact.includes("3"));
+ok("partly read is on the card", html.states.includes("PARTLY READ"));
+ok("deeper scan is on the card", html.states.includes("deeper scan going on: launch"));
+ok("couldn't read is on the card", html.states.includes("couldn") && html.states.includes("holders"));
+ok("a missing number says not checked", html.states.includes("not checked"));
 ok("organic tag stays off", !Object.values(html).some((h) => /organic/i.test(h)));
 ok("no handles on the cards", !Object.values(html).some((h) => /@\w+/.test(h)));
 ok("popovers are not in the static card", !Object.values(html).some((h) => h.includes("kt-pop")));
@@ -177,7 +191,7 @@ ok("explanation copy has no banned words", explainHits.length === 0, explainHits
 const cardHits = Object.values(html).flatMap((h) => hits(h).map((w) => w));
 ok("rendered cards have no banned words", cardHits.length === 0, cardHits.slice(0, 8).join(", "));
 
-const required = ["coin.verdict", "coin.stat.top10", "coin.grid.related", "coin.security", "wallet.pnl", "wallet.stat.win", "dev.grade", "dev.art", "dev.threshold", "compact.verdict", "coin.organic"];
+const required = ["coin.verdict", "coin.stat.top10", "coin.grid.related", "coin.security", "wallet.pnl", "wallet.stat.win", "dev.grade", "dev.art", "dev.threshold", "compact.verdict", "compact.deeper", "compact.couldnt", "coin.organic"];
 ok("organic slot exists in the copy file", "coin.organic" in EXPLAIN);
 ok("required explanations are in the catalog", required.every((id) => id in EXPLAIN));
 

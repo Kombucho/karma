@@ -94,7 +94,7 @@ const GROUPS: Array<{ title: string; terms: Array<{ id: string; term: string; me
     terms: [
       { id: "fresh-scan", term: "Fresh scan", means: "Karma reading a coin live off the chain right now: every holder, who funded them, how they entered. It costs real server time." },
       { id: "stored-read", term: "Stored scan", means: "A scan Karma already ran recently (under 30 minutes old), shown again without re-reading the chain." },
-      { id: "credits", term: "Credits", means: "Paid reads, $0.05 each, bought with $KARMA on /credits. Everyone gets 2 free coin reads a day; $KARMA holders ($5+) read every stored scan free." },
+      { id: "fresh-scans", term: "Fresh scans", means: "A new read of a coin, live off the chain. Karma is free: everyone gets 10 fresh scans a day, and coins it has already read stay open with no limit." },
     ],
   },
 ];

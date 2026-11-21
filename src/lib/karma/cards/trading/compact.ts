@@ -1,7 +1,11 @@
+import { couldntReadLine, deeperScanLine } from "../../read-copy";
 import type { TradingModel } from "./types";
 import { readStamp, serialOf, shortAddr, usdShort } from "./voice";
 
-/** The fast read CoinIntel already computed. No engine imports, so the client can call it. */
+/**
+ * The fast read CoinIntel already settled. No engine imports, so the client can call it.
+ * Deeper scans and hard-cap failures are printed with the same sentences as the page.
+ */
 export function tradingCompactFromIntel(input: {
   mint: string;
   symbol: string | null;
@@ -10,6 +14,8 @@ export function tradingCompactFromIntel(input: {
   chain?: "solana" | "evm";
   mcap?: number | null;
   nowMs?: number;
+  deeper?: string[];
+  failures?: Array<{ input: string; reason: string }>;
 }): TradingModel {
   const word =
     input.level === "danger" ? "DANGER" : input.level === "careful" ? "CAREFUL" : input.level === "ok" ? "NO RED FLAGS" : input.level === "partial" ? "PARTLY READ" : input.level === "reading" ? "READING" : "NO RECORD";
@@ -17,6 +23,12 @@ export function tradingCompactFromIntel(input: {
     input.level === "danger" ? "danger" : input.level === "careful" ? "careful" : input.level === "ok" ? "nrf" : "partial";
   const now = input.nowMs ?? Date.now();
   const mcap = usdShort(input.mcap ?? null);
+  const deeper = input.deeper ?? [];
+  const failures = input.failures ?? [];
+  const chips = [
+    ...(deeper.length ? [{ id: "compact.deeper", text: deeperScanLine(deeper) }] : []),
+    ...failures.map((f) => ({ id: "compact.couldnt", text: couldntReadLine(f.input, f.reason) })),
+  ];
   return {
     kind: "compact",
     frame,
@@ -38,12 +50,12 @@ export function tradingCompactFromIntel(input: {
     stats: [],
     factsLabel: "",
     facts: "",
-    factsDim: false,
+    factsDim: input.level === "partial" || failures.length > 0,
     sources: "",
-    chips: [],
+    chips,
     organic: false,
     footer: readStamp(Math.floor(now / 1000)),
     serial: serialOf(input.mint),
-    when: `This compact card was rendered at ${readStamp(Math.floor(now / 1000))}. It uses the fast read, which is computed on the page, not a stored holder scan.`,
+    when: `This compact card was rendered at ${readStamp(Math.floor(now / 1000))}. It uses the fast read on the coin page. Karma is free. A coin already scanned is open. A fresh scan is limited to 10 a day per IP.`,
   };
 }

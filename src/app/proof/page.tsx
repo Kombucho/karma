@@ -522,7 +522,7 @@ function Big({ v, k }: { v: string; k: string }) {
   );
 }
 
-/** A coin by name, linking to its scan (a coin read: free for $KARMA holders, the daily allowance or a credit for others). */
+/** A coin by name, linking to its scan (a stored read is open to everyone). */
 function CoinLink({ mint, symbol, name }: { mint: string; symbol: string | null; name?: string | null }) {
   const label = symbol ? `$${symbol}` : `${mint.slice(0, 4)}…${mint.slice(-4)}`;
   return (

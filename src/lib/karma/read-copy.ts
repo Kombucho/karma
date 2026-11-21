@@ -250,3 +250,28 @@ export const COIN_SECTION_BLURBS: Record<string, [string, string]> = {
 export const DEV_HISTORY_READING = "Reading stored scans for the last 10 launches…";
 export const DEV_HISTORY_UNAVAILABLE = "Launch-share history is unavailable right now. A blank is not a zero — the scan did not finish.";
 export const DEV_HISTORY_NO_LIST = "Pump.fun didn't return a launch list, so there is no launch-share history to show.";
+
+/** Past the settle budget the read is still going. The verdict word has already settled. */
+export function deeperScanLine(names: string[]): string {
+  return `deeper scan going on: ${names.join(", ")}`;
+}
+
+/** The hard cap passed and the read will not be retried on this view. */
+export const READ_GAVE_UP = "the read didn't come back";
+
+export function couldntReadLine(name: string, reason: string): string {
+  const why = reason.replace(/\.+$/, "").trim() || READ_GAVE_UP;
+  return `couldn't read: ${name} · ${why}`;
+}
+
+export const LAUNCH_ELSEWHERE = "Karma reads pump.fun and LaunchLab launches; this coin launched elsewhere";
+export const LAUNCH_TOO_FAR = "launch is too far back to read cheaply";
+export const LAUNCH_UNREADABLE = "the creation block could not be read";
+export const HOLDERS_NOT_SCANNED = "holders not scanned yet";
+export const HOLDERS_SCANNING = "holders not scanned yet · scanning…";
+export const INSIDERS_NONE = "No insider group is in the top holders.";
+
+export function holdersScanFailed(reason: string): string {
+  const why = reason.replace(/\.+$/, "").trim() || "the holder read didn't finish";
+  return `couldn't scan holders: ${why}`;
+}

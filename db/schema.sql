@@ -382,3 +382,9 @@ begin
   get diagnostics n = row_count;
   return n;
 end $$;
+
+-- ─────────────────────────────────────────────────────────────────────────────────────────────────
+-- Migration 2026-11-21 · only the server's key may call the write functions. Idempotent.
+revoke execute on function bump_scan_usage(text, date), trim_wallet_history(integer), record_sightings(jsonb)
+  from public, anon, authenticated;
+grant execute on function bump_scan_usage(text, date), trim_wallet_history(integer), record_sightings(jsonb) to service_role;

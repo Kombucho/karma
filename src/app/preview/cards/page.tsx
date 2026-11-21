@@ -94,7 +94,15 @@ export default function Page() {
             settled: true,
           })),
         }, now),
-        tradingCompactFromIntel({ mint: scan.mint, symbol: "PEBBLO", level: "careful", onRecord: 1, nowMs: now }),
+        tradingCompactFromIntel({
+          mint: scan.mint,
+          symbol: "PEBBLO",
+          level: "partial",
+          onRecord: 0,
+          nowMs: now,
+          deeper: ["launch"],
+          failures: [{ input: "holders", reason: "the read didn't come back" }],
+        }),
       ]}
     />
   );

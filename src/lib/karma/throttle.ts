@@ -7,6 +7,8 @@
  * upstream budget even against a botnet of fresh IPs.
  */
 
+import { isIPv6 } from "node:net";
+
 const WINDOW_MS = 60_000;
 
 interface Bucket { count: number; windowStart: number; }
@@ -34,8 +36,20 @@ function capFor(route: string, kind: "IP" | "GLOBAL", fallback: number): number 
   return Number.isFinite(v) && v > 0 ? v : fallback;
 }
 
-/** True = allowed. Checks the caller's IP window and the route's global window. */
-export function allow(route: string, req: Request, perIp: number, global: number): boolean {
+/** The caller's address for limits: IPv4 as is, IPv6 by its /64, since one connection owns the whole /64. */
+export function ipBucket(h: Headers): string {
+  const ip = (h.get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  if (!isIPv6(ip)) return ip;
+  const last = ip.split(":").at(-1) ?? "";
+  if (last.includes(".")) return last; // an IPv4 address written as IPv6
+  const [head, tail] = ip.toLowerCase().split("::");
+  const a = head ? head.split(":") : [], b = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...a, ...Array<string>(8 - a.length - b.length).fill("0"), ...b] : a;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
+/** True = allowed. Checks the caller's IP window, then the route's global window (a refused IP doesn't count on it). */
+export function allow(route: string, req: { headers: Headers }, perIp: number, global: number): boolean {
   perIp = capFor(route, "IP", perIp);
   global = capFor(route, "GLOBAL", global);
   const now = Date.now();
@@ -43,10 +57,8 @@ export function allow(route: string, req: Request, perIp: number, global: number
   if (buckets.size > 5000) {
     for (const [k, b] of buckets) if (now - b.windowStart >= WINDOW_MS) buckets.delete(k);
   }
-  const ip = (req.headers.get("x-forwarded-for") ?? "local").split(",")[0].trim();
-  const ipOk = bump(`${route}:${ip}`, perIp, now);
-  const globalOk = bump(`${route}:*`, global, now);
-  return ipOk && globalOk;
+  if (!bump(`${route}:${ipBucket(req.headers)}`, perIp, now)) return false;
+  return bump(`${route}:*`, global, now);
 }
 
 export const tooMany = () =>

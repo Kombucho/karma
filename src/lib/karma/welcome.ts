@@ -1,7 +1,7 @@
 import { db } from "./db";
 
 /**
- * A one-time note for a wallet, shown in a pop-up the first time it signs in (scripts/grant-credits.ts --welcome).
+ * A one-time note for a wallet, shown in a pop-up the first time it signs in.
  * Row `welcome:<wallet>` in wallet_facts: { text, shown_at }. Taking it marks it shown, so it appears once.
  */
 export async function takeWelcome(wallet: string): Promise<string | null> {

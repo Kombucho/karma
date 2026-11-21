@@ -3,9 +3,8 @@ import { BASE58_ADDRESS, getLatestWalletReport, identityFor } from "@/lib/karma/
 import { CalloutsUnavailable, UNPRICED_NOTE, needsRescore, scoreCallouts, type Scored } from "@/lib/karma/callouts";
 import { putStoredCallerReport } from "@/lib/karma/caller-store";
 import type { PumpIdentity } from "@/lib/karma/sources/pump-profile";
-import { SESSION_COOKIE, canFreshScan, clientIp, isPaying, recordFreshScan, resolveAccess } from "@/lib/karma/access";
+import { SESSION_COOKIE, botSubject, clientIp, isOwnerSession, resolveAccess, takeFresh } from "@/lib/karma/access";
 import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
-import { botSubject } from "@/lib/karma/credits";
 import { FactCache } from "@/lib/karma/fact-cache";
 import { withBudget } from "@/lib/karma/http";
 import { allow, tooMany } from "@/lib/karma/throttle";
@@ -34,21 +33,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
   // Only scoring is budgeted: answering "already fresh" costs nothing upstream.
   if (!allow("callouts", req, 8, 60)) return tooMany();
 
-  // A wallet nobody has looked at before is a fresh scan under the scan gate (off unless KARMA_GATE=on).
+  // A wallet nobody has looked at before counts as a fresh scan against the daily limit.
   // Follow-up rounds and refreshes of a known wallet are free: they finish or update work already counted.
   // Crawlers and scripts score new wallets out of their own small allowance, like coin scans.
   const ip = clientIp(await headers());
-  const access = current ? null : await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip, null, botSubject(req.headers.get("user-agent") ?? "", ip));
-  if (access && !canFreshScan(access)) {
-    return Response.json({ status: "gated", error: `out of free fresh scans today (${access.daily} a day): get credits with $KARMA at karmawtf.app/credits`, used: access.used, daily: access.daily }, { status: 402 });
+  const access = current ? null : await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip, botSubject(req.headers.get("user-agent") ?? "", ip));
+  const ticket = access ? await takeFresh(access) : null;
+  if (access && !ticket) {
+    return Response.json({ status: "gated", error: `today's ${access.daily} free fresh scans are used. resets 00:00 UTC.`, used: access.used, daily: access.daily }, { status: 403 });
   }
 
   try {
     // The paid GeckoTerminal key prices a wallet's first look until every call is read, for everyone: the keyless tier
     // refuses most calls from Vercel's shared IPs, and a 30-call wallet stalled at 22 after 10 minutes (30 Oct 2026).
-    // A finished wallet's refreshes stay keyless unless the person pays.
+    // A finished wallet's refreshes stay keyless, except the owner's.
     const unfinished = !current || (current.tokens as Array<{ notes?: string[] }>).some((t) => (t.notes ?? []).includes(UNPRICED_NOTE));
-    const paid = unfinished || isPaying(access) || (!access && isPaying(await resolveAccess((await cookies()).get(SESSION_COOKIE)?.value, ip)));
+    const paid = unfinished || isOwnerSession((await cookies()).get(SESSION_COOKIE)?.value);
     const lines: string[] = [];
     const t0 = Date.now();
     const { value: report } = await withBudget(ROUND_MS, () => (paid ? withPaidGecko : <T,>(f: () => Promise<T>) => f())(() =>
@@ -67,7 +67,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
     // One log entry per round: each call's source and time, and why a call failed (Vercel runtime logs).
     console.log(`[callouts ${wallet.slice(0, 6)}] ${paid ? "paid" : "keyless"} gecko, ${((Date.now() - t0) / 1000).toFixed(1)}s\n${lines.join("\n")}`);
     const saved = await putStoredCallerReport(report);
-    if (access) await recordFreshScan(access);
     const unpriced = report.tokens.filter((t) => t.notes.includes(UNPRICED_NOTE)).length;
     return Response.json({
       status: "scored",
@@ -79,6 +78,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ wallet:
       computed_at: report.computed_at,
     });
   } catch (e) {
+    await ticket?.refund();
     // A caller on file whose callout list pump.fun won't serve (403 since 22 Oct 2026): the stored report stands as
     // it is, and the page says nothing rather than "reload".
     if (e instanceof CalloutsUnavailable && current) return Response.json({ status: "fresh", done: true, stale: true, computed_at: current.computed_at });
