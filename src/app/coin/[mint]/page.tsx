@@ -36,15 +36,14 @@ import ScanTimer from "./ScanTimer";
 import Avatar from "../../Avatar";
 import WalletTxs from "./WalletTxs";
 import ChartPanel from "./ChartPanel";
-import Paywall from "./Paywall";
+import DailyLimit from "./DailyLimit";
 import CoinIntel from "./CoinIntel";
 import { SecondLegOnCoin } from "@/components/SecondLegStudy";
 import { confirmedAth, pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
 import { after } from "next/server";
 import { rememberCheck } from "@/lib/karma/checks";
-import { SESSION_COOKIE, clientIp, isPaying, resolveAccess, takeRead, type Access } from "@/lib/karma/access";
+import { SESSION_COOKIE, botSubject, clientIp, resolveAccess, takeCoin, type Access } from "@/lib/karma/access";
 import { finishNow, prewarmNow } from "@/lib/karma/coin-now";
-import { CREDIT_USD, HOLDER_USD, botSubject } from "@/lib/karma/credits";
 import { allow } from "@/lib/karma/throttle";
 import { freshWalletsCopy, gmgnLabelsLine, TOKEN_SAFETY_NOTE, tokenSafetyCopy } from "@/lib/karma/read-copy";
 
@@ -81,37 +80,39 @@ function ago(t: number, now: number): string {
 // every visitor keep the store fresh, so a coin anyone's looked at recently loads instantly.
 const DB_FRESH_SECONDS = 1800;
 
-/** The scan, or, when the visitor can't pay for this read (stored or fresh), who they are. */
+/** The scan, or, when it would need a fresh scan and today's are used, who's asking. */
 async function getScan(mint: string): Promise<CoinScan | { blocked: Access } | { busy: true }> {
   const [c, h] = await Promise.all([cookies(), headers()]);
   // Crawlers and agents get a small allowance of their own, counted by family (20 Oct: ~960 crawler scans a day).
-  const access = await resolveAccess(c.get(SESSION_COOKIE)?.value, clientIp(h), null, botSubject(h.get("user-agent") ?? "", clientIp(h)));
+  const access = await resolveAccess(c.get(SESSION_COOKIE)?.value, clientIp(h), botSubject(h.get("user-agent") ?? "", clientIp(h)));
 
-  // A stored read (this instance's memory, or a scan under 30 minutes old in the DB): free for $KARMA holders,
-  // the free allowance then a credit for everyone else.
+  // A scan under 30 minutes old is served as is, to anyone. Past that Karma rescans; once today's fresh scans are used,
+  // the older scan is still served.
   const key = `coinscan:${mint}`;
   let cached = await serverCache.get<CoinScan>(key);
+  let older: CoinScan | null = null;
   if (!cached) {
     const stored = await getStoredScan<CoinScan>(mint);
-    if (stored && stored.ageSeconds < DB_FRESH_SECONDS && !stored.scan.partial) {
-      cached = stored.scan;
-      await serverCache.set(key, cached, SCAN_TTL);
+    if (stored && !stored.scan.partial) {
+      if (stored.ageSeconds < DB_FRESH_SECONDS) {
+        cached = stored.scan;
+        await serverCache.set(key, cached, SCAN_TTL);
+      } else older = stored.scan;
     }
   }
   if (cached) {
-    if (!(await takeRead(access, mint, false))) return { blocked: access };
     after(() => rememberCheck(access.wallet, cached)); // the profile's history, after the response
     return cached;
   }
 
-  // A fresh sweep spends RPC: the free allowance, then a credit, holder or not.
+  // A fresh sweep spends RPC, so it counts against the daily limit.
   // The same cap as the API: this is the other door to a fresh scan.
-  if (!allow("coin", { headers: h }, 10, 12)) return { busy: true };
-  const ticket = await takeRead(access, mint, true);
-  if (!ticket) return { blocked: access };
+  if (!allow("coin", { headers: h }, 10, 12)) return older ?? { busy: true };
+  const ticket = await takeCoin(access, mint);
+  if (!ticket) return older ?? { blocked: access };
   // The page's "now" read starts with the scan (same GeckoTerminal scope) and is stored once the scan is in.
   let warm: Promise<unknown> = Promise.resolve();
-  const scan = await (isPaying(access) ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => {
+  const scan = await (access.owner ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => {
     warm = prewarmNow(mint, serverCache);
     return scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
   }).catch(async (e) => {
@@ -225,7 +226,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
       <Shell bare={bare} mint={mint} name={null} symbol={null} logo={null}>
         <div className="px-6 py-8">
           <p className="text-xl font-bold text-zinc-300">TOO MANY SCANS RIGHT NOW</p>
-          <p className="mt-3 text-sm text-zinc-400">Wait a minute and reload. You haven&apos;t been charged.</p>
+          <p className="mt-3 text-sm text-zinc-400">Wait a minute and reload. This one doesn&apos;t count against today&apos;s scans.</p>
         </div>
       </Shell>
     );
@@ -235,7 +236,7 @@ async function ScanSection({ mint, bare }: { mint: string; bare: boolean }) {
     const a = got.blocked;
     return (
       <Shell bare={bare} mint={mint} name={null} symbol={null} logo={null}>
-        <Paywall used={a.used} daily={a.daily} wallet={a.wallet} price={CREDIT_USD} holderUsd={HOLDER_USD} />
+        <DailyLimit used={a.used} daily={a.daily} />
       </Shell>
     );
   }

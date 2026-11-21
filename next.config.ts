@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   /** Board tabs are static paths now; old ?tab= links (shared, indexed) land on them at the edge. */
   async redirects() {
     return [
+      // Credits are gone (21 Nov 2026); old links land on the support section.
+      { source: "/credits", destination: "/#token", permanent: true },
       { source: "/leaderboard", has: [{ type: "query", key: "tab", value: "(?<tab>highest|shame|unproven)" }], destination: "/leaderboard/:tab", permanent: true },
       { source: "/devs", has: [{ type: "query", key: "tab", value: "(?<tab>dumpers|clean|rest)" }], destination: "/devs/:tab", permanent: true },
     ];

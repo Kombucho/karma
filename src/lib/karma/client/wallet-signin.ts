@@ -25,7 +25,7 @@ const injected = () => window.phantom?.solana ?? window.backpack ?? window.solfl
 
 // Must match signInMessage() in lib/karma/access.ts byte for byte.
 const message = (wallet: string, host: string, issuedAt: string, nonce: string) =>
-  `Karma: sign in to unlock coin scans.\nNo transaction, no fees.\n\nWallet: ${wallet}\nDomain: ${host}\nIssued: ${issuedAt}\nNonce: ${nonce}`;
+  `Karma: sign in to keep your coin checks.\nNo transaction, no fees.\n\nWallet: ${wallet}\nDomain: ${host}\nIssued: ${issuedAt}\nNonce: ${nonce}`;
 
 /** Signs in with the browser's wallet. Throws a readable error when there is none or the user cancels. */
 export async function signInWithWallet(): Promise<string> {

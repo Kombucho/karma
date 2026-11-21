@@ -6,10 +6,10 @@ import {
 import { takeWelcome } from "@/lib/karma/welcome";
 
 /**
- * Wallet sign-in for hold-to-scan. The client asks its wallet to sign signInMessage() (no
+ * Wallet sign-in, which keeps a person's checked coins (MY KARMA). The client asks its wallet to sign signInMessage() (no
  * transaction, no fees), posts it here, and gets an HMAC'd session cookie naming the wallet.
  *
- *   GET    → the caller's current access (tier, used/daily), for the paywall UI
+ *   GET    → the signed-in wallet and today's fresh scans
  *   POST   → { wallet, issuedAt, nonce (from /api/auth/nonce), signature (base64) } → sets the cookie, plus a one-time `welcome` note if one waits
  *   DELETE → signs out
  */
@@ -20,10 +20,8 @@ const MAX_SKEW_MS = 10 * 60_000;
 function view(a: Awaited<ReturnType<typeof resolveAccess>>) {
   return {
     wallet: a.wallet,
-    tier: a.tier,
     daily: Number.isFinite(a.daily) ? a.daily : null,
     used: a.used,
-    credits: a.credits,
   };
 }
 

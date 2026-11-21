@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 /**
- * The $KARMA section: what the coin does (pays for scans and the API; holders read stored scans free), then buy it or
- * get credits. Buying opens the Jupiter Plugin as a modal —
+ * The $KARMA section: a way to support the project. It unlocks nothing and promises nothing, so this copy never talks
+ * about price, returns or perks. Buying opens the Jupiter Plugin as a modal —
  * it ships its own wallet connection (Phantom, Backpack, Solflare…), quoting and transaction
  * sending, so the user signs in their own wallet and we never touch keys or RPC. The plugin loads
  * lazily on the first click, not for every visitor. Everything is gated on NEXT_PUBLIC_KARMA_MINT:
@@ -19,8 +19,6 @@ declare global {
 }
 
 const MINT = process.env.NEXT_PUBLIC_KARMA_MINT ?? "";
-// Mirrors KARMA_CREDIT_USD (lib/karma/credits.ts); this component runs in the browser.
-const CREDIT_USD = Number(process.env.NEXT_PUBLIC_KARMA_CREDIT_USD ?? 0.05);
 const PLUGIN_SRC = "https://plugin.jup.ag/plugin-v1.js";
 
 export default function BuyKarma() {
@@ -45,9 +43,9 @@ export default function BuyKarma() {
     <section id="token" className="mt-14 min-w-0 scroll-mt-6">
       <div className="ink-box px-4 py-5 sm:px-6">
         <p className="silk text-[10px] tracking-[0.08em]">▶ $KARMA</p>
-        <h2 className="mt-2 text-xl font-bold">KARMA RUNS ON $KARMA.</h2>
+        <h2 className="mt-2 text-xl font-bold">KARMA IS FREE.</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
-          fresh scans and the API: ${CREDIT_USD.toFixed(2)} a scan in $KARMA. everything Karma has already read is free for $KARMA holders.
+          if you like the project, you can buy the coin. it doesn&apos;t unlock anything, and nobody is promising what it will be worth.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -61,10 +59,7 @@ export default function BuyKarma() {
             </button>
           )}
           {MINT ? (
-            <>
-              <a href="/credits" className="stamp no-underline">GET CREDITS →</a>
-              <span className="text-[11px] text-zinc-600">your own wallet · we never hold your keys</span>
-            </>
+            <span className="text-[11px] text-zinc-600">your own wallet · we never hold your keys</span>
           ) : null}
         </div>
 

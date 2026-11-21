@@ -38,6 +38,14 @@ export async function getStoredScan<T>(mint: string): Promise<{ scan: T; ageSeco
   }
 }
 
+/** Whether Karma has any scan of this coin. One small read: no scan body. */
+export async function hasStoredScan(mint: string): Promise<boolean> {
+  const c = db();
+  if (!c) return false;
+  const { data, error } = await c.from("coin_scans").select("mint").eq("mint", mint).maybeSingle();
+  return !error && !!data;
+}
+
 /** Upsert a scan. Fire-and-forget friendly, but await it in SSR so serverless doesn't cut the write. */
 export async function putStoredScan<T>(mint: string, scan: T, eligible: boolean): Promise<void> {
   const c = db();
