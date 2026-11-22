@@ -1,6 +1,9 @@
 import { BASE58_ADDRESS, getLatestWalletReport } from "@/lib/karma/data";
-import { callerBasis, callerCard } from "@/lib/karma/cards/model";
-import { cardSvg, emptyCardSvg, svgHeaders } from "@/lib/karma/cards/svg";
+import { tradingWalletFromReport } from "@/lib/karma/cards/trading/wallet";
+import { tradingCardSvg, tradingSvgHeaders } from "@/lib/karma/cards/trading/svg";
+import { emptyCardSvg, svgHeaders } from "@/lib/karma/cards/svg";
+import { getRelations } from "@/lib/karma/relations";
+import { shortWallet } from "@/lib/karma/grade-ui";
 
 /** Share image for a caller card. Same numbers as the wallet page. */
 export async function GET(_req: Request, { params }: { params: Promise<{ wallet: string }> }) {
@@ -11,10 +14,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ wallet:
   }
   const report = await getLatestWalletReport(wallet);
   if (!report?.trust) {
-    return new Response(emptyCardSvg("caller", report?.handle ? `@${report.handle}` : wallet.slice(0, 4), "No graded public calls. Nothing to put on a card."), {
+    return new Response(emptyCardSvg("caller", shortWallet(wallet), "No graded public calls. Nothing to put on a card."), {
       headers: svgHeaders,
     });
   }
-  const handle = report.identity?.x_username ?? report.handle ?? null;
-  return new Response(cardSvg(callerCard({ handle, wallet, trust: report.trust, tokens: report.tokens, basis: callerBasis(report) })), { headers: svgHeaders });
+  const related = (await getRelations([wallet])).get(wallet);
+  const view = tradingWalletFromReport(report, related ? related.length : null);
+  if (!view) {
+    return new Response(emptyCardSvg("caller", shortWallet(wallet), "No graded public calls. Nothing to put on a card."), { headers: svgHeaders });
+  }
+  return new Response(tradingCardSvg(view), { headers: tradingSvgHeaders });
 }

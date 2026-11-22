@@ -8,6 +8,8 @@ import { useLoading } from "./loading-dock";
 import { couldntReadLine, deeperScanLine, devLaunchShareCopy, READ_GAVE_UP, verdictLead } from "@/lib/karma/read-copy";
 import { settleVerdict, type Read } from "@/lib/karma/verdict-settle";
 import { VERDICT_HARD_CAP_MS, VERDICT_INPUTS, VERDICT_LIMITS_MS } from "@/lib/karma/verdict-limits";
+import TradingCard from "@/components/trading-card/TradingCard";
+import { tradingCompactFromIntel } from "@/lib/karma/cards/trading/compact";
 
 /**
  * The fast half of a coin page, shown while the holder scan (a minute of RPC) is still running:
@@ -162,7 +164,7 @@ function holderRead(holders: HolderRecordSummary | null, past: boolean): Read<Ho
   return { state: "ok", value: holders };
 }
 
-export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: boolean }) {
+export default function CoinIntel({ mint, evm = false, symbol = null }: { mint: string; evm?: boolean; symbol?: string | null }) {
   // EVM coins: the latest-buyers read is Solana's (GeckoTerminal's Solana trades), so the box says so from the start.
   const [buyers, setBuyers] = useState<Buyers | FailedRead | null | "error">(evm ? "error" : null);
   // The launch-block read is Solana's (slot 0 buyers, Jito tips); an EVM coin's dev card sits in the scan below.
@@ -371,7 +373,18 @@ export default function CoinIntel({ mint, evm = false }: { mint: string; evm?: b
   return (
     <div className="mb-5 overflow-hidden border-2 border-foreground bg-white/[0.02]">
       <div className={`border-b border-l-4 border-white/15 px-6 py-3.5 ${vs.bar}`} data-verdict-complete={v.verdict_complete ? "true" : "false"} data-missing={v.missing.join(",")} data-inputs={inputsKey}>
-        <p className={`silk text-2xl font-bold tracking-[0.04em] ${vs.tone}`}><Term k={vs.word}>{vs.word}</Term></p>
+        <TradingCard
+          theme="light"
+          model={tradingCompactFromIntel({
+            mint,
+            symbol,
+            chain: evm ? "evm" : "solana",
+            level: v.level,
+            onRecord: v.flags.filter((f) => f.level !== "ok").length,
+            deeper: v.deeper,
+            failures: v.failures,
+          })}
+        />
         {lead(v.level, v.flags) ? <p className="mt-1 text-sm text-zinc-200">{lead(v.level, v.flags)}</p> : null}
         {v.flags.length ? (
           <ul className="mt-1 space-y-0.5 text-sm">

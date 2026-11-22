@@ -1,7 +1,7 @@
 import { BASE58_ADDRESS } from "@/lib/karma/data";
-import { devCard, type DevCardInput } from "@/lib/karma/cards/model";
-import { cardSvg, emptyCardSvg, svgHeaders } from "@/lib/karma/cards/svg";
-import { devBundleHistory } from "@/lib/karma/dev-bundle-history";
+import { tradingDevFromInput } from "@/lib/karma/cards/trading/dev";
+import { tradingCardSvg, tradingSvgHeaders } from "@/lib/karma/cards/trading/svg";
+import { emptyCardSvg, svgHeaders } from "@/lib/karma/cards/svg";
 import { devReport } from "@/lib/karma/dev-karma";
 import { serverCache, serverRpc } from "@/lib/karma/registry";
 import { allow, tooMany } from "@/lib/karma/throttle";
@@ -22,36 +22,28 @@ export async function GET(req: Request, { params }: { params: Promise<{ wallet: 
   if (!report) {
     return new Response(emptyCardSvg("dev", wallet.slice(0, 4) + "…" + wallet.slice(-4), "No pump.fun launches on record for this wallet."), { headers: svgHeaders });
   }
-  const history = await devBundleHistory(wallet, serverCache, { maxFresh: 0 }).catch(() => ({
-    rows: [],
-    note: "Bundle history unavailable right now.",
-  }));
-  const input: DevCardInput = {
+  const view = tradingDevFromInput({
     wallet,
+    computedAt: report.computed_at,
     launches: report.launches,
     capped: report.capped,
-    graduated: report.graduated,
-    alive: null,
-    holdsPct: null,
-    ageLabel: null,
-    trust: report.trust
-      ? {
-          grade: report.trust.grade,
-          title: report.trust.title,
-          karma: report.trust.karma,
-          verdict: report.trust.verdict,
-          confidence: report.trust.confidence,
-          floored: report.trust.floored,
-          dump_vs_market: report.trust.dump_vs_market,
-        }
-      : null,
+    read: report.read ?? null,
+    settled: report.settled,
+    drew: report.drew ?? null,
     dumps: report.dumps,
     bought: report.bought,
-    standing: report.standing ?? null,
-    settled: report.drew != null ? report.settled : null,
-    drew: report.drew ?? null,
-    history: history.rows,
-    historyNote: history.note,
-  };
-  return new Response(cardSvg(devCard(input)), { headers: svgHeaders });
+    grade: report.trust?.grade ?? null,
+    verdict: report.trust?.verdict ?? null,
+    standing: report.standing?.text ?? null,
+    dumpVsMarket: report.trust?.dump_vs_market ?? null,
+    alive: report.recent.filter((l) => (l.mcap_usd ?? 0) >= 5000).length,
+    recent: report.recent.map((l) => ({
+      symbol: l.symbol,
+      ath_usd: l.ath_usd,
+      created: l.created,
+      drew_buyers: l.drew_buyers,
+      settled: l.settled,
+    })),
+  });
+  return new Response(tradingCardSvg(view), { headers: tradingSvgHeaders });
 }

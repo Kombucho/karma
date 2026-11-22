@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import V2Card from "@/components/V2Card";
+import TradingCard from "@/components/trading-card/TradingCard";
 import DevLaunches, { type Launch as FullLaunch } from "./DevLaunches";
-import { devCard, type DevBundleCell, type DevCardInput } from "@/lib/karma/cards/model";
-import { DEV_HISTORY_READING, DEV_HISTORY_UNAVAILABLE } from "@/lib/karma/read-copy";
+import { tradingDevFromInput, type DevLaunchBar } from "@/lib/karma/cards/trading/dev";
 import type { Grade } from "@/lib/karma/types";
 
 /**
@@ -40,7 +39,8 @@ interface Dev {
     dump_vs_market: number;
   } | null;
   standing?: { kind: string; label: string; text: string } | null;
-  recent?: Array<Launch & Partial<FullLaunch>>;
+  recent?: Array<Launch & Partial<FullLaunch> & { ath_usd?: number | null; created?: number; drew_buyers?: boolean; settled?: boolean }>;
+  computed_at?: number;
 }
 
 export interface DevSeed {
@@ -55,7 +55,7 @@ export interface DevSeed {
 }
 
 interface History {
-  rows: DevBundleCell[];
+  rows: Array<{ mint: string; pct_bundled: number | null }>;
   note: string;
 }
 
@@ -115,36 +115,39 @@ export default function DevCard({ wallet, seed }: { wallet: string; seed?: DevSe
   if (dev?.is_dev === false && !seed) return null;
 
   const launches = fromApi ? (dev!.launches ?? null) : (seed?.launches ?? null);
-  const graduated = fromApi ? (dev!.graduated ?? null) : (seed?.graduated ?? null);
   const aliveFromRecent =
     fromApi && dev!.recent ? dev!.recent.filter((l) => (l.mcap_usd ?? 0) >= ALIVE_MCAP).length : null;
 
-  const input: DevCardInput = {
+  const recent: DevLaunchBar[] = (fromApi ? dev!.recent ?? [] : []).map((l) => ({
+    symbol: l.symbol,
+    ath_usd: l.ath_usd ?? null,
+    created: l.created ?? 0,
+    drew_buyers: l.drew_buyers ?? null,
+    settled: l.settled ?? false,
+  }));
+  const card = tradingDevFromInput({
     wallet,
+    computedAt: fromApi ? (dev!.computed_at ?? null) : null,
     launches,
     capped: fromApi ? !!dev!.capped : !!seed?.capped,
     read: fromApi ? (dev!.read ?? null) : (seed?.read ?? null),
-    graduated,
-    alive: seed?.alive ?? aliveFromRecent,
-    holdsPct: seed?.holdsPct ?? null,
-    ageLabel: seed?.ageLabel ?? null,
-    trust: fromApi ? (dev!.trust ?? null) : null,
+    settled: fromApi ? (dev!.settled ?? null) : null,
+    drew: fromApi ? (dev!.drew ?? null) : null,
     dumps: fromApi ? (dev!.dumps ?? null) : null,
     bought: fromApi ? (dev!.bought ?? null) : null,
-    settled: fromApi && dev!.drew != null ? (dev!.settled ?? null) : null,
-    drew: fromApi ? (dev!.drew ?? null) : null,
-    standing: fromApi ? (dev!.standing ?? null) : null,
-    history: history?.rows ?? [],
-    historyNote:
-      history?.note ??
-      (historyState === "err"
-        ? DEV_HISTORY_UNAVAILABLE
-        : DEV_HISTORY_READING),
-  };
+    grade: fromApi ? (dev!.trust?.grade ?? null) : null,
+    verdict: fromApi ? (dev!.trust?.verdict ?? null) : null,
+    standing: fromApi ? (dev!.standing?.text ?? null) : null,
+    dumpVsMarket: fromApi ? (dev!.trust?.dump_vs_market ?? null) : null,
+    alive: seed?.alive ?? aliveFromRecent,
+    recent,
+    loading: !fromApi,
+  });
 
   return (
-    <div>
-      <V2Card card={devCard(input)} />
+    <div className="flex flex-col items-center">
+      <TradingCard model={card} theme="dark" />
+      {history?.note ? <p className="mt-2 max-w-sm text-center text-[11px] text-zinc-500">{history.note}</p> : historyState === "err" ? <p className="mt-2 text-center text-[11px] text-zinc-500">Launch-share history is unavailable right now.</p> : null}
       {fromApi && dev!.recent?.length ? <DevLaunches launches={dev!.recent.slice(0, 10) as FullLaunch[]} /> : null}
       <p className="mt-2 text-center text-[11px] text-zinc-400">
         <a href={`/api/card/dev/${wallet}`} className="underline hover:text-foreground">
