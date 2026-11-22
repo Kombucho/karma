@@ -200,7 +200,10 @@ ok("explanations stay plain and short", jargon.length === 0, jargon.slice(0, 6).
 const cardHits = Object.values(html).flatMap((h) => hits(h).map((w) => w));
 ok("rendered cards have no banned words", cardHits.length === 0, cardHits.slice(0, 8).join(", "));
 
-const required = ["coin.verdict", "coin.stat.top10", "coin.grid.related", "coin.security", "wallet.pnl", "wallet.stat.win", "dev.grade", "dev.art", "dev.threshold", "compact.verdict", "compact.deeper", "compact.couldnt", "coin.organic"];
+const required = ["coin.verdict", "coin.coordinated", "coin.stat.top10", "coin.grid.related", "coin.security", "wallet.pnl", "wallet.stat.win", "dev.grade", "dev.art", "dev.threshold", "compact.verdict", "compact.deeper", "compact.couldnt", "coin.organic"];
+const coordinated = [EXPLAIN["coin.coordinated"].means, EXPLAIN["coin.coordinated"].how, EXPLAIN["coin.coordinated"].source, EXPLAIN["coin.coordinated"].caveats].join(" ");
+ok("COORDINATED describes related wallets", /related|together/.test(coordinated) && coordinated.includes("COORDINATED"));
+ok("COORDINATED stays neutral", !/\b(clean|safe|manufactured|sybils?|crews?|bundled)\b/i.test(coordinated));
 ok("organic slot exists in the copy file", "coin.organic" in EXPLAIN);
 ok("required explanations are in the catalog", required.every((id) => id in EXPLAIN));
 

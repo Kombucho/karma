@@ -127,7 +127,7 @@ export default function TradingCard({ model, theme = "dark" }: { model: TradingM
           <button type="button" className="kt-hit kt-pips" data-explain={id.pips} aria-label="Frame marks" onClick={(e) => toggle(id.pips, e.currentTarget)}>
             <span className="kt-pips"><i /><i className="b" /></span>
           </button>
-          <button type="button" className={`kt-hit kt-attack-name ${model.attackPixel ? "pixel" : ""}`} data-explain={id.attack} onClick={(e) => toggle(id.attack, e.currentTarget)}>{model.attack}</button>
+          <button type="button" className={`kt-hit kt-attack-name ${model.attackPixel ? "pixel" : ""}`} data-explain={model.kind === "coin" && model.attack === "COORDINATED" ? "coin.coordinated" : id.attack} onClick={(e) => toggle(model.kind === "coin" && model.attack === "COORDINATED" ? "coin.coordinated" : id.attack, e.currentTarget)}>{model.attack}</button>
           <button type="button" className="kt-hit kt-dmg" data-explain={id.count} onClick={(e) => toggle(id.count, e.currentTarget)}>
             {model.count}<small>{model.countLabel}</small>
           </button>

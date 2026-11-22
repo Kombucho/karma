@@ -101,9 +101,16 @@ export const EXPLAIN = {
   "coin.verdict": {
     title: "Verdict word",
     means: "The word for this holder read: DANGER, CAREFUL, COORDINATED, NO RED FLAGS, or PARTLY READ.",
-    how: "Karma uses the holder read it already saved. A milder warning shows as CAREFUL. COORDINATED stays COORDINATED.",
+    how: "Karma uses the holder read it saved. CAREFUL is a milder warning. COORDINATED means wallets that look related.",
     source: "Karma's saved holder read for this coin.",
-    caveats: "This is not the short card above. They can disagree. NO RED FLAGS means this read found no warning.",
+    caveats: "This is not the short card above. They can disagree. NO RED FLAGS only means no warning in this read.",
+  },
+  "coin.coordinated": {
+    title: "Coordinated",
+    means: "COORDINATED means a noticeable share sits with wallets that look related.",
+    how: "Karma groups holders who share a funder, or who got in together near the start, and uses that share.",
+    source: "Solana chain data for this coin's holders, read by Karma.",
+    caveats: "This is what was observed, not intent. It does not say the coin is fine.",
   },
   "coin.onRecord": {
     title: "On record",
@@ -152,7 +159,7 @@ export const EXPLAIN = {
     means: "Which holder read the picture came from, and whether the token settings were checked.",
     how: "Karma stamps the time of that saved read and says if the token check ran.",
     source: "Karma's saved holder read for this coin.",
-    caveats: "The short card above is a separate look. Karma is free. A fresh scan is limited to 10 a day per address.",
+    caveats: "The short card above is separate. Karma is free. A fresh scan is about 10 a day from the same connection.",
   },
   "coin.chip.related": {
     title: "Related-wallets chip",
