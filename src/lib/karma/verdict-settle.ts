@@ -1,3 +1,4 @@
+import { shortWallet } from "./grade-ui";
 import { buyerRecordCopy, overlapCopy, quietLaunchCopy } from "./read-copy";
 import { VERDICT_HARD_CAP_MS, VERDICT_INPUTS, type VerdictInput } from "./verdict-limits";
 
@@ -104,12 +105,15 @@ function statusOf(read: Read<unknown>): InputStatus {
   return "reading";
 }
 
-export function settleVerdict(input: {
-  dev: Read<DevFacts | "skip">;
-  launch: Read<LaunchFacts>;
-  callers: Read<BuyerFacts[]>;
-  holders: Read<HolderFacts>;
-}): SettledVerdict {
+export function settleVerdict(
+  input: {
+    dev: Read<DevFacts | "skip">;
+    launch: Read<LaunchFacts>;
+    callers: Read<BuyerFacts[]>;
+    holders: Read<HolderFacts>;
+  },
+  opts?: { walletsOnly?: boolean },
+): SettledVerdict {
   const reads: Record<VerdictInput, Read<unknown>> = input;
   const flags: VerdictFlag[] = [];
   const push = (level: Level, text: string) => flags.push({ level, text, mark: flagMark(level, text) });
@@ -143,7 +147,14 @@ export function settleVerdict(input: {
 
   if (holders && holders.bad_pct !== undefined) {
     const worst = (holders.bad ?? []).slice().sort((a, b) => b.pct - a.pct)[0];
-    const who = worst ? ` (biggest: ${worst.handle ? `@${worst.handle}` : `${worst.wallet.slice(0, 4)}…`} ${worst.pct.toFixed(1)}%, ${worst.tags[0]})` : "";
+    const named = !worst
+      ? ""
+      : opts?.walletsOnly
+        ? shortWallet(worst.wallet)
+        : worst.handle
+          ? `@${worst.handle}`
+          : `${worst.wallet.slice(0, 4)}…`;
+    const who = worst ? ` (biggest: ${named} ${worst.pct.toFixed(1)}%, ${worst.tags[0]})` : "";
     if (holders.bad_pct >= 20) push("danger", `${holders.bad_pct.toFixed(0)}% of the coin is held by wallets with a bad record, who could dump on you${who}`);
     else if (holders.bad_pct >= 8) push("careful", `${holders.bad_pct.toFixed(0)}% of the coin is held by wallets with a bad record${who}`);
     else if ((holders.good_pct ?? 0) >= 10) push("ok", `${(holders.good_pct ?? 0).toFixed(0)}% of the coin is held by wallets with a good record, ${holders.bad_pct.toFixed(0)}% by bad ones`);

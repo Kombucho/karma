@@ -264,6 +264,12 @@ export function couldntReadLine(name: string, reason: string): string {
   return `couldn't read: ${name} · ${why}`;
 }
 
+/** A section the share image never received. Not a failure of a read that ran. */
+export function notReadLine(name: string, why?: string): string {
+  const extra = why?.replace(/\.+$/, "").trim();
+  return extra ? `not read: ${name} · ${extra}` : `not read: ${name}`;
+}
+
 export const LAUNCH_ELSEWHERE = "Karma reads pump.fun and LaunchLab launches; this coin launched elsewhere";
 export const LAUNCH_TOO_FAR = "launch is too far back to read cheaply";
 export const LAUNCH_UNREADABLE = "the creation block could not be read";

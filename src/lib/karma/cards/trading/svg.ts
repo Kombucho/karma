@@ -5,7 +5,8 @@ import type { TradingModel } from "./types";
  * Courier only, so an <img> can paint it without fetching a font.
  */
 
-const FRAME: Record<TradingModel["frame"], [string, string, string, string]> = {
+/** Foil stops shared with the share poster so a coin read does not grow a second palette. */
+export const TRADING_FRAME: Record<TradingModel["frame"], [string, string, string, string]> = {
   danger: ["#ff9a8a", "#e5322d", "#7d0f1c", "#ff6b63"],
   careful: ["#ffe08a", "#f59e0b", "#a8550a", "#b45309"],
   nrf: ["#8cf5b9", "#22c55e", "#0d6b42", "#15803d"],
@@ -21,7 +22,7 @@ function text(x: number, y: number, body: string, size: number, fill: string, an
 }
 
 export function tradingCardSvg(model: TradingModel): string {
-  const [a, b, c, ink] = FRAME[model.frame];
+  const [a, b, c, ink] = TRADING_FRAME[model.frame];
   const W = 272;
   const H = model.kind === "compact" ? 132 : 396;
   const parts: string[] = [];
