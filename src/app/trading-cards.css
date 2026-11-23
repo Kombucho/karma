@@ -269,6 +269,34 @@
 .c-top { background: var(--paper-ink); opacity: 0.82; }
 .c-rest { background: var(--paper-ink); opacity: 0.13; }
 
+/* Share poster. Same foil, paper and type as the card, wide enough to read a coin read. */
+.kt-root.kt-share { width: min(100%, 880px); }
+.kt-share .kt-face { min-height: 0; padding: 18px 18px 14px; gap: 14px; }
+.kt-share-head { display: flex; align-items: center; gap: 14px; width: 100%; }
+.kt-share-logo, .kt-share-mark { width: 64px; height: 64px; border-radius: 12px; flex: none; }
+.kt-share-logo { object-fit: cover; }
+.kt-share-mark {
+  display: grid;
+  place-items: center;
+  background: var(--emblem-bg);
+  color: var(--emblem-fg);
+  font: 700 28px/1 var(--pixel);
+}
+.kt-share .kt-name { font-size: 28px; white-space: normal; }
+.kt-share .kt-sub { display: block; margin-left: 0; margin-top: 2px; font-size: 14px; }
+.kt-share-ca { margin-left: auto; font: 500 13px/1 var(--mono); color: var(--paper-mute); }
+.kt-share-box { width: 100%; border: 3px solid var(--brand); border-radius: 12px; padding: 12px 14px; background: var(--artbase); }
+.kt-share .kt-attack-name.pixel { font-size: 26px; white-space: normal; }
+.kt-share .kt-flavor { font-size: 15px; min-height: 0; color: var(--paper-ink); padding-bottom: 0; }
+.kt-share-flags { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.kt-share-flag, .kt-share-line { font: 500 15px/1.4 var(--sans); color: var(--paper-ink); text-align: left; }
+.kt-share-flag.ok { color: var(--paper-mute); }
+.kt-share-section { margin: 0; font: 700 12px/1 var(--sans); letter-spacing: 0.08em; color: var(--paper-mute); }
+.kt-share .kt-chips { flex-wrap: wrap; overflow: visible; margin-top: 8px; }
+.kt-share .kt-chip { font-size: 13px; white-space: normal; }
+.kt-share .kt-foot { font-size: 13px; }
+.kt-share-note { margin: 6px 0 0; font: 500 13px/1.35 var(--sans); color: var(--paper-mute); }
+
 @media (prefers-reduced-motion: reduce) {
   .kt-tilt, .kt-card { transform: none !important; transition: none !important; }
   .kt-card::before, .kt-art::after { transition: none !important; }

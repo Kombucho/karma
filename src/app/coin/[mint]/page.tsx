@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Term from "@/components/Term";
 import Explain from "./Explain";
-import { withPaidGecko } from "@/lib/karma/sources/geckoterminal";
-import { scanCoinLive } from "@/lib/karma/engine/coin-live";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { cookies, headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { getScan } from "@/lib/karma/coin-page-scan";
 import { Children, Suspense } from "react";
 import { BASE58_ADDRESS, EVM_ADDRESS } from "@/lib/karma/data";
 import { type CoinScan, type CoinHolder, type DevProfile, type EvmMarket, type HolderSample } from "@/lib/karma/engine/coin";
@@ -25,10 +24,9 @@ import TradingCard from "@/components/trading-card/TradingCard";
 import { migratedCount } from "@/lib/karma/cards/model";
 import DevCard from "../../w/[wallet]/DevCard";
 import { coinLife, LIFE_GOOD, LIFE_WORD, type CoinLife } from "@/lib/karma/coin-life";
-import { excludedFunders, serverCache, serverRpc, walletRegistry } from "@/lib/karma/registry";
-import { getStoredScan, putStoredScan } from "@/lib/karma/db";
-import { recordScanRun } from "@/lib/karma/history";
-import { holdersNow, recordSnapshot, type HoldersNow } from "@/lib/karma/holders-now";
+import { serverCache } from "@/lib/karma/registry";
+import { getStoredScan } from "@/lib/karma/db";
+import { holdersNow, type HoldersNow } from "@/lib/karma/holders-now";
 import ScoreHolders from "./ScoreHolders";
 import CoinNow from "./CoinNow";
 import { LoadingDock } from "./loading-dock";
@@ -40,10 +38,6 @@ import DailyLimit from "./DailyLimit";
 import CoinIntel from "./CoinIntel";
 import { SecondLegOnCoin } from "@/components/SecondLegStudy";
 import { confirmedAth, pumpFunCoinRecord } from "@/lib/karma/sources/pumpfun";
-import { after } from "next/server";
-import { rememberCheck } from "@/lib/karma/checks";
-import { SESSION_COOKIE, botSubject, clientIp, resolveAccess, takeCoin, type Access } from "@/lib/karma/access";
-import { finishNow, prewarmNow } from "@/lib/karma/coin-now";
 import { allow } from "@/lib/karma/throttle";
 import { freshWalletsCopy, gmgnLabelsLine, TOKEN_SAFETY_NOTE, tokenSafetyCopy } from "@/lib/karma/read-copy";
 
@@ -65,8 +59,6 @@ const CHART_MIN_AGE_S = 2 * 86400;
 
 export const dynamic = "force-dynamic";
 
-const SCAN_TTL = 300;
-
 /** Compact relative age from a unix timestamp against the scan time: 45s, 12m, 3h, 2d. */
 function ago(t: number, now: number): string {
   const s = Math.max(0, now - t);
@@ -76,71 +68,16 @@ function ago(t: number, now: number): string {
   return `${Math.round(s / 86400)}d`;
 }
 
-// Serve a persisted scan up to this old before paying for a fresh RPC sweep. The daily cron and
-// every visitor keep the store fresh, so a coin anyone's looked at recently loads instantly.
-const DB_FRESH_SECONDS = 1800;
-
-/** The scan, or, when it would need a fresh scan and today's are used, who's asking. */
-async function getScan(mint: string): Promise<CoinScan | { blocked: Access } | { busy: true }> {
-  const [c, h] = await Promise.all([cookies(), headers()]);
-  // Crawlers and agents get a small allowance of their own, counted by family (20 Oct: ~960 crawler scans a day).
-  const access = await resolveAccess(c.get(SESSION_COOKIE)?.value, clientIp(h), botSubject(h.get("user-agent") ?? "", clientIp(h)));
-
-  // A scan under 30 minutes old is served as is, to anyone. Past that Karma rescans; once today's fresh scans are used,
-  // the older scan is still served.
-  const key = `coinscan:${mint}`;
-  let cached = await serverCache.get<CoinScan>(key);
-  let older: CoinScan | null = null;
-  if (!cached) {
-    const stored = await getStoredScan<CoinScan>(mint);
-    if (stored && !stored.scan.partial) {
-      if (stored.ageSeconds < DB_FRESH_SECONDS) {
-        cached = stored.scan;
-        await serverCache.set(key, cached, SCAN_TTL);
-      } else older = stored.scan;
-    }
-  }
-  if (cached) {
-    after(() => rememberCheck(access.wallet, cached)); // the profile's history, after the response
-    return cached;
-  }
-
-  // A fresh sweep spends RPC, so it counts against the daily limit.
-  // The same cap as the API: this is the other door to a fresh scan.
-  if (!allow("coin", { headers: h }, 10, 12)) return older ?? { busy: true };
-  const ticket = await takeCoin(access, mint);
-  if (!ticket) return older ?? { blocked: access };
-  // The page's "now" read starts with the scan (same GeckoTerminal scope) and is stored once the scan is in.
-  let warm: Promise<unknown> = Promise.resolve();
-  const scan = await (access.owner ? withPaidGecko : (f: () => Promise<CoinScan>) => f())(() => {
-    warm = prewarmNow(mint, serverCache);
-    return scanCoinLive(serverRpc, mint, SCORING, Math.floor(Date.now() / 1000), serverCache, walletRegistry(), excludedFunders());
-  }).catch(async (e) => {
-    await ticket.refund();
-    throw e;
-  });
-  after(() => rememberCheck(access.wallet, scan)); // the profile's history, after the response
-  await serverCache.set(key, scan, SCAN_TTL);
-  await putStoredScan(mint, scan, scan.eligible); // accumulate; awaited so serverless doesn't cut the write
-  await recordScanRun(scan, "page"); // append-only wallet history
-  after(() => finishNow(mint, scan, serverCache, warm));
-  // Dated top-holder snapshot: the next look can say who arrived, who left, who's adding and who's selling.
-  if (scan.eligible)
-    await recordSnapshot(mint, scan.holders, scan.checked_at, {
-      n: scan.summary?.holder_count ?? null,
-      launch_t: scan.age_seconds != null ? scan.checked_at - scan.age_seconds : null,
-    }).catch(() => undefined);
-  return scan;
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ mint: string }> }): Promise<Metadata> {
   const { mint } = await params;
   return { title: `Coin scan ${shortWallet(mint)} — Karma`, description: "Who holds this coin, and what's their record?" };
 }
 
-export default async function CoinPage({ params }: { params: Promise<{ mint: string }> }) {
+export default async function CoinPage({ params, searchParams }: { params: Promise<{ mint: string }>; searchParams: Promise<{ share?: string }> }) {
   const { mint } = await params;
+  const share = (await searchParams).share;
   if (!BASE58_ADDRESS.test(mint) && !EVM_ADDRESS.test(mint)) notFound();
+  if (share === "1") redirect(`/coin/${mint}/share`);
   // The fast reads (callers, the launch block) render at once; the holder scan streams in under them.
   // The header spends pump.fun and GMGN calls before any gate, so a loop over addresses stops here.
   const pump = allow("coin-head", { headers: await headers() }, 30, 120) ? await pumpFunCoinRecord(mint, serverCache).catch(() => null) : null;
@@ -454,15 +391,16 @@ function ShareRead({ verdict, chips, symbol, mint }: { verdict: Verdict; chips: 
   const word = verdict === "clean" ? "no red flags" : verdict;
   const text = `${symbol ? `$${symbol}` : "this coin"}: ${word}${chips[0] ? ` · ${chips[0].text}` : ""}`;
   const url = `https://karmawtf.app/coin/${mint}?utm_source=x_share`;
+  const link = "silk inline-block border border-foreground px-2 py-1 text-[10px] tracking-[0.1em] text-zinc-300 no-underline hover:bg-foreground hover:text-background";
   return (
-    <a
-      href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="silk mt-3 inline-block border border-foreground px-2 py-1 text-[10px] tracking-[0.1em] text-zinc-300 no-underline hover:bg-foreground hover:text-background"
-    >
-      POST THIS READ ON X ↗
-    </a>
+    <span className="mt-3 flex flex-wrap gap-2">
+      <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className={link}>
+        POST THIS READ ON X ↗
+      </a>
+      <a href={`/coin/${mint}/share`} className={link}>
+        SHARE IMAGE
+      </a>
+    </span>
   );
 }
 

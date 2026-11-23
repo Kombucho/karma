@@ -44,11 +44,14 @@ export interface CoinBuyers {
   read_at: number;
 }
 
-export async function coinBuyers(mint: string, cache: KV, exclude: Set<string> = new Set()): Promise<CoinBuyers | null> {
-  // The day's trades are cached (5 minutes, shared with the dissection); the records are read fresh each time, so a
-  // buyer graded in the background shows on the next look.
-  const day = await coinDay(mint, 24 * 3600, cache).catch(() => null);
+/** Buyers already cached by the coin page. A miss returns null and does not call out. */
+export async function peekCoinBuyers(mint: string, cache: KV): Promise<CoinBuyers | null> {
+  const day = await cache.get<Awaited<ReturnType<typeof coinDay>>>(`gt_day:${mint}:${24 * 3600}`);
   if (!day) return null;
+  return buyersFromDay(day, new Set());
+}
+
+async function buyersFromDay(day: NonNullable<Awaited<ReturnType<typeof coinDay>>>, exclude: Set<string>): Promise<CoinBuyers> {
   const by = new Map<string, { trades: number; buys: number; bought: number; sold: number; last: number }>();
   for (const t of day.trades) {
     const b = by.get(t.wallet) ?? { trades: 0, buys: 0, bought: 0, sold: 0, last: 0 };
@@ -75,4 +78,12 @@ export async function coinBuyers(mint: string, cache: KV, exclude: Set<string> =
     read_at: Math.floor(Date.now() / 1000),
   };
   return out;
+}
+
+export async function coinBuyers(mint: string, cache: KV, exclude: Set<string> = new Set()): Promise<CoinBuyers | null> {
+  // The day's trades are cached (5 minutes, shared with the dissection); the records are read fresh each time, so a
+  // buyer graded in the background shows on the next look.
+  const day = await coinDay(mint, 24 * 3600, cache).catch(() => null);
+  if (!day) return null;
+  return buyersFromDay(day, exclude);
 }
