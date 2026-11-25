@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-11-24T10:40:18.703Z",
-  "callers": 1500,
-  "calls": 19028,
+  "generated_at": "2026-11-25T09:54:51.992Z",
+  "callers": 1499,
+  "calls": 19022,
   "rows": [
     {
       "bucket": "A+",
-      "callers": 534,
-      "calls": 6066,
-      "died": 2201,
-      "unfair": 2201,
-      "dumped": 654,
-      "two_x": 802,
-      "cost": 4680
+      "callers": 532,
+      "calls": 6036,
+      "died": 2190,
+      "unfair": 2190,
+      "dumped": 646,
+      "two_x": 800,
+      "cost": 4656
     },
     {
       "bucket": "C",
@@ -25,13 +25,13 @@
     },
     {
       "bucket": "D",
-      "callers": 477,
-      "calls": 6933,
-      "died": 3270,
-      "unfair": 3270,
-      "dumped": 1384,
-      "two_x": 737,
-      "cost": 5780
+      "callers": 478,
+      "calls": 6957,
+      "died": 3275,
+      "unfair": 3275,
+      "dumped": 1391,
+      "two_x": 741,
+      "cost": 5795
     },
     {
       "bucket": "F",
@@ -184,6 +184,23 @@
   ],
   "good": [
     {
+      "wallet": "FwjYcbfktK8PC2bzCrqxR6QkUPxmHFbcFGNrz3YAV7ft",
+      "handle": "stackppr",
+      "avatar_url": "https://socialimages.pump.fun/profile-images/FwjYcbfktK8PC2bzCrqxR6QkUPxmHFbcFGNrz3YAV7ft/7d78ae06-aacb-4434-8026-350972704ca0",
+      "grade": "A",
+      "karma": 79,
+      "graded_on": 12,
+      "graded_until": 1789403567,
+      "mint": "9WLkGszniwQjErPAYgwso71SbnJdz4p7HvEoWjNCpump",
+      "symbol": "Jupiter",
+      "logo_url": "https://cdn.dexscreener.com/cms/images/Ix6xUiB_QeOTLLv7?width=800&height=800&quality=95&format=auto",
+      "called_at": 1795359993,
+      "label": "WIN",
+      "peak": 4.160489537674605,
+      "drop": -0.3137705712420671,
+      "caller_pnl_sol": null
+    },
+    {
       "wallet": "GajRx7XCA8NiahYFMHo4djgTWBNVGE2HohZpxuYY7H4w",
       "handle": null,
       "avatar_url": "https://socialimages.pump.fun/profile-images/4c7e19e6-62ae-46dd-b178-c35f7f1ba930/7aab8625-3d42-4ea2-ae71-68960b5b5e5c",
@@ -301,23 +318,6 @@
       "peak": 3.707639554861819,
       "drop": -0.3228694137257504,
       "caller_pnl_sol": -1.0328634530433687
-    },
-    {
-      "wallet": "AvGiSdrkwtGYhrrFXZPtdhNhV4pASUR67TmRjfaKGdMP",
-      "handle": "wirelyss",
-      "avatar_url": "https://socialimages.pump.fun/profile-images/AvGiSdrkwtGYhrrFXZPtdhNhV4pASUR67TmRjfaKGdMP/978b961c-1003-484d-84cf-c3da18b50978",
-      "grade": "S",
-      "karma": 89,
-      "graded_on": 41,
-      "graded_until": 1793161726,
-      "mint": "6GnUH7g2nDJeKieaMdWqb2iaaVptJ3k8E5VpWA9pump",
-      "symbol": "Wolf",
-      "logo_url": "https://cdn.dexscreener.com/cms/images/gI_oyVp1GJnyhQ6X?width=800&height=800&quality=95&format=auto",
-      "called_at": 1794248872,
-      "label": "WIN",
-      "peak": 2.212695987874399,
-      "drop": -0.7203490081158411,
-      "caller_pnl_sol": 0
     }
   ]
 }
