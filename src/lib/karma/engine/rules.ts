@@ -579,6 +579,7 @@ type TrustToken = {
   entry_time?: number | null;
   label?: string | null;
   dumped?: boolean;
+  caller_book?: boolean;
   rugged?: boolean;
   max_drop_from_peak_24h?: number | null;
   copy_peak_multiple?: number | null;
@@ -586,6 +587,18 @@ type TrustToken = {
   price_1h?: number | null;
   price_24h?: number | null;
 };
+
+/**
+ * Was the caller's exit read on this call? A read is the timed exit, a linked wallet's exit, or the older
+ * position-based dumped flag. A call on an EVM coin (0x…) is read from pump.fun's own position record when it has
+ * one: the trade happened on another chain, where the caller's Solana wallet has nothing to time, so those calls
+ * could never be read and a caller with a few of them sat at B whatever they did (1 Dec 2026: 15 of 27 calls still
+ * unread after a full 90-day trade walk of three S callers were EVM calls; Pedro: pump.fun's record is trusted).
+ * The position record already labels a profitable exit into a collapse as a dump (callouts.ts labelWithCaller).
+ */
+export function exitRead(t: { mint: string; caller_exit?: unknown; linked_exit?: unknown; dumped?: boolean; caller_book?: boolean }): boolean {
+  return !!t.caller_exit || !!t.linked_exit || t.dumped !== undefined || (t.mint.startsWith("0x") && t.caller_book === true);
+}
 
 function dedupeScored<T extends { mint: string; entry_time?: number | null }>(toks: T[]): T[] {
   const m = new Map<string, T>();
@@ -622,8 +635,7 @@ export function scoredTrust(tokens: TrustToken[]): TrustBreakdown | null {
     quiet: toks.filter(isQuiet).length,
     n: toks.length,
     returns: toks.map((t) => t.copy_return_24h).filter((x): x is number => typeof x === "number"),
-    // A read is the timed exit, a linked wallet's exit, or the older position-based dumped flag.
-    exitUnknown: toks.filter((t) => !t.caller_exit && !t.linked_exit && t.dumped === undefined).length,
+    exitUnknown: toks.filter((t) => !exitRead(t)).length,
   });
 }
 

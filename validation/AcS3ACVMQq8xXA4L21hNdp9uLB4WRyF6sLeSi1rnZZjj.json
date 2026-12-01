@@ -18,7 +18,7 @@
     "wins": 2,
     "dumps": 0,
     "grade": "B",
-    "model": "trust-v3",
+    "model": "trust-v5",
     "title": "Fair",
     "losses": 13,
     "wallet": "AcS3ACVMQq8xXA4L21hNdp9uLB4WRyF6sLeSi1rnZZjj",
@@ -47,7 +47,7 @@
       "FvfX6xmM8UPmbmQJaFpDfuz5kqnbe2pB75c4xdKLpump"
     ],
     "confidence": "low",
-    "karma_score": 50,
+    "karma_score": 54,
     "selling_now": [],
     "diamond_hands": [
       "BjbyvvuGbQwNZiYyk3aw1J9mAEUYkW1n5W5h6XAxxo5e"
@@ -59,18 +59,18 @@
     "wallet_realized_pnl_sol": -1.4927391222589692
   },
   "trust": {
-    "karma": 50,
-    "karma_unfloored": 50,
+    "karma": 54,
+    "karma_unfloored": 54,
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
     "floor": null,
     "n": 19,
-    "dump_rate": 0.195,
+    "dump_rate": 0.16262518262717493,
     "rug_rate": 0.19118112515287403,
-    "dump_rate_observed": 0.195,
+    "dump_rate_observed": 0,
     "rug_rate_observed": 0.10526315789473684,
-    "dump_vs_market": 1,
+    "dump_vs_market": 0.833975295523974,
     "rug_vs_market": 0.7616777894536814,
     "loss_rate": 0.5581146879764153,
     "loss_rate_observed": 0.6842105263157895,
@@ -82,9 +82,9 @@
     "win_rate": 0.11942729829662167,
     "win_vs_market": 0.9789122811198498,
     "typical_return": -0.15362015108796923,
-    "karma_low": 14,
+    "karma_low": 18,
     "karma_high": 65,
-    "evidence_weight": 0.09052723059096177,
+    "evidence_weight": 0.16602470447602602,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0.10526315789473684,
@@ -93,7 +93,7 @@
     },
     "verdict": "Never sold into you in 19 calls. 15 of 19 cost followers money, 2 could have doubled.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1791967774
   },
   "handle": null,
@@ -1699,5 +1699,5 @@
     "is_pump_user": true
   },
   "computed_at": 1791967774,
-  "config_version": "v1-defaults-callout-24h-trust-v3"
+  "config_version": "v1-defaults-callout-24h-trust-v5"
 }

@@ -56,44 +56,6 @@
     "median_copy_return": -0.07377245338312793,
     "wallet_realized_pnl_sol": 0.30574559173308463
   },
-  "trust": {
-    "karma": 65,
-    "karma_unfloored": 70,
-    "grade": "B",
-    "title": "Fair",
-    "grade_floored": true,
-    "floor": "record",
-    "n": 8,
-    "dump_rate": 0.10855616632680203,
-    "rug_rate": 0.19409960470731477,
-    "dump_rate_observed": 0,
-    "rug_rate_observed": 0,
-    "dump_vs_market": 0.556698288855395,
-    "rug_vs_market": 0.7733051980371106,
-    "loss_rate": 0.4287791040521642,
-    "loss_rate_observed": 0.625,
-    "loss_vs_market": 2.343055213399804,
-    "bad_rate": 0.7470319857568223,
-    "bad_rate_observed": 0.625,
-    "bad_vs_market": 0.9373048754790744,
-    "quiet": 0,
-    "win_rate": 0.12221313352065771,
-    "win_vs_market": 1.0017469960709648,
-    "typical_return": -0.07377245338312793,
-    "karma_low": 26,
-    "karma_high": 65,
-    "evidence_weight": 0.44330171114460504,
-    "confidence": "low",
-    "opportunity": {
-      "two_x_rate": 0.125,
-      "vs_market": 1.0245901639344261,
-      "reliability": 0.25
-    },
-    "verdict": "Never sold into you in 8 calls. 5 of 8 cost followers money, 1 could have doubled.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1792507283
-  },
   "handle": null,
   "tokens": [
     {
@@ -1277,5 +1239,9 @@
   ],
   "wallet": "F38rPYPeD8VUQmASn6xt2oAzKfqxgfT66PNKhiYQFEJm",
   "computed_at": 1792507283,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 3,
+    "settled": 11
+  }
 }

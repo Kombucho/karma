@@ -5,10 +5,9 @@
     "scored": 56,
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
-    "pump_live": 1,
     "exit_timed": 48,
     "incomplete": 49,
-    "caller_book": 52,
+    "caller_book": 26,
     "from_pumpfun": 4,
     "linked_dumps": 0,
     "no_price_data": 8,
@@ -56,42 +55,42 @@
     "wallet_realized_pnl_sol": -24.09905179014443
   },
   "trust": {
-    "n": 56,
-    "as_of": 1796031330,
-    "floor": null,
-    "grade": "D",
     "karma": 28,
-    "model": "trust-v5",
-    "quiet": 9,
+    "karma_unfloored": 28,
+    "grade": "D",
     "title": "Exit Liquidity",
-    "verdict": "Sold into you on 20 of 56 calls. 48 of 56 cost followers money, 9 could have doubled.",
-    "bad_rate": 0.841587056993543,
-    "rug_rate": 0.27434021049769686,
-    "win_rate": 0.13549891766995012,
+    "grade_floored": false,
+    "floor": null,
+    "n": 56,
     "dump_rate": 0.37830163455442545,
-    "karma_low": 16,
+    "rug_rate": 0.27434021049769686,
+    "dump_rate_observed": 0.4166666666666667,
+    "rug_rate_observed": 0.2857142857142857,
+    "dump_vs_market": 1.9400083823303869,
+    "rug_vs_market": 1.0929888864450075,
     "loss_rate": 0.2591698339170715,
-    "confidence": "high",
+    "loss_rate_observed": 0.26785714285714285,
+    "loss_vs_market": 1.4162286006397349,
+    "bad_rate": 0.841587056993543,
+    "bad_rate_observed": 0.8571428571428571,
+    "bad_vs_market": 1.0559436097785984,
+    "quiet": 9,
+    "win_rate": 0.13549891766995012,
+    "win_vs_market": 1.1106468661471323,
+    "typical_return": -0.29129174361170346,
+    "karma_low": 16,
     "karma_high": 37,
+    "evidence_weight": 0.8269246671628214,
+    "confidence": "high",
     "opportunity": {
-      "vs_market": 1.3173302107728337,
       "two_x_rate": 0.16071428571428573,
+      "vs_market": 1.3173302107728337,
       "reliability": 0.25
     },
-    "bad_vs_market": 1.0559436097785984,
-    "grade_floored": false,
-    "rug_vs_market": 1.0929888864450075,
-    "win_vs_market": 1.1106468661471323,
-    "dump_vs_market": 1.9400083823303869,
-    "loss_vs_market": 1.4162286006397349,
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "typical_return": -0.29129174361170346,
-    "evidence_weight": 0.8269246671628214,
-    "karma_unfloored": 28,
-    "bad_rate_observed": 0.8571428571428571,
-    "rug_rate_observed": 0.2857142857142857,
-    "dump_rate_observed": 0.4166666666666667,
-    "loss_rate_observed": 0.26785714285714285
+    "verdict": "Sold into you on 20 of 56 calls. 48 of 56 cost followers money, 9 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
+    "as_of": 1796117650
   },
   "handle": "0xMistBlade",
   "tokens": [
@@ -193,7 +192,7 @@
       "sol_spent": 0,
       "entry_time": 1792764673,
       "wallet_roi": 0.05081558777821737,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 276,
@@ -328,7 +327,7 @@
       "sol_spent": 0,
       "entry_time": 1792762837,
       "wallet_roi": 0.17162005308642286,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 197,
@@ -463,12 +462,12 @@
       "sol_spent": 0,
       "entry_time": 1792157065,
       "wallet_roi": 0.05503696284799605,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 43,
         "first_buy_s": -21,
-        "sell_vs_buy": 1.0928656951970888
+        "sell_vs_buy": 1.092865695197089
       },
       "entry_price": 3.9425922272637605e-8,
       "tokens_held": 0,
@@ -598,12 +597,12 @@
       "sol_spent": 0,
       "entry_time": 1792156649,
       "wallet_roi": 0.2241014853174115,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 77,
         "first_buy_s": -14,
-        "sell_vs_buy": 1.3232590162332885
+        "sell_vs_buy": 1.323259016233289
       },
       "entry_price": 5.176563424738608e-8,
       "tokens_held": 0,
@@ -707,7 +706,7 @@
       "sol_spent": 0,
       "entry_time": 1792119147,
       "wallet_roi": -0.05303711182920009,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 12,
@@ -842,7 +841,7 @@
       "sol_spent": 0,
       "entry_time": 1792113159,
       "wallet_roi": 0.18819326587171326,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 355,
@@ -1075,12 +1074,12 @@
       "sol_spent": 0,
       "entry_time": 1792087156,
       "wallet_roi": 0.06972119395032247,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": -41,
         "first_buy_s": -48,
-        "sell_vs_buy": 0.9734602344207757
+        "sell_vs_buy": 0.9734602344207756
       },
       "entry_price": 8.844939830341291e-8,
       "tokens_held": 0,
@@ -1211,12 +1210,12 @@
       "sol_spent": 0,
       "entry_time": 1792086967,
       "wallet_roi": -0.25270813712722223,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 60,
         "first_buy_s": -21,
-        "sell_vs_buy": 0.7326993885357658
+        "sell_vs_buy": 0.732699388535766
       },
       "entry_price": 7.779087303707928e-7,
       "tokens_held": 0,
@@ -1272,7 +1271,7 @@
       "sol_spent": 0,
       "entry_time": 1792086785,
       "wallet_roi": -0.4523290084692048,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 80,
@@ -1457,7 +1456,7 @@
       "sol_spent": 0,
       "entry_time": 1792086312,
       "wallet_roi": -0.5176871812003566,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 63,
@@ -1593,7 +1592,7 @@
       "sol_spent": 0,
       "entry_time": 1792086112,
       "wallet_roi": -0.17966532346794767,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 179,
@@ -1654,12 +1653,12 @@
       "sol_spent": 0,
       "entry_time": 1792085750,
       "wallet_roi": -0.006296674714484274,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 24,
         "first_buy_s": -14,
-        "sell_vs_buy": 0.968634179566721
+        "sell_vs_buy": 0.9686341795667209
       },
       "entry_price": 4.1073189978299473e-8,
       "tokens_held": 0,
@@ -1790,7 +1789,7 @@
       "sol_spent": 0,
       "entry_time": 1792085657,
       "wallet_roi": -0.6483775852347367,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 45,
@@ -1926,12 +1925,12 @@
       "sol_spent": 0,
       "entry_time": 1792081296,
       "wallet_roi": -0.018904529510452343,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 48,
         "first_buy_s": -18,
-        "sell_vs_buy": 1.0894960170682597
+        "sell_vs_buy": 1.08949601706826
       },
       "entry_price": 2.09202998619057e-7,
       "tokens_held": 0,
@@ -1986,7 +1985,7 @@
       "sol_spent": 0,
       "entry_time": 1792023588,
       "wallet_roi": 0.03260885340989597,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 42,
@@ -2121,12 +2120,12 @@
       "sol_spent": 0,
       "entry_time": 1792023335,
       "wallet_roi": -0.03500417606437643,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 67,
         "first_buy_s": -14,
-        "sell_vs_buy": 0.9786665484198065
+        "sell_vs_buy": 0.9786665484198063
       },
       "entry_price": 4.345945635919376e-8,
       "tokens_held": 0,
@@ -2181,7 +2180,7 @@
       "sol_spent": 0,
       "entry_time": 1791992077,
       "wallet_roi": -0.025263353675357935,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 1041,
@@ -2316,12 +2315,12 @@
       "sol_spent": 0,
       "entry_time": 1791990681,
       "wallet_roi": -0.058959692129237,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 142,
         "first_buy_s": -19,
-        "sell_vs_buy": 0.9921835951671915
+        "sell_vs_buy": 0.9921835951671916
       },
       "entry_price": 4.556125468534228e-8,
       "tokens_held": 0,
@@ -2451,7 +2450,7 @@
       "sol_spent": 0,
       "entry_time": 1791949032,
       "wallet_roi": 0.25935298230248827,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 175,
@@ -2586,7 +2585,7 @@
       "sol_spent": 0,
       "entry_time": 1791948696,
       "wallet_roi": 0.0915010040165956,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 7,
@@ -2646,7 +2645,7 @@
       "sol_spent": 0,
       "entry_time": 1791947934,
       "wallet_roi": -0.3915076578124467,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 70,
@@ -2781,7 +2780,7 @@
       "sol_spent": 0,
       "entry_time": 1791942105,
       "wallet_roi": -0.1574406345265374,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 194,
@@ -2916,7 +2915,7 @@
       "sol_spent": 0,
       "entry_time": 1791941759,
       "wallet_roi": 0.0006493229485521999,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "sold_into",
         "half_out_s": 8,
@@ -3051,12 +3050,12 @@
       "sol_spent": 0,
       "entry_time": 1791941296,
       "wallet_roi": -0.06875689933391037,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 124,
         "first_buy_s": -23,
-        "sell_vs_buy": 0.9008503071806517
+        "sell_vs_buy": 0.9008503071806518
       },
       "entry_price": 3.5618465180508976e-8,
       "tokens_held": 0,
@@ -3111,12 +3110,12 @@
       "sol_spent": 0,
       "entry_time": 1791941120,
       "wallet_roi": -0.045206515113245055,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 35,
         "first_buy_s": -18,
-        "sell_vs_buy": 0.9302849173440493
+        "sell_vs_buy": 0.9302849173440494
       },
       "entry_price": 3.829157624778063e-8,
       "tokens_held": 0,
@@ -3171,7 +3170,7 @@
       "sol_spent": 0,
       "entry_time": 1791940775,
       "wallet_roi": -0.015207292047463752,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 140,
@@ -7759,12 +7758,12 @@
     "source": "pump",
     "username": "Oxmistblade",
     "x_in_bio": null,
-    "followers": 27285,
+    "followers": 27294,
     "avatar_url": "https://socialimages.pump.fun/profile-images/c3bbe9b6-63c8-4f91-8a12-9e101a072b51/d4309e54-3475-45d8-ae20-48f0a755f673",
-    "checked_at": 1796031360,
+    "checked_at": 1796117679,
     "x_username": "0xMistBlade",
     "is_pump_user": true
   },
-  "computed_at": 1796031330,
+  "computed_at": 1796117650,
   "config_version": "v1-defaults-callout-24h-trust-v5"
 }

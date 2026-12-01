@@ -23,7 +23,7 @@
     "title": "Coinflip",
     "losses": 8,
     "wallet": "6kPn3FEAUxMP5t8Ed5Y65GyZkWMNKwcCMRSqKeMWSfPq",
-    "verdict": "Sold into you on 2 of 24 calls, about the norm. 21 of 24 cost followers money, 2 could have doubled.",
+    "verdict": "Rarely sold into you: 2 of 24 calls. 21 of 24 cost followers money, 2 could have doubled.",
     "coverage": {
       "scored": 24,
       "pending": 0,
@@ -43,7 +43,7 @@
       "config_version": "v1-defaults-callout-24h"
     },
     "active_now": [],
-    "confidence": "medium",
+    "confidence": "high",
     "karma_score": 49,
     "selling_now": [],
     "diamond_hands": [
@@ -58,44 +58,6 @@
     "longest_win_streak": 2,
     "median_copy_return": -0.19415870849465655,
     "wallet_realized_pnl_sol": 103.02762533701491
-  },
-  "trust": {
-    "karma": 49,
-    "karma_unfloored": 50,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": false,
-    "floor": null,
-    "n": 24,
-    "dump_rate": 0.1363008152473284,
-    "rug_rate": 0.3285203815076344,
-    "dump_rate_observed": 0.10526315789473684,
-    "rug_rate_observed": 0.4166666666666667,
-    "dump_vs_market": 0.6989785397298892,
-    "rug_vs_market": 1.3088461414646788,
-    "loss_rate": 0.30173536643484644,
-    "loss_rate_observed": 0.3333333333333333,
-    "loss_vs_market": 1.6488271389882319,
-    "bad_rate": 0.8399973012328901,
-    "bad_rate_observed": 0.875,
-    "bad_vs_market": 1.0539489350475408,
-    "quiet": 0,
-    "win_rate": 0.11478413267320718,
-    "win_vs_market": 0.9408535465016983,
-    "typical_return": -0.19415870849465655,
-    "karma_low": 25,
-    "karma_high": 49,
-    "evidence_weight": 0.6541258124931145,
-    "confidence": "medium",
-    "opportunity": {
-      "two_x_rate": 0.08333333333333333,
-      "vs_market": 0.6830601092896175,
-      "reliability": 0.25
-    },
-    "verdict": "Sold into you on 2 of 24 calls, about the norm. 21 of 24 cost followers money, 2 could have doubled.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1792459139
   },
   "handle": "gorillapanics",
   "tokens": [
@@ -5265,5 +5227,9 @@
     "is_pump_user": true
   },
   "computed_at": 1792459139,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 16,
+    "settled": 40
+  }
 }

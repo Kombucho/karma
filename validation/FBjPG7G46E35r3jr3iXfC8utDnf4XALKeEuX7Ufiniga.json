@@ -50,9 +50,9 @@
       "0x2f36bA966BF29F702Bb290245406a5b0e3e1a66E"
     ],
     "unproven": false,
-    "karma_score": 48,
-    "grade": "C",
-    "title": "Coinflip",
+    "karma_score": 50,
+    "grade": "B",
+    "title": "Fair",
     "confidence": "medium",
     "verdict": "Sold into you on 5 of 24 calls, about the norm. 18 of 24 cost followers money, 2 could have doubled.",
     "coverage": {
@@ -3371,18 +3371,18 @@
     }
   ],
   "trust": {
-    "karma": 48,
-    "karma_unfloored": 48,
-    "grade": "C",
-    "title": "Coinflip",
+    "karma": 50,
+    "karma_unfloored": 50,
+    "grade": "B",
+    "title": "Fair",
     "grade_floored": false,
     "floor": null,
     "n": 24,
-    "dump_rate": 0.2241499175427747,
+    "dump_rate": 0.2105841483489881,
     "rug_rate": 0.2115379144437998,
-    "dump_rate_observed": 0.23809523809523808,
+    "dump_rate_observed": 0.21739130434782608,
     "rug_rate_observed": 0.16666666666666666,
-    "dump_vs_market": 1.1494867566296139,
+    "dump_vs_market": 1.0799187094819902,
     "rug_vs_market": 0.8427805356326685,
     "loss_rate": 0.3675531970528323,
     "loss_rate_observed": 0.4166666666666667,
@@ -3394,9 +3394,9 @@
     "win_rate": 0.11478413267320718,
     "win_vs_market": 0.9408535465016983,
     "typical_return": -0.1907489352726805,
-    "karma_low": 22,
-    "karma_high": 49,
-    "evidence_weight": 0.6764069264069265,
+    "karma_low": 24,
+    "karma_high": 65,
+    "evidence_weight": 0.6959910913140311,
     "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0.08333333333333333,
@@ -3405,7 +3405,7 @@
     },
     "verdict": "Sold into you on 5 of 24 calls, about the norm. 18 of 24 cost followers money, 2 could have doubled.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1792140406
   }
 }

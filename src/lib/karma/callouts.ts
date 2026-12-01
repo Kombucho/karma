@@ -230,7 +230,8 @@ function timedLabel(r: Scored, exit: CallerExit, cfg: typeof SCORING): void {
  * in which case the call keeps the label it has.
  */
 export function relabelFromTrades(r: Scored, trades: WalletTrade[]): boolean {
-  if (r.status !== "scored" || r.price_source !== "geckoterminal" || !r.entry_time) return false;
+  // GMGN-priced calls carry the same 24h read as GeckoTerminal's (scoreCallouts re-labels both).
+  if (r.status !== "scored" || (r.price_source !== "geckoterminal" && r.price_source !== "gmgn") || !r.entry_time) return false;
   const exit = callerExit(trades, r.entry_time, r);
   if (exit.act === "no_position") return false;
   r.caller_exit = exit;

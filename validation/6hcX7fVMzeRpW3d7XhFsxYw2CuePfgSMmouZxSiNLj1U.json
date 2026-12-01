@@ -59,44 +59,6 @@
     "median_copy_return": -0.2606738489743704,
     "wallet_realized_pnl_sol": 0.809586720516067
   },
-  "trust": {
-    "karma": 40,
-    "karma_unfloored": 40,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": false,
-    "floor": null,
-    "n": 6,
-    "dump_rate": 0.040267245317496585,
-    "rug_rate": 0.20576083250121002,
-    "dump_rate_observed": 0,
-    "rug_rate_observed": 0,
-    "dump_vs_market": 0.47373229785290094,
-    "rug_vs_market": 0.8197642729131873,
-    "loss_rate": 0.183,
-    "loss_rate_observed": 0.183,
-    "loss_vs_market": 1,
-    "bad_rate": 0.7285852660676311,
-    "bad_rate_observed": 0.8333333333333334,
-    "bad_vs_market": 1.0543925702860075,
-    "quiet": 0,
-    "win_rate": 0.0696628635706251,
-    "win_vs_market": 0.645026514542825,
-    "typical_return": -0.47200000000000003,
-    "karma_low": 0,
-    "karma_high": 49,
-    "evidence_weight": 0.5262677021470991,
-    "confidence": "medium",
-    "opportunity": {
-      "two_x_rate": 0,
-      "vs_market": 0,
-      "reliability": 0.6
-    },
-    "verdict": "Never flipped into their copiers in 6 buys. Copying them in and out lost money on 5 of 6, never made 1.5×.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1792459346
-  },
   "handle": "ataberk",
   "tokens": [
     {
@@ -2202,5 +2164,9 @@
     "is_pump_user": true
   },
   "computed_at": 1792459346,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 4,
+    "settled": 11
+  }
 }

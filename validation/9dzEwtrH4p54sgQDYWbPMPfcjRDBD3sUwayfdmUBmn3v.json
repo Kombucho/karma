@@ -18,7 +18,7 @@
     "wins": 1,
     "dumps": 0,
     "grade": "B",
-    "model": "trust-v4",
+    "model": "trust-v5",
     "title": "Fair",
     "losses": 10,
     "wallet": "9dzEwtrH4p54sgQDYWbPMPfcjRDBD3sUwayfdmUBmn3v",
@@ -43,7 +43,7 @@
     },
     "active_now": [],
     "confidence": "low",
-    "karma_score": 54,
+    "karma_score": 63,
     "selling_now": [],
     "diamond_hands": [],
     "open_positions": 0,
@@ -53,18 +53,18 @@
     "wallet_realized_pnl_sol": 0
   },
   "trust": {
-    "karma": 54,
-    "karma_unfloored": 54,
+    "karma": 63,
+    "karma_unfloored": 63,
     "grade": "B",
     "title": "Fair",
     "grade_floored": false,
     "floor": null,
     "n": 17,
-    "dump_rate": 0.195,
+    "dump_rate": 0.13020044661846022,
     "rug_rate": 0.19981432719788142,
-    "dump_rate_observed": 0.195,
+    "dump_rate_observed": 0,
     "rug_rate_observed": 0.11764705882352941,
-    "dump_vs_market": 1,
+    "dump_vs_market": 0.6676945980433857,
     "rug_vs_market": 0.7960730167246272,
     "loss_rate": 0.4775665852001228,
     "loss_rate_observed": 0.5882352941176471,
@@ -76,9 +76,9 @@
     "win_rate": 0.11316816035463044,
     "win_vs_market": 0.927607871759266,
     "typical_return": -0.19346313535120896,
-    "karma_low": 14,
+    "karma_low": 23,
     "karma_high": 65,
-    "evidence_weight": 0.09052723059096177,
+    "evidence_weight": 0.33230540195661423,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0.058823529411764705,
@@ -87,7 +87,7 @@
     },
     "verdict": "Never sold into you in 17 calls. 12 of 17 cost followers money, 1 could have doubled.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1792015719
   },
   "handle": null,
@@ -1536,5 +1536,5 @@
     "is_pump_user": true
   },
   "computed_at": 1792015719,
-  "config_version": "v1-defaults-callout-24h-trust-v4"
+  "config_version": "v1-defaults-callout-24h-trust-v5"
 }

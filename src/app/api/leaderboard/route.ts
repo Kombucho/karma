@@ -6,7 +6,8 @@ export async function GET() {
   const board = await getLiveLeaderboard();
   const grades = gradeIndex();
   const withGrades = (rows: typeof board.highest) =>
-    rows.map((r) => ({ ...r, grade: grades.get(r.wallet)?.grade ?? null, title: grades.get(r.wallet)?.title ?? null }));
+    // The row's own letter first: a caller re-read since the file was built carries a newer one than the file's.
+    rows.map((r) => ({ ...r, grade: r.grade ?? grades.get(r.wallet)?.grade ?? null, title: r.title ?? grades.get(r.wallet)?.title ?? null }));
 
   return Response.json(
     {

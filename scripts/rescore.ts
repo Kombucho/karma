@@ -19,6 +19,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SCORING, TRUST_PRIORS, TRUST_V5 } from "../src/lib/karma/scoring.config";
 import { scoredTrust } from "../src/lib/karma/engine/rules";
+import { applyTrust } from "../src/lib/karma/callouts";
 
 const ROOT = process.cwd();
 const VALIDATION_DIR = path.join(ROOT, "validation");
@@ -54,12 +55,27 @@ async function main() {
     const full = path.join(VALIDATION_DIR, f);
     const d = JSON.parse(await readFile(full, "utf8"));
 
+    // A wallet graded on its own trades keeps its trader read (scripts/backfill-trade-copy.ts owns those).
+    if (d.trust?.model === "trust-trader") { skipped++; continue; }
+
     const toks = dedupe((d.tokens ?? []).filter((t: Tok) => t.status === "scored"));
     const n = toks.length;
     if (n < SCORING.minCallsToScore) { skipped++; continue; }
 
     const t = scoredTrust(d.tokens ?? []);
     if (!t) { skipped++; continue; }
+
+    // Too many calls without a real price read: a good letter is held back, as on the site (applyTrust).
+    const held = (applyTrust(structuredClone(d)) as { pending?: unknown }).pending;
+    if (held) {
+      if (write && (d.trust || !d.pending)) {
+        delete d.trust;
+        d.pending = held;
+        await writeFile(full, JSON.stringify(d, null, 2));
+      }
+      skipped++;
+      continue;
+    }
 
     moves.push({
       handle: d.handle ?? d.wallet.slice(0, 8),

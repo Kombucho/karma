@@ -5,27 +5,26 @@
     "scored": 38,
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
-    "pump_live": 1,
     "exit_timed": 4,
     "incomplete": 74,
-    "caller_book": 38,
+    "caller_book": 8,
     "from_pumpfun": 0,
     "linked_dumps": 0,
     "no_price_data": 8,
-    "held_through_rug": 1,
-    "dumped_before_rug": 23,
+    "held_through_rug": 0,
+    "dumped_before_rug": 5,
     "from_geckoterminal": 17
   },
   "score": {
-    "rugs": 1,
-    "wins": 3,
-    "dumps": 23,
+    "rugs": 8,
+    "wins": 5,
+    "dumps": 5,
     "grade": "F",
     "model": "trust-v5",
     "title": "Larper",
-    "losses": 11,
+    "losses": 20,
     "wallet": "7g5CJ754NboeY6D44MDdGwQmVX4Fvu59Q47c9ZKLPMkE",
-    "verdict": "Sold into you on 23 of 38 calls. 35 of 38 cost followers money, 5 could have doubled.",
+    "verdict": "Sold into you on 5 of 38 calls. 33 of 38 cost followers money, 5 could have doubled.",
     "coverage": {
       "scored": 38,
       "pending": 0,
@@ -34,71 +33,71 @@
     },
     "n_tokens": 38,
     "neutrals": 0,
-    "rug_rate": 0.02631578947368421,
+    "rug_rate": 0.21052631578947367,
     "unproven": false,
-    "dump_rate": 0.6052631578947368,
+    "dump_rate": 0.13157894736842105,
     "legacy_v2": {
-      "grade": "F",
+      "grade": "D",
       "model": "callout-v1",
-      "title": "Larper",
-      "karma_score": 0.9,
+      "title": "Exit Liquidity",
+      "karma_score": 2.4,
       "config_version": "v1-defaults-callout-24h"
     },
     "active_now": [],
-    "confidence": "medium",
-    "karma_score": 4,
+    "confidence": "low",
+    "karma_score": 20,
     "selling_now": [],
     "diamond_hands": [],
     "open_positions": 0,
-    "follower_hit_rate": 0.07894736842105263,
+    "follower_hit_rate": 0.13157894736842105,
     "longest_win_streak": 2,
     "median_copy_return": -0.47897620765126137,
     "wallet_realized_pnl_sol": 96.1904356770167
   },
   "trust": {
-    "n": 38,
-    "as_of": 1796031400,
-    "floor": null,
+    "karma": 20,
+    "karma_unfloored": 20,
     "grade": "F",
-    "karma": 4,
-    "model": "trust-v5",
-    "quiet": 0,
     "title": "Larper",
-    "verdict": "Sold into you on 23 of 38 calls. 35 of 38 cost followers money, 5 could have doubled.",
-    "bad_rate": 0.8789290111213951,
+    "grade_floored": false,
+    "floor": null,
+    "n": 38,
+    "dump_rate": 0.4625058485750745,
     "rug_rate": 0.22744346470838028,
+    "dump_rate_observed": 1,
+    "rug_rate_observed": 0.21052631578947367,
+    "dump_vs_market": 2.3718248644875612,
+    "rug_vs_market": 0.9061492617863757,
+    "loss_rate": 0.4769155307765821,
+    "loss_rate_observed": 0.5263157894736842,
+    "loss_vs_market": 2.606095796593345,
+    "bad_rate": 0.8441691421687455,
+    "bad_rate_observed": 0.868421052631579,
+    "bad_vs_market": 1.0591833653309228,
+    "quiet": 0,
     "win_rate": 0.12455249678143918,
-    "dump_rate": 0.7552728285077951,
-    "karma_low": 0,
-    "loss_rate": 0.2741530152937338,
-    "confidence": "medium",
-    "karma_high": 8,
+    "win_vs_market": 1.020922104765895,
+    "typical_return": -0.47897620765126137,
+    "karma_low": 4,
+    "karma_high": 25,
+    "evidence_weight": 0.33230540195661423,
+    "confidence": "low",
     "opportunity": {
-      "vs_market": 1.0785159620362381,
       "two_x_rate": 0.13157894736842105,
+      "vs_market": 1.0785159620362381,
       "reliability": 0.25
     },
-    "bad_vs_market": 1.1027967517206965,
-    "grade_floored": false,
-    "rug_vs_market": 0.9061492617863757,
-    "win_vs_market": 1.020922104765895,
-    "dump_vs_market": 3.873193992347667,
-    "loss_vs_market": 1.498103908708928,
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "typical_return": -0.47897620765126137,
-    "evidence_weight": 0.6959910913140311,
-    "karma_unfloored": 4,
-    "bad_rate_observed": 0.9210526315789473,
-    "rug_rate_observed": 0.21052631578947367,
-    "dump_rate_observed": 1,
-    "loss_rate_observed": 0.2894736842105263
+    "verdict": "Sold into you on 5 of 38 calls. 33 of 38 cost followers money, 5 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
+    "as_of": 1796117720
   },
   "handle": null,
   "tokens": [
     {
       "mint": "HDxpG55NcsqrUvdCoGKHfUDXFMcEP2gVhpSZHkQpump",
       "name": null,
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -192,7 +191,7 @@
       "sol_spent": 0,
       "entry_time": 1792966275,
       "wallet_roi": 0.020521183875977223,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 8.032156243835076e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -226,7 +225,7 @@
     {
       "mint": "8D8qoHBUDXEXf2YtHjuwhGttFRzMjMJ4PsB4jWNWpump",
       "name": null,
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -320,7 +319,7 @@
       "sol_spent": 0,
       "entry_time": 1792879021,
       "wallet_roi": 0.0033376155994452876,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 4.532452160189387e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -354,7 +353,7 @@
     {
       "mint": "BzoYWZL3fXC5KkzkA6dEh9pBKcv9NAqwkTxJReNxpump",
       "name": "Veilink",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -448,7 +447,7 @@
       "sol_spent": 0,
       "entry_time": 1792845992,
       "wallet_roi": 4.799672983345525,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 6.488459262181891e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -501,7 +500,7 @@
       "sol_spent": 0,
       "entry_time": 1792835038,
       "wallet_roi": -0.1866550557291128,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 8.245216018938648e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -629,7 +628,7 @@
       "sol_spent": 0,
       "entry_time": 1792794726,
       "wallet_roi": -0.4664539835085714,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 1.5903531268494775e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -663,7 +662,7 @@
     {
       "mint": "2FpUDR9zUA6jEW19wjBZSd4z3YzCgryfojqRZXpMpump",
       "name": null,
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -682,7 +681,7 @@
       "sol_spent": 0,
       "entry_time": 1792751741,
       "wallet_roi": 0.07879749086717934,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 9.35588873545078e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -810,7 +809,7 @@
       "sol_spent": 0,
       "entry_time": 1792743837,
       "wallet_roi": 0.9464495824425575,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 5.5513908068652597e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -863,7 +862,7 @@
       "sol_spent": 0,
       "entry_time": 1792700278,
       "wallet_roi": -0.03985285954520003,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 2.0159794831327678e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -882,7 +881,6 @@
       "last_trade_side": null,
       "last_trade_time": 1792701659,
       "copy_entry_price": 2.0159794831327678e-7,
-      "held_through_rug": true,
       "caller_likely_lost": false,
       "copy_peak_multiple": 2.1059983146350736,
       "drawdown_after_exit": null,
@@ -898,7 +896,7 @@
     {
       "mint": "7S6HGeZs3eNXQunVfiz9tceeuMPuSVLGFJ7BSwBApump",
       "name": "Donald Jailed Trump",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -917,7 +915,7 @@
       "sol_spent": 0,
       "entry_time": 1792664000,
       "wallet_roi": 1.9977437352645802,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 8.15446833695009e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -951,7 +949,7 @@
     {
       "mint": "ANP4wwS1JyCUJBfRw8QHfmVQ8S9WF7ufBJGYvgvgpump",
       "name": "The Token Supercycle",
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -970,7 +968,7 @@
       "sol_spent": 0,
       "entry_time": 1792662343,
       "wallet_roi": 0.0896538445508761,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.617084237522194e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1004,7 +1002,7 @@
     {
       "mint": "FNYypaetZfYxzckihZRWuX9Kimf1DVxV2ogXWXvLpump",
       "name": null,
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -1023,7 +1021,7 @@
       "sol_spent": 0,
       "entry_time": 1792658142,
       "wallet_roi": 0.0008338769017762523,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 9.49398303412902e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1076,7 +1074,7 @@
       "sol_spent": 0,
       "entry_time": 1792609976,
       "wallet_roi": 0.21218388836092394,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.727559676464786e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1110,7 +1108,7 @@
     {
       "mint": "6njWpw2dYQxtkosURhUmaSNFSAVGcWE5m7ddrbtspump",
       "name": null,
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -1204,7 +1202,7 @@
       "sol_spent": 0,
       "entry_time": 1792591808,
       "wallet_roi": 0.6415478150982525,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.43657526139278e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1238,7 +1236,7 @@
     {
       "mint": "DSRrn7rq9qLQivY5UuGZWjSkE9HYyHWZoRvgSoB4pump",
       "name": null,
-      "label": "DUMP",
+      "label": "WIN",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -1257,7 +1255,7 @@
       "sol_spent": 0,
       "entry_time": 1792583120,
       "wallet_roi": 0.32303363340530816,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 4.45945945945946e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1291,7 +1289,7 @@
     {
       "mint": "BAkdiNu6qqYtQ3knyVStkJgZybbgyrhDgUXjwZLa8x4i",
       "name": "bakdinu",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -1310,7 +1308,7 @@
       "sol_spent": 0,
       "entry_time": 1792576964,
       "wallet_roi": 0.4151233407016698,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.6173801538765046e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1344,7 +1342,7 @@
     {
       "mint": "CMkKihvEobPtXvh8EUdaWtqecRC16hDMEnPK4Tkdpump",
       "name": null,
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -1363,7 +1361,7 @@
       "sol_spent": 0,
       "entry_time": 1792574600,
       "wallet_roi": 0.24282374472058385,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.9534424935884796e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1397,7 +1395,7 @@
     {
       "mint": "7u2vv7Ufdixk1oiyECECRX2yNRivM8hZTNSH4yGVpaid",
       "name": "Nice",
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -1491,7 +1489,7 @@
       "sol_spent": 0,
       "entry_time": 1792572770,
       "wallet_roi": 0.2970796263142374,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 8.177155257447229e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1525,7 +1523,7 @@
     {
       "mint": "nBobZ4Xobc5EKc2BSJGMXHxqaXSCzCucsqmUaAhi3xT",
       "name": null,
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -1544,7 +1542,7 @@
       "sol_spent": 0,
       "entry_time": 1792568290,
       "wallet_roi": 0.8654015001776999,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.527322943381338e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1578,7 +1576,7 @@
     {
       "mint": "CymGUyYFMxtwdfHeA8rj7rywS1NkrTCGVt1cw1x5pump",
       "name": "TRENCHPAD | iOS APP",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -1597,7 +1595,7 @@
       "sol_spent": 0,
       "entry_time": 1792567174,
       "wallet_roi": 0.1969265130176968,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 8.531268494772144e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1650,7 +1648,7 @@
       "sol_spent": 0,
       "entry_time": 1792562717,
       "wallet_roi": -0.1574184493939575,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 2.1828763069638983e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1684,7 +1682,7 @@
     {
       "mint": "ApgRBEGw4GqudsWujWRP9V28AEofjFUKbRsweqwmZTj3",
       "name": null,
-      "label": "DUMP",
+      "label": "WIN",
       "notes": [
         "24h trajectory from GeckoTerminal"
       ],
@@ -1778,7 +1776,7 @@
       "sol_spent": 0,
       "entry_time": 1792526516,
       "wallet_roi": 0.21516709769632425,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 1.1705464588676268e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1831,7 +1829,7 @@
       "sol_spent": 0,
       "entry_time": 1792526372,
       "wallet_roi": 0.20775691200102464,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.832116788321168e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1884,7 +1882,7 @@
       "sol_spent": 0,
       "entry_time": 1792516658,
       "wallet_roi": -0.04589735968096706,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 1.6399684355888737e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -1918,7 +1916,7 @@
     {
       "mint": "Djvid1hP8q5q193zVmsHe2wDmYQ6YhD6fMPrt568pump",
       "name": null,
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -1937,7 +1935,7 @@
       "sol_spent": 0,
       "entry_time": 1792512739,
       "wallet_roi": 0.046118525732876704,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 9.80469520615506e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -2065,7 +2063,7 @@
       "sol_spent": 0,
       "entry_time": 1792506165,
       "wallet_roi": -0.07294694299549949,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.294535411323733e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -2099,7 +2097,7 @@
     {
       "mint": "8DpDP1RwzNrcX2oV3o7pDE1Y2mpP8Pa9Veiqwfsgpump",
       "name": null,
-      "label": "DUMP",
+      "label": "LOSS",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -2118,7 +2116,7 @@
       "sol_spent": 0,
       "entry_time": 1792504457,
       "wallet_roi": 1.7690792377181592,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 1.4099427895048333e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -2172,7 +2170,7 @@
       "sol_spent": 0,
       "entry_time": 1792504074,
       "wallet_roi": 0.22904688774133772,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 2311196,
@@ -2231,7 +2229,7 @@
       "sol_spent": 0,
       "entry_time": 1792500454,
       "wallet_roi": 0.3126157401769262,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 5.842375221937266e-8,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -2284,7 +2282,7 @@
       "sol_spent": 0,
       "entry_time": 1792499719,
       "wallet_roi": -0.021562448570118586,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 1.7706648254093513e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -2318,7 +2316,7 @@
     {
       "mint": "EuzdSvbAoMbZTumMJcyzekMgNaovepbeb7j7E1k4pump",
       "name": "Noni The Survivor",
-      "label": "DUMP",
+      "label": "RUG",
       "notes": [
         "24h trajectory from GMGN"
       ],
@@ -2337,7 +2335,7 @@
       "sol_spent": 0,
       "entry_time": 1792495828,
       "wallet_roi": 0.19005397252848344,
-      "caller_book": true,
+      "caller_book": false,
       "entry_price": 3.552179917143421e-7,
       "tokens_held": 0,
       "tokens_sold": 0,
@@ -7001,12 +6999,12 @@
     "source": "pump",
     "username": "bestcook",
     "x_in_bio": null,
-    "followers": 62116,
+    "followers": 120340,
     "avatar_url": "https://socialimages.pump.fun/profile-images/ad18117b-7a8b-4a4d-bd7e-daa4943bcd22/8d62e007-eae4-41e7-b52c-b30f3ca53a58",
-    "checked_at": 1796031429,
+    "checked_at": 1796117750,
     "x_username": null,
     "is_pump_user": true
   },
-  "computed_at": 1796031400,
+  "computed_at": 1796117720,
   "config_version": "v1-defaults-callout-24h-trust-v5"
 }
