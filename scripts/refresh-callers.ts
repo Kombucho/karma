@@ -9,6 +9,10 @@
  *
  * Most overdue = open calls old enough to have settled, plus days since the last read. A caller read in the last
  * FRESH_HOURS is skipped. Stops at REFRESH_MINUTES of wall clock.
+ *
+ * Open calls are counted from the committed file only while it is the newest read. Counted from the file regardless,
+ * the same 40 callers with the most open calls topped the list every day (the file doesn't change when the store
+ * does), and for weeks the run re-read them and nobody else (found 1 Dec 2026).
  */
 import { readdirSync } from "node:fs";
 import path from "node:path";
@@ -43,10 +47,11 @@ async function main() {
     let file: { computed_at: number; trust?: unknown; tokens: Array<{ status: string; entry_time?: number | null }> } | null = null;
     try { file = JSON.parse(readFileSync(path.join(process.cwd(), "validation", `${w}.json`), "utf8")); } catch {}
     if (!file?.trust) continue;
-    const last = Math.max(file.computed_at, stored.get(w)?.computed_at ?? 0);
+    const storedAt = stored.get(w)?.computed_at ?? 0;
+    const last = Math.max(file.computed_at, storedAt);
     const ageDays = (now - last) / 86400;
     if (ageDays * 24 < FRESH_HOURS) continue;
-    const open = file.tokens.filter((t) => t.status !== "scored" && (t.entry_time ?? now) < now - 86400).length;
+    const open = storedAt > file.computed_at ? 0 : file.tokens.filter((t) => t.status !== "scored" && (t.entry_time ?? now) < now - 86400).length;
     ranked.push({ wallet: w, due: open + Math.min(ageDays, 30) / 3, open, ageDays });
   }
   ranked.sort((a, b) => b.due - a.due);

@@ -110,34 +110,51 @@ export async function listStoredCallerReports(): Promise<CallerReport[]> {
   return [...byWallet.values()];
 }
 
+/** One store read, tried again when it fails: a slow moment at the store shouldn't stop a whole pull. */
+async function retried<T extends { error: unknown }>(run: () => PromiseLike<T>, tries = 3): Promise<T> {
+  let res = await run();
+  for (let i = 1; i < tries && res.error; i++) {
+    await new Promise((r) => setTimeout(r, 1000 * i));
+    res = await run();
+  }
+  return res;
+}
+
 /**
- * Stored reports newer than the copy the caller already has (`have`: wallet → computed_at), apes left out. Two steps:
- * a light index (no blobs) to pick the rows, then the full rows by exact key in small batches, because pulling every
- * blob through a prefix scan hits the statement timeout.
+ * Stored reports newer than the copy the caller already has (`have`: wallet → computed_at), apes left out. Three
+ * steps, none of them a scan through the blobs (reading computed_at out of every blob in a prefix scan hit the
+ * statement timeout once the store passed ~3,300 reports, 1 Dec 2026): the keys with the time each row was written,
+ * then computed_at and kind by exact key for the rows written after the caller's copy, then the full rows.
  */
 export async function listStoredCallerReportsNewer(have: Map<string, number>, opts: { apes?: boolean } = {}): Promise<CallerReport[]> {
   const c = db();
   if (!c) return [];
-  const pick = new Map<string, { key: string; at: number }>();
+  const walletOf = (key: string) => key.slice(key.indexOf(":") + 1);
+  const written: string[] = [];
   for (const prefix of ["callrep:%", "callrep24:%"]) for (let from = 0; ; from += 1000) {
-    const { data, error } = await c
-      .from("wallet_facts")
-      .select("key, wallet:v->>wallet, computed_at:v->computed_at, kind:v->>kind")
-      .like("key", prefix)
-      .order("key")
-      .range(from, from + 999);
+    const { data, error } = await retried(() => c.from("wallet_facts").select("key, updated_at").like("key", prefix).order("key").range(from, from + 999));
     if (error) throw new Error(error.message);
-    for (const r of (data ?? []) as Array<{ key: string; wallet: string; computed_at: number; kind: string | null }>) {
-      const at = Number(r.computed_at);
-      if ((r.kind === "apes" && !opts.apes) || at <= (have.get(r.wallet) ?? -1) || at <= (pick.get(r.wallet)?.at ?? -1)) continue;
-      pick.set(r.wallet, { key: r.key, at });
+    for (const r of (data ?? []) as Array<{ key: string; updated_at: string }>) {
+      // A row is written after its report was computed: one written before the caller's copy can't be newer.
+      const at = have.get(walletOf(r.key));
+      if (at === undefined || new Date(r.updated_at).getTime() / 1000 > at) written.push(r.key);
     }
     if (!data || data.length < 1000) break;
+  }
+  const pick = new Map<string, { key: string; at: number }>();
+  for (let i = 0; i < written.length; i += 100) {
+    const { data, error } = await retried(() => c.from("wallet_facts").select("key, computed_at:v->computed_at, kind:v->>kind").in("key", written.slice(i, i + 100)));
+    if (error) throw new Error(error.message);
+    for (const r of (data ?? []) as Array<{ key: string; computed_at: number; kind: string | null }>) {
+      const at = Number(r.computed_at), wallet = walletOf(r.key);
+      if ((r.kind === "apes" && !opts.apes) || at <= (have.get(wallet) ?? -1) || at <= (pick.get(wallet)?.at ?? -1)) continue;
+      pick.set(wallet, { key: r.key, at });
+    }
   }
   const keys = [...pick.values()].map((p) => p.key);
   const out: CallerReport[] = [];
   for (let i = 0; i < keys.length; i += 25) {
-    const { data, error } = await c.from("wallet_facts").select("v").in("key", keys.slice(i, i + 25));
+    const { data, error } = await retried(() => c.from("wallet_facts").select("v").in("key", keys.slice(i, i + 25)));
     if (error) throw new Error(error.message);
     for (const r of (data ?? []) as Array<{ v: CallerReport }>) out.push(r.v);
   }
@@ -145,10 +162,13 @@ export async function listStoredCallerReportsNewer(have: Map<string, number>, op
 }
 
 /**
- * Just what a board row needs from every stored report (no token receipts), so merging the whole live
- * corpus into the board is one light query. Null when the store is unconfigured or erroring.
+ * Just what a board row needs from the stored reports written after `since` (unix seconds; no token receipts). The
+ * committed board already holds everything `npm run pull-live` folded in before it was built, so the site only reads
+ * the rows written since: reading the grade out of every stored blob passed the statement timeout at ~3,400 reports,
+ * and the board showed the committed file alone for weeks (found 1 Dec 2026). Null when the store is unconfigured or
+ * erroring.
  */
-export async function listStoredBoardReports(): Promise<Array<{ wallet: string; handle: string | null; computed_at: number; trust: unknown; score: unknown }> | null> {
+export async function listStoredBoardReports(since: number): Promise<Array<{ wallet: string; handle: string | null; computed_at: number; trust: unknown; score: unknown }> | null> {
   const c = db();
   if (!c) return null;
   try {
@@ -158,6 +178,7 @@ export async function listStoredBoardReports(): Promise<Array<{ wallet: string; 
         .from("wallet_facts")
         .select("exp, wallet:v->>wallet, handle:v->>handle, computed_at:v->computed_at, trust:v->trust, dumps:v->score->dumps, rugs:v->score->rugs, wins:v->score->wins, verdict:v->score->>verdict, kind:v->>kind")
         .like("key", prefix)
+        .gt("updated_at", new Date(since * 1000).toISOString())
         .order("key")
         .range(from, from + 999);
       if (error) return null;
