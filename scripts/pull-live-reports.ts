@@ -5,7 +5,13 @@
  *
  *   npm run pull-live            # dry-run: count what would change
  *   npm run pull-live -- --write # write validation/*.json, then run `npm run leaderboard`
- *   --new                        # also add wallets with no file yet (9 Nov: 2,568 of them, ~150 MB, mostly apes)
+ *   --callers                    # also add callers with no file whose stored grade is from older grading, when their
+ *                                #   record grades B or better today (re-graded on write; 1 Dec: 1,374 callers had no file)
+ *   --new                        # also add every other wallet with no file yet (9 Nov: 2,568 of them, ~150 MB, mostly apes)
+ *
+ * A caller with no file whose stored grade is on today's grading is always added: the site's board lays only the
+ * lookups scored since the committed board was built over it, so a looked-up caller left out here would drop off the
+ * board at the next rebuild.
  *
  * A newer report doesn't always read more: a re-grade that couldn't read the caller's trades stores calls with no
  * exit. Per call, an exit read (caller_exit, linked_exit, dumped) the file had and the newer report lacks is kept:
@@ -23,9 +29,12 @@ const VALIDATION_DIR = path.join(process.cwd(), "validation");
 
 async function main() {
   const { listStoredCallerReportsNewer } = await import("../src/lib/karma/caller-store");
+  const { scoredTrust } = await import("../src/lib/karma/engine/rules");
+  const { TRUST_V5 } = await import("../src/lib/karma/scoring.config");
   const write = process.argv.includes("--write");
   const addNew = process.argv.includes("--new");
-  let skipped = 0, kept = 0;
+  const addCallers = process.argv.includes("--callers");
+  let skipped = 0, kept = 0, regraded = 0;
   // Only reports newer than the file, fetched in two steps: pulling every blob in one scan hits the statement timeout.
   const have = new Map<string, number>();
   for (const f of (await readdir(VALIDATION_DIR)).filter((x) => x.endsWith(".json"))) {
@@ -39,7 +48,18 @@ async function main() {
     const file = path.join(VALIDATION_DIR, `${r.wallet}.json`);
     const existing = await readFile(file, "utf8").then((s) => JSON.parse(s), () => null);
     if (existing && existing.computed_at >= r.computed_at) { older++; continue; }
-    if (!existing && !addNew) { skipped++; continue; }
+    if (!existing && !addNew) {
+      const caller = r.kind !== "apes" && !!r.trust;
+      const current = caller && (r.trust as { priors_version?: string }).priors_version === TRUST_V5.version;
+      if (!current) {
+        // Older grading: the letter is read again from the calls, and the file carries today's.
+        const t = caller && addCallers ? scoredTrust(r.tokens ?? []) : null;
+        if (!t || !["S", "A", "B"].includes(t.grade)) { skipped++; continue; }
+        r.trust = { ...t, model: "trust-v5", priors_version: TRUST_V5.version, as_of: r.computed_at } as typeof r.trust;
+        if (r.score) r.score = { ...r.score, karma_score: t.karma, grade: t.grade, title: t.title, verdict: t.verdict, confidence: t.confidence } as typeof r.score;
+        regraded++;
+      }
+    }
     if (existing) updated++; else added++;
     if (existing) kept += keepExitReads(existing, r);
     if (write) {
@@ -48,7 +68,7 @@ async function main() {
     }
   }
 
-  console.log(`  ${stored.length} live reports · ${added} new wallets${skipped ? ` (${skipped} skipped, pass --new)` : ""} · ${updated} newer than the file (${kept} earlier exit reads kept) · ${older} already current`);
+  console.log(`  ${stored.length} live reports · ${added} new wallets${regraded ? ` (${regraded} re-graded from older grading)` : ""}${skipped ? ` (${skipped} skipped, pass --callers or --new)` : ""} · ${updated} newer than the file (${kept} earlier exit reads kept) · ${older} already current`);
   console.log(write ? "  ✓ written — now run: npm run leaderboard" : "  (dry-run — pass --write to apply)");
 }
 

@@ -317,15 +317,17 @@ let _live: { at: number; board: Leaderboard } | null = null;
 const LIVE_BOARD_TTL_MS = 5 * 60_000;
 
 /**
- * The board as people see it: the committed seed/leaderboard.json with every live-scored lookup laid over
- * it (newer wins), so using Karma moves the rankings without a deploy. Cached per instance for 5 minutes;
+ * The board as people see it: the committed seed/leaderboard.json with every lookup scored since it was built laid
+ * over it (newer wins), so using Karma moves the rankings without a deploy. Cached per instance for 5 minutes;
  * falls back to the file alone when the store is unreachable.
  */
 export async function getLiveLeaderboard(): Promise<Leaderboard> {
   if (_live && Date.now() - _live.at < LIVE_BOARD_TTL_MS) return _live.board;
   const file = getLeaderboard();
+  // Rows written from a few hours before the file was built: the pull that fed it ran some minutes earlier.
+  const since = file.generated_at ? Math.floor(new Date(file.generated_at).getTime() / 1000) - 6 * 3600 : 0;
   // A stored caller grade from older priors is left out: the committed board was re-graded, the store row wasn't.
-  const stored = (await listStoredBoardReports())?.filter((r) => {
+  const stored = (await listStoredBoardReports(since))?.filter((r) => {
     const t = r.trust as { model?: string; priors_version?: string } | null;
     return t?.model !== "trust-v5" || t.priors_version === TRUST_V5.version;
   });
