@@ -43,7 +43,7 @@
       "config_version": "v1-defaults-callout-24h"
     },
     "active_now": [],
-    "confidence": "medium",
+    "confidence": "high",
     "karma_score": 49,
     "selling_now": [],
     "diamond_hands": [
@@ -59,44 +59,6 @@
     "longest_win_streak": 2,
     "median_copy_return": -0.37251905827529586,
     "wallet_realized_pnl_sol": 240.49526478783903
-  },
-  "trust": {
-    "karma": 49,
-    "karma_unfloored": 73,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": true,
-    "floor": "followers",
-    "n": 28,
-    "dump_rate": 0.20515616393081415,
-    "rug_rate": 0.268580116096206,
-    "dump_rate_observed": 0.21052631578947367,
-    "rug_rate_observed": 0.2857142857142857,
-    "dump_vs_market": 1.052082891952893,
-    "rug_vs_market": 1.0700403031721355,
-    "loss_rate": 0.09215145665080259,
-    "loss_rate_observed": 0.07142857142857142,
-    "loss_vs_market": 0.5035598724087573,
-    "bad_rate": 0.6641367960595337,
-    "bad_rate_observed": 0.5714285714285714,
-    "bad_vs_market": 0.8332958545289004,
-    "quiet": 0,
-    "win_rate": 0.1716510442748991,
-    "win_vs_market": 1.4069757727450747,
-    "typical_return": -0.37251905827529586,
-    "karma_low": 46,
-    "karma_high": 49,
-    "evidence_weight": 0.6541258124931145,
-    "confidence": "medium",
-    "opportunity": {
-      "two_x_rate": 0.35714285714285715,
-      "vs_market": 2.927400468384075,
-      "reliability": 0.25
-    },
-    "verdict": "Sold into you on 4 of 28 calls, about the norm. 16 of 28 cost followers money, 10 could have doubled.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1792448277
   },
   "handle": "sized_in",
   "tokens": [
@@ -3662,5 +3624,9 @@
     "is_pump_user": true
   },
   "computed_at": 1792448277,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 17,
+    "settled": 45
+  }
 }

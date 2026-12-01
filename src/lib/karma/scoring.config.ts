@@ -296,7 +296,9 @@ export type TrustPrior = { p: number; tau: number; reliability: number };
 export const TRUST_V5 = {
   // 2026-11-09 (v5.1): every rug counts as bad (no fair-window excuse) and a 2× that then rugged is not a shot.
   // Re-measured with scripts/calibrate-v5.ts: half the old 2× shots were coins that rugged (win p 0.251 → 0.122).
-  version: "trust-v5.1-rugs-count-2026-11-09",
+  // 2026-12-01 (v5.3): a call on an EVM coin with a pump.fun position record counts as an exit read
+  // (engine/rules.ts exitRead). Priors unchanged; the name moves so grades stored under the old rule are re-read.
+  version: "trust-v5.3-evm-book-2026-12-01",
   corpus: { wallets: 547, calls: 12015, timedWallets: 591, as_of: "2026-11-09" },
   sold: { p: 0.195, tau: 0.125, reliability: 0.73 },
   bad: { p: 0.797, tau: 0.091, reliability: 0.48 },

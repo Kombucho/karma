@@ -20,11 +20,11 @@
     "rugs": 2,
     "wins": 4,
     "dumps": 1,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "grade": "C",
+    "title": "Coinflip",
     "losses": 9,
     "wallet": "2W14ahXD3XBfWJchQ4K5NLXmguWWcTTUTuHDhEzeuvP3",
-    "verdict": "Dumped on holders in 1 of 30 tokens.",
+    "verdict": "Sold into you on 3 of 30 calls, about the norm. 26 of 30 cost followers money, 2 could have doubled.",
     "coverage": {
       "scored": 30,
       "pending": 0,
@@ -41,8 +41,8 @@
       "3ALGNP98eV4bkGAhJHZVYC3mfmAhNiSgaKUjGSVAPiRf",
       "BVseGTzqEJj6BW3EsNecqQeSQ55eQTVEdHJ26guxpump"
     ],
-    "confidence": "low",
-    "karma_score": 3.2,
+    "confidence": "high",
+    "karma_score": 49,
     "selling_now": [],
     "diamond_hands": [
       "4DYpQAiKQA872y9xuSGFLSguho8XZn9mQBmVcRQZpump",
@@ -65,7 +65,15 @@
     "follower_hit_rate": 0.13333333333333333,
     "longest_win_streak": 2,
     "median_copy_return": -0.4972131656799514,
-    "wallet_realized_pnl_sol": 46.96327552459579
+    "wallet_realized_pnl_sol": 46.96327552459579,
+    "legacy_v2": {
+      "model": "callout-v1",
+      "karma_score": 3.2,
+      "grade": "D",
+      "title": "Exit Liquidity",
+      "config_version": "v1-defaults-callout-24h"
+    },
+    "model": "trust-v5"
   },
   "handle": "VeloceSVJ",
   "tokens": [
@@ -6620,8 +6628,8 @@
   ],
   "wallet": "2W14ahXD3XBfWJchQ4K5NLXmguWWcTTUTuHDhEzeuvP3",
   "pending": {
-    "settled": 51,
-    "unpriced": 21
+    "unpriced": 21,
+    "settled": 51
   },
   "identity": {
     "bio": "one life, its worth an attempt",
@@ -6636,5 +6644,5 @@
     "is_pump_user": true
   },
   "computed_at": 1795650439,
-  "config_version": "v1-defaults-callout-24h"
+  "config_version": "v1-defaults-callout-24h-trust-v5"
 }

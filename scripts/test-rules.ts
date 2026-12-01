@@ -10,7 +10,7 @@
 import { SCORING, TRUST_PRIORS, TRUST_V5 } from "../src/lib/karma/scoring.config";
 import {
   isRugged, isDumped, hadTwoXShot, isRuggedForTrust,
-  shrink, posteriorSd, karmaTrust, gradeFromKarma, gradeWithFloor, trustBreakdown, gradeV5, moneyFactor, trustShapeV5,
+  shrink, posteriorSd, karmaTrust, gradeFromKarma, gradeWithFloor, trustBreakdown, exitRead, gradeV5, moneyFactor, trustShapeV5,
   labelFor, isDump, opportunityLabel, median, provisionalRead,
 } from "../src/lib/karma/engine/rules";
 
@@ -63,6 +63,9 @@ check("a rug after a fair window still counts against the caller", isRuggedForTr
   check("60% of exits unread: capped at B", [u.grade, u.floor], ["B", "exits"]);
   const v = trustBreakdown({ dumps: 0, rugs: 0, twoX: 10, bads: 2, n: 30, returns: Array(30).fill(0.1), exitUnknown: 3 });
   check("10% of exits unread: no exits cap", v.floor === "exits", false);
+  check("EVM call with a pump.fun position record: read", exitRead({ mint: "0x7163aE1B", caller_book: true }), true);
+  check("EVM call with no position record: unread", exitRead({ mint: "0x7163aE1B", caller_book: false }), false);
+  check("Solana call with a position record but no timed exit: unread", exitRead({ mint: "CSocnzcRpgpump", caller_book: true }), false);
 }
 
 // ── Shrinkage ───────────────────────────────────────────────────────────────────

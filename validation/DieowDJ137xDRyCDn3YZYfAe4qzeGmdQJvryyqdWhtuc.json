@@ -5,10 +5,9 @@
     "scored": 87,
     "source": "pump.fun callouts + GeckoTerminal enrichment",
     "callouts": 30,
-    "pump_live": 1,
     "exit_timed": 68,
     "incomplete": 89,
-    "caller_book": 87,
+    "caller_book": 57,
     "from_pumpfun": 0,
     "linked_dumps": 0,
     "no_price_data": 5,
@@ -56,42 +55,42 @@
     "wallet_realized_pnl_sol": -78.71092532657015
   },
   "trust": {
-    "n": 87,
-    "as_of": 1796030825,
-    "floor": null,
-    "grade": "D",
     "karma": 27,
-    "model": "trust-v5",
-    "quiet": 6,
+    "karma_unfloored": 27,
+    "grade": "D",
     "title": "Exit Liquidity",
-    "verdict": "Sold into you on 16 of 87 calls, about the norm. 83 of 87 cost followers money, 2 could have doubled.",
-    "bad_rate": 0.9252270101718583,
-    "rug_rate": 0.4536691158353041,
-    "win_rate": 0.07704303683920817,
+    "grade_floored": false,
+    "floor": null,
+    "n": 87,
     "dump_rate": 0.23010732077328358,
-    "karma_low": 16,
+    "rug_rate": 0.4536691158353041,
+    "dump_rate_observed": 0.23529411764705882,
+    "rug_rate_observed": 0.5172413793103449,
+    "dump_vs_market": 1.1800375424270952,
+    "rug_vs_market": 1.8074466766346777,
     "loss_rate": 0.25880292110037356,
-    "confidence": "high",
+    "loss_rate_observed": 0.26436781609195403,
+    "loss_vs_market": 1.4142236125703473,
+    "bad_rate": 0.9252270101718583,
+    "bad_rate_observed": 0.9540229885057471,
+    "bad_vs_market": 1.1608870892996965,
+    "quiet": 6,
+    "win_rate": 0.07704303683920817,
+    "win_vs_market": 0.6315003019607227,
+    "typical_return": -0.5666273639577746,
+    "karma_low": 16,
     "karma_high": 37,
+    "evidence_weight": 0.8712765739355051,
+    "confidence": "high",
     "opportunity": {
-      "vs_market": 0.1884303749764462,
       "two_x_rate": 0.022988505747126436,
+      "vs_market": 0.1884303749764462,
       "reliability": 0.25
     },
-    "bad_vs_market": 1.1608870892996965,
-    "grade_floored": false,
-    "rug_vs_market": 1.8074466766346777,
-    "win_vs_market": 0.6315003019607227,
-    "dump_vs_market": 1.1800375424270952,
-    "loss_vs_market": 1.4142236125703473,
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "typical_return": -0.5666273639577746,
-    "evidence_weight": 0.8712765739355051,
-    "karma_unfloored": 27,
-    "bad_rate_observed": 0.9540229885057471,
-    "rug_rate_observed": 0.5172413793103449,
-    "dump_rate_observed": 0.23529411764705882,
-    "loss_rate_observed": 0.26436781609195403
+    "verdict": "Sold into you on 16 of 87 calls, about the norm. 83 of 87 cost followers money, 2 could have doubled.",
+    "model": "trust-v5",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
+    "as_of": 1796116948
   },
   "handle": "appiesol_",
   "tokens": [
@@ -193,7 +192,7 @@
       "sol_spent": 0,
       "entry_time": 1792987590,
       "wallet_roi": -0.12372551998069675,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 193,
@@ -254,7 +253,7 @@
       "sol_spent": 0,
       "entry_time": 1792977549,
       "wallet_roi": 0.6810641459941174,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 678,
@@ -316,7 +315,7 @@
       "sol_spent": 0,
       "entry_time": 1792977292,
       "wallet_roi": 0.010287862461236787,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 119,
@@ -378,7 +377,7 @@
       "sol_spent": 0,
       "entry_time": 1792976741,
       "wallet_roi": -0.17179578336051354,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 375,
@@ -439,7 +438,7 @@
       "sol_spent": 0,
       "entry_time": 1792973765,
       "wallet_roi": -0.18863995425581437,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 415,
@@ -575,7 +574,7 @@
       "sol_spent": 0,
       "entry_time": 1792968772,
       "wallet_roi": 1.0962745587887883,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 198,
@@ -637,7 +636,7 @@
       "sol_spent": 0,
       "entry_time": 1792966813,
       "wallet_roi": -0.05815529598904959,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 396,
@@ -699,7 +698,7 @@
       "sol_spent": 0,
       "entry_time": 1792966034,
       "wallet_roi": 0.04680789779253307,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 1191,
@@ -836,7 +835,7 @@
       "sol_spent": 0,
       "entry_time": 1792964876,
       "wallet_roi": -0.3976060170977644,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 110,
@@ -898,7 +897,7 @@
       "sol_spent": 0,
       "entry_time": 1792958999,
       "wallet_roi": 0.15356762036623334,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 345,
@@ -1035,7 +1034,7 @@
       "sol_spent": 0,
       "entry_time": 1792894633,
       "wallet_roi": 0.9025201621328194,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 394,
@@ -1171,7 +1170,7 @@
       "sol_spent": 0,
       "entry_time": 1792891702,
       "wallet_roi": -0.026280473840193427,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 989,
@@ -1232,7 +1231,7 @@
       "sol_spent": 0,
       "entry_time": 1792889825,
       "wallet_roi": 0.018452039171268673,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 153,
@@ -1294,7 +1293,7 @@
       "sol_spent": 0,
       "entry_time": 1792883669,
       "wallet_roi": 1.0130929066488887,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 400,
@@ -1356,7 +1355,7 @@
       "sol_spent": 0,
       "entry_time": 1792879034,
       "wallet_roi": 0.036029875522905166,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 484,
@@ -1493,7 +1492,7 @@
       "sol_spent": 0,
       "entry_time": 1792878210,
       "wallet_roi": -0.1217405183976243,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 238,
@@ -1555,7 +1554,7 @@
       "sol_spent": 0,
       "entry_time": 1792876956,
       "wallet_roi": -0.3397467531932366,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 59,
@@ -1617,7 +1616,7 @@
       "sol_spent": 0,
       "entry_time": 1792873820,
       "wallet_roi": 0.4102941611681882,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 780,
@@ -1753,7 +1752,7 @@
       "sol_spent": 0,
       "entry_time": 1792868659,
       "wallet_roi": -0.12197645890022095,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 560,
@@ -1889,7 +1888,7 @@
       "sol_spent": 0,
       "entry_time": 1792854252,
       "wallet_roi": 0.23927592218047547,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 595,
@@ -1950,7 +1949,7 @@
       "sol_spent": 0,
       "entry_time": 1792849876,
       "wallet_roi": -0.4228788827614487,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 1568,
@@ -2085,7 +2084,7 @@
       "sol_spent": 0,
       "entry_time": 1792847995,
       "wallet_roi": -0.1992317955895605,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 1853,
@@ -2146,7 +2145,7 @@
       "sol_spent": 0,
       "entry_time": 1792801844,
       "wallet_roi": 0.5537957614793597,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": -386,
@@ -2207,7 +2206,7 @@
       "sol_spent": 0,
       "entry_time": 1792793989,
       "wallet_roi": 0.4607814021926797,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 306,
@@ -2342,7 +2341,7 @@
       "sol_spent": 0,
       "entry_time": 1792792575,
       "wallet_roi": -0.034554195993291466,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 48,
@@ -2403,7 +2402,7 @@
       "sol_spent": 0,
       "entry_time": 1792786850,
       "wallet_roi": 0.061433416518076954,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 257,
@@ -2465,7 +2464,7 @@
       "sol_spent": 0,
       "entry_time": 1792784901,
       "wallet_roi": -0.2816887437605566,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 1127,
@@ -2528,7 +2527,7 @@
       "sol_spent": 0,
       "entry_time": 1792776455,
       "wallet_roi": -0.40366477845868326,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 244,
@@ -2591,7 +2590,7 @@
       "sol_spent": 0,
       "entry_time": 1792774354,
       "wallet_roi": 0.15133691930542104,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 94,
@@ -2653,7 +2652,7 @@
       "sol_spent": 0,
       "entry_time": 1792769778,
       "wallet_roi": -0.009854817490002167,
-      "caller_book": true,
+      "caller_book": false,
       "caller_exit": {
         "act": "rode",
         "half_out_s": 2244,
@@ -13230,12 +13229,12 @@
     "source": "pump",
     "username": "appie",
     "x_in_bio": null,
-    "followers": 51398,
+    "followers": 53546,
     "avatar_url": "https://socialimages.pump.fun/profile-images/89be2957-8731-474f-b578-3bba81ef7260/0491557e-f2f7-408b-b538-a3d1ed2b8a8a",
-    "checked_at": 1796030833,
+    "checked_at": 1796116977,
     "x_username": "appiesol_",
     "is_pump_user": true
   },
-  "computed_at": 1796030825,
+  "computed_at": 1796116948,
   "config_version": "v1-defaults-callout-24h-trust-v5"
 }

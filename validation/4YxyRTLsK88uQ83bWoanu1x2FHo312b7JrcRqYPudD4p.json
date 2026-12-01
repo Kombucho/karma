@@ -37,7 +37,7 @@
       "0xaea817e4d2251b7ec16056126fbbc381497d1e61"
     ],
     "unproven": false,
-    "karma_score": 35,
+    "karma_score": 37,
     "grade": "D",
     "title": "Exit Liquidity",
     "confidence": "low",
@@ -430,18 +430,18 @@
     }
   ],
   "trust": {
-    "karma": 35,
-    "karma_unfloored": 35,
+    "karma": 37,
+    "karma_unfloored": 37,
     "grade": "D",
     "title": "Exit Liquidity",
     "grade_floored": false,
     "floor": null,
     "n": 4,
-    "dump_rate": 0.328649887103201,
+    "dump_rate": 0.30345903850870737,
     "rug_rate": 0.21891280183711814,
-    "dump_rate_observed": 1,
+    "dump_rate_observed": 0.6666666666666666,
     "rug_rate_observed": 0,
-    "dump_vs_market": 1.6853840364266717,
+    "dump_vs_market": 1.5562001974805506,
     "rug_vs_market": 0.8721625571199926,
     "loss_rate": 0.3050768177275476,
     "loss_rate_observed": 0.5,
@@ -453,9 +453,9 @@
     "win_rate": 0.11750667194187678,
     "win_vs_market": 0.963169442146531,
     "typical_return": -0.156272939825023,
-    "karma_low": 6,
+    "karma_low": 7,
     "karma_high": 37,
-    "evidence_weight": 0.16602470447602602,
+    "evidence_weight": 0.22994849153789548,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0,
@@ -464,7 +464,7 @@
     },
     "verdict": "Sold into you on 2 of 4 calls. None of 4 could have doubled.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1790064736
   },
   "identity": {

@@ -55,44 +55,6 @@
     "median_copy_return": -0.155018982135409,
     "wallet_realized_pnl_sol": -3.89214856494543
   },
-  "trust": {
-    "karma": 57,
-    "karma_unfloored": 57,
-    "grade": "B",
-    "title": "Fair",
-    "grade_floored": false,
-    "floor": null,
-    "n": 11,
-    "dump_rate": 0.17358785432701335,
-    "rug_rate": 0.33559185754687654,
-    "dump_rate_observed": 0.14285714285714285,
-    "rug_rate_observed": 0.5454545454545454,
-    "dump_vs_market": 0.8901941247539146,
-    "rug_vs_market": 1.3370193527764005,
-    "loss_rate": 0.12473775337215301,
-    "loss_rate_observed": 0.09090909090909091,
-    "loss_vs_market": 0.6816270676073936,
-    "bad_rate": 0.7718834357526435,
-    "bad_rate_observed": 0.7272727272727273,
-    "bad_vs_market": 0.968486117631924,
-    "quiet": 1,
-    "win_rate": 0.1276917722588275,
-    "win_vs_market": 1.0466538709739959,
-    "typical_return": -0.155018982135409,
-    "karma_low": 21,
-    "karma_high": 65,
-    "evidence_weight": 0.41064388961892245,
-    "confidence": "low",
-    "opportunity": {
-      "two_x_rate": 0.18181818181818182,
-      "vs_market": 1.4903129657228018,
-      "reliability": 0.25
-    },
-    "verdict": "Sold into you on 1 of 11 calls, about the norm. 8 of 11 cost followers money, 2 could have doubled.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1792448849
-  },
   "handle": "0xFrontman",
   "tokens": [
     {
@@ -2771,5 +2733,9 @@
     "is_pump_user": true
   },
   "computed_at": 1792448849,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 11,
+    "settled": 22
+  }
 }

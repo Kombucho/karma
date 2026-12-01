@@ -20,11 +20,11 @@
     "rugs": 11,
     "wins": 4,
     "dumps": 4,
-    "grade": "D",
-    "title": "Exit Liquidity",
+    "grade": "C",
+    "title": "Coinflip",
     "losses": 16,
     "wallet": "DjM7Tu7whh6P3pGVBfDzwXAx2zaw51GJWrJE3PwtuN7s",
-    "verdict": "Dumped on holders in 4 of 41 tokens.",
+    "verdict": "Sold into you on 4 of 41 calls, about the norm. 34 of 41 cost followers money, 3 could have doubled.",
     "coverage": {
       "scored": 41,
       "pending": 0,
@@ -39,8 +39,8 @@
     "active_now": [
       "5nzL42N71Ujs555hDVWP1RwXfX3vfnvdRhBidwL9pump"
     ],
-    "confidence": "low",
-    "karma_score": 2.2,
+    "confidence": "high",
+    "karma_score": 49,
     "selling_now": [],
     "diamond_hands": [
       "GwaCVR8vyztvnQnZFnhaLf5qfQPnEN5J6YMoQPauumLK",
@@ -50,7 +50,15 @@
     "follower_hit_rate": 0.0975609756097561,
     "longest_win_streak": 1,
     "median_copy_return": -0.48776459970358754,
-    "wallet_realized_pnl_sol": 537.5769648365674
+    "wallet_realized_pnl_sol": 537.5769648365674,
+    "legacy_v2": {
+      "model": "callout-v1",
+      "karma_score": 2.2,
+      "grade": "D",
+      "title": "Exit Liquidity",
+      "config_version": "v1-defaults-callout-24h"
+    },
+    "model": "trust-v5"
   },
   "handle": "VERYKOOLLUKEY",
   "tokens": [
@@ -7792,8 +7800,8 @@
   ],
   "wallet": "DjM7Tu7whh6P3pGVBfDzwXAx2zaw51GJWrJE3PwtuN7s",
   "pending": {
-    "settled": 67,
-    "unpriced": 26
+    "unpriced": 26,
+    "settled": 67
   },
   "identity": {
     "bio": "Creator and dev of chillhouse (30m ath) \n\nI always dev good narratives and push hard for your bags",
@@ -7806,5 +7814,5 @@
     "is_pump_user": true
   },
   "computed_at": 1794688047,
-  "config_version": "v1-defaults-callout-24h"
+  "config_version": "v1-defaults-callout-24h-trust-v5"
 }

@@ -55,44 +55,6 @@
     "median_copy_return": -0.497460884282493,
     "wallet_realized_pnl_sol": 0.8348328126917792
   },
-  "trust": {
-    "karma": 49,
-    "karma_unfloored": 70,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": true,
-    "floor": "followers",
-    "n": 23,
-    "dump_rate": 0.10187314090558555,
-    "rug_rate": 0.2952833890418709,
-    "dump_rate_observed": 0.05263157894736842,
-    "rug_rate_observed": 0.34782608695652173,
-    "dump_vs_market": 0.5224263636183875,
-    "rug_vs_market": 1.1764278447883303,
-    "loss_rate": 0.2779742832721342,
-    "loss_rate_observed": 0.30434782608695654,
-    "loss_vs_market": 1.5189851544925366,
-    "bad_rate": 0.7657100472954175,
-    "bad_rate_observed": 0.7391304347826086,
-    "bad_vs_market": 0.9607403353769353,
-    "quiet": 2,
-    "win_rate": 0.1313569657452475,
-    "win_vs_market": 1.0766964405348156,
-    "typical_return": -0.497460884282493,
-    "karma_low": 35,
-    "karma_high": 49,
-    "evidence_weight": 0.6541258124931145,
-    "confidence": "medium",
-    "opportunity": {
-      "two_x_rate": 0.17391304347826086,
-      "vs_market": 1.4255167498218104,
-      "reliability": 0.25
-    },
-    "verdict": "Rarely sold into you: 1 of 23 calls. 17 of 23 cost followers money, 4 could have doubled.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1792448367
-  },
   "handle": "BryanTolbert79",
   "tokens": [
     {
@@ -4313,5 +4275,9 @@
     "is_pump_user": true
   },
   "computed_at": 1792448367,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 15,
+    "settled": 38
+  }
 }

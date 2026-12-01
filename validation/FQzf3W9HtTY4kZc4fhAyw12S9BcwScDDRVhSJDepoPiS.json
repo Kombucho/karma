@@ -2967,17 +2967,17 @@
   ],
   "trust": {
     "karma": 49,
-    "karma_unfloored": 51,
+    "karma_unfloored": 52,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 19,
-    "dump_rate": 0.14116064806891437,
+    "dump_rate": 0.1363008152473284,
     "rug_rate": 0.23438724638590108,
-    "dump_rate_observed": 0.1111111111111111,
+    "dump_rate_observed": 0.10526315789473684,
     "rug_rate_observed": 0.21052631578947367,
-    "dump_vs_market": 0.723900759327766,
+    "dump_vs_market": 0.6989785397298892,
     "rug_vs_market": 0.9338137306211198,
     "loss_rate": 0.43994351671428716,
     "loss_rate_observed": 0.5263157894736842,
@@ -2989,9 +2989,9 @@
     "win_rate": 0.11133704136775904,
     "win_vs_market": 0.9125986997357299,
     "typical_return": -0.18735972498331244,
-    "karma_low": 24,
+    "karma_low": 25,
     "karma_high": 49,
-    "evidence_weight": 0.6417935991785042,
+    "evidence_weight": 0.6541258124931145,
     "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0.05263157894736842,
@@ -3000,7 +3000,7 @@
     },
     "verdict": "Sold into you on 2 of 19 calls, about the norm. 16 of 19 cost followers money, 1 could have doubled.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1792140406
   }
 }

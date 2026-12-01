@@ -3807,8 +3807,8 @@
   ],
   "wallet": "2p8oSST3XGoAs7YCgn3LkRPenVcq3vZNkepcLiTEK1D5",
   "pending": {
-    "settled": 41,
-    "unpriced": 12
+    "unpriced": 12,
+    "settled": 41
   },
   "identity": {
     "bio": "road to 8 figures",
@@ -3821,43 +3821,5 @@
     "is_pump_user": true
   },
   "computed_at": 1793109189,
-  "config_version": "v1-defaults-callout-24h-trust-v5",
-  "trust": {
-    "karma": 49,
-    "karma_unfloored": 96,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": true,
-    "floor": "followers",
-    "n": 29,
-    "dump_rate": 0.052880927701477065,
-    "rug_rate": 0.3171044122956315,
-    "dump_rate_observed": 0,
-    "rug_rate_observed": 0.3793103448275862,
-    "dump_vs_market": 0.2711842446229593,
-    "rug_vs_market": 1.2633641924128747,
-    "loss_rate": 0.14606543074850428,
-    "loss_rate_observed": 0.13793103448275862,
-    "loss_vs_market": 0.7981717527240672,
-    "bad_rate": 0.671056443747823,
-    "bad_rate_observed": 0.5862068965517241,
-    "bad_vs_market": 0.8419779720800791,
-    "quiet": 0,
-    "win_rate": 0.11797321872350379,
-    "win_vs_market": 0.9669935960942934,
-    "typical_return": -0.26614645011911475,
-    "karma_low": 49,
-    "karma_high": 49,
-    "evidence_weight": 0.7288157553770407,
-    "confidence": "high",
-    "opportunity": {
-      "two_x_rate": 0.10344827586206896,
-      "vs_market": 0.847936687394008,
-      "reliability": 0.25
-    },
-    "verdict": "Never sold into you in 29 calls. 17 of 29 cost followers money, 3 could have doubled.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1793109189
-  }
+  "config_version": "v1-defaults-callout-24h-trust-v5"
 }

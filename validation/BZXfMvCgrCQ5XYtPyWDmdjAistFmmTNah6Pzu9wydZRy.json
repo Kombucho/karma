@@ -37,7 +37,7 @@
       "0x5cb6f181081301b44905f3ae15419112ecabd8a6"
     ],
     "unproven": false,
-    "karma_score": 48,
+    "karma_score": 49,
     "grade": "C",
     "title": "Coinflip",
     "confidence": "high",
@@ -3739,18 +3739,18 @@
     }
   ],
   "trust": {
-    "karma": 48,
-    "karma_unfloored": 48,
+    "karma": 49,
+    "karma_unfloored": 52,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": false,
     "floor": null,
     "n": 39,
-    "dump_rate": 0.1608536322017794,
+    "dump_rate": 0.1214981731584785,
     "rug_rate": 0.32960945321567,
-    "dump_rate_observed": 0.14814814814814814,
+    "dump_rate_observed": 0.10256410256410256,
     "rug_rate_observed": 0.38461538461538464,
-    "dump_vs_market": 0.8248904215475866,
+    "dump_vs_market": 0.6230675546588641,
     "rug_vs_market": 1.3131850725723904,
     "loss_rate": 0.2681126600292528,
     "loss_rate_observed": 0.28205128205128205,
@@ -3762,9 +3762,9 @@
     "win_rate": 0.1097581263770639,
     "win_vs_market": 0.8996567735824911,
     "typical_return": -0.20277411659888134,
-    "karma_low": 26,
+    "karma_low": 30,
     "karma_high": 49,
-    "evidence_weight": 0.7288157553770407,
+    "evidence_weight": 0.7951653944020356,
     "confidence": "high",
     "opportunity": {
       "two_x_rate": 0.07692307692307693,
@@ -3773,7 +3773,7 @@
     },
     "verdict": "Sold into you on 4 of 39 calls, about the norm. 33 of 39 cost followers money, 3 could have doubled.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1791887041
   },
   "identity": {

@@ -18,7 +18,7 @@
     "wins": 3,
     "dumps": 1,
     "grade": "B",
-    "model": "trust-v4",
+    "model": "trust-v5",
     "title": "Fair",
     "losses": 4,
     "wallet": "7F3HTYW6TqjPz2EFiSZ7r3jcUbXpQT7KMdu6te9jL7Pn",
@@ -43,7 +43,7 @@
     },
     "active_now": [],
     "confidence": "low",
-    "karma_score": 54,
+    "karma_score": 65,
     "selling_now": [],
     "diamond_hands": [
       "0xe8ffd7e24187F72afB08d75B1bb13088A989a791",
@@ -57,18 +57,18 @@
     "wallet_realized_pnl_sol": -23.101986252950226
   },
   "trust": {
-    "karma": 54,
-    "karma_unfloored": 54,
+    "karma": 65,
+    "karma_unfloored": 69,
     "grade": "B",
     "title": "Fair",
-    "grade_floored": false,
-    "floor": null,
+    "grade_floored": true,
+    "floor": "exits",
     "n": 12,
-    "dump_rate": 0.2678744206257242,
+    "dump_rate": 0.17358785432701335,
     "rug_rate": 0.22524263763221966,
-    "dump_rate_observed": 1,
+    "dump_rate_observed": 0.14285714285714285,
     "rug_rate_observed": 0.16666666666666666,
-    "dump_vs_market": 1.3737149775678164,
+    "dump_vs_market": 0.8901941247539146,
     "rug_vs_market": 0.8973810264231858,
     "loss_rate": 0.2811133174883079,
     "loss_rate_observed": 0.3333333333333333,
@@ -80,9 +80,9 @@
     "win_rate": 0.13517262403269573,
     "win_vs_market": 1.1079723281368503,
     "typical_return": -0.03558479446218832,
-    "karma_low": 12,
+    "karma_low": 25,
     "karma_high": 65,
-    "evidence_weight": 0.09052723059096177,
+    "evidence_weight": 0.41064388961892245,
     "confidence": "low",
     "opportunity": {
       "two_x_rate": 0.25,
@@ -91,7 +91,7 @@
     },
     "verdict": "Sold into you on 1 of 12 calls, about the norm. 7 of 12 cost followers money, 3 could have doubled.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1792008098
   },
   "handle": "sullyfromDeets",
@@ -957,5 +957,5 @@
     "is_pump_user": true
   },
   "computed_at": 1792008098,
-  "config_version": "v1-defaults-callout-24h-trust-v4"
+  "config_version": "v1-defaults-callout-24h-trust-v5"
 }

@@ -57,44 +57,6 @@
     "median_copy_return": -0.7367457783319085,
     "wallet_realized_pnl_sol": 0
   },
-  "trust": {
-    "karma": 50,
-    "karma_unfloored": 50,
-    "grade": "B",
-    "title": "Fair",
-    "grade_floored": false,
-    "floor": null,
-    "n": 9,
-    "dump_rate": 0.10131826401446654,
-    "rug_rate": 0.18875099599999998,
-    "dump_rate_observed": 0.1111111111111111,
-    "rug_rate_observed": 0,
-    "dump_vs_market": 1.1919795766407828,
-    "rug_vs_market": 0.7519959999999999,
-    "loss_rate": 0.183,
-    "loss_rate_observed": 0.183,
-    "loss_vs_market": 1,
-    "bad_rate": 0.6824857782243332,
-    "bad_rate_observed": 0.6666666666666666,
-    "bad_vs_market": 0.9876784055344909,
-    "quiet": 0,
-    "win_rate": 0.10940684635505515,
-    "win_vs_market": 1.0130263551393996,
-    "typical_return": -0.12,
-    "karma_low": 6,
-    "karma_high": 65,
-    "evidence_weight": 0.6249547920433995,
-    "confidence": "medium",
-    "opportunity": {
-      "two_x_rate": 0.1111111111111111,
-      "vs_market": 1.02880658436214,
-      "reliability": 0.6
-    },
-    "verdict": "Flipped into their copiers on 1 of 9 buys. Copying them in and out lost money on 6 of 9, made 1.5× or more on 1.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1792459736
-  },
   "handle": "Euris_JT",
   "tokens": [
     {
@@ -2499,5 +2461,9 @@
     "is_pump_user": false
   },
   "computed_at": 1792459736,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 18,
+    "settled": 27
+  }
 }

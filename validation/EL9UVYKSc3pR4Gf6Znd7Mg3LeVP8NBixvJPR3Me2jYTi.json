@@ -2281,17 +2281,17 @@
   ],
   "trust": {
     "karma": 49,
-    "karma_unfloored": 77,
+    "karma_unfloored": 79,
     "grade": "C",
     "title": "Coinflip",
     "grade_floored": true,
     "floor": "wipeout",
     "n": 14,
-    "dump_rate": 0.09308233237038163,
+    "dump_rate": 0.08146949231485794,
     "rug_rate": 0.19011319938828244,
     "dump_rate_observed": 0,
     "rug_rate_observed": 0.07142857142857142,
-    "dump_vs_market": 0.47734529420708527,
+    "dump_vs_market": 0.4177922682813227,
     "rug_vs_market": 0.7574231051325994,
     "loss_rate": 0.40068878356036935,
     "loss_rate_observed": 0.5,
@@ -2303,9 +2303,9 @@
     "win_rate": 0.10759931495570266,
     "win_vs_market": 0.8819615979975628,
     "typical_return": -0.012631075626489907,
-    "karma_low": 31,
+    "karma_low": 33,
     "karma_high": 49,
-    "evidence_weight": 0.5226547057929147,
+    "evidence_weight": 0.5822077317186772,
     "confidence": "medium",
     "opportunity": {
       "two_x_rate": 0,
@@ -2314,7 +2314,7 @@
     },
     "verdict": "Never sold into you in 14 calls. None of 14 could have doubled, 1 died.",
     "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
+    "priors_version": "trust-v5.3-evm-book-2026-12-01",
     "as_of": 1792140406
   }
 }

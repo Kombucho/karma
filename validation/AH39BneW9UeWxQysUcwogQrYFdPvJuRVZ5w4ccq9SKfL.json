@@ -59,44 +59,6 @@
     "median_copy_return": -0.31186936305440055,
     "wallet_realized_pnl_sol": -922.5792006683685
   },
-  "trust": {
-    "karma": 49,
-    "karma_unfloored": 87,
-    "grade": "C",
-    "title": "Coinflip",
-    "grade_floored": true,
-    "floor": "followers",
-    "n": 46,
-    "dump_rate": 0.13118794112324306,
-    "rug_rate": 0.33906144272152716,
-    "dump_rate_observed": 0.11627906976744186,
-    "rug_rate_observed": 0.391304347826087,
-    "dump_vs_market": 0.6727586724268875,
-    "rug_vs_market": 1.3508424012809848,
-    "loss_rate": 0.19410964711638432,
-    "loss_rate_observed": 0.1956521739130435,
-    "loss_vs_market": 1.0607084541878924,
-    "bad_rate": 0.7106068669306471,
-    "bad_rate_observed": 0.6739130434782609,
-    "bad_vs_market": 0.8916020915064581,
-    "quiet": 0,
-    "win_rate": 0.1710553235637401,
-    "win_vs_market": 1.4020928160962303,
-    "typical_return": -0.31186936305440055,
-    "karma_low": 49,
-    "karma_high": 49,
-    "evidence_weight": 0.8106110876515654,
-    "confidence": "high",
-    "opportunity": {
-      "two_x_rate": 0.2826086956521739,
-      "vs_market": 2.3164647184604417,
-      "reliability": 0.25
-    },
-    "verdict": "Sold into you on 5 of 46 calls, about the norm. 31 of 46 cost followers money, 13 could have doubled.",
-    "model": "trust-v5",
-    "priors_version": "trust-v5.1-rugs-count-2026-11-09",
-    "as_of": 1793048927
-  },
   "handle": "_logjam",
   "tokens": [
     {
@@ -7495,5 +7457,9 @@
     "is_pump_user": true
   },
   "computed_at": 1793048927,
-  "config_version": "v1-defaults-callout-24h-trust-v5"
+  "config_version": "v1-defaults-callout-24h-trust-v5",
+  "pending": {
+    "unpriced": 23,
+    "settled": 69
+  }
 }
