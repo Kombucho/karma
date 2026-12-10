@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T09:16:14.608Z",
+  "generated_at": "2026-12-10T09:16:27.584Z",
   "thresholds": {
     "crew_min_launches": 3,
     "crew_fast_exit": 0.5,
@@ -14355,6 +14355,103 @@
       "devs": 1,
       "devs_in_crew": [],
       "avg_pct": 4.977133333333334,
+      "fast_exit_share": 0.6666666666666666
+    },
+    {
+      "wallets": [
+        "46qjgvZNdiLxCqJ6oMBf8NoA3dZtC3xuagLpfMLYG8f9",
+        "Cu1cXMvtXdEafDoPjtvjxgvyXHAK7Yh8AFvuKUVDy6yG",
+        "G3fk9NykrzmcXr4YYmToftFayrC6Y6ACiuc6WCKq3f8B"
+      ],
+      "launches": [
+        {
+          "mint": "7nNyXs3zwEPz8fHTNLRX3WuqpriufvSd4caBmyfTpump",
+          "symbol": null,
+          "name": null,
+          "at": 1796666563,
+          "slot": 478681033,
+          "dev": "8ZN71XTdVo8yRovnGLmNgW3Tgniw6A4J3JGLvPD686FP",
+          "wallets": [
+            {
+              "wallet": "46qjgvZNdiLxCqJ6oMBf8NoA3dZtC3xuagLpfMLYG8f9",
+              "pct": 5.2169,
+              "exited_s": null,
+              "sig": "2RcR4jpmmo34pK3VDS8mfjZTr26hshqToddLtNtRLGu36vDXVoE7BFMKfJYgWzdaNN1ntWUdTeai651C8TYKHpZm"
+            },
+            {
+              "wallet": "Cu1cXMvtXdEafDoPjtvjxgvyXHAK7Yh8AFvuKUVDy6yG",
+              "pct": 5.2271,
+              "exited_s": null,
+              "sig": "47FmNbU5VLaoFpENPQH5PSDv4VLCigRBi6v7es388gB3heeYXqu6FFHi4rP2Cr65Wnfmea9D474Jty2rsHzLc2oi"
+            },
+            {
+              "wallet": "G3fk9NykrzmcXr4YYmToftFayrC6Y6ACiuc6WCKq3f8B",
+              "pct": 5.2169,
+              "exited_s": null,
+              "sig": "47FmNbU5VLaoFpENPQH5PSDv4VLCigRBi6v7es388gB3heeYXqu6FFHi4rP2Cr65Wnfmea9D474Jty2rsHzLc2oi"
+            }
+          ]
+        },
+        {
+          "mint": "6xc3RU6UMZinBJJgeMaNBqRbanTdG1QTq47tCXXwpump",
+          "symbol": null,
+          "name": null,
+          "at": 1793154687,
+          "slot": 462308088,
+          "dev": "8ZN71XTdVo8yRovnGLmNgW3Tgniw6A4J3JGLvPD686FP",
+          "wallets": [
+            {
+              "wallet": "46qjgvZNdiLxCqJ6oMBf8NoA3dZtC3xuagLpfMLYG8f9",
+              "pct": 8.9498,
+              "exited_s": 52,
+              "sig": "4tYuWYtimrYbnXLuLsSTQ8HxMWm8RUWZKVp4TF3UB29QFBFNgEdehhg2jtsf81X1zyzgyHubMq2oAzhFj8DNxygd"
+            },
+            {
+              "wallet": "Cu1cXMvtXdEafDoPjtvjxgvyXHAK7Yh8AFvuKUVDy6yG",
+              "pct": 8.6754,
+              "exited_s": 52,
+              "sig": "3NWd6y4M8dos48dFz68gWDHaTExyYFWbqWmykNh36xEuATzXUViUXfUkMWXD97rGhkRfN81Ytn4HtyeAjTzXx7om"
+            },
+            {
+              "wallet": "G3fk9NykrzmcXr4YYmToftFayrC6Y6ACiuc6WCKq3f8B",
+              "pct": 8.8628,
+              "exited_s": 52,
+              "sig": "3NWd6y4M8dos48dFz68gWDHaTExyYFWbqWmykNh36xEuATzXUViUXfUkMWXD97rGhkRfN81Ytn4HtyeAjTzXx7om"
+            }
+          ]
+        },
+        {
+          "mint": "7mttZiyDzKwGYZzva4CNT77BzdeaxiUofXcypZhi4aqP",
+          "symbol": null,
+          "name": null,
+          "at": 1792093627,
+          "slot": 457359388,
+          "dev": "8ZN71XTdVo8yRovnGLmNgW3Tgniw6A4J3JGLvPD686FP",
+          "wallets": [
+            {
+              "wallet": "46qjgvZNdiLxCqJ6oMBf8NoA3dZtC3xuagLpfMLYG8f9",
+              "pct": 10.1821,
+              "exited_s": 2,
+              "sig": "22WHKUnYPxD3bmFkywq7wQY2Fn7kxwxL8YhuJ38EDWW29tjD8YxhsZsUkYWF99gCqibfN4LJ932uaftjGsP7HpkE"
+            },
+            {
+              "wallet": "Cu1cXMvtXdEafDoPjtvjxgvyXHAK7Yh8AFvuKUVDy6yG",
+              "pct": 6.7343,
+              "exited_s": 2,
+              "sig": "gQxX2eahxgp33wKKeddBUAnyLGUovFYisG25YQMqx8MttBQu3coEm75bcQg9UdzunVwBEG5YXfiGjPMjQMMCyz8"
+            },
+            {
+              "wallet": "G3fk9NykrzmcXr4YYmToftFayrC6Y6ACiuc6WCKq3f8B",
+              "pct": 8.1845,
+              "exited_s": 2,
+              "sig": "22WHKUnYPxD3bmFkywq7wQY2Fn7kxwxL8YhuJ38EDWW29tjD8YxhsZsUkYWF99gCqibfN4LJ932uaftjGsP7HpkE"
+            }
+          ]
+        }
+      ],
+      "devs": 1,
+      "devs_in_crew": [],
+      "avg_pct": 22.4166,
       "fast_exit_share": 0.6666666666666666
     },
     {
