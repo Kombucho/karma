@@ -1,47 +1,47 @@
 {
-  "generated_at": "2026-12-14T09:51:42.826Z",
-  "callers": 1498,
-  "calls": 19448,
+  "generated_at": "2026-12-16T09:43:02.676Z",
+  "callers": 1499,
+  "calls": 19444,
   "rows": [
     {
       "bucket": "A+",
-      "callers": 534,
-      "calls": 6330,
-      "died": 2247,
-      "unfair": 2247,
+      "callers": 536,
+      "calls": 6347,
+      "died": 2253,
+      "unfair": 2253,
       "dumped": 689,
-      "two_x": 818,
-      "cost": 4903
+      "two_x": 821,
+      "cost": 4918
     },
     {
       "bucket": "C",
-      "callers": 443,
-      "calls": 5121,
-      "died": 1901,
-      "unfair": 1901,
-      "dumped": 878,
+      "callers": 442,
+      "calls": 5104,
+      "died": 1895,
+      "unfair": 1895,
+      "dumped": 877,
       "two_x": 449,
-      "cost": 4361
+      "cost": 4344
     },
     {
       "bucket": "D",
-      "callers": 473,
-      "calls": 6984,
-      "died": 3309,
-      "unfair": 3309,
-      "dumped": 1315,
+      "callers": 472,
+      "calls": 6962,
+      "died": 3308,
+      "unfair": 3308,
+      "dumped": 1312,
       "two_x": 745,
-      "cost": 5804
+      "cost": 5782
     },
     {
       "bucket": "F",
-      "callers": 48,
-      "calls": 1013,
-      "died": 392,
-      "unfair": 392,
-      "dumped": 328,
+      "callers": 49,
+      "calls": 1031,
+      "died": 393,
+      "unfair": 393,
+      "dumped": 331,
       "two_x": 78,
-      "cost": 907
+      "cost": 925
     }
   ],
   "bad": [
@@ -49,8 +49,8 @@
       "wallet": "387FRwow6MKDhSwuMULhKjqeXuxoBY4BbbaSntdk9LaH",
       "handle": "sh4vwty",
       "avatar_url": "https://pump.mypinata.cloud/ipfs/bafybeibrwcqgwwxgcelqc7z6erqlgkpr3rlux4vdp2xo7pfc5xcaab3efa",
-      "grade": "D",
-      "karma": 37,
+      "grade": "F",
+      "karma": 25,
       "graded_on": 18,
       "graded_until": 1792980444,
       "mint": "Avdi2yk9D4DxdsRQp3Bgz9jNmTtsM1GUmy4Uq8et5xFn",
@@ -184,6 +184,23 @@
   ],
   "good": [
     {
+      "wallet": "FAicXNV5FVqtfbpn4Zccs71XcfGeyxBSGbqLDyDJZjke",
+      "handle": "radiancebrr",
+      "avatar_url": "https://pump.mypinata.cloud/ipfs/QmPZZhCsSeCmLUvFJdHnzMuDDcdFsMsbJMTSLnqvffw2ma",
+      "grade": "B",
+      "karma": 65,
+      "graded_on": 12,
+      "graded_until": 1792361318,
+      "mint": "2eqFvLZTCUNxNPSKVdcpjFPuudvP44fHSQVJHyVgETCH",
+      "symbol": "BROK",
+      "logo_url": "https://cdn.dexscreener.com/cms/images/p7KxAcpZ8rNwaC0g?width=800&height=800&quality=95&format=auto",
+      "called_at": 1797109713,
+      "label": "WIN",
+      "peak": 44.31504470510195,
+      "drop": 0,
+      "caller_pnl_sol": 49.9908055908073
+    },
+    {
       "wallet": "7fEXteaTtmX1uR8fpChEXsevM4icH5vq8LNL9dzDupX2",
       "handle": "croakie_",
       "avatar_url": "https://socialimages.pump.fun/profile-images/09d6f634-beb7-436e-9e41-7b9061f9673f/e7c0c5cc-563f-430a-abcb-1587e2d4a017",
@@ -269,6 +286,23 @@
       "caller_pnl_sol": -0.3646007993474167
     },
     {
+      "wallet": "E4hbN7Ma1AtPc6sJjMim6qhxZWg7v1cE7XrBHkEMLVTu",
+      "handle": null,
+      "avatar_url": "https://socialimages.pump.fun/profile-images/E4hbN7Ma1AtPc6sJjMim6qhxZWg7v1cE7XrBHkEMLVTu/cd4f5a8a-a06c-47a3-9313-d8a4b48a9a39",
+      "grade": "A",
+      "karma": 70,
+      "graded_on": 25,
+      "graded_until": 1792075997,
+      "mint": "6sfNXZwd3CP3fB4tD1ezNYLuGAX3R7XyUfQkt3sdzSmb",
+      "symbol": "OPSEC",
+      "logo_url": null,
+      "called_at": 1796508456,
+      "label": "WIN",
+      "peak": 2.641602775501938,
+      "drop": -0.6493520809546536,
+      "caller_pnl_sol": -5.46394504674756
+    },
+    {
       "wallet": "3j5c4aD1aznxQXJ3DWw1b7UD8kKuaqXVbpaVeWPR83TG",
       "handle": "xKaaox",
       "avatar_url": "https://pump.mypinata.cloud/ipfs/bafybeig2gvjuqjfadhkft2kg4oo476gpzzfnwgq5gzbbaxbcwsxtrgowy4",
@@ -284,40 +318,6 @@
       "peak": 3.1269406224907144,
       "drop": -0.597867129326114,
       "caller_pnl_sol": 9.355983887244545
-    },
-    {
-      "wallet": "55msLm128tQdXLXCXLxd756H9SaCo7wPpdetEioe7D8d",
-      "handle": "boxbox_32",
-      "avatar_url": "https://socialimages.pump.fun/profile-images/c747e2db-3707-442b-bf8c-9ef393de7334/f621e7dd-d734-41d5-b157-90ee151ef545",
-      "grade": "B",
-      "karma": 57,
-      "graded_on": 11,
-      "graded_until": 1796021156,
-      "mint": "D1DrWsR5dBkYR4jd5BKFv3crsM7hcwWKDmCr6x3bpump",
-      "symbol": "Tuktakpotato",
-      "logo_url": "https://cdn.dexscreener.com/cms/images/yO10gYrCuoxWJQT9?width=800&height=800&quality=95&format=auto",
-      "called_at": 1796343445,
-      "label": "WIN",
-      "peak": 5.834698986921828,
-      "drop": -0.7555346914768211,
-      "caller_pnl_sol": 4.7805399135207844
-    },
-    {
-      "wallet": "FdMe6w7wCmxxUaH3fFUmp6gc95ysPqg9FAbAkiFSYnpF",
-      "handle": null,
-      "avatar_url": "https://socialimages.pump.fun/profile-images/pumpatar/2/Blue~Body-3-Yellow-glass~Face-10~Empty+2~Hairstyle-4---Green~Empty+2~Bowtie-Indigo.webp",
-      "grade": "A",
-      "karma": 73,
-      "graded_on": 17,
-      "graded_until": 1793862434,
-      "mint": "71nDiuh23vKDEhPbbRm7VPdmmkbA6BaqicyWfvHWpump",
-      "symbol": "DELIA",
-      "logo_url": null,
-      "called_at": 1796032332,
-      "label": "WIN",
-      "peak": 2.554132240000458,
-      "drop": -0.6378817757523114,
-      "caller_pnl_sol": -0.028639805722066997
     }
   ]
 }
